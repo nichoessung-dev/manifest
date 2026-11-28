@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a4";
+export const ARCH_VER = "a5";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -31,7 +31,12 @@ const TT = CREATOR || { handle: "", url: "" };
 // His agent codes, keyed by ours (REFS in site.js, plus the MyCNBox sign-up code AACPYA and the KakoBuy sign-up code).
 // Empty until he sends them; until then every link keeps ours. Example: { LHYDVW: "<his MyCNBox referId>",
 // AACPYA: "<his MyCNBox invite code>", w5war: "<his KakoBuy code>", LHQC0OS8O: "<his Oopbuy invite code>" }.
-export const ARCHIVE_CODES = {};
+export const ARCHIVE_CODES = { w5war: "wishi" };   // KakoBuy: his link ikako.vip/r/wishi (affcode=wishi), owner 28 Nov 2026
+// One agent only (owner, 28 Nov 2026: "make it only for kakobuy"): every Buy button opens KakoBuy, the other agents'
+// buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
+// ONLY_AGENT = null brings every agent back.
+export const ONLY_AGENT = "kakobuy";
+const AGENT_SIGNUP = "https://ikako.vip/r/wishi";
 
 // ---------------------------------------------------------------- his finds
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -74,11 +79,13 @@ function seriesPicks() {
 const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>';
 function profileHtml(c) {
   if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">Archive Finds</h1>` +
-    `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and one-tap links for your agent.</p>`;
+    `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
+    (ONLY_AGENT ? `<div class="afx-acts"><a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a></div>` : "");
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${CREATOR.avatar}" width="96" height="96" alt="Archive Finds"></a>` +
     `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a></div></div>` +
-    `<p class="afx-bio">${esc(CREATOR.bio)} Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and one-tap links for your agent.</p>` +
-    `<div class="afx-acts"><a class="afx-follow" href="${TT.url}" target="_blank" rel="noopener">${TT_ICON}<span>Follow on TikTok</span></a></div>`;
+    `<p class="afx-bio">${esc(CREATOR.bio)} Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
+    `<div class="afx-acts">${ONLY_AGENT ? `<a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a>` : ""}` +
+    `<a class="afx-follow" href="${TT.url}" target="_blank" rel="noopener">${TT_ICON}<span>Follow on TikTok</span></a></div>`;
 }
 function seriesHtml() {
   const picks = seriesPicks();
@@ -110,6 +117,7 @@ html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h
 header.h .w>a:first-child{text-decoration:none!important}
 a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
+html[data-one-agent] :is(.v9-ag,.hx-shop,.buy-more,.buy-dd-caret,.buy-dd-menu,#set-agents,.set-row:has(#set-agents),.pcwf-agents,#pcwf-agents),
 #auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}
 html:root[data-theme] ${TILES}.pc-cut,html:root[data-theme] ${TILES}{--well:#0E3427;background:#0E3427!important}
 html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter:none!important}
@@ -124,7 +132,10 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-handle{font:500 15px/1.2 Inter,system-ui,sans-serif;color:#B9AB8F;text-decoration:none}
 .afx-handle:hover{color:#F1DFC1}
 .afx-bio{max-width:560px;margin:16px auto 0;font:400 17px/1.55 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center;text-wrap:balance}
-.afx-acts{display:flex;justify-content:center;margin:16px 0 6px}
+.afx-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+.afx-join{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 10px;border-radius:999px;background:#F1DFC1;color:#052419;text-decoration:none;font:600 14px Inter,system-ui,sans-serif}
+.afx-join img{border-radius:50%}
+.afx-join:hover{background:#E6CFA8}
 .afx-follow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(241,223,193,.4);color:#F1DFC1;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
 .afx-follow:hover{background:rgba(241,223,193,.08);border-color:#F1DFC1}
 .afx-series{padding:8px 0 4px}
@@ -148,7 +159,8 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
   `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">` +
   // his look is always dark green; no sign-up gate, welcome tour or tutorial (no Puro Classico account behind this site)
-  `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")</script>`;
+  `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
+  (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
 // The app's own words on his site (the T table in index.html, every language).
 const ARCH_T = { v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
@@ -174,12 +186,14 @@ function page(s, url) {
   s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, ARCH_CSS + "</head>") : s.replace(/<a class="brand"/, ARCH_CSS + '<a class="brand"');
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
+  if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
+    .split("Buy via MyCNBox").join("Buy via KakoBuy");
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, '$1/img/archive/favicon.png"').replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, '$1/img/archive/apple-touch-icon.png"');
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
   s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}/img/archive/og.jpg"`);
   if (home) {
     const c = archiveCounts();
-    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} old money and 2000s finds from the TikTok, with buyer QC photos and one-tap links for MyCNBox, KakoBuy and more.`;
+    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} old money and 2000s finds from the TikTok, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
@@ -205,7 +219,10 @@ export async function archiveRewrite(ctx, res, url) {
   let body = swap(await res.text(), url.origin, url.host);
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/html/i.test(type)) body = page(body, url);
-  else if (url.pathname === "/app.js") body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
+  else if (url.pathname === "/app.js") {
+    body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
+    if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
+  }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
   if (key) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
@@ -217,6 +234,13 @@ export async function archiveRewrite(ctx, res, url) {
 const CSS_MAP = { "#0A0A0A": "#052419", "#0B0D10": "#052419", "#121519": "#0A2E21", "#171717": "#0A2E21", "#181C21": "#0F3628", "#262626": "#0E3427",
   "#FAFAFA": "#F1DFC1", "#ECEFF2": "#F1DFC1", "#D4D4D4": "#E2D0B0", "#A1A1A1": "#B9AB8F", "#99A2AB": "#B9AB8F" };
 const CSS_HEX = new RegExp(Object.keys(CSS_MAP).join("|"), "gi");
+// The other agents' spreadsheets and MyCNBox guides send his visitors to his one agent's pages.
+export function archiveRedirect(path) {
+  if (!ONLY_AGENT) return null;
+  if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
+  if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
+  return null;
+}
 // robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
 export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n";
 // Owner-only pages never show on his host.
