@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a9";
+export const ARCH_VER = "a10";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -97,7 +97,7 @@ function videosHtml(tt) {
   const tiles = v.map(x => `<a class="afx-vid" href="https://www.tiktok.com/@${TT.handle}/video/${esc(x.id)}" target="_blank" rel="noopener">` +
     `<img src="${esc(x.cover)}" alt="${esc(caption(x.desc))}" loading="lazy" decoding="async" width="480" height="640">` +
     `<span class="afx-vid-b"><span class="afx-vid-t">${esc(caption(x.desc))}</span><span class="afx-vid-v">${PLAY_ICON}${kfmt(x.plays)}</span></span></a>`).join("");
-  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Most viral on TikTok</h2>` +
+  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Recent TikToks</h2>` +
     `<a href="${TT.url}" target="_blank" rel="noopener">See all ${tt.posts ? kfmt(tt.posts) + " " : ""}posts</a></div><div class="afx-vids">${tiles}</div></div></section>`;
 }
 const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
