@@ -89,7 +89,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   W0 to W3, saved-find alerts, weekly picks, win-back, sunset; warm-up caps and stop lines built in). Provider per
   stream: Plunk by default, AhaSend as the switchable backup (`PROVIDER_AUTOMATED`, `PROVIDER_NEWS`). Clicks go through
   our own tracker `functions/e/[[path]].js` and are counted per email and link, not per person (Norwegian and EU rules);
-  no per-person tracking (its switch lived on the removed settings page). Plunk's own tracking stays Disabled.
+  Plunk's own open and click tracking is ON (owner, 28 Nov 2026, told that per-person tracking needs consent
+  under Norwegian and EU rules and chose to turn it on anyway); AhaSend (backup) stays off.
   Webhooks for bounces and complaints: `functions/api/email-hook.js`. Unsubscribe:
   `functions/unsubscribe.js` (GET shows a page, POST unsubscribes, via=undo turns emails back on). Numbers: `scripts/email_stats.py` into the Email
   section of `/stats`. Database: `scripts/email_v2.sql` then `scripts/email_v2_engine.sql`. Research behind it:

@@ -40,7 +40,8 @@ Rules (owner, brief and the final research report, 26 Nov 2026):
 - Suppression list and opt-out are read again right before each send: /v1/send ignores Plunk's subscription state.
   `subscribed` is never sent to Plunk (true would re-subscribe people who left).
 - Clicks are counted per email, not per person (tracking_law.md): links carry the batch id that every recipient of one
-  template, variant and day shares. No open pixel; Plunk's and AhaSend's own tracking are off. Unsubscribe and the
+  template, variant and day shares. No open pixel of our own. Plunk's open and click tracking is on (owner, 28 Nov 2026, set in Plunk's
+  settings, not here); AhaSend's stays off. Unsubscribe and the
   List-Unsubscribe header are always direct.
 - No email settings page (owner, 26 Nov 2026): the footer has Unsubscribe only. The two yes-switches that page held stay
   off for everyone: "Measure my email clicks" (profiles.email_track: links with the send's own id) and "Personalise my
