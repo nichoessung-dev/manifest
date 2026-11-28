@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a5";
+export const ARCH_VER = "a6";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -76,13 +76,35 @@ function seriesPicks() {
   }
   return _picks;
 }
+// His real TikToks (scripts/archive_tiktok.py, every 4 hours): newest posts with copied covers, follower and like counts.
+const TT_JSON = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/archive/tiktok.json";
+let _tt = null, _ttAt = 0;
+export async function archiveTikTok() {
+  if (!CREATOR) return null;
+  if (_tt && Date.now() - _ttAt < 600000) return _tt;
+  try { const r = await fetch(TT_JSON, { cf: { cacheTtl: 600, cacheEverything: true } }); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.videos)) { _tt = j; _ttAt = Date.now(); } } } catch (e) {}
+  return _tt;
+}
+const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K" : String(n || 0);
+const caption = d => { const t = String(d || "").replace(/#\S+/g, "").replace(/\s+/g, " ").trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1, 60) : "Watch on TikTok"; };
+function videosHtml(tt) {
+  const v = (tt && tt.videos || []).filter(x => x.cover).slice(0, 10);
+  if (v.length < 3) return seriesHtml();
+  const tiles = v.map(x => `<a class="afx-vid" href="https://www.tiktok.com/@${TT.handle}/video/${esc(x.id)}" target="_blank" rel="noopener">` +
+    `<img src="${esc(x.cover)}" alt="${esc(caption(x.desc))}" loading="lazy" decoding="async" width="480" height="640">` +
+    `<span class="afx-vid-b"><span class="afx-vid-t">${esc(caption(x.desc))}</span><span class="afx-vid-v">${PLAY_ICON}${kfmt(x.plays)}</span></span></a>`).join("");
+  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Latest on TikTok</h2>` +
+    `<a href="${TT.url}" target="_blank" rel="noopener">See all ${tt.posts ? kfmt(tt.posts) + " " : ""}posts</a></div><div class="afx-vids">${tiles}</div></div></section>`;
+}
+const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>';
-function profileHtml(c) {
+function profileHtml(c, tt) {
   if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">Archive Finds</h1>` +
     `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
     (ONLY_AGENT ? `<div class="afx-acts"><a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a></div>` : "");
-  return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${CREATOR.avatar}" width="96" height="96" alt="Archive Finds"></a>` +
-    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a></div></div>` +
+  return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
+    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
+    (tt && tt.followers ? `<span class="afx-stats"><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</div></div>` +
     `<p class="afx-bio">${esc(CREATOR.bio)} Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
     `<div class="afx-acts">${ONLY_AGENT ? `<a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a>` : ""}` +
     `<a class="afx-follow" href="${TT.url}" target="_blank" rel="noopener">${TT_ICON}<span>Follow on TikTok</span></a></div>`;
@@ -115,6 +137,8 @@ body{background-image:radial-gradient(1200px 600px at 50% -120px,rgba(241,223,19
 html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1,.afx-name){font-family:${SERIF}!important;font-weight:600!important;letter-spacing:0!important}
 .brand-img,header.h .logo{display:none!important}
 header.h .w>a:first-child{text-decoration:none!important}
+${CREATOR ? `a.brand,header.h .w>a:first-child{display:inline-flex!important;align-items:center;gap:10px}
+a.brand::before,header.h .w>a:first-child::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:url(${CREATOR.avatar}) center/cover;box-shadow:0 0 0 1.5px rgba(241,223,193,.55)}` : ""}
 a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
 html[data-one-agent] :is(.v9-ag,.hx-shop,.buy-more,.buy-dd-caret,.buy-dd-menu,#set-agents,.set-row:has(#set-agents),.pcwf-agents,#pcwf-agents),
@@ -138,6 +162,24 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-join:hover{background:#E6CFA8}
 .afx-follow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(241,223,193,.4);color:#F1DFC1;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
 .afx-follow:hover{background:rgba(241,223,193,.08);border-color:#F1DFC1}
+.afx-stats{font:400 14px/1.3 Inter,system-ui,sans-serif;color:#B9AB8F}.afx-stats b{color:#F1DFC1;font-weight:600}
+.afx-vids{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.afx-vids{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.afx-vids::-webkit-scrollbar{display:none}.afx-vid{flex:0 0 40%;scroll-snap-align:start}}
+@media (max-width:560px){.afx-vid{flex-basis:56%}}
+.afx-vid{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#0A2E21;border:1px solid rgba(241,223,193,.14);text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+.afx-vid img{display:block;width:100%;height:100%;object-fit:cover}
+.afx-vid:hover{transform:translateY(-3px);border-color:rgba(241,223,193,.4)}
+.afx-vid-b{position:absolute;inset:auto 0 0;display:grid;gap:4px;padding:28px 12px 11px;background:linear-gradient(transparent,rgba(3,20,14,.92))}
+.afx-vid-t{font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:#F1DFC1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.afx-vid-v{display:inline-flex;align-items:center;gap:4px;font:600 12.5px Inter,system-ui,sans-serif;color:#E2D0B0}
+.afx-foot{margin-top:56px;border-top:1px solid rgba(241,223,193,.12);background:#041c14}
+.afx-foot-in{max-width:1280px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;text-align:center}
+.afx-foot-brand{font:600 26px/1 ${SERIF};color:#F1DFC1;text-decoration:none}
+.afx-foot p{margin:0;font:400 14px/1.6 Inter,system-ui,sans-serif;color:#B9AB8F;max-width:560px}
+.afx-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+.afx-foot-links a{font:500 14px Inter,system-ui,sans-serif;color:#E2D0B0;text-decoration:none}
+.afx-foot-links a:hover{color:#F1DFC1;text-decoration:underline;text-underline-offset:3px}
+html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .v9-mini,#theme,#tools-btn,a[href="/how-to-order"],a[href="/guides"],a[href^="/guides/"],a[href="/tools"],a[href^="/tools/"],a[href="/about"]{display:none!important}
 .afx-series{padding:8px 0 4px}
 .afx-series-in{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 .afx-series-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 14px}
@@ -181,7 +223,13 @@ function swap(s, origin, host) {
   if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
   return s;
 }
-function page(s, url) {
+function footerHtml() {
+  const links = (CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : []).concat(ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
+  return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">Archive Finds</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
+    `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
+    `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; Archive Finds</p></div></footer>`;
+}
+function page(s, url, tt) {
   const origin = url.origin, home = url.pathname === "/";
   s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, ARCH_CSS + "</head>") : s.replace(/<a class="brand"/, ARCH_CSS + '<a class="brand"');
@@ -198,13 +246,14 @@ function page(s, url) {
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta name="twitter:description" content=")[^"]*"/i, `$1${D}"`);
-    s = s.replace(/<h1 class="hero-h v9-hero-h"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/, profileHtml(c));
+    s = s.replace(/<h1 class="hero-h v9-hero-h"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/, profileHtml(c, tt));
     const h = s.indexOf('<section class="hero"'), e = h < 0 ? -1 : s.indexOf("</section>", h);
-    if (e > 0) s = s.slice(0, e + 10) + seriesHtml() + s.slice(e + 10);
+    if (e > 0) s = s.slice(0, e + 10) + (CREATOR ? videosHtml(tt) : seriesHtml()) + s.slice(e + 10);
   } else {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
+  s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + "</body>") : s + footerHtml();
   return s;
 }
 
@@ -218,7 +267,7 @@ export async function archiveRewrite(ctx, res, url) {
   setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
-  if (/html/i.test(type)) body = page(body, url);
+  if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null);
   else if (url.pathname === "/app.js") {
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
     if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
@@ -236,6 +285,8 @@ const CSS_MAP = { "#0A0A0A": "#052419", "#0B0D10": "#052419", "#121519": "#0A2E2
 const CSS_HEX = new RegExp(Object.keys(CSS_MAP).join("|"), "gi");
 // The other agents' spreadsheets and MyCNBox guides send his visitors to his one agent's pages.
 export function archiveRedirect(path) {
+  // the owner's own guides, how-to-order video, tools and about page are not part of his site
+  if (/^\/(how-to-order|about|guides|tools)(\/|\.html|$)/.test(path)) return "/";
   if (!ONLY_AGENT) return null;
   if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";

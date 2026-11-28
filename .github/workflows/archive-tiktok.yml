@@ -1,0 +1,25 @@
+name: Archive Finds TikTok
+# His latest TikToks, follower and like counts and avatar for his homepage (scripts/archive_tiktok.py): the covers are
+# copied to Supabase storage, the list to products/archive/tiktok.json, which the site reads. No commit, no deploy.
+on:
+  schedule:
+    - cron: '23 */4 * * *'   # every 4 hours
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  tiktok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
+      - name: Read his TikTok
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/archive_tiktok.py
