@@ -131,8 +131,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   archive.manifest-bq9.pages.dev, the preview of the `archive` branch: `git push -f origin HEAD:archive` to update it).
   His finds only (`archiveKeep`: old money and 2000s brands; the friend's store finds first), his look (bottle green
   #052419, cream #F1DFC1, Playfair Display), his TikTok profile and video tiles on his homepage, no sign-up, emails, chat
-  or saving. `CREATOR = null` makes it a general Archive Finds site. `ARCHIVE_CODES` swaps our agent codes for his
-  (empty until he sends them; the /go redirect is not swapped yet). Every page but his homepage has a canonical to
+  or saving, and none of the owner's own pages (guides, how to order, tools, about redirect to his homepage).
+  `CREATOR = null` makes it a general Archive Finds site. KakoBuy only (`ONLY_AGENT`), with his code `wishi`
+  (`ARCHIVE_CODES`, his sign-up link ikako.vip/r/wishi). His real TikToks, follower and like counts:
+  `scripts/archive_tiktok.py` every 4 hours (`.github/workflows/archive-tiktok.yml`, TikTok's public creator embed),
+  covers copied to Supabase `products/archive/tt/`, the list in `products/archive/tiktok.json` (no deploy needed). Every page but his homepage has a canonical to
   www.puroclassico.com. Change `ARCH_VER` after editing (it keys his cached scripts). Images in `img/archive/`.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
