@@ -138,5 +138,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `scripts/archive_tiktok.py` every 4 hours (`.github/workflows/archive-tiktok.yml`, TikTok's public creator embed),
   covers copied to Supabase `products/archive/tt/`, the list in `products/archive/tiktok.json` (no deploy needed). Every page but his homepage has a canonical to
   www.puroclassico.com. Change `ARCH_VER` after editing (it keys his cached scripts). Images in `img/archive/`.
+  His /stats (28 Nov 2026): `archive-stats.html` at www.archive-finds.com/stats, numbers from `data/archive_stats.json`
+  (`scripts/archive_stats.py` in the stats workflow). His visits and clicks (Buy, sign-up button, Discord button, copied codes)
+  go to their own tables `archive_visits` and `archive_clicks` (`scripts/archive_stats.sql`), never into Puro Classico's.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.

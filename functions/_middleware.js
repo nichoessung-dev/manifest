@@ -107,6 +107,11 @@ export async function onRequest(ctx) {
   const u0 = new URL(ctx.request.url), arch = isArchive(u0);
   if (u0.hostname === "archive-finds.com") return Response.redirect("https://www.archive-finds.com" + u0.pathname + u0.search, 301);   // one address for his site
   if (arch && ARCH_BLOCK.test(u0.pathname)) return Response.redirect(u0.origin + "/", 302);
+  // his own /stats (owner, 28 Nov 2026): archive-stats.html with data/archive_stats.json (scripts/archive_stats.py)
+  if (arch && /^\/stats(\.html)?\/?$/.test(u0.pathname)) {
+    const r = await ctx.env.ASSETS.fetch(new Request(u0.origin + "/archive-stats", { method: "GET" }));
+    return new Response(r.body, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+  }
   const ar = arch ? archiveRedirect(u0.pathname) : null;
   if (ar) return Response.redirect(u0.origin + ar, 302);
   if (arch && u0.pathname === "/robots.txt") return new Response(ARCH_ROBOTS, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });

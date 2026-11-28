@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a17";
+export const ARCH_VER = "a18";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -144,7 +144,10 @@ const LINK_ICONS = {
   link: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
 };
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
-const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;e.preventDefault();e.stopPropagation();var c=b.getAttribute("data-copy"),d=function(){if(b.classList.contains("on"))return;var o=b.innerHTML;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.innerHTML=o;b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}},true)</script>`;
+const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;e.preventDefault();e.stopPropagation();var c=b.getAttribute("data-copy"),d=function(){if(b.classList.contains("on"))return;var o=b.innerHTML;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.innerHTML=o;b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}AFB({a:"code",c:c})},true);` +
+  // his /stats (scripts/archive_stats.py): copied codes and Discord button clicks, counted like Buy clicks (functions/api/click.js)
+  `function AFB(o){try{o.pg=location.pathname;navigator.sendBeacon("/api/click",new Blob([JSON.stringify(o)],{type:"application/json"}))}catch(x){}}` +
+  `document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="discord."]');if(a)AFB({a:"discord"})},true)</script>`;
 function linksHtml() {
   const L = LINKS.filter(x => x && x.u && (x.icon !== "kakobuy" || ONLY_AGENT));
   if (!L.length) return "";
@@ -442,4 +445,4 @@ export function archiveRedirect(path) {
 // robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
 export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n";
 // Owner-only pages never show on his host.
-export const ARCH_BLOCK = /^\/(stats|partner|admin|reddit|links)(\.html)?\/?$/;
+export const ARCH_BLOCK = /^\/(partner|admin|reddit|links|archive-stats)(\.html)?\/?$/;   // /stats is his own (archive-stats.html)

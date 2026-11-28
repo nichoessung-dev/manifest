@@ -39,12 +39,19 @@ jobs:
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      # Archive Finds (28 Nov 2026): his visits and clicks for www.archive-finds.com/stats (data/archive_stats.json,
+      # aggregates only, from the tables in scripts/archive_stats.sql). Its own step that may fail.
+      - run: python scripts/archive_stats.py
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - name: Commit if changed
         run: |
           git add functions/_lib/signals.js
           git add data/stats.json data/dashboard.json 2>/dev/null || git add data/stats.json
           git add data/also.json 2>/dev/null || true
           git add data/email_stats.json 2>/dev/null || true
+          git add data/archive_stats.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no change"
           else

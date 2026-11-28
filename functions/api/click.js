@@ -9,6 +9,7 @@
  * Until the owner has added that column the insert with it fails (4xx) and is sent again without it, exactly as before.
  * Env: SUPABASE_SERVICE_KEY (already set for /r/<code>).
  */
+import { ARCHIVE_HOST } from "../_lib/archive.js";
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const AGENTS = new Set(["mycnbox", "kakobuy", "oopbuy", "lovegobuy", "sugargoo", "litbuy", "usfans", "joyagoo", "superbuy", "cssbuy",
   "hipobuy", "boonbuy", "fishgoo", "hubbuy", "itaobuy", "gtbuy", "bbdbuy"]);   // keys as in AGENTS (site.js) and track.js AG
@@ -20,7 +21,10 @@ export async function onRequestPost(context) {
     if (!env || !env.SUPABASE_SERVICE_KEY) return done;
     const b = JSON.parse((await request.text()).slice(0, 1000) || "{}");
     const agent = String(b.a || "");
-    if (!AGENTS.has(agent)) return done;
+    // Archive Finds (28 Nov 2026): his clicks go to their own table (scripts/archive_stats.sql), with his Discord button
+    // ("discord") and copied coupon codes ("code", the code as the campaign) as well
+    const arch = ARCHIVE_HOST.test(new URL(request.url).hostname);
+    if (!AGENTS.has(agent) && !(arch && (agent === "discord" || agent === "code"))) return done;
     const ua = request.headers.get("user-agent") || "";
     if (/bot|crawl|spider|preview|headless/i.test(ua)) return done;
     const cookie = request.headers.get("cookie") || "";
@@ -35,7 +39,7 @@ export async function onRequestPost(context) {
       ref,
     };
     const campaign = String(b.c || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").replace(/^[._-]+/, "").slice(0, 40);
-    const insert = r => fetch(`${SUPA}/rest/v1/buy_clicks`, {
+    const insert = r => fetch(`${SUPA}/rest/v1/${arch ? "archive_clicks" : "buy_clicks"}`, {
       method: "POST",
       headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify(r),

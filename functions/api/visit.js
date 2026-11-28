@@ -11,9 +11,10 @@
  * nothing is stored.
  */
 import { BOT } from "../_lib/views.js";
+import { ARCHIVE_HOST } from "../_lib/archive.js";
 
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
-const ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(puroclassico\.com|manifest-bq9\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(puroclassico\.com|archive-finds\.com|manifest-bq9\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_BODY = 1024;
 
@@ -77,7 +78,9 @@ export async function onRequestPost(context) {
     if (!row) return done;
     // 26 Nov 2026 (owner: "show me the % that is on phone vs on a computer"): the device from the user agent. Until
     // scripts/email_v2.sql section 8 has run, log_visit has no p_device, so a refused call is sent again without it.
-    const send = body => fetch(`${SUPA}/rest/v1/rpc/log_visit`, {
+    // Archive Finds (28 Nov 2026): his visits go to their own table (scripts/archive_stats.sql), for his /stats
+    const fn = ARCHIVE_HOST.test(new URL(request.url).hostname) ? "log_archive_visit" : "log_visit";
+    const send = body => fetch(`${SUPA}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify(body),

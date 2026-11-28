@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stats | Archive Finds</title>
+<link rel="icon" href="/img/archive/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<!-- Archive Finds stats (owner, 28 Nov 2026: "make a /stats for that page too"). Served at www.archive-finds.com/stats by
+     functions/_middleware.js; the numbers come from data/archive_stats.json (scripts/archive_stats.py, every 6 hours,
+     from the tables in scripts/archive_stats.sql). Aggregates only. Not linked and not indexed. -->
+<style>
+:root{--bg:#052419;--card:#0A2E21;--card-2:#0F3628;--ink:#F1DFC1;--ink-2:#E2D0B0;--muted:#B9AB8F;--line:rgba(241,223,193,.14);--bar:#F1DFC1;--up:#9FD8A8;--down:#E8A39A;
+  --serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.top img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(241,223,193,.5)}
+h1{margin:0;font:600 30px/1.1 var(--serif)}
+h1 em,h2 em{font-style:italic;font-weight:500;color:#E9D5B0}
+.upd{color:var(--muted);font-size:13px}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.note{background:var(--card);border:1px dashed rgba(241,223,193,.35);border-radius:4px;padding:14px 16px;color:var(--ink-2);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 14px 12px;min-width:0}
+.k .l{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.k .v{font:600 30px/1.15 var(--serif);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.k .d{font-size:12.5px;color:var(--muted)}
+.k .d b{font-weight:600}.k .d .up{color:var(--up)}.k .d .down{color:var(--down)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 14px}
+h2{margin:0 0 4px;font:600 21px/1.2 var(--serif)}
+.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:150px;overflow:visible}
+.chart .ax{fill:var(--muted);font:11px var(--sans)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:600 12px var(--sans);padding:5px 8px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);padding-left:12px;white-space:nowrap}
+td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.bar-in{display:block;height:4px;margin-top:5px;background:rgba(241,223,193,.55);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="/img/archive/avatar-160.webp" alt="" width="52" height="52">
+    <div><h1>Archive Finds <em>stats</em></h1><div class="upd" id="upd">Loading…</div></div>
+    <div class="seg" role="tablist" aria-label="Period"><button type="button" data-p="7" class="on">7 days</button><button type="button" data-p="30">30 days</button></div>
+  </div>
+  <p class="note" id="note" hidden></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h2>Visits <em>per day</em></h2><p class="sub">Last 30 days</p><div class="chart" id="c-visits"></div></div>
+  <div class="panel"><h2>KakoBuy clicks <em>per day</em></h2><p class="sub">Buy clicks on finds plus sign-up button clicks, last 30 days</p><div class="chart" id="c-clicks"></div></div>
+  <div class="grid2">
+    <div class="panel"><h2>Where visitors <em>come from</em></h2><p class="sub">Last 30 days</p><div id="t-sources"></div></div>
+    <div class="panel"><h2>Most clicked <em>finds</em></h2><p class="sub">KakoBuy Buy clicks, last 30 days</p><div id="t-finds"></div></div>
+    <div class="panel"><h2>First <em>pages</em></h2><p class="sub">Where visits start, last 30 days</p><div id="t-entries"></div></div>
+    <div class="panel"><h2>Codes <em>copied</em></h2><p class="sub">Last 30 days</p><div id="t-codes"></div></div>
+    <div class="panel"><h2>Buyers' <em>countries</em></h2><p class="sub">KakoBuy clicks, last 30 days</p><div id="t-countries"></div></div>
+    <div class="panel"><h2>Phone or <em>computer</em></h2><p class="sub">Visits, last 30 days</p><div id="t-devices"></div></div>
+  </div>
+</div>
+<script>
+(function () {
+  var D = null, P = "7";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var num = function (n) { return (n || 0).toLocaleString("en-US"); };
+  var dur = function (s) { s = s || 0; return s < 60 ? s + "s" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
+  var pct = function (a, b) { return b ? Math.round(100 * a / b) + "%" : "0%"; };
+  function delta(cur, prev) {
+    if (!prev && !cur) return "no change";
+    if (!prev) return '<b class="up">new</b> vs previous';
+    var d = Math.round(100 * (cur - prev) / prev);
+    return d === 0 ? "same as previous" : '<b class="' + (d > 0 ? "up" : "down") + '">' + (d > 0 ? "+" : "") + d + "%</b> vs previous";
+  }
+  function kpis() {
+    var c = D["p" + P] || {}, p = D["p" + P + "prev"] || {};
+    var dev = D.devices || {}, dv = 0; for (var k in dev) dv += dev[k];
+    var tiles = [
+      ["Visits", num(c.visits), delta(c.visits, p.visits)],
+      ["Buy clicks", num(c.buy), delta(c.buy, p.buy)],
+      ["Sign-up clicks", num(c.signup), delta(c.signup, p.signup)],
+      ["Discord clicks", num(c.discord), delta(c.discord, p.discord)],
+      ["Codes copied", num(c.codes), delta(c.codes, p.codes)],
+      ["Avg time on site", dur(c.avg_s), "median " + dur(c.median_s)],
+      ["Returning visitors", pct(c.returning, c.visits), num(c.returning) + " of " + num(c.visits)],
+      ["Visits that clicked Buy", pct(c.buyers, c.visits), num(c.buyers) + " visits"]
+    ];
+    $("kpis").innerHTML = tiles.map(function (t) { return '<div class="k"><div class="l">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + "</div></div>"; }).join("");
+  }
+  function bars(el, rows, label) {
+    var W = 1000, H = 150, pad = 18, n = rows.length, max = 1;
+    rows.forEach(function (r) { if (r[1] > max) max = r[1]; });
+    var bw = W / n, svg = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '">';
+    svg += '<line x1="0" x2="' + W + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '" stroke="rgba(241,223,193,.2)" stroke-width="1"/>';
+    rows.forEach(function (r, i) {
+      var h = Math.round((H - pad - 8) * r[1] / max), x = i * bw + 2, y = H - pad - h;
+      if (h > 0) svg += '<rect x="' + x + '" y="' + y + '" width="' + (bw - 4) + '" height="' + h + '" rx="2" fill="#F1DFC1"/>';
+      svg += '<rect class="hit" data-i="' + i + '" x="' + (i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"/>';
+    });
+    svg += "</svg>";
+    var first = rows[0] ? rows[0][0].slice(5) : "", last = rows[n - 1] ? rows[n - 1][0].slice(5) : "";
+    el.innerHTML = svg + '<div style="display:flex;justify-content:space-between" class="ax"><span class="upd">' + esc(first) + '</span><span class="upd">top ' + num(max) + '</span><span class="upd">' + esc(last) + '</span></div><div class="tip"></div>';
+    var tip = el.querySelector(".tip");
+    el.querySelectorAll(".hit").forEach(function (h) {
+      h.addEventListener("mouseenter", function () { var r = rows[+h.getAttribute("data-i")], b = h.getBoundingClientRect(), o = el.getBoundingClientRect();
+        tip.textContent = r[0] + ": " + num(r[1]) + " " + label; tip.style.left = (b.left - o.left + b.width / 2) + "px"; tip.style.top = "0px"; tip.style.display = "block"; });
+      h.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+    });
+  }
+  function table(el, rows, fmt) {
+    if (!rows || !rows.length) { el.innerHTML = '<div class="empty">Not enough data yet.</div>'; return; }
+    var max = 0; rows.forEach(function (r) { if (r[1] > max) max = r[1]; });
+    el.innerHTML = "<table>" + rows.map(function (r) { return "<tr><td>" + (fmt ? fmt(r) : esc(r[0])) + '<span class="bar-in" style="width:' + Math.max(3, Math.round(100 * r[1] / max)) + '%"></span></td><td>' + num(r[1]) + "</td></tr>"; }).join("") + "</table>";
+  }
+  function draw() {
+    kpis();
+    bars($("c-visits"), (D.daily || []).map(function (r) { return [r[0], r[1]]; }), "visits");
+    bars($("c-clicks"), (D.daily || []).map(function (r) { return [r[0], r[2] + r[3]]; }), "KakoBuy clicks");
+    table($("t-sources"), D.sources, function (r) { return esc(r[0].charAt(0).toUpperCase() + r[0].slice(1)); });
+    table($("t-finds"), (D.finds || []).map(function (f) { return [f.title, f.n, f.pid]; }), function (r) { return '<a href="/product/' + encodeURIComponent(r[2]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>"; });
+    table($("t-entries"), D.entries, function (r) { return '<a href="' + esc(r[0]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>"; });
+    table($("t-codes"), D.codes);
+    table($("t-countries"), D.countries);
+    var dev = D.devices || {}, names = { phone: "Phone", desktop: "Computer", tablet: "Tablet", unknown: "Unknown" };
+    table($("t-devices"), Object.keys(dev).sort(function (a, b) { return dev[b] - dev[a]; }).map(function (k) { return [names[k] || k, dev[k]]; }));
+  }
+  document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () {
+    P = b.getAttribute("data-p"); document.querySelectorAll(".seg button").forEach(function (x) { x.classList.toggle("on", x === b); }); if (D) kpis(); }); });
+  fetch("/data/archive_stats.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    D = d;
+    $("upd").textContent = "Updated " + new Date(d.updated).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · every 6 hours";
+    if (!d.ready) { $("note").hidden = false; $("note").textContent = "No numbers yet: the stats tables are being set up. Visits and clicks are counted from then on."; }
+    draw();
+  }).catch(function () { $("upd").textContent = "The stats could not be loaded. Try again in a minute."; });
+})();
+</script>
+</body>
+</html>
