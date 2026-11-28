@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a3";
+export const ARCH_VER = "a4";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -110,7 +110,7 @@ html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h
 header.h .w>a:first-child{text-decoration:none!important}
 a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
-#auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"]{display:none!important}
+#auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}
 html:root[data-theme] ${TILES}.pc-cut,html:root[data-theme] ${TILES}{--well:#0E3427;background:#0E3427!important}
 html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter:none!important}
 .card,.rc{background:#0A2E21;border-color:rgba(241,223,193,.1)!important}
