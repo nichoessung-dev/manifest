@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a15";
+export const ARCH_VER = "a16";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -99,6 +99,8 @@ export async function archiveTikTok() {
 }
 const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K" : String(n || 0);
 const caption = d => { const t = String(d || "").replace(/#\S+/g, "").replace(/\s+/g, " ").trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1, 60) : "Watch on TikTok"; };
+// His TikTok row under the profile (owner, 28 Nov 2026: "remove the tiktoks"). true puts it back.
+const SHOW_VIDEOS = false;
 function videosHtml(tt) {
   // owner, 28 Nov 2026: "only have the most viral tiktoks here and make this section way smaller": his 5 most viewed posts
   // (10K views or more where there are enough), in one small row
@@ -121,7 +123,7 @@ function profileHtml(c, tt) {
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
     `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
     (tt && tt.followers ? `<span class="afx-sep" aria-hidden="true"> · </span><span><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</span></div></div>` +
-    `<p class="afx-bio">${esc(CREATOR.bio)} <span>${c.plus} finds, ${ARCH_ALL ? "archive pieces first" : "from the videos"}, with QC photos.</span></p>` +
+    `<p class="afx-bio">${esc(CREATOR.bio)}</p>` +
     linksHtml();
 }
 // His link-in-bio (owner, 28 Nov 2026: "make it a full replacer for beacons.ai/wishifinds ... so he can have it in his bio
@@ -138,7 +140,7 @@ export const COUPONS = [["wishi20", "20% off"], ["wishi15", "$15 off"]];
 const LINK_ICONS = {
   kakobuy: '<img src="/img/agents/kakobuy.webp?v=2" width="26" height="26" alt="">',
   tiktok: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>',
-  discord: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M19.27 5.33A16.4 16.4 0 0 0 15.2 4l-.2.4a15 15 0 0 1 3.7 1.6 13.4 13.4 0 0 0-11.4 0A15 15 0 0 1 11 4.4L10.8 4a16.4 16.4 0 0 0-4.07 1.33C4.1 9.18 3.4 12.94 3.75 16.65a16.5 16.5 0 0 0 5 2.52l.4-.6a10.7 10.7 0 0 1-1.68-.8l.4-.3a11.8 11.8 0 0 0 10.26 0l.4.3c-.53.31-1.1.58-1.68.8l.4.6a16.5 16.5 0 0 0 5-2.52c.42-4.3-.7-8.03-2.98-11.32zM9.35 14.4c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2zm5.3 0c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2z"/></svg>',
+  discord: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="#fff"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
   link: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
 };
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
@@ -149,7 +151,7 @@ function linksHtml() {
   const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Codes</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
     `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</div>` : "";
   return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
-    `<span class="afx-link-i">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
+    `<span class="afx-link-i is-${esc(x.icon || "link")}">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
     (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}${cp}</div>` + COPY_JS;
 }
 function seriesHtml() {
@@ -176,7 +178,7 @@ const TILES = ":is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.thumbs .qcth
 export const ARCH_CSS = `<style id="af-css">
 :root,:root[data-theme="dark"],:root[data-theme="light"]{${PALETTE}}
 html,body{background:#052419!important;color:#F1DFC1}
-body{background-image:radial-gradient(1200px 600px at 50% -120px,rgba(241,223,193,.07),transparent 70%)!important;background-repeat:no-repeat!important}
+body{background-image:none!important}
 html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1,.afx-name){font-family:${SERIF}!important;font-weight:600!important;letter-spacing:0!important}
 .brand-img,header.h .logo{display:none!important}
 header.h .w>a:first-child{text-decoration:none!important}
@@ -266,16 +268,12 @@ html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .
    names and prices, buttons in small spaced capitals. The profile, links and codes take far less room
    (owner: "make all of this take up wayy less space"). */
 :root,:root[data-theme="dark"],:root[data-theme="light"]{--r-card:4px;--r-well:3px;--r-pill:3px;--radius:4px;--_r:4px;--r-sm:3px;--r-md:4px;--r-lg:4px;--r-xl:4px;--card-pad:0px}
-.afx-grain{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px}
-html[data-site] .hero{background:radial-gradient(900px 420px at 50% -40px,rgba(241,223,193,.08),transparent 70%)!important}
-html[data-site] .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;
-  background-image:radial-gradient(rgba(241,223,193,.7) .6px,transparent .9px),radial-gradient(rgba(241,223,193,.45) .5px,transparent .8px);
-  background-size:37px 41px,59px 53px;background-position:0 0,19px 13px;-webkit-mask-image:linear-gradient(#000 30%,transparent 95%);mask-image:linear-gradient(#000 30%,transparent 95%)}
+html[data-site] .hero{background:none!important}
 html[data-site] .hero>*{position:relative}
 html[data-site] :is(h1,h2,h3) em.afx-em,html[data-site] em.afx-em{font-family:${SERIF}!important;font-style:italic!important;font-weight:500!important;color:#E9D5B0}
 html[data-site] .v9-hero-in{padding:18px var(--_gut) 4px!important;gap:10px!important}
 html[data-site] .v9-hero-actions{display:none!important}
-html[data-site] .v9-hero-search{max-width:600px!important;margin:0!important}
+html[data-site] .v9-hero-search{display:none!important}
 .afx-prof{gap:14px;margin:0}
 .afx-av{width:66px;height:66px;padding:2px}
 .afx-av img{width:62px;height:62px;border-width:2px}
@@ -289,6 +287,9 @@ html[data-site] .v9-hero-search{max-width:600px!important;margin:0!important}
 .afx-link{min-height:50px;gap:10px;padding:6px 12px 6px 7px;border-radius:3px;background:rgba(10,46,33,.55)}
 .afx-link-i{width:34px;height:34px}
 .afx-link-i img{width:24px;height:24px}
+.afx-link-i.is-kakobuy,.afx-link.main .afx-link-i.is-kakobuy{background:#fff;border-radius:9px}
+.afx-link-i.is-kakobuy img{border-radius:0;width:22px;height:22px}
+.afx-link-i.is-discord{background:#5865F2;border-radius:9px}
 .afx-link-t{font:500 16px/1.2 ${SERIF}}
 .afx-link-s{font:600 10px/1.3 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
 .afx-cps{grid-column:1/-1;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:none}
@@ -328,8 +329,7 @@ html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .buy-pill{height:32px!important
   font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 html[data-site] :is(.v9-btn,.btn,.v9-btn-primary,.btn.primary){border-radius:2px!important;text-transform:uppercase;letter-spacing:.14em;font-size:12px!important}
-html[data-site] .v9-nl{font:600 11px/1 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;background:transparent!important}
-html[data-site] .v9-nl[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+html[data-site] :is(.v9-nav .v9-nl,.nl-pill){border-radius:999px!important}
 html[data-site] kbd{display:none!important}
 </style>`;
 const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
@@ -359,7 +359,7 @@ function swap(s, origin, host) {
 }
 // The last words of each title in italic, like the titles on his covers ("Fall Jackets you need"): "Most wanted right now"
 // -> "Most wanted <em>right now</em>". Page titles (h1) of more than 3 words (product names) stay as they are.
-const AFX_JS = `<div class="afx-grain" aria-hidden="true"></div><script>(function(){var E=function(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};` +
+const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};` +
   `function em(el,h1){if(el.querySelector("em"))return;var t=el.textContent.trim();if(!t||t.length>44)return;var w=t.split(/\\s+/);if(w.length<2||(h1&&w.length>3))return;var n=w.length>=3?2:1;` +
   `el.innerHTML=E(w.slice(0,w.length-n).join(" "))+' <em class="afx-em">'+E(w.slice(-n).join(" "))+"</em>"}` +
   `function run(){var a=document.querySelectorAll("h1,h2");for(var i=0;i<a.length;i++){var h=a[i];if(h.closest(".afx-prof,.afx-foot,header,.afx-name"))continue;` +
@@ -391,7 +391,7 @@ function page(s, url, tt) {
       .replace(/(<meta name="twitter:description" content=")[^"]*"/i, `$1${D}"`);
     s = s.replace(/<h1 class="hero-h v9-hero-h"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/, profileHtml(c, tt));
     const h = s.indexOf('<section class="hero"'), e = h < 0 ? -1 : s.indexOf("</section>", h);
-    if (e > 0) s = s.slice(0, e + 10) + (CREATOR ? videosHtml(tt) : seriesHtml()) + s.slice(e + 10);
+    if (e > 0 && SHOW_VIDEOS) s = s.slice(0, e + 10) + (CREATOR ? videosHtml(tt) : seriesHtml()) + s.slice(e + 10);
   } else {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
