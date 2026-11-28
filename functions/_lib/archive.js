@@ -14,9 +14,10 @@
 // Hosts: www.archive-finds.com (once bought and added to the Pages project) and archive.manifest-bq9.pages.dev (the
 // preview of the "archive" branch, for testing). Change ARCH_VER after editing anything here (it keys the cached copies).
 import { OLD_MONEY } from "./content.js";
-import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS } from "./site.js";
+import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
+import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a2";
+export const ARCH_VER = "a3";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -41,12 +42,12 @@ const BRANDS = new Set(OLD_MONEY.brands.concat(OLD_MONEY.linked || [], EXTRA).ma
 const SOFT = /\b(cable.?knit|cashmere|merino|quarter.?zip|oxford shirt|loafers?|penny|boat shoes?|knit polo|polo shirt|cardigan|chinos?|quilted|harrington|tweed|linen shirt|gilet|varsity|rugby)\b/i;
 export const archiveKeep = p => !!p && (BRANDS.has(norm(p.brand)) || SOFT.test(p.title || ""));
 
-let _cnt = null, _cntAt = 0;
+let _cnt = null, _cntAt = 0, _cntV = -1;
 const plus = n => (Math.floor(n / 100) * 100).toLocaleString("en-US") + "+";
 export function archiveCounts() {
-  if (!_cnt || Date.now() - _cntAt > 600000) {
+  if (!_cnt || Date.now() - _cntAt > 600000 || _cntV !== hiddenVer()) {   // the finds a visitor sees: hidden ones (reported.json) left out
     const l = P.filter(p => archiveKeep(p) && shown(p));
-    _cnt = { n: l.length, plus: plus(l.length), qc: plus(l.filter(p => p.qc >= 1).length) }; _cntAt = Date.now();
+    _cnt = { n: l.length, plus: plus(l.length), qc: plus(l.filter(p => p.qc >= 1).length) }; _cntAt = Date.now(); _cntV = hiddenVer();
   }
   return _cnt;
 }
@@ -104,8 +105,9 @@ export const ARCH_CSS = `<style id="af-css">
 :root,:root[data-theme="dark"],:root[data-theme="light"]{${PALETTE}}
 html,body{background:#052419!important;color:#F1DFC1}
 body{background-image:radial-gradient(1200px 600px at 50% -120px,rgba(241,223,193,.07),transparent 70%)!important;background-repeat:no-repeat!important}
-html body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1,.afx-name){font-family:${SERIF}!important;font-weight:600!important;letter-spacing:0!important}
+html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1,.afx-name){font-family:${SERIF}!important;font-weight:600!important;letter-spacing:0!important}
 .brand-img,header.h .logo{display:none!important}
+header.h .w>a:first-child{text-decoration:none!important}
 a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
 #auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"]{display:none!important}
@@ -199,6 +201,7 @@ export async function archiveRewrite(ctx, res, url) {
   const cacheable = !/html/i.test(type) && url.searchParams.has("v");
   const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
+  setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/html/i.test(type)) body = page(body, url);
