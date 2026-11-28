@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a12";
+export const ARCH_VER = "a13";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -108,7 +108,7 @@ function profileHtml(c, tt) {
     linksHtml();
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
     `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
-    (tt && tt.followers ? ` <span aria-hidden="true">·</span> <b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes` : "") + `</span></div></div>` +
+    (tt && tt.followers ? `<span class="afx-sep" aria-hidden="true"> · </span><span><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</span></div></div>` +
     `<p class="afx-bio">${esc(CREATOR.bio)} <span>${c.plus} finds from the videos, with QC photos.</span></p>` +
     linksHtml();
 }
@@ -129,12 +129,13 @@ const LINK_ICONS = {
   discord: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M19.27 5.33A16.4 16.4 0 0 0 15.2 4l-.2.4a15 15 0 0 1 3.7 1.6 13.4 13.4 0 0 0-11.4 0A15 15 0 0 1 11 4.4L10.8 4a16.4 16.4 0 0 0-4.07 1.33C4.1 9.18 3.4 12.94 3.75 16.65a16.5 16.5 0 0 0 5 2.52l.4-.6a10.7 10.7 0 0 1-1.68-.8l.4-.3a11.8 11.8 0 0 0 10.26 0l.4.3c-.53.31-1.1.58-1.68.8l.4.6a16.5 16.5 0 0 0 5-2.52c.42-4.3-.7-8.03-2.98-11.32zM9.35 14.4c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2zm5.3 0c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2z"/></svg>',
   link: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
 };
-const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;e.preventDefault();e.stopPropagation();var c=b.getAttribute("data-copy"),d=function(){var o=b.textContent;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent=o;b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}},true)</script>`;
+const COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
+const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;e.preventDefault();e.stopPropagation();var c=b.getAttribute("data-copy"),d=function(){if(b.classList.contains("on"))return;var o=b.innerHTML;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.innerHTML=o;b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}},true)</script>`;
 function linksHtml() {
   const L = LINKS.filter(x => x && x.u && (x.icon !== "kakobuy" || ONLY_AGENT));
   if (!L.length) return "";
   const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Codes</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
-    `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">Copy</button></div>`).join("")}</div>` : "";
+    `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</div>` : "";
   return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
     `<span class="afx-link-i">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
     (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}${cp}</div>` + COPY_JS;
@@ -283,11 +284,12 @@ html[data-site] .v9-hero-search{max-width:600px!important;margin:0!important}
 .afx-cp{flex:1 1 0;min-width:0;gap:6px;padding:4px 4px 4px 11px;border:1px dashed rgba(241,223,193,.4);border-radius:3px;background:rgba(241,223,193,.03)}
 .afx-cp-x{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .afx-cp-x b{font-size:13px}
-.afx-copy{height:28px;padding:0 10px;border-radius:2px;border:1px solid rgba(241,223,193,.45);font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.afx-copy{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:2px;border:1px solid rgba(241,223,193,.45);font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .afx-copy.on{background:#F1DFC1;color:#052419;border-color:#F1DFC1}
 @media (max-width:560px){.afx-av{width:58px;height:58px}.afx-av img{width:54px;height:54px}.afx-prof{gap:12px}.afx-bio span{display:block}
   .afx-link{min-height:48px;padding:5px 8px 5px 5px;gap:8px}.afx-link-i{width:30px;height:30px}.afx-link-t{font-size:14.5px}.afx-link-s{font-size:9px;letter-spacing:.1em}
-  .afx-cps-h{display:none}.afx-cp{padding-left:8px}.afx-cp-x,.afx-cp-x b{font-size:12px}.afx-copy{padding:0 7px}}
+  .afx-cps-h{display:none}.afx-cp{padding-left:9px}.afx-cp-x,.afx-cp-x b{font-size:12.5px}.afx-copy{padding:0 8px}.afx-copy span{display:none}.afx-copy.on{font-size:9px;letter-spacing:.06em}
+  .afx-stats{display:grid;gap:2px}.afx-sep{display:none}.afx-link-i{width:26px;height:26px}.afx-link-i img{width:20px;height:20px}.afx-link-i svg{width:17px;height:17px}.afx-link-t{font-size:14px}}
 .afx-vids{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
 .afx-vid{border-radius:3px}
 @media (max-width:1000px){.afx-vid{flex:0 0 112px}}
@@ -304,15 +306,15 @@ html[data-site] .v9-cat-ic{width:76px!important;height:96px!important;border-rad
 html[data-site] .v9-cat-ic img{width:62px!important;height:62px!important;object-fit:contain;margin-top:16px}
 html[data-site] .v9-cat:hover .v9-cat-ic{box-shadow:inset 0 0 0 1px rgba(241,223,193,.55)}
 html[data-site] .v9-cat-l{font:italic 500 16px/1.2 ${SERIF}!important;color:#F1DFC1!important}
-html[data-site] .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-html[data-site] .card .thumb{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
-html[data-site] .card .body{padding:12px 2px 6px!important}
-html[data-site] .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
-html[data-site] .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
-html[data-site] .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
-html[data-site] .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
+html[data-site] :is(#afx-x,*) .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-site] :is(#afx-x,*) .card .thumb{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
+html[data-site] :is(#afx-x,*) .card .body{padding:12px 2px 6px!important}
+html[data-site] :is(#afx-x,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
+html[data-site] :is(#afx-x,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] :is(#afx-x,*) .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] :is(#afx-x,*) .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
   font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
-html[data-site] .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+html[data-site] :is(#afx-x,*) .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 html[data-site] :is(.v9-btn,.btn,.v9-btn-primary,.btn.primary){border-radius:2px!important;text-transform:uppercase;letter-spacing:.14em;font-size:12px!important}
 html[data-site] .v9-nl{font:600 11px/1 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;background:transparent!important}
 html[data-site] .v9-nl[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
