@@ -126,5 +126,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Sizing <brand> reps" for 13 brands (`BRAND_SIZING` in `content3.js`). Shipping tables (`shipping_lines.js`) were read
   from the KakoBuy, Sugargoo and Oopbuy estimators for ten countries on 28 Nov 2026; read them again every few weeks.
   Change log: `data/seo_changes.md`.
+- Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (TikTok @archivefinds10).
+  Everything is in `functions/_lib/archive.js`; the middleware switches it on by host (www.archive-finds.com, and
+  archive.manifest-bq9.pages.dev, the preview of the `archive` branch: `git push -f origin HEAD:archive` to update it).
+  His finds only (`archiveKeep`: old money and 2000s brands; the friend's store finds first), his look (bottle green
+  #052419, cream #F1DFC1, Playfair Display), his TikTok profile and video tiles on his homepage, no sign-up, emails, chat
+  or saving. `CREATOR = null` makes it a general Archive Finds site. `ARCHIVE_CODES` swaps our agent codes for his
+  (empty until he sends them; the /go redirect is not swapped yet). Every page but his homepage has a canonical to
+  www.puroclassico.com. Change `ARCH_VER` after editing (it keys his cached scripts). Images in `img/archive/`.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
