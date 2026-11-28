@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a7";
+export const ARCH_VER = "a8";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -104,13 +104,35 @@ const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tr
 function profileHtml(c, tt) {
   if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">Archive Finds</h1>` +
     `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
-    (ONLY_AGENT ? `<div class="afx-acts"><a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a></div>` : "");
+    linksHtml();
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
     `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
     (tt && tt.followers ? `<span class="afx-stats"><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</div></div>` +
     `<p class="afx-bio">${esc(CREATOR.bio)} Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
-    `<div class="afx-acts">${ONLY_AGENT ? `<a class="afx-join" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener"><img src="/img/agents/kakobuy.webp?v=2" width="22" height="22" alt=""><span>Join KakoBuy</span></a>` : ""}` +
-    `<a class="afx-follow" href="${TT.url}" target="_blank" rel="noopener">${TT_ICON}<span>Follow on TikTok</span></a></div>`;
+    linksHtml();
+}
+// His link-in-bio (owner, 28 Nov 2026: "make it a full replacer for beacons.ai/wishifinds ... so he can have it in his bio
+// easily without losing anything"): every link of his Beacons page as a button under his profile, codes with a copy
+// button. To add one: { t: "Label", s: "small line", u: "https://...", code: "CODE" (optional), icon: "tiktok" | "discord" |
+// "kakobuy" | "link" (optional), main: true (the cream button) }.
+export const LINKS = [
+  { t: "Join KakoBuy", s: "Sign up with code wishi for the welcome coupons", u: AGENT_SIGNUP, code: "wishi", icon: "kakobuy", main: true },
+  { t: "Follow on TikTok", s: "@archivefinds10", u: "https://www.tiktok.com/@archivefinds10", icon: "tiktok" },
+  { t: "Collabs", s: "DM @wishifinds", u: "https://www.tiktok.com/@wishifinds", icon: "tiktok" },
+];
+const LINK_ICONS = {
+  kakobuy: '<img src="/img/agents/kakobuy.webp?v=2" width="26" height="26" alt="">',
+  tiktok: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>',
+  discord: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M19.27 5.33A16.4 16.4 0 0 0 15.2 4l-.2.4a15 15 0 0 1 3.7 1.6 13.4 13.4 0 0 0-11.4 0A15 15 0 0 1 11 4.4L10.8 4a16.4 16.4 0 0 0-4.07 1.33C4.1 9.18 3.4 12.94 3.75 16.65a16.5 16.5 0 0 0 5 2.52l.4-.6a10.7 10.7 0 0 1-1.68-.8l.4-.3a11.8 11.8 0 0 0 10.26 0l.4.3c-.53.31-1.1.58-1.68.8l.4.6a16.5 16.5 0 0 0 5-2.52c.42-4.3-.7-8.03-2.98-11.32zM9.35 14.4c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2zm5.3 0c-.98 0-1.79-.9-1.79-2s.79-2 1.79-2 1.8.9 1.79 2c0 1.1-.79 2-1.79 2z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
+};
+const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;e.preventDefault();e.stopPropagation();var c=b.getAttribute("data-copy"),d=function(){var o=b.textContent;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent=o;b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}},true)</script>`;
+function linksHtml() {
+  const L = LINKS.filter(x => x && x.u && (x.icon !== "kakobuy" || ONLY_AGENT));
+  if (!L.length) return "";
+  return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
+    `<span class="afx-link-i">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
+    (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}</div>` + COPY_JS;
 }
 function seriesHtml() {
   const picks = seriesPicks();
@@ -160,6 +182,20 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-handle:hover{color:#F1DFC1}
 .afx-bio{max-width:560px;margin:16px auto 0;font:400 17px/1.55 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center;text-wrap:balance}
 .afx-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+.afx-links{display:grid;gap:10px;width:100%;max-width:560px;margin:18px auto 8px}
+.afx-link{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 12px 9px 10px;border-radius:16px;border:1px solid rgba(241,223,193,.22);background:rgba(10,46,33,.7);color:#F1DFC1;text-decoration:none;text-align:left;transition:border-color .15s,background .15s,transform .15s cubic-bezier(.22,1,.36,1)}
+.afx-link:hover{border-color:rgba(241,223,193,.5);background:#0F3628}
+.afx-link:active{transform:scale(.99)}
+.afx-link.main{background:#F1DFC1;color:#052419;border-color:#F1DFC1}
+.afx-link.main:hover{background:#E6CFA8}
+.afx-link-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(241,223,193,.1)}
+.afx-link.main .afx-link-i{background:#052419;color:#F1DFC1}
+.afx-link-i img{border-radius:50%}
+.afx-link-x{flex:1;min-width:0;display:grid;gap:1px}
+.afx-link-t{font:600 15.5px/1.25 Inter,system-ui,sans-serif}
+.afx-link-s{font:400 13px/1.3 Inter,system-ui,sans-serif;opacity:.78;overflow-wrap:anywhere}
+.afx-copy{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px dashed currentColor;background:transparent;color:inherit;font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;cursor:pointer}
+.afx-copy.on{border-style:solid}
 .afx-join{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 10px;border-radius:999px;background:#F1DFC1;color:#052419;text-decoration:none;font:600 14px Inter,system-ui,sans-serif}
 .afx-join img{border-radius:50%}
 .afx-join:hover{background:#E6CFA8}
