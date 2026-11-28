@@ -105,6 +105,7 @@ export async function onRequest(ctx) {
   // Archive Finds (functions/_lib/archive.js): his host gets his finds, look, copy and codes; owner-only pages and the
   // sitemaps are not his (every page but his homepage points Google at www.puroclassico.com)
   const u0 = new URL(ctx.request.url), arch = isArchive(u0);
+  if (u0.hostname === "archive-finds.com") return Response.redirect("https://www.archive-finds.com" + u0.pathname + u0.search, 301);   // one address for his site
   if (arch && ARCH_BLOCK.test(u0.pathname)) return Response.redirect(u0.origin + "/", 302);
   const ar = arch ? archiveRedirect(u0.pathname) : null;
   if (ar) return Response.redirect(u0.origin + ar, 302);

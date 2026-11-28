@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a8";
+export const ARCH_VER = "a9";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -36,7 +36,7 @@ export const ARCHIVE_CODES = { w5war: "wishi" };   // KakoBuy: his link ikako.vi
 // buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
 // ONLY_AGENT = null brings every agent back.
 export const ONLY_AGENT = "kakobuy";
-const AGENT_SIGNUP = "https://ikako.vip/r/wishi";
+const AGENT_SIGNUP = "https://www.kakobuy.com/register/?affcode=wishi";   // his Beacons link (ikako.vip/r/wishi goes to the same page)
 
 // ---------------------------------------------------------------- his finds
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -91,7 +91,8 @@ function videosHtml(tt) {
   // owner, 28 Nov 2026: "only have the most viral tiktoks here and make this section way smaller": his 5 most viewed posts
   // (10K views or more where there are enough), in one small row
   const all = (tt && tt.videos || []).filter(x => x.cover).sort((a, b) => (b.plays || 0) - (a.plays || 0));
-  const hot = all.filter(x => (x.plays || 0) >= 10000), v = (hot.length >= 3 ? hot : all).slice(0, 5);
+  // owner, 28 Nov 2026: "this section cover the whole line (add more tiktoks to the right)": his most viewed first, 8 to a row
+  const v = all.slice(0, 8);
   if (v.length < 3) return seriesHtml();
   const tiles = v.map(x => `<a class="afx-vid" href="https://www.tiktok.com/@${TT.handle}/video/${esc(x.id)}" target="_blank" rel="noopener">` +
     `<img src="${esc(x.cover)}" alt="${esc(caption(x.desc))}" loading="lazy" decoding="async" width="480" height="640">` +
@@ -115,11 +116,13 @@ function profileHtml(c, tt) {
 // easily without losing anything"): every link of his Beacons page as a button under his profile, codes with a copy
 // button. To add one: { t: "Label", s: "small line", u: "https://...", code: "CODE" (optional), icon: "tiktok" | "discord" |
 // "kakobuy" | "link" (optional), main: true (the cream button) }.
+// From his Beacons page (beacons.ai/wishifinds, owner 28 Nov 2026). The spreadsheet button there is this site itself.
 export const LINKS = [
-  { t: "Join KakoBuy", s: "Sign up with code wishi for the welcome coupons", u: AGENT_SIGNUP, code: "wishi", icon: "kakobuy", main: true },
-  { t: "Follow on TikTok", s: "@archivefinds10", u: "https://www.tiktok.com/@archivefinds10", icon: "tiktok" },
-  { t: "Collabs", s: "DM @wishifinds", u: "https://www.tiktok.com/@wishifinds", icon: "tiktok" },
+  { t: "Receive $410: sign up to KakoBuy", s: "$410 in coupons off your next orders", u: AGENT_SIGNUP, icon: "kakobuy", main: true },
+  { t: "Join the Wishi's Reps Discord", s: "Check out the Discord server", u: "https://discord.com/invite/baSN9mVhj8", icon: "discord" },
 ];
+// His coupon codes (Beacons, "Coupons"), each with a copy button.
+export const COUPONS = [["wishi20", "20% off your order"], ["wishi15", "$15 off your order"]];
 const LINK_ICONS = {
   kakobuy: '<img src="/img/agents/kakobuy.webp?v=2" width="26" height="26" alt="">',
   tiktok: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>',
@@ -130,9 +133,11 @@ const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.t
 function linksHtml() {
   const L = LINKS.filter(x => x && x.u && (x.icon !== "kakobuy" || ONLY_AGENT));
   if (!L.length) return "";
+  const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Coupons</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
+    `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">Copy</button></div>`).join("")}</div>` : "";
   return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
     `<span class="afx-link-i">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
-    (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}</div>` + COPY_JS;
+    (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}${cp}</div>` + COPY_JS;
 }
 function seriesHtml() {
   const picks = seriesPicks();
@@ -196,15 +201,19 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-link-s{font:400 13px/1.3 Inter,system-ui,sans-serif;opacity:.78;overflow-wrap:anywhere}
 .afx-copy{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px dashed currentColor;background:transparent;color:inherit;font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;cursor:pointer}
 .afx-copy.on{border-style:solid}
+.afx-cps{display:grid;gap:8px;padding:14px;border-radius:16px;border:1px solid rgba(241,223,193,.22);background:rgba(10,46,33,.7);text-align:left}
+.afx-cps-h{font:600 18px/1.1 ${SERIF};color:#F1DFC1;margin:0 0 2px 2px}
+.afx-cp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 12px;border-radius:12px;background:rgba(241,223,193,.06)}
+.afx-cp-x{font:400 14.5px/1.35 Inter,system-ui,sans-serif;color:#E2D0B0}
+.afx-cp-x b{font:700 14.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#F1DFC1;letter-spacing:.03em;margin-right:4px}
 .afx-join{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 10px;border-radius:999px;background:#F1DFC1;color:#052419;text-decoration:none;font:600 14px Inter,system-ui,sans-serif}
 .afx-join img{border-radius:50%}
 .afx-join:hover{background:#E6CFA8}
 .afx-follow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(241,223,193,.4);color:#F1DFC1;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
 .afx-follow:hover{background:rgba(241,223,193,.08);border-color:#F1DFC1}
 .afx-stats{font:400 14px/1.3 Inter,system-ui,sans-serif;color:#B9AB8F}.afx-stats b{color:#F1DFC1;font-weight:600}
-.afx-vids{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
-.afx-vids::-webkit-scrollbar{display:none}
-.afx-vid{flex:0 0 150px;scroll-snap-align:start}
+.afx-vids{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.afx-vids{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}.afx-vids::-webkit-scrollbar{display:none}.afx-vid{flex:0 0 150px;scroll-snap-align:start}}
 @media (max-width:560px){.afx-vid{flex-basis:30%}}
 .afx-vid{position:relative;display:block;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0A2E21;border:1px solid rgba(241,223,193,.14);text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
 .afx-vid img{display:block;width:100%;height:100%;object-fit:cover}
