@@ -14,7 +14,7 @@ const STYLE_JS = `<script>window.PC_OLD_MONEY=${JSON.stringify(OLD_MONEY.brands)
 
 // Real static HTML pages (everything else that comes back as HTML is the SPA fallback -> 404).
 const STATIC_HTML = new Set(["/", "/index.html", "/privacy", "/privacy.html", "/terms", "/terms.html", "/stats", "/stats.html",
-  "/how-to-order", "/how-to-order.html", "/admin", "/admin.html", "/links", "/links.html", "/partner", "/partner.html"]);
+  "/how-to-order", "/how-to-order.html", "/admin", "/admin.html", "/links", "/links.html", "/partner", "/partner.html", "/reddit", "/reddit.html"]);   // /reddit: the daily Reddit post (28 Nov 2026)
 const VERIFY = { "/googleaea131de20fbf72e.html": "google-site-verification: googleaea131de20fbf72e.html" };
 // Paths answered by real Functions (exact shapes only, so /api/nope, /product/ or /product/<id>/x still 404).
 const PASS = /^\/api\/(qc|qc-check|hio-check|img|geo|chat|link|feedback|email-hook)$|^\/r\/[^/]+$|^\/product\/[^/]+$|^\/unsubscribe$|^\/go\/[^/]+$|^\/e\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\/[a-z0-9-]+$|^\/e\/o\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\.gif$/;   // /e/: email click tracker and open pixel; /email-settings and /api/email-hook (Plunk webhooks): Email v2
