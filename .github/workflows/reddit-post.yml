@@ -1,0 +1,45 @@
+name: Reddit post
+# One ready-to-paste post a day for the old money subreddit (scripts/reddit_post.py): title, text and a collage image,
+# shown on /reddit for the owner to post by hand. Nothing is posted to Reddit by this job.
+on:
+  schedule:
+    - cron: '37 4 * * *'   # 05:37 / 06:37 Oslo time
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Day to make the post for (YYYY-MM-DD, empty = today)'
+        default: ''
+      kind:
+        description: 'Kind of post (empty = the day''s kind): top10, qc, budget, brand, fit, saved'
+        default: ''
+permissions:
+  contents: write
+concurrency: reddit-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
+      - name: Make the post
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          IN_DATE: ${{ github.event.inputs.date }}
+          IN_KIND: ${{ github.event.inputs.kind }}
+        run: |
+          args=""
+          [ -n "$IN_DATE" ] && args="$args --date $IN_DATE"
+          [ -n "$IN_KIND" ] && args="$args --kind $IN_KIND"
+          python -u scripts/reddit_post.py $args
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/reddit_posts.json data/reddit_used.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: today's Reddit post"
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -q && git push -q; then ok=1; break; fi; sleep $((i*5)); done; [ "$ok" = 1 ]
