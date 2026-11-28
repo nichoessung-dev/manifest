@@ -1731,10 +1731,7 @@ html.hub .hero h1.v9-hero-h{font-size:clamp(26px,1vw + 20px,36px)!important;max-
 .v9-hero-search .v9-s-go:hover{opacity:.9}
 .v9-hero-search .v9-s-go svg{width:18px;height:18px}
 .v9-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:2px}
-/* trust row: our own numbers (finds, finds with QC photos) + agent logo stack, right under the hero buttons. Fixed 24px row height: no layout shift.
-   28 Nov 2026 (owner): it showed MyCNBox's Trustpilot stars and 4.8, and Trustpilot flagged puroclassico.com for showing its content in a misleading way. Never show another company's rating here. */
-.v9-tp-n{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.v9-tp-n+.v9-tp-n::before{content:"\00B7";margin-right:3px;color:var(--_mutfg)}
+/* trust row: Trustpilot rating + agent logo stack, right under the hero buttons. Fixed 24px row height: no layout shift */
 .v9-trust{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:4px;font:500 13px/24px var(--_font);color:var(--_mutfg)}
 .v9-tp{display:inline-flex;align-items:center;gap:7px;height:24px;color:var(--_mutfg)!important;text-decoration:none!important;border-radius:6px;transition:color .15s ease}
 .v9-tp b{font-weight:600;color:var(--_fg)}
@@ -3639,7 +3636,7 @@ html #drawer .pp-filters{margin-top:14px}
       <a class="v9-btn v9-btn-primary" id="v9-browse" href="/spreadsheet"><span data-i18n="v9_browse">Browse Finds</span></a>
     </div>
     <div class="v9-trust">
-      <span class="v9-tp"><span class="v9-tp-n"><b>11,500+</b> <span data-i18n="stat_finds">finds</span></span><span class="v9-tp-n"><b data-num="tqc">1,400+</b> <span data-i18n="tr_qc">with QC photos</span></span></span>
+      <a class="v9-tp" href="https://www.trustpilot.com/review/mycnbox.com" target="_blank" rel="noopener noreferrer"><span class="v9-tp-stars" aria-hidden="true"><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 2.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6L8 10.6l-3.3 1.9.8-3.6-2.8-2.5 3.7-.4Z"/></svg></i><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 2.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6L8 10.6l-3.3 1.9.8-3.6-2.8-2.5 3.7-.4Z"/></svg></i><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 2.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6L8 10.6l-3.3 1.9.8-3.6-2.8-2.5 3.7-.4Z"/></svg></i><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 2.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6L8 10.6l-3.3 1.9.8-3.6-2.8-2.5 3.7-.4Z"/></svg></i><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 2.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6L8 10.6l-3.3 1.9.8-3.6-2.8-2.5 3.7-.4Z"/></svg></i></span><b>4.8<span class="v9-vh"> out of 5</span></b><span class="v9-tp-l" data-i18n="tp_label">MyCNBox on Trustpilot</span></a>
       <span class="v9-trust-sep" aria-hidden="true"></span>
       <div class="v9-ag" title="MyCNBox, KakoBuy, Oopbuy, Litbuy, Joyagoo, Sugargoo, Hipobuy, Boonbuy, USFans, GTBuy, LoveGoBuy, Superbuy, iTaoBuy, CSSBuy, Fishgoo, Hubbuy, BBDBuy"><span class="v9-ag-stack"><img class="v9-ag-i v9-ag-red" src="/img/agents/mycnbox.webp" alt="MyCNBox" title="MyCNBox" width="24" height="24" decoding="async" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?domain=mycnbox.com&amp;sz=64'"><img class="v9-ag-i" src="/img/agents/kakobuy.webp?v=2" alt="KakoBuy" title="KakoBuy" width="24" height="24" decoding="async" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?domain=kakobuy.com&amp;sz=64'"><img class="v9-ag-i" src="/img/agents/oopbuy.webp" alt="Oopbuy" title="Oopbuy" width="24" height="24" decoding="async" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?domain=oopbuy.com&amp;sz=64'"><img class="v9-ag-i" src="/img/agents/litbuy.webp" alt="Litbuy" title="Litbuy" width="24" height="24" decoding="async" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?domain=litbuy.com&amp;sz=64'"><img class="v9-ag-i" src="/img/agents/joyagoo.webp" alt="Joyagoo" title="Joyagoo" width="24" height="24" decoding="async" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?domain=joyagoo.com&amp;sz=64'"></span><span class="v9-ag-more" aria-label="and 11 more agents">+11</span></div>
     </div>
@@ -4248,10 +4245,6 @@ const T = {
 Object.assign(T.en,{mcb_badge:"Up to $500 coupons"}); Object.assign(T.no,{mcb_badge:"Opptil $500 i kuponger"}); Object.assign(T.sv,{mcb_badge:"Upp till $500 i kuponger"}); Object.assign(T.da,{mcb_badge:"Op til $500 i kuponer"});
 Object.assign(T.de,{mcb_badge:"Bis zu $500 Gutscheine"}); Object.assign(T.nl,{mcb_badge:"Tot $500 aan coupons"}); Object.assign(T.fr,{mcb_badge:"Jusqu'à 500 $ de coupons"}); Object.assign(T.it,{mcb_badge:"Fino a $500 di coupon"});
 Object.assign(T.es,{mcb_badge:"Hasta $500 en cupones"}); Object.assign(T.zh,{mcb_badge:"最高 $500 优惠券"});
-/* 28 Nov 2026: the homepage trust row ("1,400+ with QC photos") */
-Object.assign(T.en,{tr_qc:"with QC photos"}); Object.assign(T.no,{tr_qc:"med QC-bilder"}); Object.assign(T.sv,{tr_qc:"med QC-bilder"}); Object.assign(T.da,{tr_qc:"med QC-billeder"});
-Object.assign(T.de,{tr_qc:"mit QC-Fotos"}); Object.assign(T.nl,{tr_qc:"met QC-foto's"}); Object.assign(T.fr,{tr_qc:"avec photos QC"}); Object.assign(T.it,{tr_qc:"con foto QC"});
-Object.assign(T.es,{tr_qc:"con fotos QC"}); Object.assign(T.zh,{tr_qc:"有 QC 照片"});
 /* 12 Nov 2026: the Recommended pill on partner-swapped finds */
 Object.assign(T.en,{rec:"Recommended"}); Object.assign(T.no,{rec:"Anbefalt"}); Object.assign(T.sv,{rec:"Rekommenderad"}); Object.assign(T.da,{rec:"Anbefalet"});
 Object.assign(T.de,{rec:"Empfohlen"}); Object.assign(T.nl,{rec:"Aanbevolen"}); Object.assign(T.fr,{rec:"Recommandé"}); Object.assign(T.it,{rec:"Consigliato"});

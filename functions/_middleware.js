@@ -218,8 +218,7 @@ function liveText(html) {
   return html.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/).map((part, i) => i % 2 ? (/^<script[^>]*application\/ld\+json/.test(part) ? liveCopy(part) : part) : liveCopy(part)).join("")
     .replace(/(<div class="v9-ag" title=")[^"]*"/, `$1${AGENT_NAMES_ALL}"`)
     .replace(/(<dd data-num="finds">)[^<]*(<\/dd>)/, `$1${FINDS_PLUS}$2`)
-    .replace(/(<dd data-num="qc">)[^<]*(<\/dd>)/, `$1${QC_PLUS}$2`)
-    .replace(/(<b data-num="tqc">)[^<]*(<\/b>)/, `$1${QC_PLUS}$2`);   // the homepage trust row (28 Nov 2026)
+    .replace(/(<dd data-num="qc">)[^<]*(<\/dd>)/, `$1${QC_PLUS}$2`);
 }
 const liveHtml = async res => { const h = new Headers(res.headers); h.delete("content-length"); return new Response(liveText(await res.text()), { status: res.status, headers: h }); };
 

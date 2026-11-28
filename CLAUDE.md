@@ -52,8 +52,6 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 
 ## Owner decisions (do not change unless the owner asks)
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
-- The homepage trust row shows our own numbers (finds, finds with QC photos), never another company's rating or stars:
-  Trustpilot flagged puroclassico.com on 28 Nov 2026 for showing MyCNBox's Trustpilot score there.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: no agent sign-up step; MyCNBox is preselected in the agent step.
 - The chat assistant shows on desktop only.
