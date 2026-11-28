@@ -81,6 +81,11 @@ def main():
             except Exception as e:
                 print("cover not copied for", vid, e)
         if rec["cover"]: out.append(rec)
+    # keep the posts seen before (the embed only lists the newest 10), so the site can pick his most viewed of all
+    seen = {r["id"] for r in out}
+    for r in old.get("videos") or []:
+        if r.get("id") not in seen and r.get("cover"): out.append(r)
+    out = out[:60]
     avatar = (old.get("avatar") or "")
     src = us.get("avatarLarger") or us.get("avatarMedium")
     if src and not a.dry:

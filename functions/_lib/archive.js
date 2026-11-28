@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a6";
+export const ARCH_VER = "a7";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -88,12 +88,15 @@ export async function archiveTikTok() {
 const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K" : String(n || 0);
 const caption = d => { const t = String(d || "").replace(/#\S+/g, "").replace(/\s+/g, " ").trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1, 60) : "Watch on TikTok"; };
 function videosHtml(tt) {
-  const v = (tt && tt.videos || []).filter(x => x.cover).slice(0, 10);
+  // owner, 28 Nov 2026: "only have the most viral tiktoks here and make this section way smaller": his 5 most viewed posts
+  // (10K views or more where there are enough), in one small row
+  const all = (tt && tt.videos || []).filter(x => x.cover).sort((a, b) => (b.plays || 0) - (a.plays || 0));
+  const hot = all.filter(x => (x.plays || 0) >= 10000), v = (hot.length >= 3 ? hot : all).slice(0, 5);
   if (v.length < 3) return seriesHtml();
   const tiles = v.map(x => `<a class="afx-vid" href="https://www.tiktok.com/@${TT.handle}/video/${esc(x.id)}" target="_blank" rel="noopener">` +
     `<img src="${esc(x.cover)}" alt="${esc(caption(x.desc))}" loading="lazy" decoding="async" width="480" height="640">` +
     `<span class="afx-vid-b"><span class="afx-vid-t">${esc(caption(x.desc))}</span><span class="afx-vid-v">${PLAY_ICON}${kfmt(x.plays)}</span></span></a>`).join("");
-  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Latest on TikTok</h2>` +
+  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Most viral on TikTok</h2>` +
     `<a href="${TT.url}" target="_blank" rel="noopener">See all ${tt.posts ? kfmt(tt.posts) + " " : ""}posts</a></div><div class="afx-vids">${tiles}</div></div></section>`;
 }
 const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
@@ -163,15 +166,18 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-follow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(241,223,193,.4);color:#F1DFC1;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
 .afx-follow:hover{background:rgba(241,223,193,.08);border-color:#F1DFC1}
 .afx-stats{font:400 14px/1.3 Inter,system-ui,sans-serif;color:#B9AB8F}.afx-stats b{color:#F1DFC1;font-weight:600}
-.afx-vids{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-@media (max-width:1000px){.afx-vids{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.afx-vids::-webkit-scrollbar{display:none}.afx-vid{flex:0 0 40%;scroll-snap-align:start}}
-@media (max-width:560px){.afx-vid{flex-basis:56%}}
-.afx-vid{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#0A2E21;border:1px solid rgba(241,223,193,.14);text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+.afx-vids{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.afx-vids::-webkit-scrollbar{display:none}
+.afx-vid{flex:0 0 150px;scroll-snap-align:start}
+@media (max-width:560px){.afx-vid{flex-basis:30%}}
+.afx-vid{position:relative;display:block;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0A2E21;border:1px solid rgba(241,223,193,.14);text-decoration:none;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
 .afx-vid img{display:block;width:100%;height:100%;object-fit:cover}
 .afx-vid:hover{transform:translateY(-3px);border-color:rgba(241,223,193,.4)}
-.afx-vid-b{position:absolute;inset:auto 0 0;display:grid;gap:4px;padding:28px 12px 11px;background:linear-gradient(transparent,rgba(3,20,14,.92))}
-.afx-vid-t{font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:#F1DFC1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.afx-vid-v{display:inline-flex;align-items:center;gap:4px;font:600 12.5px Inter,system-ui,sans-serif;color:#E2D0B0}
+.afx-vid-b{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:22px 8px 7px;background:linear-gradient(transparent,rgba(3,20,14,.92))}
+.afx-vid-t{display:none!important;font:600 12px/1.3 Inter,system-ui,sans-serif;color:#F1DFC1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.afx-vid-v{display:inline-flex;align-items:center;gap:3px;font:600 12px Inter,system-ui,sans-serif;color:#F1DFC1}
+.afx-series:has(.afx-vids) .afx-series-top{margin:14px 0 10px}
+.afx-series:has(.afx-vids) .afx-series-top h2{font-size:20px}
 .afx-foot{margin-top:56px;border-top:1px solid rgba(241,223,193,.12);background:#041c14}
 .afx-foot-in{max-width:1280px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;text-align:center}
 .afx-foot-brand{font:600 26px/1 ${SERIF};color:#F1DFC1;text-decoration:none}
