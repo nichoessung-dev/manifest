@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a16";
+export const ARCH_VER = "a17";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -272,8 +272,8 @@ html[data-site] .hero{background:none!important}
 html[data-site] .hero>*{position:relative}
 html[data-site] :is(h1,h2,h3) em.afx-em,html[data-site] em.afx-em{font-family:${SERIF}!important;font-style:italic!important;font-weight:500!important;color:#E9D5B0}
 html[data-site] .v9-hero-in{padding:18px var(--_gut) 4px!important;gap:10px!important}
-html[data-site] .v9-hero-actions{display:none!important}
-html[data-site] .v9-hero-search{display:none!important}
+html[data-site] .v9-hero-search{max-width:600px!important;margin:8px 0 0!important}
+html[data-site] .v9-hero-actions{margin-top:0!important}
 .afx-prof{gap:14px;margin:0}
 .afx-av{width:66px;height:66px;padding:2px}
 .afx-av img{width:62px;height:62px;border-width:2px}
