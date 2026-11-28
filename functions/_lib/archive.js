@@ -5,7 +5,7 @@
 //
 // The same engine and deployment as www.puroclassico.com (docs/PLAYBOOK.md 3.1, strategy C, like fb.*). On his hosts the
 // middleware (functions/_middleware.js):
-//   - serves only his style of finds (archiveKeep: old money and 2000s brands); the owner's friend's store finds (the
+//   - serves every find, his style first (ARCH_ALL; archiveKeep: old money and 2000s brands); the owner's friend's store finds (the
 //     partner swaps) lead every list through score() already, so the sheet is centered on that store,
 //   - rewrites every page and script on the way out (archiveRewrite): his name, domain and look (bottle green #052419,
 //     cream #F1DFC1, Playfair Display headings), his TikTok profile on the homepage, his agent codes (ARCHIVE_CODES),
@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a14";
+export const ARCH_VER = "a15";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -46,12 +46,24 @@ const EXTRA = ["Tommy Hilfiger", "Abercrombie & Fitch", "Hollister", "American E
 const BRANDS = new Set(OLD_MONEY.brands.concat(OLD_MONEY.linked || [], EXTRA).map(norm));
 const SOFT = /\b(cable.?knit|cashmere|merino|quarter.?zip|oxford shirt|loafers?|penny|boat shoes?|knit polo|polo shirt|cardigan|chinos?|quilted|harrington|tweed|linen shirt|gilet|varsity|rugby)\b/i;
 export const archiveKeep = p => !!p && (BRANDS.has(norm(p.brand)) || SOFT.test(p.title || ""));
+// Every find on his site (owner, 28 Nov 2026: "every find"), his style (archiveKeep) right after the partner finds: in his
+// catalogue his style gets the Archive mark ("ar"), which the app ranks right after the partner finds (index.html arFirst),
+// and his server cards are ordered the same way (archiveOrder). false: only his style of finds, as before.
+export const ARCH_ALL = true;
+export const archiveShow = p => ARCH_ALL || archiveKeep(p);
+export const archiveRows = rows => ARCH_ALL ? rows.map(p => p && !p.ar && archiveKeep(p) ? { ...p, ar: 1 } : p) : rows.filter(archiveKeep);
+export function archiveOrder(list) {
+  if (!ARCH_ALL) return list.filter(archiveKeep);
+  const a = [], b = [], c = [];
+  for (const p of list) (score(p) >= 1e15 ? a : p.ar || archiveKeep(p) ? b : c).push(p);
+  return a.concat(b, c);
+}
 
 let _cnt = null, _cntAt = 0, _cntV = -1;
 const plus = n => (Math.floor(n / 100) * 100).toLocaleString("en-US") + "+";
 export function archiveCounts() {
   if (!_cnt || Date.now() - _cntAt > 600000 || _cntV !== hiddenVer()) {   // the finds a visitor sees: hidden ones (reported.json) left out
-    const l = P.filter(p => archiveKeep(p) && shown(p));
+    const l = P.filter(p => archiveShow(p) && shown(p));
     _cnt = { n: l.length, plus: plus(l.length), qc: plus(l.filter(p => p.qc >= 1).length) }; _cntAt = Date.now(); _cntV = hiddenVer();
   }
   return _cnt;
@@ -109,7 +121,7 @@ function profileHtml(c, tt) {
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
     `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
     (tt && tt.followers ? `<span class="afx-sep" aria-hidden="true"> · </span><span><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</span></div></div>` +
-    `<p class="afx-bio">${esc(CREATOR.bio)} <span>${c.plus} finds from the videos, with QC photos.</span></p>` +
+    `<p class="afx-bio">${esc(CREATOR.bio)} <span>${c.plus} finds, ${ARCH_ALL ? "archive pieces first" : "from the videos"}, with QC photos.</span></p>` +
     linksHtml();
 }
 // His link-in-bio (owner, 28 Nov 2026: "make it a full replacer for beacons.ai/wishifinds ... so he can have it in his bio
@@ -327,7 +339,7 @@ const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><l
   (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
 // The app's own words on his site (the T table in index.html, every language).
 const ARCH_T = { v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
-  v9_all_h: "The full sheet", v9_all_p: "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
+  v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
 const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
@@ -372,7 +384,7 @@ function page(s, url, tt) {
   s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}/img/archive/og.jpg"`);
   if (home) {
     const c = archiveCounts();
-    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} old money and 2000s finds from the TikTok, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
+    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)

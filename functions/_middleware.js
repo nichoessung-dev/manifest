@@ -8,7 +8,7 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
-import { isArchive, archiveRewrite, archiveKeep, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";   // Archive Finds (28 Nov 2026)
+import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
 const STYLE_JS = `<script>window.PC_OLD_MONEY=${JSON.stringify(OLD_MONEY.brands).replace(/</g, "\\u003c")}</script>`;
@@ -266,8 +266,8 @@ async function topSearches(ctx, origin) {
 async function serverCards(ctx, origin, spec, off = spec ? 0 : 8) {
   if (!statsLoaded()) return { cards: "", more: "" };
   const { list, base } = hubList(spec), { dead } = await linkHealth(ctx, origin), rep = await reportedIds(ctx.env, origin);
-  const live = [], mine = isArchive(new URL(ctx.request.url)) ? archiveKeep : null;   // Archive Finds: only his style of finds
-  for (const p of list) { if (!dead.has(String(p.id)) && !rep.has(String(p.id)) && (!mine || mine(p))) live.push(p); if (live.length >= APP_CARDS) break; }
+  const live = [], arch = isArchive(new URL(ctx.request.url));   // Archive Finds: his style first (or only his style, ARCH_ALL)
+  for (const p of (arch ? archiveOrder(list) : list)) { if (!dead.has(String(p.id)) && !rep.has(String(p.id))) live.push(p); if (live.length >= APP_CARDS) break; }
   return { cards: appCards(live, 1, spec && spec.preset.agent, off), more: spec ? appPager(base, list.length) : "", top: live[0] || null };
 }
 
@@ -280,15 +280,15 @@ async function catalogJs(ctx, url) {
   if (p !== null && !(Number.isInteger(part) && part >= 0 && part < CATALOG_PARTS)) return new Response("/* no such part */", { status: 404, headers: { ...type, "cache-control": "no-store" } });
   const ver = etagOf(asset);
   const cc = url.searchParams.get("v") === ver ? "public, max-age=31536000, immutable" : "public, max-age=300";
-  const arch = isArchive(url);   // Archive Finds: his catalogue is the finds of his style (archiveKeep)
-  const key = new Request(`https://ssr-cache.internal/catalog2${arch ? "a" : ""}/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
+  const arch = isArchive(url);   // Archive Finds: every find with his style marked to rank first (archiveRows)
+  const key = new Request(`https://ssr-cache.internal/catalog2${arch ? "b" : ""}/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
   const hit = await caches.default.match(key);
   if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", cc); return r; }
   const html = await asset.text();
   const a = html.indexOf(CATALOG_TAG), b = a < 0 ? -1 : html.indexOf("</script>", a);
   if (a < 0 || b < 0) return new Response("/* catalogue not found */", { status: 500, headers: { ...type, "cache-control": "no-store" } });
   let json = html.slice(a + CATALOG_TAG.length, b);
-  if (arch) json = JSON.stringify(JSON.parse(json).filter(archiveKeep));
+  if (arch) json = JSON.stringify(archiveRows(JSON.parse(json)));
   let body = "window.PC_CATALOG=" + json + ";";
   if (part >= 0) {
     const all = JSON.parse(json), n = Math.ceil(all.length / CATALOG_PARTS);
@@ -484,7 +484,7 @@ async function route(ctx) {
   const ct = out.headers.get("content-type") || "";
   if ((path === "/" || path === "/index.html") && out.status === 200 && ct.includes("text/html")) {
     await ensureStats(url.origin);
-    const fresh = isArchive(url) ? newFindsHtml(newest(400, null, await reportedIds(ctx.env, url.origin)).filter(archiveKeep).slice(0, NEW_LINKS), "New finds")
+    const fresh = isArchive(url) ? newFindsHtml(newest(400, null, await reportedIds(ctx.env, url.origin)).filter(archiveShow).slice(0, NEW_LINKS), "New finds")
       : newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
     const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null)).cards, fresh));
     return path === "/" ? keep(home) : home;   // homepage from the same edge cache as the hubs (~0.22 s -> ~0.11 s TTFB)
