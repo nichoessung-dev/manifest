@@ -129,8 +129,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (TikTok @archivefinds10).
   Everything is in `functions/_lib/archive.js`; the middleware switches it on by host (www.archive-finds.com, and
   archive.manifest-bq9.pages.dev, the preview of the `archive` branch: `git push -f origin HEAD:archive` to update it).
-  His finds only (`archiveKeep`: old money and 2000s brands; the friend's store finds first), his look (bottle green
-  #052419, cream #F1DFC1, Playfair Display), his TikTok profile and video tiles on his homepage, no sign-up, emails, chat
+  Every find, his style first (owner 28 Nov 2026; `ARCH_ALL`, `archiveKeep`: old money and 2000s brands get the `ar` mark on his
+  host; the friend's store finds still lead), his own look, not ours (bottle green #052419, cream #F1DFC1, Playfair Display, last
+  words of titles in italic like his covers, film grain, square corners, arch category frames, open cards), his TikTok profile and video tiles on his homepage, no sign-up, emails, chat
   or saving, and none of the owner's own pages (guides, how to order, tools, about redirect to his homepage).
   `CREATOR = null` makes it a general Archive Finds site. KakoBuy only (`ONLY_AGENT`), with his code `wishi`
   (`ARCHIVE_CODES`, his sign-up link ikako.vip/r/wishi). His real TikToks, follower and like counts:
