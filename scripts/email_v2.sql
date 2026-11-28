@@ -70,7 +70,10 @@ alter table public.profiles
   add column if not exists email_personal     boolean default false,   -- yes to "Personalise my emails from finds I view"
   add column if not exists email_consents     jsonb default '[]'::jsonb; -- every yes and no: [{what, value, at, text_version, via}]
 
--- 5. profiles.agent: the site has 18 agents now. Drop the old check that allowed only a few, so a pick saves.
+-- 5. profiles.agent: the agent the member picked in the welcome tour (index.html saves it, the mailer reads it). The live
+--    table had no such column (28 Nov 2026: the mailer stopped with "column profiles.agent does not exist" and the tour's
+--    pick never saved), so it is added here; an older check that allowed only a few agents is dropped, so any pick saves.
+alter table public.profiles add column if not exists agent text;
 do $$
 declare c text;
 begin
