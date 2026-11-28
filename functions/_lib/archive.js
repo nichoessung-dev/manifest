@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a10";
+export const ARCH_VER = "a12";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -92,12 +92,12 @@ function videosHtml(tt) {
   // (10K views or more where there are enough), in one small row
   const all = (tt && tt.videos || []).filter(x => x.cover).sort((a, b) => (b.plays || 0) - (a.plays || 0));
   // owner, 28 Nov 2026: "this section cover the whole line (add more tiktoks to the right)": his most viewed first, 8 to a row
-  const v = all.slice(0, 8);
+  const v = all.slice(0, 10);
   if (v.length < 3) return seriesHtml();
   const tiles = v.map(x => `<a class="afx-vid" href="https://www.tiktok.com/@${TT.handle}/video/${esc(x.id)}" target="_blank" rel="noopener">` +
     `<img src="${esc(x.cover)}" alt="${esc(caption(x.desc))}" loading="lazy" decoding="async" width="480" height="640">` +
     `<span class="afx-vid-b"><span class="afx-vid-t">${esc(caption(x.desc))}</span><span class="afx-vid-v">${PLAY_ICON}${kfmt(x.plays)}</span></span></a>`).join("");
-  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Recent TikToks</h2>` +
+  return `<section class="afx-series" aria-labelledby="afx-series-h"><div class="afx-series-in"><div class="afx-series-top"><h2 id="afx-series-h">Recent <em class="afx-em">TikToks</em></h2>` +
     `<a href="${TT.url}" target="_blank" rel="noopener">See all ${tt.posts ? kfmt(tt.posts) + " " : ""}posts</a></div><div class="afx-vids">${tiles}</div></div></section>`;
 }
 const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
@@ -107,9 +107,9 @@ function profileHtml(c, tt) {
     `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
     linksHtml();
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
-    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
-    (tt && tt.followers ? `<span class="afx-stats"><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</div></div>` +
-    `<p class="afx-bio">${esc(CREATOR.bio)} Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
+    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
+    (tt && tt.followers ? ` <span aria-hidden="true">·</span> <b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes` : "") + `</span></div></div>` +
+    `<p class="afx-bio">${esc(CREATOR.bio)} <span>${c.plus} finds from the videos, with QC photos.</span></p>` +
     linksHtml();
 }
 // His link-in-bio (owner, 28 Nov 2026: "make it a full replacer for beacons.ai/wishifinds ... so he can have it in his bio
@@ -118,11 +118,11 @@ function profileHtml(c, tt) {
 // "kakobuy" | "link" (optional), main: true (the cream button) }.
 // From his Beacons page (beacons.ai/wishifinds, owner 28 Nov 2026). The spreadsheet button there is this site itself.
 export const LINKS = [
-  { t: "Receive $410: sign up to KakoBuy", s: "$410 in coupons off your next orders", u: AGENT_SIGNUP, icon: "kakobuy", main: true },
-  { t: "Join the Wishi's Reps Discord", s: "Check out the Discord server", u: "https://discord.com/invite/baSN9mVhj8", icon: "discord" },
+  { t: "Get $410 in coupons", s: "Sign up to KakoBuy", u: AGENT_SIGNUP, icon: "kakobuy", main: true },
+  { t: "Wishi's Reps", s: "Join the Discord", u: "https://discord.com/invite/baSN9mVhj8", icon: "discord" },
 ];
 // His coupon codes (Beacons, "Coupons"), each with a copy button.
-export const COUPONS = [["wishi20", "20% off your order"], ["wishi15", "$15 off your order"]];
+export const COUPONS = [["wishi20", "20% off"], ["wishi15", "$15 off"]];
 const LINK_ICONS = {
   kakobuy: '<img src="/img/agents/kakobuy.webp?v=2" width="26" height="26" alt="">',
   tiktok: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>',
@@ -133,7 +133,7 @@ const COPY_JS = `<script>document.addEventListener("click",function(e){var b=e.t
 function linksHtml() {
   const L = LINKS.filter(x => x && x.u && (x.icon !== "kakobuy" || ONLY_AGENT));
   if (!L.length) return "";
-  const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Coupons</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
+  const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Codes</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
     `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">Copy</button></div>`).join("")}</div>` : "";
   return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
     `<span class="afx-link-i">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
@@ -175,8 +175,7 @@ html[data-one-agent] :is(.v9-ag,.hx-shop,.buy-more,.buy-dd-caret,.buy-dd-menu,#s
 #auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}
 html:root[data-theme] ${TILES}.pc-cut,html:root[data-theme] ${TILES}{--well:#0E3427;background:#0E3427!important}
 html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter:none!important}
-.card,.rc{background:#0A2E21;border-color:rgba(241,223,193,.1)!important}
-.buy-pill,.v9-btn-primary,.btn.primary{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+.v9-btn-primary,.btn.primary{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 ::selection{background:rgba(241,223,193,.28)}
 .afx-prof{display:flex;align-items:center;gap:18px;justify-content:center;margin:4px 0 0}
 .afx-av{flex:none;display:block;width:96px;height:96px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#F1DFC1,#8C7A57);box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -248,6 +247,76 @@ html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .
 .afx-ed{margin-top:4px;font:500 12px/1.2 ${SERIF};color:#C9B48E}
 .afx-tile img{position:relative;margin-top:auto;width:88%;height:66%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 @media (prefers-reduced-motion:reduce){.afx-tile,.afx-follow{transition:none}}
+/* His own look (owner, 28 Nov 2026: "make the new website more on brand for him less like ours"): the look of his TikTok
+   covers, not Puro Classico's. Serif titles with the last words in italic ("Fall Jackets you need"), film grain and dust
+   on the green, square corners instead of pills, arch frames for the categories, cards as open photo plates with serif
+   names and prices, buttons in small spaced capitals. The profile, links and codes take far less room
+   (owner: "make all of this take up wayy less space"). */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--r-card:4px;--r-well:3px;--r-pill:3px;--radius:4px;--_r:4px;--r-sm:3px;--r-md:4px;--r-lg:4px;--r-xl:4px;--card-pad:0px}
+.afx-grain{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px}
+html[data-site] .hero{background:radial-gradient(900px 420px at 50% -40px,rgba(241,223,193,.08),transparent 70%)!important}
+html[data-site] .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;
+  background-image:radial-gradient(rgba(241,223,193,.7) .6px,transparent .9px),radial-gradient(rgba(241,223,193,.45) .5px,transparent .8px);
+  background-size:37px 41px,59px 53px;background-position:0 0,19px 13px;-webkit-mask-image:linear-gradient(#000 30%,transparent 95%);mask-image:linear-gradient(#000 30%,transparent 95%)}
+html[data-site] .hero>*{position:relative}
+html[data-site] :is(h1,h2,h3) em.afx-em,html[data-site] em.afx-em{font-family:${SERIF}!important;font-style:italic!important;font-weight:500!important;color:#E9D5B0}
+html[data-site] .v9-hero-in{padding:18px var(--_gut) 4px!important;gap:10px!important}
+html[data-site] .v9-hero-actions{display:none!important}
+html[data-site] .v9-hero-search{max-width:600px!important;margin:0!important}
+.afx-prof{gap:14px;margin:0}
+.afx-av{width:66px;height:66px;padding:2px}
+.afx-av img{width:62px;height:62px;border-width:2px}
+.afx-id{gap:4px}
+.afx-name{font-size:clamp(30px,2.4vw + 12px,42px)!important}
+.afx-stats{font-size:13.5px}
+.afx-handle{font-size:13.5px;color:#E2D0B0}
+.afx-bio{margin:0 auto;font:italic 400 17px/1.45 ${SERIF};color:#E2D0B0}
+.afx-bio span{font:400 14px/1.45 Inter,system-ui,sans-serif;font-style:normal;color:#B9AB8F;white-space:nowrap}
+.afx-links{grid-template-columns:1fr 1fr;max-width:600px;gap:8px;margin:2px auto 0}
+.afx-link{min-height:50px;gap:10px;padding:6px 12px 6px 7px;border-radius:3px;background:rgba(10,46,33,.55)}
+.afx-link-i{width:34px;height:34px}
+.afx-link-i img{width:24px;height:24px}
+.afx-link-t{font:500 16px/1.2 ${SERIF}}
+.afx-link-s{font:600 10px/1.3 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.afx-cps{grid-column:1/-1;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:none}
+.afx-cps-h{flex:none;margin:0 4px 0 2px;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9B48E}
+.afx-cp{flex:1 1 0;min-width:0;gap:6px;padding:4px 4px 4px 11px;border:1px dashed rgba(241,223,193,.4);border-radius:3px;background:rgba(241,223,193,.03)}
+.afx-cp-x{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afx-cp-x b{font-size:13px}
+.afx-copy{height:28px;padding:0 10px;border-radius:2px;border:1px solid rgba(241,223,193,.45);font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.afx-copy.on{background:#F1DFC1;color:#052419;border-color:#F1DFC1}
+@media (max-width:560px){.afx-av{width:58px;height:58px}.afx-av img{width:54px;height:54px}.afx-prof{gap:12px}.afx-bio span{display:block}
+  .afx-link{min-height:48px;padding:5px 8px 5px 5px;gap:8px}.afx-link-i{width:30px;height:30px}.afx-link-t{font-size:14.5px}.afx-link-s{font-size:9px;letter-spacing:.1em}
+  .afx-cps-h{display:none}.afx-cp{padding-left:8px}.afx-cp-x,.afx-cp-x b{font-size:12px}.afx-copy{padding:0 7px}}
+.afx-vids{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.afx-vid{border-radius:3px}
+@media (max-width:1000px){.afx-vid{flex:0 0 112px}}
+@media (max-width:560px){.afx-vid{flex-basis:26%}}
+.afx-series:has(.afx-vids) .afx-series-top{margin:8px 0 8px}
+.afx-series:has(.afx-vids) .afx-series-top h2{font-size:22px}
+.afx-series-top a{font:italic 500 15px ${SERIF};color:#E2D0B0}
+html[data-site] .v9-head .ic-tile,html[data-site] .v9-more .ic{display:none!important}
+html[data-site] .v9-head h2{font-size:clamp(24px,1.4vw + 14px,32px)!important}
+html[data-site] .v9-more{font:italic 500 16px/1 ${SERIF}!important;color:#E2D0B0!important;text-decoration:underline!important;text-underline-offset:4px;text-decoration-thickness:1px!important}
+html[data-site] .v9-arr{border-radius:2px!important;border:1px solid rgba(241,223,193,.3)!important;background:transparent!important}
+html[data-site] .v9-cat-ic{width:76px!important;height:96px!important;border-radius:999px 999px 3px 3px!important;overflow:hidden;
+  background:radial-gradient(circle at 50% 72%,#14473A,#0A2E21 74%)!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.2)}
+html[data-site] .v9-cat-ic img{width:62px!important;height:62px!important;object-fit:contain;margin-top:16px}
+html[data-site] .v9-cat:hover .v9-cat-ic{box-shadow:inset 0 0 0 1px rgba(241,223,193,.55)}
+html[data-site] .v9-cat-l{font:italic 500 16px/1.2 ${SERIF}!important;color:#F1DFC1!important}
+html[data-site] .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-site] .card .thumb{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
+html[data-site] .card .body{padding:12px 2px 6px!important}
+html[data-site] .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
+html[data-site] .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
+  font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+html[data-site] .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+html[data-site] :is(.v9-btn,.btn,.v9-btn-primary,.btn.primary){border-radius:2px!important;text-transform:uppercase;letter-spacing:.14em;font-size:12px!important}
+html[data-site] .v9-nl{font:600 11px/1 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;background:transparent!important}
+html[data-site] .v9-nl[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+html[data-site] kbd{display:none!important}
 </style>`;
 const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
   `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">` +
@@ -274,6 +343,15 @@ function swap(s, origin, host) {
   if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
   return s;
 }
+// The last words of each title in italic, like the titles on his covers ("Fall Jackets you need"): "Most wanted right now"
+// -> "Most wanted <em>right now</em>". Page titles (h1) of more than 3 words (product names) stay as they are.
+const AFX_JS = `<div class="afx-grain" aria-hidden="true"></div><script>(function(){var E=function(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};` +
+  `function em(el,h1){if(el.querySelector("em"))return;var t=el.textContent.trim();if(!t||t.length>44)return;var w=t.split(/\\s+/);if(w.length<2||(h1&&w.length>3))return;var n=w.length>=3?2:1;` +
+  `el.innerHTML=E(w.slice(0,w.length-n).join(" "))+' <em class="afx-em">'+E(w.slice(-n).join(" "))+"</em>"}` +
+  `function run(){var a=document.querySelectorAll("h1,h2");for(var i=0;i<a.length;i++){var h=a[i];if(h.closest(".afx-prof,.afx-foot,header,.afx-name"))continue;` +
+  `var s=h.querySelector(":scope>span[data-i18n]");if(s){em(s,0);continue}if(h.children.length)continue;em(h,h.tagName==="H1")}}` +
+  `var q=0;function later(){if(q)return;q=1;requestAnimationFrame(function(){q=0;run()})}run();` +
+  `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
 function footerHtml() {
   const links = (CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : []).concat(ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
   return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">Archive Finds</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
@@ -304,7 +382,7 @@ function page(s, url, tt) {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
-  s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + "</body>") : s + footerHtml();
+  s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
 }
 
@@ -318,6 +396,7 @@ export async function archiveRewrite(ctx, res, url) {
   setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
+  if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null);
   else if (url.pathname === "/app.js") {
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
@@ -334,6 +413,9 @@ export async function archiveRewrite(ctx, res, url) {
 const CSS_MAP = { "#0A0A0A": "#052419", "#0B0D10": "#052419", "#121519": "#0A2E21", "#171717": "#0A2E21", "#181C21": "#0F3628", "#262626": "#0E3427",
   "#FAFAFA": "#F1DFC1", "#ECEFF2": "#F1DFC1", "#D4D4D4": "#E2D0B0", "#A1A1A1": "#B9AB8F", "#99A2AB": "#B9AB8F" };
 const CSS_HEX = new RegExp(Object.keys(CSS_MAP).join("|"), "gi");
+// Square corners for his look: every rounded corner of 6px or more in the app's styles becomes 4px (pills 3px); circles
+// (50%) stay round.
+const square = s => s.replace(/border-radius:([^;}"!]+)/g, (m, v) => "border-radius:" + v.replace(/(\d+(?:\.\d+)?)px/g, (x, n) => +n >= 100 ? "3px" : +n >= 6 ? "4px" : x));
 // The other agents' spreadsheets and MyCNBox guides send his visitors to his one agent's pages.
 export function archiveRedirect(path) {
   // the owner's own guides, how-to-order video, tools and about page are not part of his site
