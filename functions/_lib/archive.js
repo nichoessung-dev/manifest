@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a13";
+export const ARCH_VER = "a14";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -306,15 +306,15 @@ html[data-site] .v9-cat-ic{width:76px!important;height:96px!important;border-rad
 html[data-site] .v9-cat-ic img{width:62px!important;height:62px!important;object-fit:contain;margin-top:16px}
 html[data-site] .v9-cat:hover .v9-cat-ic{box-shadow:inset 0 0 0 1px rgba(241,223,193,.55)}
 html[data-site] .v9-cat-l{font:italic 500 16px/1.2 ${SERIF}!important;color:#F1DFC1!important}
-html[data-site] :is(#afx-x,*) .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-html[data-site] :is(#afx-x,*) .card .thumb{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
-html[data-site] :is(#afx-x,*) .card .body{padding:12px 2px 6px!important}
-html[data-site] :is(#afx-x,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
-html[data-site] :is(#afx-x,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
-html[data-site] :is(#afx-x,*) .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
-html[data-site] :is(#afx-x,*) .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .thumb{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .body{padding:12px 2px 6px!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
   font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
-html[data-site] :is(#afx-x,*) .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .buy-pill:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 html[data-site] :is(.v9-btn,.btn,.v9-btn-primary,.btn.primary){border-radius:2px!important;text-transform:uppercase;letter-spacing:.14em;font-size:12px!important}
 html[data-site] .v9-nl{font:600 11px/1 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;background:transparent!important}
 html[data-site] .v9-nl[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
