@@ -1,0 +1,206 @@
+// Archive Finds (owner, 28 Nov 2026: "make a archive-finds.com for my friend, make it in his tone of voice and make it
+// extremely nice, just as nice as my current website"; "make it have his profile picture and be very connected to his
+// tiktok profile"). His TikTok: @archivefinds10, "Archive styled fit inspo": bottle green covers with cream serif titles
+// ("Best Winter Jackets", "Autumn Wishlist (2000s edition)", "Clean Outfits you need (navy edition)").
+//
+// The same engine and deployment as www.puroclassico.com (docs/PLAYBOOK.md 3.1, strategy C, like fb.*). On his hosts the
+// middleware (functions/_middleware.js):
+//   - serves only his style of finds (archiveKeep: old money and 2000s brands); the owner's friend's store finds (the
+//     partner swaps) lead every list through score() already, so the sheet is centered on that store,
+//   - rewrites every page and script on the way out (archiveRewrite): his name, domain and look (bottle green #052419,
+//     cream #F1DFC1, Playfair Display headings), his TikTok profile on the homepage, his agent codes (ARCHIVE_CODES),
+//     and no sign-up, emails or chat assistant (those belong to Puro Classico's accounts),
+//   - points Google at www.puroclassico.com for every page but his homepage (canonical), so the two sites do not compete.
+// Hosts: www.archive-finds.com (once bought and added to the Pages project) and archive.manifest-bq9.pages.dev (the
+// preview of the "archive" branch, for testing). Change ARCH_VER after editing anything here (it keys the cached copies).
+import { OLD_MONEY } from "./content.js";
+import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS } from "./site.js";
+
+export const ARCH_VER = "a1";
+export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
+export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
+export const MAIN = "https://www.puroclassico.com";
+const TT = { handle: "archivefinds10", url: "https://www.tiktok.com/@archivefinds10" };
+
+// His agent codes, keyed by ours (REFS in site.js, plus the MyCNBox sign-up code AACPYA and the KakoBuy sign-up code).
+// Empty until he sends them; until then every link keeps ours. Example: { LHYDVW: "<his MyCNBox referId>",
+// AACPYA: "<his MyCNBox invite code>", w5war: "<his KakoBuy code>", LHQC0OS8O: "<his Oopbuy invite code>" }.
+export const ARCHIVE_CODES = {};
+
+// ---------------------------------------------------------------- his finds
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const EXTRA = ["Tommy Hilfiger", "Abercrombie & Fitch", "Hollister", "American Eagle", "Gant", "Nautica", "Diesel", "True Religion", "Von Dutch",
+  "Ed Hardy", "Levis", "Levi's", "Carhartt", "Dickies", "Timberland", "UGG", "Canada Goose", "The North Face", "Stone Island", "CP Company",
+  "C.P. Company", "Arc'teryx", "Fred Perry", "Calvin Klein", "Hugo Boss", "Armani", "Emporio Armani", "Patagonia", "Hermès"];
+const BRANDS = new Set(OLD_MONEY.brands.concat(OLD_MONEY.linked || [], EXTRA).map(norm));
+const SOFT = /\b(cable.?knit|cashmere|merino|quarter.?zip|oxford shirt|loafers?|penny|boat shoes?|knit polo|polo shirt|cardigan|chinos?|quilted|harrington|tweed|linen shirt|gilet|varsity|rugby)\b/i;
+export const archiveKeep = p => !!p && (BRANDS.has(norm(p.brand)) || SOFT.test(p.title || ""));
+
+let _cnt = null, _cntAt = 0;
+const plus = n => (Math.floor(n / 100) * 100).toLocaleString("en-US") + "+";
+export function archiveCounts() {
+  if (!_cnt || Date.now() - _cntAt > 600000) {
+    const l = P.filter(p => archiveKeep(p) && shown(p));
+    _cnt = { n: l.length, plus: plus(l.length), qc: plus(l.filter(p => p.qc >= 1).length) }; _cntAt = Date.now();
+  }
+  return _cnt;
+}
+
+// ---------------------------------------------------------------- his TikTok on the homepage
+// His video series as tiles in his cover style, each opening those finds; the photo is his best matching cut-out.
+const SERIES = [
+  ["Best Winter", "Jackets", "", "/spreadsheet?cat=Outerwear", p => p.cat === "Outerwear" && /jacket|puffer|parka|coat/i.test(p.title || "")],
+  ["Best Winter", "Hoodies", "", "/spreadsheet?q=hoodie", p => /hoodie/i.test(p.title || "")],
+  ["Knitwear", "you need", "", "/spreadsheet?q=knit", p => /knit|sweater|cardigan|jumper/i.test(p.title || "")],
+  ["Clean Outfits", "you need", "(navy edition)", "/spreadsheet?q=navy", p => /navy/i.test(p.title || "") && p.cat !== "Accessories"],
+  ["Polo", "Ralph Lauren", "", "/brand/ralph-lauren", p => p.brand === "Ralph Lauren"],
+  ["Shoes", "for the fit", "", "/spreadsheet?cat=Shoes", p => p.cat === "Shoes"],
+];
+let _picks = null, _picksAt = 0;
+function seriesPicks() {
+  if (!_picks || Date.now() - _picksAt > 600000) {
+    const pool = P.filter(p => archiveKeep(p) && shown(p) && p.img && cutCls(p)).sort((a, b) => score(b) - score(a)), used = new Set();
+    _picks = SERIES.map(s => { const p = pool.find(x => !used.has(x.id) && s[4](x)); if (p) used.add(p.id); return p || null; });
+    _picksAt = Date.now();
+  }
+  return _picks;
+}
+const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>';
+function profileHtml(c) {
+  return `<div class="af-prof"><a class="af-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="/img/archive/avatar-160.webp" width="96" height="96" alt="Archive Finds"></a>` +
+    `<div class="af-id"><h1 class="af-name" id="v9-hero-title">Archive Finds</h1><a class="af-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a></div></div>` +
+    `<p class="af-bio">Archive styled fit inspo. Every piece from the videos in one sheet: ${c.plus} finds, real QC photos and one-tap links for your agent.</p>` +
+    `<div class="af-acts"><a class="af-follow" href="${TT.url}" target="_blank" rel="noopener">${TT_ICON}<span>Follow on TikTok</span></a></div>`;
+}
+function seriesHtml() {
+  const picks = seriesPicks();
+  const tiles = SERIES.map(([a, b, ed, href], i) => {
+    const p = picks[i], src = p ? imgSrc(p) : "";
+    return `<a class="af-tile" href="${href}"><span class="af-tt"><span>${esc(a)}</span><span class="af-tt2">${esc(b)}</span>${ed ? `<span class="af-ed">${esc(ed)}</span>` : ""}</span>` +
+      (src ? `<img src="${esc(thumbSrc(src).replace(MAIN, ""))}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : "") + `</a>`;
+  }).join("");
+  return `<section class="af-series" aria-labelledby="af-series-h"><div class="af-series-in"><div class="af-series-top"><h2 id="af-series-h">From the videos</h2>` +
+    `<a href="${TT.url}" target="_blank" rel="noopener">See them on TikTok</a></div><div class="af-row">${tiles}</div></div></section>`;
+}
+
+// ---------------------------------------------------------------- his look
+const PALETTE = `--ground:#052419;--surface:#0A2E21;--surface-2:#0F3628;--muted-bg:#0F3628;--ink:#F1DFC1;--ink-2:#E2D0B0;--muted:#B9AB8F;--faint:#A3967C;
+--line:rgba(241,223,193,.12);--line-2:rgba(241,223,193,.2);--input:rgba(241,223,193,.2);--ring:#C9B48E;--input-line:rgba(241,223,193,.45);
+--fill:#F1DFC1;--fill-ink:#052419;--fill-hover:#E6CFA8;--accent:#F1DFC1;--brand-red:#F1DFC1;--brand-red-hover:#E6CFA8;--well:#0E3427;--tile-bg:#0E3427;--studio-a:#0E3427;--studio-b:#0E3427;
+--hdr:rgba(5,36,25,.72);--hdr-solid:#052419;--glass:rgba(5,36,25,.72);--glass-fill:rgba(10,46,33,.92);--glass-solid:#0A2E21;--pill-line:rgba(241,223,193,.18);--pill-bg:rgba(10,46,33,.72);
+--v8-chip:#0A2E21;--v8-ring-well:#052419;--v8-ring-gap:#F1DFC1;--photo-edge:rgba(241,223,193,.1);--sk-tile:#0E3427;--sk-band:rgba(241,223,193,.06);
+--bg:#052419;--hover:#0F3628;--header:rgba(5,36,25,.72);--header-solid:#052419;--pill-out:rgba(241,223,193,.18);--pill-out-fill:rgba(10,46,33,.72);--card:#0A2E21;--text:#F1DFC1;--bg2:#0A2E21;
+--_fg:#F1DFC1;--_mutfg:#B9AB8F;--_bd:rgba(241,223,193,.14);color-scheme:dark`;
+const SERIF = `"Playfair Display",Georgia,"Times New Roman",serif`;
+const TILES = ":is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.thumbs .qcthumb-btn,.ci,.pimg)";
+export const ARCH_CSS = `<style id="af-css">
+:root,:root[data-theme="dark"],:root[data-theme="light"]{${PALETTE}}
+html,body{background:#052419!important;color:#F1DFC1}
+body{background-image:radial-gradient(1200px 600px at 50% -120px,rgba(241,223,193,.07),transparent 70%)!important;background-repeat:no-repeat!important}
+h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1{font-family:${SERIF}!important;font-weight:600!important;letter-spacing:0!important}
+.brand-img,header.h .logo{display:none!important}
+a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
+@media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
+#auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"]{display:none!important}
+${TILES}.pc-cut,${TILES}{background:#0E3427!important}
+:root ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter:none!important}
+.card,.rc{background:#0A2E21;border-color:rgba(241,223,193,.1)!important}
+.buy-pill,.v9-btn-primary,.btn.primary{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+::selection{background:rgba(241,223,193,.28)}
+.af-prof{display:flex;align-items:center;gap:18px;justify-content:center;margin:4px 0 0}
+.af-av{flex:none;display:block;width:96px;height:96px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#F1DFC1,#8C7A57);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.af-av img{display:block;width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #052419}
+.af-id{display:grid;gap:4px;text-align:left}
+.af-name{margin:0!important;font:600 clamp(34px,4.6vw,54px)/1 ${SERIF}!important;color:#F1DFC1}
+.af-handle{font:500 15px/1.2 Inter,system-ui,sans-serif;color:#B9AB8F;text-decoration:none}
+.af-handle:hover{color:#F1DFC1}
+.af-bio{max-width:560px;margin:16px auto 0;font:400 17px/1.55 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center;text-wrap:balance}
+.af-acts{display:flex;justify-content:center;margin:16px 0 6px}
+.af-follow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(241,223,193,.4);color:#F1DFC1;text-decoration:none;font:600 14px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
+.af-follow:hover{background:rgba(241,223,193,.08);border-color:#F1DFC1}
+.af-series{padding:8px 0 4px}
+.af-series-in{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.af-series-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 14px}
+.af-series-top h2{margin:0;font:600 28px/1.1 ${SERIF};color:#F1DFC1}
+.af-series-top a{font:500 14px Inter,system-ui,sans-serif;color:#B9AB8F;text-decoration:underline;text-underline-offset:3px}
+.af-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.af-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.af-row::-webkit-scrollbar{display:none}.af-tile{flex:0 0 44%;scroll-snap-align:start}}
+@media (max-width:560px){.af-tile{flex-basis:58%}.af-prof{gap:14px}.af-av{width:78px;height:78px}.af-av img{width:72px;height:72px}}
+.af-tile{position:relative;display:flex;flex-direction:column;align-items:center;aspect-ratio:3/4;padding:18px 12px 0;border-radius:14px;overflow:hidden;text-decoration:none;
+  background:radial-gradient(circle at 50% 70%,#0F3A2B,#052419 72%),#052419;border:1px solid rgba(241,223,193,.14);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+.af-tile::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(241,223,193,.55) .6px,transparent .7px);background-size:23px 29px;opacity:.18;pointer-events:none}
+.af-tile:hover{transform:translateY(-3px);border-color:rgba(241,223,193,.35)}
+.af-tt{position:relative;display:grid;text-align:center;font:600 clamp(19px,1.7vw,24px)/1.05 ${SERIF};color:#F1DFC1}
+.af-tt2{font-style:italic;font-weight:500}
+.af-ed{margin-top:4px;font:500 12px/1.2 ${SERIF};color:#C9B48E}
+.af-tile img{position:relative;margin-top:auto;width:88%;height:66%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion:reduce){.af-tile,.af-follow{transition:none}}
+</style>`;
+const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
+  `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">` +
+  // his look is always dark green; no sign-up gate, welcome tour or tutorial (no Puro Classico account behind this site)
+  `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")</script>`;
+// The app's own words on his site (the T table in index.html, every language).
+const ARCH_T = { v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
+  v9_all_h: "The full sheet", v9_all_p: "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
+  hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
+const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
+
+// ---------------------------------------------------------------- the rewrite
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const CODE_KEYS = Object.keys(ARCHIVE_CODES).filter(k => ARCHIVE_CODES[k]);
+const CODE_RE = CODE_KEYS.length ? new RegExp(CODE_KEYS.map(reEsc).join("|"), "g") : null;
+const BRAND_RE = /https?:\/\/(?:www\.)?puroclassico\.com|(?<![@.\w-])puroclassico\.com|Puro Classico|Puro classico|puro classico|PURO CLASSICO|PuroClassico/g;
+function swap(s, origin, host) {
+  if (CODE_RE) s = s.replace(CODE_RE, m => ARCHIVE_CODES[m]);
+  s = s.replace(BRAND_RE, m => m.startsWith("http") ? origin : m.endsWith(".com") ? host : m === "PURO CLASSICO" ? "ARCHIVE FINDS" : m === "puro classico" ? "archive finds" : "Archive Finds");
+  const c = archiveCounts();
+  if (FINDS_PLUS) s = s.split(FINDS_PLUS).join(c.plus);
+  if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
+  return s;
+}
+function page(s, url) {
+  const origin = url.origin, home = url.pathname === "/";
+  s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
+  s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, ARCH_CSS + "</head>") : s.replace(/<a class="brand"/, ARCH_CSS + '<a class="brand"');
+  s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
+  s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, '$1/img/archive/favicon.png"').replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, '$1/img/archive/apple-touch-icon.png"');
+  s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
+  s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}/img/archive/og.jpg"`);
+  if (home) {
+    const c = archiveCounts();
+    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} old money and 2000s finds from the TikTok, with buyer QC photos and one-tap links for MyCNBox, KakoBuy and more.`;
+    s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
+      .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*"/i, `$1${D}"`);
+    s = s.replace(/<h1 class="hero-h v9-hero-h"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/, profileHtml(c));
+    const h = s.indexOf('<section class="hero"'), e = h < 0 ? -1 : s.indexOf("</section>", h);
+    if (e > 0) s = s.slice(0, e + 10) + seriesHtml() + s.slice(e + 10);
+  } else {
+    // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
+    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
+  }
+  return s;
+}
+
+// The response for his host: pages, scripts, styles and JSON rewritten; the scripts and styles kept in the edge cache.
+export async function archiveRewrite(ctx, res, url) {
+  const type = res.headers.get("content-type") || "";
+  if (res.status !== 200 || !/html|javascript|css|json|xml/i.test(type)) return res;
+  const cacheable = !/html/i.test(type) && url.searchParams.has("v");
+  const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
+  if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
+  let body = swap(await res.text(), url.origin, url.host);
+  if (/html/i.test(type)) body = page(body, url);
+  else if (url.pathname === "/app.js") body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
+  const out = new Response(body, res);
+  for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
+  if (key) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
+  return out;
+}
+
+// robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
+export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n";
+// Owner-only pages never show on his host.
+export const ARCH_BLOCK = /^\/(stats|partner|admin|reddit|links)(\.html)?\/?$/;

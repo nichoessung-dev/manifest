@@ -8,6 +8,7 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
+import { isArchive, archiveRewrite, archiveKeep, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
 const STYLE_JS = `<script>window.PC_OLD_MONEY=${JSON.stringify(OLD_MONEY.brands).replace(/</g, "\\u003c")}</script>`;
@@ -101,9 +102,16 @@ function rescue(path) {
 export async function onRequest(ctx) {
   // owner, 15 Nov 2026: "remove the swipe function entirely": Swipe Finds is gone, old links land on the homepage
   if (/^\/feed(\.html)?\/?$/.test(new URL(ctx.request.url).pathname)) return Response.redirect(new URL("/", ctx.request.url).toString(), 301);
+  // Archive Finds (functions/_lib/archive.js): his host gets his finds, look, copy and codes; owner-only pages and the
+  // sitemaps are not his (every page but his homepage points Google at www.puroclassico.com)
+  const u0 = new URL(ctx.request.url), arch = isArchive(u0);
+  if (arch && ARCH_BLOCK.test(u0.pathname)) return Response.redirect(u0.origin + "/", 302);
+  if (arch && u0.pathname === "/robots.txt") return new Response(ARCH_ROBOTS, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  if (arch && /^\/sitemap[\w-]*\.xml$/.test(u0.pathname)) return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   let res = await route(ctx);
   if (res.status === 404) { const to = rescue(new URL(ctx.request.url).pathname); if (to) return Response.redirect(new URL(to, ctx.request.url).toString(), 301); }
   if (res.status === 404 && (res.headers.get("content-type") || "").includes("text/html")) { const m = await missApp(ctx); if (m) res = m; }
+  if (arch) res = await archiveRewrite(ctx, res, u0);
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);
   const preview = new URL(ctx.request.url).hostname.endsWith("." + PAGES_DEV);
   const bare = !res.headers.has("x-content-type-options");   // built by a Function, so _headers never reached it
@@ -255,8 +263,8 @@ async function topSearches(ctx, origin) {
 async function serverCards(ctx, origin, spec, off = spec ? 0 : 8) {
   if (!statsLoaded()) return { cards: "", more: "" };
   const { list, base } = hubList(spec), { dead } = await linkHealth(ctx, origin), rep = await reportedIds(ctx.env, origin);
-  const live = [];
-  for (const p of list) { if (!dead.has(String(p.id)) && !rep.has(String(p.id))) live.push(p); if (live.length >= APP_CARDS) break; }
+  const live = [], mine = isArchive(new URL(ctx.request.url)) ? archiveKeep : null;   // Archive Finds: only his style of finds
+  for (const p of list) { if (!dead.has(String(p.id)) && !rep.has(String(p.id)) && (!mine || mine(p))) live.push(p); if (live.length >= APP_CARDS) break; }
   return { cards: appCards(live, 1, spec && spec.preset.agent, off), more: spec ? appPager(base, list.length) : "", top: live[0] || null };
 }
 
@@ -269,13 +277,15 @@ async function catalogJs(ctx, url) {
   if (p !== null && !(Number.isInteger(part) && part >= 0 && part < CATALOG_PARTS)) return new Response("/* no such part */", { status: 404, headers: { ...type, "cache-control": "no-store" } });
   const ver = etagOf(asset);
   const cc = url.searchParams.get("v") === ver ? "public, max-age=31536000, immutable" : "public, max-age=300";
-  const key = new Request(`https://ssr-cache.internal/catalog2/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
+  const arch = isArchive(url);   // Archive Finds: his catalogue is the finds of his style (archiveKeep)
+  const key = new Request(`https://ssr-cache.internal/catalog2${arch ? "a" : ""}/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
   const hit = await caches.default.match(key);
   if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", cc); return r; }
   const html = await asset.text();
   const a = html.indexOf(CATALOG_TAG), b = a < 0 ? -1 : html.indexOf("</script>", a);
   if (a < 0 || b < 0) return new Response("/* catalogue not found */", { status: 500, headers: { ...type, "cache-control": "no-store" } });
-  const json = html.slice(a + CATALOG_TAG.length, b);
+  let json = html.slice(a + CATALOG_TAG.length, b);
+  if (arch) json = JSON.stringify(JSON.parse(json).filter(archiveKeep));
   let body = "window.PC_CATALOG=" + json + ";";
   if (part >= 0) {
     const all = JSON.parse(json), n = Math.ceil(all.length / CATALOG_PARTS);
@@ -390,7 +400,7 @@ async function route(ctx) {
       const a = await ctx.env.ASSETS.fetch(new Request(url.origin + "/", { method: "HEAD" }));
       const ver = (a.headers.get("etag") || "x").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
       // SWAP_VER (site.js): a new partner swap, partner price or set of hidden look-alikes changes the order and prices on these pages
-      ckey = new Request(`https://ssr-cache.internal/page/${BUILT}/${PRODUCT_TPL}/${SWAP_VER}/${ver}${path}`, { method: "GET" });
+      ckey = new Request(`https://ssr-cache.internal/page/${BUILT}/${PRODUCT_TPL}/${SWAP_VER}/${ver}${isArchive(url) ? "/arch" : ""}${path}`, { method: "GET" });   // his host: his finds in the cards
       const hit = await caches.default.match(ckey);
       if (hit) {
         const r = new Response(hit.body, hit), cc = r.headers.get("x-browser-cc");
@@ -471,7 +481,8 @@ async function route(ctx) {
   const ct = out.headers.get("content-type") || "";
   if ((path === "/" || path === "/index.html") && out.status === 200 && ct.includes("text/html")) {
     await ensureStats(url.origin);
-    const fresh = newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
+    const fresh = isArchive(url) ? newFindsHtml(newest(400, null, await reportedIds(ctx.env, url.origin)).filter(archiveKeep).slice(0, NEW_LINKS), "New finds")
+      : newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
     const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null)).cards, fresh));
     return path === "/" ? keep(home) : home;   // homepage from the same edge cache as the hubs (~0.22 s -> ~0.11 s TTFB)
   }
