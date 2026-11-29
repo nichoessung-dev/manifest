@@ -2096,6 +2096,10 @@ def mode_run(mode, provs):
         else:
             state = state_get("passes") or {}
             stream_w0(S, members, cat_get)
+            # 29 Nov 2026: the late welcomes (members of the last 14 days who never got one, owner decision) go out in
+            # every run, right after the new members and BEFORE the rest of the welcome series, within the day's
+            # warm-up cap: on 29 Nov the 00:00 run spent the whole cap on W3 and the backfill run found none left
+            if not S.stopped: stream_w0(S, members, cat_get, backfill=True)
             for fn in (stream_onboarding, stream_alerts, stream_picks, stream_winback):
                 if S.stopped: break
                 if fn is stream_onboarding: fn(S, members, cat_get, act_get)
