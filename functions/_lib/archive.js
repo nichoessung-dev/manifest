@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a23";
+export const ARCH_VER = "a24";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -349,7 +349,7 @@ const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="fo
   `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
   (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
 // The app's own words on his site (the T table in index.html, every language).
-const ARCH_T = { v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
+const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
