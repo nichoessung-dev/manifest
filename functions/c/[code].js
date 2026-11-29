@@ -8,7 +8,7 @@ export async function onRequestGet({ params, request }) {
   const code = String(params.code || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
   const c = creatorOf(code);
   if (!c) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const origin = new URL(request.url).origin, link = `${origin.replace(/^https?:\/\//, "")}/r/${code}`;
+  const origin = new URL(request.url).origin, link = `${new URL(request.url).host.replace(/^www\./, "")}/r/${code}`;   // short, so it fits a phone
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(c.name)} on Puro Classico</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.png?v=4">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,7 +60,7 @@ td.z{color:var(--mut)}.bar{display:inline-block;height:8px;border-radius:4px;bac
     if(!o||!o.ready){$("upd").textContent="Numbers not available right now";return}
     $("today").innerHTML=kp(o,"today");$("d7").innerHTML=kp(o,"d7");$("total").innerHTML=kp(o,"total");
     var mx=Math.max.apply(null,o.daily.map(function(d){return d[1]}).concat([1]));
-    $("days").innerHTML=o.daily.slice().reverse().map(function(d){var w=Math.round(60*d[1]/mx);
+    $("days").innerHTML=o.daily.filter(function(d){return d[0]>=o.since}).reverse().map(function(d){var w=Math.round(60*d[1]/mx);
       return '<tr><td>'+d[0].slice(5).replace("-","/")+'</td><td'+(d[1]?'':' class="z"')+'>'+(d[1]?'<span class="bar" style="width:'+Math.max(2,w)+'px"></span>':'')+f(d[1])+'</td><td'+(d[2]?'':' class="z"')+'>'+f(d[2])+'</td><td'+(d[3]?'':' class="z"')+'>'+f(d[3])+'</td></tr>'}).join("");
     $("ag").innerHTML=o.agents.length?o.agents.map(function(a){return '<span>'+a[0].charAt(0).toUpperCase()+a[0].slice(1)+' '+f(a[1])+'</span>'}).join(""):'<span>None yet</span>';
     var t=new Date(o.updated);$("upd").textContent="Live, updated "+t.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
