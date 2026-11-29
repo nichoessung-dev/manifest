@@ -89,7 +89,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   the Oopbuy QC API (`scripts/oopbuy_qc.py`, keys `OOPBUY_APP_ID`, `OOPBUY_AES_KEY`, `OOPBUY_SIGN_SECRET`, waiting for
   Oopbuy), then repsapi.pl (`scripts/repsapi_qc.py`, key `REPSAPI_KEY`, 2,000 a day free; owner's choice 28 Nov 2026;
   its free-plan photos keep their repsapi.pl badge: never painted over, the clean photo is what their Pro plan sells;
-  on Pro ($4.99 per 30 days, owner's call) the links carry ?c=... and come clean, and `qc_bank.py` stamps our
+  on Pro ($4.99 per 30 days; the owner bought it on 29 Nov 2026, it does not renew by itself: buy again by
+  29 Dec 2026; 50,000 lookups a day, 240 a minute, so the workflows run with REPSAPI_PAUSE=0.3 and the nightly QC bank asks
+  up to 20,000 finds with an 80-minute budget) the links carry ?c=... and come clean, and `qc_bank.py` stamps our
   "puroclassico.com" pill there, `qc_badge.py` stamp, and stores the earlier repsapi finds again, 400 a run), then qualit.ly (key `QUALITLY_KEY`, 1,000 a month). Options and risks: the report
   "QC photo source options".
 - Email (v2, 26 Nov 2026): `scripts/mailer.py` run by `.github/workflows/email.yml` every 15 minutes (welcome series
