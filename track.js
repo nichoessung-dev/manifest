@@ -8,6 +8,9 @@
    Campaign (29 Oct 2026): the link's utm_campaign (max 40 chars) is kept next to the source in sessionStorage (pc.cmp) and
    sent as its own field, so it survives on ?ref= channel links and when "source.campaign" is longer than 23 chars. */
 (function () {
+  /* automated browsers (test robots: Playwright, Selenium, headless Chrome) are not visitors: nothing is counted for them
+     (owner, 29 Nov 2026: "how is there 8 people on here i havent done any promo": they were our own speed tests) */
+  try { if (navigator.webdriver) return; } catch (e) {}
   var AG = { "mycnbox.com": "mycnbox", "kakobuy.com": "kakobuy", "ikako.vip": "kakobuy", "oopbuy.com": "oopbuy", "lovegobuy.com": "lovegobuy", "sugargoo.com": "sugargoo",
     "litbuy.com": "litbuy", "usfans.com": "usfans", "joyagoo.com": "joyagoo", "superbuy.com": "superbuy", "cssbuy.com": "cssbuy", "cssb.uy": "cssbuy",
     "hipobuy.com": "hipobuy", "boonbuy.com": "boonbuy", "fishgoo.com": "fishgoo", "hubbuy.com": "hubbuy", "hubbuycn.com": "hubbuy", "itaobuy.com": "itaobuy", "gtbuy.com": "gtbuy",

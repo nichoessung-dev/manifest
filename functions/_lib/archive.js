@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a59";
+export const ARCH_VER = "a60";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -892,7 +892,7 @@ export function archiveRedirect(path) {
 // bio in place of beacons.ai/wishifinds. His photo, name, handle and TikTok numbers, then the spreadsheet, his Discord and
 // the KakoBuy sign-up as buttons, and his codes with a copy button. His visits and clicks count on his /stats (track.js,
 // the code and Discord beacons). Not for Google (noindex): it only points at his pages.
-const TRACK_SRC = "/track.js?v=7";   // the same version as the server pages (site.js)
+const TRACK_SRC = "/track.js?v=8";   // the same version as the server pages (site.js)
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
 export async function archLinksPage(ctx, url) {
