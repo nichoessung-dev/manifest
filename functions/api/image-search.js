@@ -75,7 +75,10 @@ export async function onRequestPost({ request, env }) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
     const r = await fetch(API, { method: "POST", signal: ctl.signal,
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.IMAGE_SEARCH_MODEL || DEFAULT_MODEL, max_tokens: 300,
+      // 29 Nov 2026: thinking off. Claude Haiku 5.5 thinks by default, and the thinking used up the whole max_tokens, so
+      // the answer came back empty and every photo search said "nothing found" (3 of 3 on a plain sneaker photo).
+      // Thinking can be turned off on Haiku 5.5 at its default effort (medium); a short JSON answer needs no reasoning.
+      body: JSON.stringify({ model: env.IMAGE_SEARCH_MODEL || DEFAULT_MODEL, max_tokens: 600, thinking: { type: "disabled" },
         messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: m[1], data: m[2] } }, { type: "text", text: PROMPT }] }] }) });
     clearTimeout(timer);
     if (!r.ok) return json(502, { error: "Photo search is busy. Try again in a moment." });

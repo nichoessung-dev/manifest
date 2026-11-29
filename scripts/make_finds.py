@@ -13,6 +13,11 @@ import imageio_ffmpeg
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from restore import restore
 
+# 29 Nov 2026: Claude Haiku 5.5 thinks by default and the thinking counts toward max_tokens, so short labels came back
+# empty; thinking off for them (allowed on Haiku at its default effort), low effort for any other model set here
+_LM = os.environ.get("FINDS_LABEL_MODEL", "claude-haiku-5-5")
+LABEL_THINK = {"thinking": {"type": "disabled"}} if "haiku" in _LM else {"thinking": {"type": "between_tools"}} if _LM.startswith("claude-sonnet-5-5") else {"output_config": {"effort": "low"}}
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1080, 1920, 30
 SW, SH = 1080, 1920                                          # carousel slides fill the phone screen, 9:16 (owner, 19 Oct 2026: 3:4 left black bars)
@@ -403,7 +408,7 @@ def pair_label(a, b):
             def enc_a(im):
                 t = im.copy(); t.thumbnail((512, 512)); buf = io.BytesIO(); t.convert("RGB").save(buf, "JPEG", quality=85)
                 return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}
-            ab = {"model": os.environ.get("FINDS_LABEL_MODEL", "claude-haiku-5-5"), "max_tokens": 600, "messages": [{"role": "user", "content": [
+            ab = {"model": os.environ.get("FINDS_LABEL_MODEL", "claude-haiku-5-5"), "max_tokens": 600, **LABEL_THINK, "messages": [{"role": "user", "content": [
                 body["messages"][0]["content"][0], enc_a(a), enc_a(b)]}]}
             req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(ab).encode(),
                                          headers={"x-api-key": akey, "anthropic-version": "2023-06-01", "content-type": "application/json"})
@@ -445,7 +450,7 @@ def describe(shots):
                  "colour: the main colour in one word."},
                 {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode(), "detail": "low"}}]}]}
             if akey:      # 18 Nov 2026: OpenAI is out of credit, Claude describes the photos
-                ab = {"model": os.environ.get("FINDS_LABEL_MODEL", "claude-haiku-5-5"), "max_tokens": 1000, "messages": [{"role": "user", "content": [
+                ab = {"model": os.environ.get("FINDS_LABEL_MODEL", "claude-haiku-5-5"), "max_tokens": 1000, **LABEL_THINK, "messages": [{"role": "user", "content": [
                     {"type": "text", "text": body["messages"][0]["content"][0]["text"] + " Answer with the JSON object only."},
                     {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}]}]}
                 req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(ab).encode(),

@@ -63,10 +63,20 @@ def b64(im, side=640):
     buf = io.BytesIO(); bg.save(buf, "JPEG", quality=85); return base64.b64encode(buf.getvalue()).decode()
 
 
+def think_off(model):
+    """29 Nov 2026: Claude Haiku 5.5 and Sonnet 5.5 think by default, and the thinking counts toward max_tokens: on short
+    answers it used the whole budget and the reply came back empty (stop_reason max_tokens). Haiku: thinking off (allowed at
+    its default effort); Sonnet 5.5: thinking only between tool calls (its way to turn thinking off); other models: low effort."""
+    m = str(model or "")
+    if "haiku" in m: return {"thinking": {"type": "disabled"}}
+    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {"output_config": {"effort": "low"}}
+
+
 def claude(content, max_tokens=400):
     """One vision call; returns the parsed JSON object from the answer."""
     global spent
-    body = json.dumps({"model": PICK_MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}]}).encode()
+    body = json.dumps({"model": PICK_MODEL, "max_tokens": max(max_tokens, 800), **think_off(PICK_MODEL), "messages": [{"role": "user", "content": content}]}).encode()
     r = json.loads(http("https://api.anthropic.com/v1/messages", {"x-api-key": os.environ["ANTHROPIC_API_KEY"],
         "anthropic-version": "2023-06-01", "content-type": "application/json"}, body, 120))
     u = r.get("usage") or {}; spent += (u.get("input_tokens", 0) * 1.0 + u.get("output_tokens", 0) * 5.0) / 1e6

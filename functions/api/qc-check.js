@@ -113,7 +113,9 @@ export async function onRequestGet({ request, env }) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
     const r = await fetch(API, { method: "POST", signal: ctl.signal,
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 1200, messages: [{ role: "user", content }] }) });
+      // 29 Nov 2026: Claude Sonnet 5.5 thinks by default (effort high) and the thinking counts toward max_tokens; 1,200 left
+      // the JSON cut off ("The check gave no answer"). More room, and medium effort: the check keeps some reasoning.
+      body: JSON.stringify({ model, max_tokens: 6000, output_config: { effort: "medium" }, messages: [{ role: "user", content }] }) });
     clearTimeout(timer);
     if (!r.ok) { let why = ""; try { why = ((await r.json()).error || {}).message || ""; } catch (e) {} return json(503, { error: "The check is busy. Try again in a moment.", status: r.status, why: String(why).slice(0, 160) }); }
     const out = await r.json();

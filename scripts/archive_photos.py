@@ -105,6 +105,16 @@ def object_name(oid, prev, src):
     return "products/pc2/%s-t1.webp" % oid
 
 
+def think_off(model):
+    """29 Nov 2026: Claude Haiku 5.5 and Sonnet 5.5 think by default, and the thinking counts toward max_tokens: on short
+    answers it used the whole budget and the reply came back empty (stop_reason max_tokens). Haiku: thinking off (allowed at
+    its default effort); Sonnet 5.5: thinking only between tool calls (its way to turn thinking off); other models: low effort."""
+    m = str(model or "")
+    if "haiku" in m: return {"thinking": {"type": "disabled"}}
+    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {"output_config": {"effort": "low"}}
+
+
 def look(im, title):
     """One vision call: {"ok": bool, "issue": str, "several": bool}. {} when the call fails."""
     sm = im.copy(); sm.thumbnail((512, 512)); b = io.BytesIO(); sm.save(b, "JPEG", quality=85)
@@ -121,7 +131,7 @@ def look(im, title):
                 "worn as one outfit laid flat, or one item shown with its own strap is fine. several: true when the product "
                 "is a pair or a set of two or more pieces. issue: '' when ok, else a few words. "
                 'Answer only JSON, no code fence: {"ok":true,"several":false,"issue":""}'}]
-    body = json.dumps({"model": VISION, "max_tokens": 300, "messages": [{"role": "user", "content": content}]}).encode()
+    body = json.dumps({"model": VISION, "max_tokens": 800, **think_off(VISION), "messages": [{"role": "user", "content": content}]}).encode()
     # 29 Nov 2026: up to 3 tries. A busy (cut-out-able) photo is only tried with a look, and in the Wishifinds run about a
     # third of the looks came back empty (8 shards in parallel: rate limits and overloads, or an answer without JSON), so
     # those finds were kept off the site for no reason. A failed or empty try waits and asks again.
@@ -167,7 +177,7 @@ def blur_check(im):
                 "design that is meant to look painted, splattered, distressed, faded or washed is NOT blurring: it has crisp "
                 "edges and fabric texture inside it. where: '' when false, else a few words. "
                 'Answer only JSON, no code fence: {"blurred":false,"where":""}'}]
-    body = json.dumps({"model": BLUR_MODEL, "max_tokens": 1200, "messages": [{"role": "user", "content": content}]}).encode()
+    body = json.dumps({"model": BLUR_MODEL, "max_tokens": 4000, "output_config": {"effort": "low"}, "messages": [{"role": "user", "content": content}]}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
     try:
