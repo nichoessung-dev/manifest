@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 0 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:37:27Z",
+ "at": "2026-11-29T23:39:32Z",
  "items": {
   "1002178826719": {
    "at": "2026-11-29T23:17:55Z",
@@ -2253,10 +2253,10 @@
    "why": "no clean single-product photo in the listing"
   },
   "932145613188": {
-   "at": "2026-11-29T23:28:16Z",
+   "at": "2026-11-29T23:39:32Z",
    "rule": 3,
    "status": "error",
-   "tries": 1,
+   "tries": 2,
    "why": "photo did not load: HTTP Error 502: Bad Gateway"
   },
   "936065068550": {
@@ -3862,5 +3862,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 1.7525
+ "spent_usd": 1.7565
 }
