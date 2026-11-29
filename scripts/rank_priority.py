@@ -17,7 +17,8 @@ The candidates:
                 each swapped one
 Each is scored 0 to 100:
   unique    35  how far its photo is from everything that is already his (his store and his swaps; CLIP), how few of
-                his finds share its brand and category, and for one not on the site, how far it is from every site find
+                his finds are the same brand and item type (the site's types, functions/_lib/weights.js), and for one
+                not on the site, how far it is from every site find and whether the site has that brand and item type
   demand    20  site views in the last 30 and 7 days, saves and all-time views (data/stats.json) against the busiest
                 candidates; one not on the site gets the median of the site's finds of the same brand and category
   qc        20  buyer QC photos on record for its listing (data/qc_bank.json, else a repsapi.pl lookup here, else the
@@ -77,12 +78,19 @@ def lkey(p):
     return "%s:%s" % (p.get("platform"), p.get("itemId") or p["id"])
 
 
+def dropped():
+    """Listing keys the owner took off Priority for good (data/partner_priority_drop.json)."""
+    return set(((jload(D("partner_priority_drop.json"), {}) or {}).get("items") or {}))
+
+
 def items():
-    """Both sheet lists, the same listing once (the first list's record wins, the second adds its sales count)."""
-    out, seen = [], {}
+    """Both sheet lists, the same listing once (the first list's record wins, the second adds its sales count), minus the
+    ones the owner took off."""
+    out, seen, drop = [], {}, dropped()
     for src, f in (("p1", "partner_priority.json"), ("p2", "partner_priority2.json")):
         for x in (jload(D(f), {}) or {}).get("items") or []:
             key = "%s:%s" % (x.get("pl"), x["id"]) if x.get("id") else "img:" + hashlib.sha1((x.get("img") or x.get("n") or "").encode()).hexdigest()[:12]
+            if key in drop: continue
             if key in seen:
                 if x.get("sold") is not None: seen[key].setdefault("sold", x.get("sold"))
                 continue
@@ -104,11 +112,11 @@ def world():
 
 def candidates(w=None):
     by, show, his, _ = w or world()
-    out, seen = [], {}
+    out, seen, drop = [], {}, dropped()
     for i, p in show.items():
         if i in his: continue
         k = lkey(p)
-        if k in seen: continue
+        if k in seen or k in drop: continue
         r = {"key": k, "pid": i, "s": 1, "pl": p.get("platform"), "id": str(p.get("itemId") or i), "n": p.get("title") or "",
              "t": p.get("title") or "", "b": p.get("brand") or "", "cat": p.get("cat") or "", "img": img_url(p), "cny": p.get("price") or 0}
         seen[k] = r; out.append(r)
@@ -127,6 +135,38 @@ def by_rank(cands):
     """The candidates, the best of the last ranking first (the stages do the top first)."""
     old = {r.get("key"): r.get("rank") or 9e9 for r in (jload(RANKED, {}) or {}).get("items") or []}
     return sorted(cands, key=lambda x: old.get(x["key"], 9e9))
+
+
+_WT = None
+
+
+def item_type(title, brand, cat):
+    """The site's item type of a find (functions/_lib/weights.js itemTypeOf, the same table): from the title's words,
+    first match wins, else from the category. "Goyard Card Wallet Pink" -> "wallets and cardholders"."""
+    global _WT
+    if _WT is None:
+        src = open(os.path.join(ROOT, "functions", "_lib", "weights.js"), encoding="utf-8").read()
+        js = src[src.index("/* WT-JSON-BEGIN */"):src.index("/* WT-JSON-END */")]
+        js = js[js.index("{"):js.rindex("}") + 1]
+        d = json.loads(js)
+        _WT = ([(lab, re.compile(rx, re.I)) for lab, rx in d["types"]], set(d["accessoryOnly"]), d["catType"])
+    types, acc_only, cat_type = _WT
+    t = str(title or "")
+    if brand and t.lower().startswith(str(brand).lower() + " "): t = t[len(brand) + 1:]
+    if cat != "Toys":
+        for lab, rx in types:
+            if not rx.search(t): continue
+            if not lab: break
+            if lab in acc_only and cat != "Accessories": continue
+            return lab
+    return cat_type.get(cat) or "other finds"
+
+
+def brand_type(x):
+    """(folded brand, item type) of a candidate; off the site: the queue's prepared row once there, else its name."""
+    if x.get("s"): return N.fold(x.get("b") or ""), item_type(x.get("n"), x.get("b"), x.get("cat"))
+    b, c = brand_cat(x)
+    return b, item_type(x.get("n") or x.get("t"), N.find_brand(x.get("n") or "")[0], c)
 
 
 def brand_cat(x):
@@ -342,20 +382,33 @@ def stage_rank():
     for i, p in show.items():
         d = dem_of(pop(i)); d_bc[(N.fold(p.get("brand") or ""), p.get("cat") or "")].append(d); d_c[p.get("cat") or ""].append(d)
     d_all = statistics.median([dem_of(v) for v in sp]) if sp else 0.0
+    # brand + item type (the site's own types: a Goyard card wallet is "wallets and cardholders" whatever its photo; owner,
+    # 29 Nov 2026: "we definitely have the goyard wallet"): how many of his finds, and of the site's, are that already
+    bt = lambda p: (N.fold(p.get("brand") or ""), item_type(p.get("title"), p.get("brand"), p.get("cat")))
+    his_bt = collections.Counter(bt(by[i]) for i in his)
+    site_bt = collections.Counter(bt(p) for p in show.values())
     rows = []
     for x in cands:
         f = facts.get(x["key"], {})
         b, c = brand_cat(x)
         pq = prep.get(x["pid"]) if not x["s"] else None
-        if pq and pq.get("row"):   # the queue's own reading of it: brand and category from the photos
-            b, c = N.fold(pq["row"].get("brand") or "") or b, pq["row"].get("cat") or c
-        # unique: far from his finds, few of his share brand and category; not on the site: far from every site find
+        if pq and pq.get("row"):   # the queue's own reading of it: brand, category and title from the photos
+            r0 = pq["row"]; b, c = N.fold(r0.get("brand") or "") or b, r0.get("cat") or c
+            tb = (b, item_type(r0.get("title"), r0.get("brand"), c))
+        else: tb = brand_type(x)
+        # unique: far from his finds, few of his of the same brand and item type; not on the site: far from every site
+        # find, and no site find of the same brand and item type
+        nh = his_bt.get(tb, 0) if tb[0] else None
+        cov = 0.5 if nh is None else 1.0 if nh == 0 else 0.4 if nh <= 2 else 0.15 if nh <= 9 else 0.0
         uh = f.get("uh")
         if uh:
-            vis = sim_score(uh[0]); same = f.get("sameh")
-            cov = 0.5 if same is None else 1.0 if same == 0 else 0.6 if same < 5 else 0.3 if same < 20 else 0.0
-            new = 0.0 if x["s"] else sim_score(f["us"][0]) if f.get("us") else 0.5
-            uniq = 0.65 * vis + 0.15 * cov + 0.20 * new
+            vis = sim_score(uh[0])
+            if x["s"]: new = 0.0
+            else:
+                ns = site_bt.get(tb, 0) if tb[0] else None
+                new = sim_score(f["us"][0]) if f.get("us") else 0.5
+                if ns: new = min(new, 0.3 if ns <= 2 else 0.0)
+            uniq = 0.55 * vis + 0.25 * cov + 0.20 * new
         else: vis, new, uniq = None, None, 0.5
         # demand
         if x["s"]: dem = dem_of(pop(x["pid"]))
@@ -381,7 +434,7 @@ def stage_rank():
         score = W["unique"] * uniq + W["demand"] * dem + W["qc"] * qcs + W["materials"] * mats + W["price"] * prs
         why = []
         if uh and uniq >= 0.7: why.append("Unique")
-        elif vis is not None and vis < 0.3: why.append("Like one of yours")
+        elif (vis is not None and vis < 0.3) or (nh is not None and nh >= 3): why.append("Like one of yours")
         if not x["s"] and new is not None and new >= 0.7: why.append("New to the site")
         if x["s"] and dem >= 0.6: why.append("Popular")
         if q: why.append("%d QC photo%s" % (q, "" if q == 1 else "s"))

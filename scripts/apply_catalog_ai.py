@@ -381,8 +381,11 @@ def esc(v):
 def object_span(raw, pid):
     """(start, end) of the catalogue object with this id inside the raw JSON text (objects have no nested {})."""
     k = raw.find('{"id":%s,' % esc(pid))
-    if k < 0:
-        return None
+    if k < 0:   # an import that wrote its keys in another order ({"brand":...,"id":...}, 29 Nov 2026)
+        j = raw.find('"id":%s,' % esc(pid))
+        if j < 0: return None
+        k = raw.rfind("{", 0, j)
+        if k < 0 or "}" in raw[k:j]: return None
     e = raw.find("}", k)
     return k, e + 1
 
