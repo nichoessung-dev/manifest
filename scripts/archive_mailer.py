@@ -300,6 +300,7 @@ def grid(ctx, cat, pids, start=1, notes=None):
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table>'
 
 
+# (not in the emails any more, owner 29 Nov 2026: "i dont like these links i would rather just make it go to /spreadsheet")
 def edits_line(ctx):
     links = " &middot; ".join('<a class="af-ink" href="%s" style="color:%s;text-decoration:underline;">%s</a>'
                               % (esc(ctx.page("edit-%d" % i, u)), INK, esc(t)) for i, (t, u) in enumerate(EDITS, 1))
@@ -392,7 +393,7 @@ def render_w0(ctx, m, cat, arm="a"):
     if arm == "b" and cat is not None:
         items = M.pick_finds(cat, m, 2, random.Random(m.id + "w0"))
         if items: inner += sp(8) + h2("Start <em style=\"font-style:italic;\">here</em>") + p_("Two of the most wanted finds right now.", 15, 18, MUT, "af-mut") + grid(ctx, cat, items)
-    inner += sp(8) + btn(ctx.page("browse", "/"), "Browse the finds") + edits_line(ctx)
+    inner += sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds")
     inner += small("Save any find with the star: we email you when its price drops, it is back in stock or new QC photos arrive.", 20)
     return mail(ctx, "Your Archive Finds codes are in", inner, "wishi20, wishi15 and up to $410 in coupons", WHY_NEW, items, "w0-row:%s" % arm)
 
@@ -401,7 +402,7 @@ def render_w0_late(ctx, m, cat):
     inner = (h1("Sorry, your codes are <em style=\"font-style:italic;\">late</em>")
              + p_("You joined Archive Finds a little while ago and our welcome email did not go out on time. Here it is: %s and the KakoBuy sign-up with up to $410 in coupons." % WHOSE("codes"), 16, 26)
              + signup_block(ctx) + codes_block() + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block()
-             + sp(8) + btn(ctx.page("browse", "/"), "Browse the finds") + edits_line(ctx))
+             + sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds"))
     return mail(ctx, "Sorry, your codes are late", inner, "%s and the KakoBuy coupons" % WHOSE("codes").capitalize() if not WHO else "%s and the KakoBuy coupons" % WHOSE("codes"), WHY_NEW)
 
 
@@ -415,7 +416,7 @@ def render_w1(ctx, m, cat):
     inner = (h1("Your first order, <em style=\"font-style:italic;\">step by step</em>")
              + p_("Ordering through an agent sounds harder than it is. The first time takes about ten minutes.", 16, 28)
              + steps + sp(4) + btn(ctx.link("coupon", SIGNUP), "Sign up to KakoBuy") + sp(24)
-             + codes_block() + btn(ctx.page("browse", "/"), "Find your first piece", "outline") + edits_line(ctx))
+             + codes_block() + btn(ctx.page("browse", "/spreadsheet"), "Find your first piece", "outline"))
     return mail(ctx, "How to order your first find", inner, "Five steps, about ten minutes the first time", WHY_NEW)
 
 
@@ -426,16 +427,16 @@ def render_w2(ctx, m, cat):
     if len(picks) < 4: picks = M.pick_finds(cat, m, 6, rnd)
     inner = (h1("The old money <em style=\"font-style:italic;\">edit</em>")
              + p_("Cable knits, polos, loafers and quilted jackets in navy, cream and camel: the quiet, inherited look. Six pieces to start with, the ones with QC photos first.", 16, 28)
-             + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("edit", "/old-money-outfits"), "See the whole edit") + edits_line(ctx))
+             + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("edit", "/old-money-outfits"), "See the whole edit"))
     return mail(ctx, "Six old money pieces to start with", inner, "Cable knits, polos and loafers, with QC photos", WHY_NEW, picks)
 
 
 def render_w3(ctx, m, cat, picks):
     inner = (h1("Picked for <em style=\"font-style:italic;\">you</em>")
              + p_("Six finds from the archive, matched to what you saved and the styles you like. Tap Buy and the find opens on KakoBuy with %s." % WHOSE("link"), 16, 28)
-             + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("browse", "/"), "Browse the finds")
+             + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds")
              + small("From now on you get the weekly edit on Thursdays, plus a note when a find you saved drops in price, is back in stock or gets new QC photos. One email a day at most.", 20)
-             + edits_line(ctx))
+            )
     return mail(ctx, "Picked for you from the archive", inner, "Six finds matched to your saves and style", WHY_NEW, picks)
 
 
@@ -458,7 +459,7 @@ def render_picks(ctx, m, cat, picks, arm="a"):
     inner = (h1("This week's <em style=\"font-style:italic;\">edit</em>")
              + p_("%d finds from the archive this week, picked for your saves and style.%s" % (len(picks), " The ones with QC photos come first." if k else ""), 16, 28)
              + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("new", "/new"), "See every new find") + sp(12)
-             + btn(ctx.page("browse", "/"), "Browse the sheet", "outline") + edits_line(ctx)
+             + btn(ctx.page("browse", "/spreadsheet"), "Browse the sheet", "outline")
              + small("Save any find with the star: we email you when its price drops, it is back in stock or new QC photos arrive.", 16))
     return mail(ctx, picks_subject(cat, picks, arm), inner, pre, WHY_ALL, picks, "picks-subject:%s" % arm)
 
@@ -504,14 +505,14 @@ def render_wb1(ctx, m, cat, n_new, picks):
     head = ("%s new finds since your <em style=\"font-style:italic;\">visit</em>" % "{:,}".format(n_new)) if n_new >= 10 else "New in the <em style=\"font-style:italic;\">archive</em>"
     subj = ("%s new finds since your visit" % "{:,}".format(n_new)) if n_new >= 10 else "New in the archive since your visit"
     inner = (h1(head) + p_("The archive has grown since you last stopped by. Here are some of the most wanted new pieces, with QC photos where we have them.", 16, 28)
-             + (grid(ctx, cat, picks) + sp(4) if picks else "") + btn(ctx.page("browse", "/"), "Browse the finds") + edits_line(ctx))
+             + (grid(ctx, cat, picks) + sp(4) if picks else "") + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds"))
     return mail(ctx, subj, inner, "The most wanted new pieces, one tap away", WHY_ALL, picks)
 
 
 def render_wb2(ctx, m, cat):
     inner = (h1("Keep getting the weekly <em style=\"font-style:italic;\">edit</em>?")
              + p_("It has been a while since your last visit. If you still want the weekly edit, stop by once and we keep sending it. No hard feelings either way.", 16, 26)
-             + btn(ctx.page("keep", "/"), "Yes, take me to the finds") + sp(12) + btn(ctx.unsub(), "No, stop all emails", "outline")
+             + btn(ctx.page("keep", "/spreadsheet"), "Yes, take me to the finds") + sp(12) + btn(ctx.unsub(), "No, stop all emails", "outline")
              + small("If you don't stop by, we stop sending in a few weeks. Your account and your saved finds stay.", 22))
     return mail(ctx, "Keep getting the weekly edit?", inner, "Visit once to keep it, or unsubscribe", WHY_ALL)
 
