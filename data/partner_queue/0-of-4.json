@@ -1,58 +1,147 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 0 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:09:56Z",
+ "at": "2026-11-29T23:37:27Z",
  "items": {
   "1002178826719": {
-   "at": "2026-11-29T22:44:48Z",
-   "en": "Nikeair Force 1 Shoes",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:17:55Z",
+   "photo_from": "qc",
+   "rule": 3,
+   "status": "skipped",
+   "title": "Nike Air Force 1 White",
+   "why": "on the site (same model and colour as 6148597663)"
   },
   "1002216880550": {
-   "at": "2026-11-29T22:47:22Z",
+   "at": "2026-11-29T23:24:19Z",
    "en": "Big Goose Cotton Clothes Jacket",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Down Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Canada Goose",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "1002216880550",
+    "platform": "1688",
+    "price": 179,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Canada Goose Down Jacket Grey",
+    "usd": 25.06,
+    "variants": [
+     [
+      "Grey",
+      179
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/JGbMe3Qd0KXkfGV3v-ZRs6vQ2-l_nC8fTfwRXmNAEyJziABXQtXikWp-UNRViGN_6UsAgbfPnO-XzwtK_8_xcn2xGEchdA4nyUvkVcwovAyCdsFyHdOPtP3KWQBdTa68eX7KM6apGQ.webp?c=Q_ND3TqP&w=1080",
+   "status": "staged"
   },
   "1010613587430": {
-   "at": "2026-11-29T22:42:42Z",
+   "at": "2026-11-29T23:14:37Z",
    "en": "UGG Lowmel Boots",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sneakers",
+   "photo_from": "qc",
+   "row": {
+    "brand": "UGG",
+    "cat": "Shoes",
+    "g": "m",
+    "id": "1010613587430",
+    "platform": "1688",
+    "price": 159,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "UGG Lowmel Sneakers Sand",
+    "usd": 22.26,
+    "variants": [
+     [
+      "Tan",
+      159
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/I4-rM4Si14ImmdlO6pGrJTA-bcdXWJIqk9aS8eFCWUBUVh9NGnCRNmUYPckFpXC0lOCyeIwdMSR1EuDNAy1UGWaHCPEMu42v9bDl7yQpTrs__TVxUM8LrEcrHUL8DS-hBr2DxZAc1Q.webp?c=d4L0tRTi&w=1080",
+   "status": "staged"
   },
   "1011677595095": {
-   "at": "2026-11-29T22:42:20Z",
+   "at": "2026-11-29T23:13:28Z",
    "en": "Trendy Mertra 3D Letter Logo High Street Fashion Casual Loose Unisex Hooded Jacket Coat",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Hooded Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Mertra",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "1011677595095",
+    "platform": "1688",
+    "price": 260,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Mertra Hooded Jacket Black",
+    "usd": 36.4,
+    "variants": [
+     [
+      "Black",
+      260
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/O27S_Ewpn31uGKv80ICoyN5G5xCEDOjZOYsLuifgiu_w_5kRbgTBIHauguleY5l1pC31GNOz96HV9NKtMveTBkngr81hg7Mlt1c3LQ_UbmCbe8VwsU_aq2al4n2gyp4TrJ9P53wvAA.webp?c=iy-l1ArA&w=1080",
+   "status": "staged"
   },
   "1025400623903": {
-   "at": "2026-11-29T22:54:45Z",
+   "at": "2026-11-29T23:35:31Z",
    "en": "Cartier Watch",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1029931134752": {
-   "at": "2026-11-29T22:46:55Z",
+   "at": "2026-11-29T23:30:40Z",
    "en": "Gucci Hat",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Cap",
+   "photo_from": "qc",
+   "row": {
+    "brand": "",
+    "cat": "Headwear",
+    "g": "m",
+    "id": "1029931134752",
+    "platform": "1688",
+    "price": 26,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Multicolour Print Cap",
+    "usd": 3.64,
+    "variants": [
+     [
+      "Multicolour",
+      26
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/S-CcXJKVII1Fp4fo0HzkiG6lMNAUFzv9Ft4bmoU3gYRgtnUpeScpiitGQF-vc0-sDdagK0OrWIfCtmj5rea_4dHr7reDcPbMYcwnZx3KNJhboP9fH7WaNcaebCgwVDoWWTiLP33BlkKKFkqQBsSq1OgOwx7T6BjFQ-SzlEx-ifu-bmCjXZRxfqFVZaT3GZKbCPSbI6Zg.webp?c=AA0kSHSz&w=1080",
+   "status": "staged"
   },
   "1030986783066": {
-   "at": "2026-11-29T22:54:05Z",
+   "at": "2026-11-29T23:34:38Z",
    "en": "Adidas Campuses Shoes",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1031040040969": {
-   "at": "2026-11-29T22:49:02Z",
+   "at": "2026-11-29T23:25:37Z",
    "en": "Navy Blue Polo Bear Baseball Cap",
    "item": "Baseball Cap",
    "row": {
@@ -65,7 +154,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Ralph Lauren Polo Cap White",
+    "title": "Ralph Lauren Baseball Cap White",
     "usd": 3.08,
     "variants": [
      [
@@ -75,23 +164,45 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01VMLmtd1vTI2ZOUIgK_!!2222105946173-0-cib.jpg",
    "status": "staged"
   },
   "1032575172561": {
-   "at": "2026-11-29T22:52:29Z",
+   "at": "2026-11-29T23:35:12Z",
    "en": "Nike Dunk Low Panda Shoes",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1035639518372": {
-   "at": "2026-11-29T22:47:50Z",
+   "at": "2026-11-29T23:29:51Z",
    "en": "Saint Laurent T-Shirt",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Saint Laurent",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1035639518372",
+    "platform": "1688",
+    "price": 25,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Saint Laurent T-Shirt Black",
+    "usd": 3.5,
+    "variants": [
+     [
+      "Black",
+      25
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/NXSuSCVCmPajDf8tCtBHYcvIPfRH484ef90veaj2KwVnLA7uvCS8E8vDwowId_vYLTC87IWzg057cQyJoFjQa7NCujnhbNYdS3ZD5Tsh0vcn56cnEHnH1CjiSms.webp?c=7eQAstLX&w=1080",
+   "status": "staged"
   },
   "1036294672733": {
    "at": "2026-11-29T22:53:15Z",
@@ -150,21 +261,64 @@
    "status": "staged"
   },
   "1038055642459": {
-   "at": "2026-11-29T22:44:12Z",
-   "en": "Corteiz Shorts",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:20:43Z",
+   "item": "Denim Shorts",
+   "row": {
+    "brand": "Corteiz",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "1038055642459",
+    "platform": "1688",
+    "price": 50,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Corteiz Denim Shorts Blue",
+    "usd": 7.0,
+    "variants": [
+     [
+      "Blue",
+      50
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN01VgX4tg1IKnglrqIV3_!!2217829370875-0-cib.jpg",
+   "status": "staged",
+   "zh": "跨境Corteiz恶魔岛牛仔裤星星刺绣夹克高街复古做旧短裤五分裤潮"
   },
   "1039759684005": {
-   "at": "2026-11-29T22:52:48Z",
+   "at": "2026-11-29T23:35:38Z",
    "en": "Nike Sportswear Club Shorts",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Shorts",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Nike",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "1039759684005",
+    "platform": "1688",
+    "price": 34,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Nike Sportswear Shorts Red",
+    "usd": 4.76,
+    "variants": [
+     [
+      "Red",
+      34
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/9veDeJWZSRFZnkMvFymvPEdOLGdoENlsuo0MqwGHYqlWjgkhEXRZa7LAL9oNKBJOwlWXwRDwx1V0HVAtz4EQp3mHLsNqvxDMcWkAyzgRvNvphO4dPwMd3OSltXs.webp?c=5viRicJm&w=1080",
+   "status": "staged"
   },
   "1041322883517": {
-   "at": "2026-11-29T22:50:43Z",
+   "at": "2026-11-29T23:34:21Z",
    "en": "High-quality cross-border SM7B dynamic wired microphone with switch for stage performances, live streaming, recording, and outdoor use",
    "item": "Dynamic Microphone",
    "row": {
@@ -187,40 +341,84 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01BdI0Mr2GBz0pDNvfC_!!2222095288978-0-cib.jpg",
    "status": "staged"
   },
   "1042118508441": {
-   "at": "2026-11-29T22:42:27Z",
-   "en": "Lacoste Bag",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:13:43Z",
+   "photo_from": "qc",
+   "rule": 3,
+   "status": "skipped",
+   "title": "Lacoste Crossbody Bag Black",
+   "why": "on the site (same model and colour as 7526427462)"
   },
   "1044653071325": {
-   "at": "2026-11-29T22:44:04Z",
+   "at": "2026-11-29T23:21:44Z",
    "en": "Corteiz T-Shirt",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Corteiz",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1044653071325",
+    "platform": "1688",
+    "price": 43,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Corteiz T-Shirt Black",
+    "usd": 6.02,
+    "variants": [
+     [
+      "Black",
+      43
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/YMU4ZctxmvfJB0GYFut24XINcT_n7eUula8eI9WeTzmcxqLEIzEpN0g1AQVRhFSauuQm_9abivmELi1syOc25VzUP3DdrpGeGxRTaZAw4kO7vssKJv79psdSz_tuuCmra8w6p2mZXA.webp?c=OlGbPL_K&w=1080",
+   "status": "staged"
   },
   "1044695349544": {
-   "at": "2026-11-29T22:46:16Z",
-   "en": "Bape Shorts",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:27:27Z",
+   "item": "Shorts",
+   "row": {
+    "brand": "",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "1044695349544",
+    "platform": "1688",
+    "price": 53,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Shark Mouth Shorts Blue",
+    "usd": 7.42,
+    "variants": [
+     [
+      "Blue",
+      53
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN01xySF0w1Pl5jqrcNll_!!2222246681880-0-cib.jpg",
+   "status": "staged",
+   "zh": "跨境外贸一件可代批夏季休闲短裤泳裤沙滩裤鲨鱼嘴印花短裤"
   },
   "1046717449199": {
-   "at": "2026-11-29T22:47:30Z",
+   "at": "2026-11-29T23:32:39Z",
    "en": "Lulu-Style Original Groove Yoga Pants High-Waisted Butt-Lifting Sports Flared Slim-Fit Slimming Long Pants for Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1047319241660": {
-   "at": "2026-11-29T22:47:43Z",
+   "at": "2026-11-29T23:18:31Z",
    "en": "Paly Hollywood Anxiety Tee",
    "item": "T-Shirt",
    "row": {
@@ -243,32 +441,54 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01cATOdd1yP7Hwrzgm3_!!1758116570.jpg",
    "status": "staged"
   },
   "1047926712330": {
-   "at": "2026-11-29T22:44:01Z",
+   "at": "2026-11-29T23:18:35Z",
    "en": "Cross-Border Hot-Selling Quality Trendy Brand 1996 Letter Print A-Style Washed Distressed High Street Long-Sleeve Couple T-Shirt",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Long-Sleeve T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Acne Studios",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1047926712330",
+    "platform": "1688",
+    "price": 80,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Acne Studios Long-Sleeve Tee Black",
+    "usd": 11.2,
+    "variants": [
+     [
+      "Black",
+      80
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/cRi0_AXf4rHDCAMRL8vF-umijXFU3_xDdXXKiQ9IEFchxGX1uL87t17po_f5keoyqgIU8m0VK2TTYcqvSBfuqIQij_c_7JuXrZrm5EkWka9zXobHQ7s61TFJh4aayUZFVeIUcUPg9ykvkkAzR6pxUSHFFGVho1--NuBXltv32iDzMV-Am-9X89YXZ3-g_0kzcQOf6SWrJZVv1KamE44uBIvWymw.webp?c=VsleN4UP&w=1080",
+   "status": "staged"
   },
   "1048492356997": {
-   "at": "2026-11-29T22:51:59Z",
+   "at": "2026-11-29T23:33:04Z",
    "en": "Louis Vuitton Bag",
    "item": "Tote Bag",
    "row": {
     "brand": "Louis Vuitton",
     "cat": "Bags",
-    "g": "m",
+    "g": "w",
     "id": "1048492356997",
     "platform": "1688",
     "price": 160,
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Louis Vuitton Neverfull Tote Brown",
+    "title": "Louis Vuitton Tote Bag Brown",
     "usd": 22.4,
     "variants": [
      [
@@ -278,37 +498,16 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01tc0oeN1dIbjGRNyV1_!!2222359443713-0-cib.jpg",
    "status": "staged"
   },
   "1051210534980": {
-   "at": "2026-11-29T22:54:18Z",
-   "en": "Chrome Hearts Matty Boy Sex Records Backpack",
-   "item": "Backpack",
-   "row": {
-    "brand": "Chrome Hearts",
-    "cat": "Bags",
-    "g": "m",
-    "id": "1051210534980",
-    "platform": "1688",
-    "price": 520,
-    "qc": 0,
-    "rating": 0,
-    "seller": "1688 Marketplace",
-    "title": "Chrome Hearts Backpack Black",
-    "usd": 72.8,
-    "variants": [
-     [
-      "Black",
-      520
-     ]
-    ],
-    "views": 0
-   },
-   "rule": 2,
-   "src": "https://cbu01.alicdn.com/img/ibank/O1CN0178k2kdqu5vF2vH2e_!!2219842578909-0-cib.jpg",
-   "status": "staged"
+   "at": "2026-11-29T23:37:10Z",
+   "rule": 3,
+   "status": "skipped",
+   "title": "Chrome Hearts Cross Backpack Black",
+   "why": "on the site (same model and colour as 7583793801)"
   },
   "1052098280655": {
    "at": "2026-11-29T22:53:36Z",
@@ -339,21 +538,43 @@
    "status": "staged"
   },
   "1053038695502": {
-   "at": "2026-11-29T22:45:36Z",
+   "at": "2026-11-29T23:24:48Z",
    "en": "Gallery Dept Sweatpants",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sweatpants",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Gallery Dept",
+    "cat": "Pants",
+    "g": "m",
+    "id": "1053038695502",
+    "platform": "1688",
+    "price": 88,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Gallery Dept Sweatpants Black",
+    "usd": 12.32,
+    "variants": [
+     [
+      "Black",
+      88
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/iHB2-ZxuNX9tItce9c_XOIx79R-tscN5f7Wps0mVTLdHMT9jMGSf_4HkSgiNgZYYhaKP7XRS0uBQnXM4OHx0mvWpvMnqyzzpDL43SwAtKrSaiRhFrR_ySgHa-Pc_BIBq_A6XclIA_A.webp?c=8kaNuZmX&w=1080",
+   "status": "staged"
   },
   "1054240002845": {
-   "at": "2026-11-29T22:46:27Z",
+   "at": "2026-11-29T23:31:18Z",
    "en": "Lulu Original Style Yoga Pants, Ankle-Length, Lycra, High-Waisted, Butt-Lifting, Sports Fitness Leggings",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1054399866047": {
-   "at": "2026-11-29T22:53:04Z",
+   "at": "2026-11-29T23:34:47Z",
    "en": "Chrome Hearts Brown Leopard Cross Pants",
    "item": "Pants",
    "row": {
@@ -366,7 +587,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Chrome Hearts Brown Cross Pants",
+    "title": "Chrome Hearts Pants Brown",
     "usd": 16.66,
     "variants": [
      [
@@ -376,40 +597,62 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01PtMwUC1WBYHlKd7aL_!!2220903972750-0-cib.jpg",
    "status": "staged"
   },
   "1055093011989": {
-   "at": "2026-11-29T22:52:43Z",
+   "at": "2026-11-29T23:33:33Z",
    "en": "Princess Polly European and American Hot Girl Pure Desire Style French Strap Mini Sexy Vacation Floral Dress",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1056861513568": {
-   "at": "2026-11-29T22:47:08Z",
+   "at": "2026-11-29T23:25:01Z",
    "en": "Pandora Ring",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Ring",
+   "photo_from": "qc",
+   "row": {
+    "brand": "",
+    "cat": "Accessories",
+    "g": "w",
+    "id": "1056861513568",
+    "platform": "1688",
+    "price": 25,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Gold Ring With Pink Stones",
+    "usd": 3.5,
+    "variants": [
+     [
+      "Gold",
+      25
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/EwGNRe0jQ2F6Zfa1Y8PEp1Q3dBhAwbjNqeZNaTZVznkw3OLwrNKox3X4Up8KJJI3X_mKg0gmUMpQDzGi78nX0gYp_q-gifDwzBDik1hwyAi2TCB6NGk5Q6NARsjILZxuHvsNcV5NgA.webp?c=SIRKiJuB&w=1080",
+   "status": "staged"
   },
   "1059345960889": {
-   "at": "2026-11-29T22:49:33Z",
+   "at": "2026-11-29T23:28:47Z",
    "en": "Mont Blanc Belt 3",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1060729971125": {
-   "at": "2026-11-29T22:55:47Z",
+   "at": "2026-11-29T23:26:23Z",
    "en": "Hat",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1060859475166": {
-   "at": "2026-11-29T22:51:37Z",
+   "at": "2026-11-29T23:28:52Z",
    "en": "GYM Shark Shorts",
    "item": "Shorts",
    "row": {
@@ -422,22 +665,22 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Gymshark Shorts Grey",
+    "title": "Gymshark Training Shorts Grey",
     "usd": 9.8,
     "variants": [
      [
-      "Grey",
+      "Dark Grey",
       70
      ]
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01JryTEU1dyHmg1oWrk_!!2217128233804-0-cib.jpg",
    "status": "staged"
   },
   "1061053818847": {
-   "at": "2026-11-29T22:51:26Z",
+   "at": "2026-11-29T23:32:20Z",
    "en": "Louis Vuitton Satchel Letter Travel Bag",
    "item": "Hoodie",
    "row": {
@@ -450,7 +693,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Supreme Hooded Sweatshirt Black",
+    "title": "Supreme Logo Hoodie Black",
     "usd": 11.2,
     "variants": [
      [
@@ -460,33 +703,77 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN014jdlPz1yYHBa4oB5J_!!2220465166590-0-cib.jpg",
    "status": "staged"
   },
   "1062082281298": {
-   "at": "2026-11-29T22:47:14Z",
+   "at": "2026-11-29T23:27:10Z",
    "en": "Supreme RUG",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Hoodie",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Supreme",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1062082281298",
+    "platform": "1688",
+    "price": 115,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Supreme Hoodie Grey",
+    "usd": 16.1,
+    "variants": [
+     [
+      "Grey",
+      115
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/hYsNlbPQVKf27N3cnUjTJqKTMCijuiPi7prRUC4tZ5saHspevEodIOAra4CkgHNkGgimZTllUR46-qtujdZ4LE-sBK-XdJwVvZGeJN7aVrrSYGSJ6W3Ak47ohU-zFWpDm0wE4taQuA.webp?c=zZTNm_Ms&w=1080",
+   "status": "staged"
   },
   "1063305072077": {
-   "at": "2026-11-29T22:52:24Z",
+   "at": "2026-11-29T23:32:46Z",
    "en": "LA Cap",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1064516783191": {
-   "at": "2026-11-29T22:42:37Z",
+   "at": "2026-11-29T23:15:15Z",
    "en": "Ralph Lauren Sweater With A Teddy Bear",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sweater",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1064516783191",
+    "platform": "1688",
+    "price": 130,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Teddy Bear Sweater White",
+    "usd": 18.2,
+    "variants": [
+     [
+      "White",
+      130
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/kDWrwPTUSD0ZoejnS3xYO4JJIQS1vDdKKqEUVG8mj8u1mKgEGIlLXvLsKHbaE5Mus1T1YaZWg1Ond8kRysZJq-LLxo9TBCi4pigNKR4n-L7GE7nJI6_7L7qYs6rUNkYNnijQmf7-9rTfTdAfSaUpMVXApNtRZYTqFHfQCc6jCcl2T_I11_FXBrHpOK676dHdxN5oKvQMAKeL-6y41wp6EnCpKA0.webp?c=zjBgkqvR&w=1080",
+   "status": "staged"
   },
   "1065002596060": {
-   "at": "2026-11-29T22:43:18Z",
+   "at": "2026-11-29T23:17:11Z",
    "en": "Men's long-sleeve sports compression shirt, quick-dry running and athletic training wear, basketball fitness high-elasticity T-shirt wholesa",
    "item": "Compression T-Shirt",
    "row": {
@@ -499,7 +786,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Nike Compression T-Shirt Black",
+    "title": "Nike Pro Compression Shirt Black",
     "usd": 4.48,
     "variants": [
      [
@@ -509,21 +796,42 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN011mLhOu1bIwnzxsPy6_!!2222626103443-0-cib.jpg",
    "status": "staged"
   },
   "1065392268406": {
-   "at": "2026-11-29T22:48:12Z",
+   "at": "2026-11-29T23:23:07Z",
    "en": "Supreme Socks",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Socks",
+   "row": {
+    "brand": "Supreme",
+    "cat": "Accessories",
+    "g": "m",
+    "id": "1065392268406",
+    "platform": "1688",
+    "price": 21,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Supreme Crew Socks White",
+    "usd": 2.94,
+    "variants": [
+     [
+      "White",
+      21
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN011vZHLa1eJM0LDmaSx_!!2222569473850-0-cib.jpg",
+   "status": "staged"
   },
   "1065435078834": {
-   "at": "2026-11-29T22:51:30Z",
+   "at": "2026-11-29T23:22:32Z",
    "en": "Chrome Hearts Converse Shoes",
-   "item": "High Top Sneakers",
+   "item": "High-Top Sneakers",
    "row": {
     "brand": "Chrome Hearts",
     "cat": "Shoes",
@@ -534,7 +842,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Chrome Hearts Converse Black High Top",
+    "title": "Chrome Hearts High-Top Sneakers Black",
     "usd": 26.88,
     "variants": [
      [
@@ -544,33 +852,33 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01FUgfBu1LNxHgveNPz_!!2220881761288-0-cib.jpg",
    "status": "staged"
   },
   "1065930725329": {
-   "at": "2026-11-29T22:50:24Z",
+   "at": "2026-11-29T23:33:14Z",
    "en": "Lego AT-AT",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1066231306839": {
-   "at": "2026-11-29T22:49:52Z",
+   "at": "2026-11-29T23:29:18Z",
    "en": "Multiplep Stol Hoodie",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1066749605044": {
-   "at": "2026-11-29T22:51:40Z",
+   "at": "2026-11-29T23:32:52Z",
    "en": "Cross-border men's belt accessories, high-end niche smooth buckle belt, European and American fashion trend black cowhide belt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1067332974431": {
-   "at": "2026-11-29T22:54:23Z",
+   "at": "2026-11-29T23:36:24Z",
    "en": "Palm Angels Shorts",
    "item": "Track Jacket",
    "row": {
@@ -593,12 +901,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01SBZPOU1heN1sUdhNO_!!2222755984302-0-cib.jpg",
    "status": "staged"
   },
   "1067392059527": {
-   "at": "2026-11-29T22:54:10Z",
+   "at": "2026-11-29T23:36:15Z",
    "en": "Nike Quick Dry Shorts",
    "item": "Shorts",
    "row": {
@@ -611,7 +919,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Nike Quick Dry Shorts Black",
+    "title": "Nike Shorts Black",
     "usd": 5.04,
     "variants": [
      [
@@ -621,7 +929,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01lsn7FL2DsAfXSpEON_!!2220251168664-0-cib.jpg",
    "status": "staged"
   },
@@ -632,14 +940,14 @@
    "why": "details price None"
   },
   "1069245141955": {
-   "at": "2026-11-29T22:47:38Z",
+   "at": "2026-11-29T23:31:37Z",
    "en": "Lulu top original label quick-dry short-sleeve T-shirt for women 1.0 seamless breathable training professional sports sweat-wicking competit",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1069634296063": {
-   "at": "2026-11-29T22:51:55Z",
+   "at": "2026-11-29T23:34:51Z",
    "en": "Burberry Puffer Jacket",
    "item": "Puffer Jacket",
    "row": {
@@ -652,29 +960,29 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Burberry Puffer Jacket Charcoal",
+    "title": "Burberry Puffer Jacket Black",
     "usd": 50.4,
     "variants": [
      [
-      "Charcoal",
+      "Black",
       360
      ]
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01ktWybk1HeCsVWz6S4_!!2222703830782-0-cib.jpg",
    "status": "staged"
   },
   "1069725179932": {
-   "at": "2026-11-29T22:52:32Z",
+   "at": "2026-11-29T23:34:27Z",
    "en": "Nude-feel yoga two-piece set with cross-back bra and high-waisted hollowed-out pleated yoga pants for tummy control and shaping",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1069786990584": {
-   "at": "2026-11-29T22:52:52Z",
+   "at": "2026-11-29T23:34:11Z",
    "en": "Purple Brand Jeans",
    "item": "Flare Jeans",
    "row": {
@@ -687,43 +995,43 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Purple Brand Flare Jeans Blue",
+    "title": "Purple Brand Flare Jeans Light Blue",
     "usd": 16.8,
     "variants": [
      [
-      "Blue",
+      "Light Blue",
       120
      ]
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01QlncGnGihLG2aseK_!!2222614708601-0-cib.jpg",
    "status": "staged"
   },
   "1071579005450": {
-   "at": "2026-11-29T22:52:05Z",
+   "at": "2026-11-29T23:35:22Z",
    "en": "High-end H-letter wool cashmere blanket, thickened and warm, luxury home sofa blanket, air conditioning and travel throw blanket",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1071788288865": {
-   "at": "2026-11-29T22:55:29Z",
+   "at": "2026-11-29T23:36:30Z",
    "en": "CH Black Velour Pants",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1071944373708": {
-   "at": "2026-11-29T22:46:12Z",
+   "at": "2026-11-29T23:28:57Z",
    "en": "New classic candy-colored baseball cap with correct lettering, unisex for couples, stylish hard-brimmed cap",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1072686422743": {
-   "at": "2026-11-29T22:44:55Z",
+   "at": "2026-11-29T23:21:58Z",
    "en": "Maison Margiela Sweater",
    "item": "Sweater",
    "row": {
@@ -736,7 +1044,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Maison Margiela Black Sweater",
+    "title": "Maison Margiela Sweater Black",
     "usd": 17.78,
     "variants": [
      [
@@ -746,26 +1054,26 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01LRtw4FjiAKG1chua_!!2222881899990-0-cib.jpg",
    "status": "staged"
   },
   "1073656688069": {
-   "at": "2026-11-29T22:49:37Z",
+   "at": "2026-11-29T23:27:35Z",
    "en": "Classic original floral letter baseball cap, fashionable duckbill cap, trendy high-end product for both men and women, sun protection hat",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1075076716067": {
-   "at": "2026-11-29T22:48:50Z",
+   "at": "2026-11-29T23:33:26Z",
    "en": "LULU original label women's high-waisted two-piece elastic anti-exposure accordion tennis skirt fitness sports yoga short skirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1075840162827": {
-   "at": "2026-11-29T22:51:00Z",
+   "at": "2026-11-29T23:34:32Z",
    "en": "Dior B23 30",
    "item": "High-Top Sneakers",
    "row": {
@@ -778,7 +1086,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Dior B23 High-Top White",
+    "title": "Dior B23 High-Top Sneakers White",
     "usd": 17.5,
     "variants": [
      [
@@ -788,26 +1096,69 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01v6p7aHAnWkF1WPfQ_!!2222344174847-0-cib.jpg",
    "status": "staged"
   },
   "1076420326649": {
-   "at": "2026-11-29T22:44:24Z",
-   "en": "Burberry Puffer",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:22:03Z",
+   "item": "Puffer Jacket",
+   "row": {
+    "brand": "Burberry",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "1076420326649",
+    "platform": "1688",
+    "price": 273,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Burberry Puffer Jacket Black",
+    "usd": 38.22,
+    "variants": [
+     [
+      "Black",
+      273
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN01o5dFql3DbpB1wqh6_!!2221456611125-0-cib.jpg",
+   "status": "staged",
+   "zh": "巴家新款潮流高品质冬季羽绒棉保暖连帽时尚外套网红男女批发黑色"
   },
   "1076516844197": {
-   "at": "2026-11-29T22:43:01Z",
+   "at": "2026-11-29T23:18:20Z",
    "en": "RL Pony Logo Pullover Beanie Cross-Border Embroidered Autumn Winter POLO Knit Hat with Cable Knit, Warm and Cold-Proof, Versatile for Couple",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Beanie",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Headwear",
+    "g": "m",
+    "id": "1076516844197",
+    "platform": "1688",
+    "price": 17,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Beanie White",
+    "usd": 2.38,
+    "variants": [
+     [
+      "White",
+      17
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/3Rbb7UsVPUnqs6ENePtBW41YKyw5BsrcWlDp7HQG6BMNeIpivG40hs6kQa4jyhlM1ShUxIQ7csjwqZvbnC3qlsaKoPUGdHM4vLln_GhX8rf6JYKl66UjMFGRoyfByC3y_G377mGNWA.webp?c=KTjT6UKo&w=1080",
+   "status": "staged"
   },
   "1076549406689": {
-   "at": "2026-11-29T22:54:15Z",
+   "at": "2026-11-29T23:36:39Z",
    "en": "Balenciaga T-Shirt",
    "item": "T-Shirt",
    "row": {
@@ -820,7 +1171,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Balenciaga T-Shirt Black",
+    "title": "Balenciaga Logo T-Shirt Black",
     "usd": 4.48,
     "variants": [
      [
@@ -830,12 +1181,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01dlU80mG8MuC1chua_!!2222895932268-0-cib.jpg",
    "status": "staged"
   },
   "1077954748553": {
-   "at": "2026-11-29T22:44:39Z",
+   "at": "2026-11-29T23:22:18Z",
    "en": "Asics Shoes",
    "item": "Running Shoes",
    "row": {
@@ -848,7 +1199,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Asics Gel-Kayano Running Shoes White",
+    "title": "Asics Gel-Kayano 14 White Silver",
     "usd": 23.8,
     "variants": [
      [
@@ -858,7 +1209,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01BDguXeOTEeG2T4kK_!!2220877996886-0-cib.jpg",
    "status": "staged"
   },
@@ -891,32 +1242,54 @@
    "status": "staged"
   },
   "1078554524031": {
-   "at": "2026-11-29T22:52:11Z",
+   "at": "2026-11-29T23:36:09Z",
    "en": "Marshall Major 5 GEN Headphones",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1079735086897": {
-   "at": "2026-11-29T22:42:53Z",
+   "at": "2026-11-29T23:15:32Z",
    "en": "Burberry Belt",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Belt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Burberry",
+    "cat": "Accessories",
+    "g": "m",
+    "id": "1079735086897",
+    "platform": "1688",
+    "price": 26,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Burberry Check Belt Beige",
+    "usd": 3.64,
+    "variants": [
+     [
+      "Beige",
+      26
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/7HcwqGvJGfnhXcDw2jxlqCRH925lKMpG5wV11P1RHQvNacyUoag3T15ww8_uFhuVET0Ke_BKEOtGcbmeOUJ9oGFN_ihq8wBChrhJV9yrMu4KBLsks8ySDvOOj_Hx0kvhfQy3KFDXDg.webp?c=Je6bwbHB&w=1080",
+   "status": "staged"
   },
   "1080440476123": {
-   "at": "2026-11-29T22:47:35Z",
+   "at": "2026-11-29T23:31:31Z",
    "en": "Carhartt Vintage Jacket",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1080598756386": {
-   "at": "2026-11-29T22:55:17Z",
+   "at": "2026-11-29T23:29:35Z",
    "en": "Eric Emanuel x Akimbo x Tyrrell Winston Zip-Up",
-   "item": "Zip-Up Hooded Jacket",
+   "item": "Hooded Zip-Up Jacket",
    "row": {
-    "brand": "",
+    "brand": "Eric Emanuel",
     "cat": "Outerwear",
     "g": "m",
     "id": "1080598756386",
@@ -925,7 +1298,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Hooded Zip Jacket Brown",
+    "title": "Eric Emanuel Hooded Jacket Brown",
     "usd": 11.9,
     "variants": [
      [
@@ -935,68 +1308,133 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01XETaOv9JBXJ1QsIN_!!2222245816065-0-cib.jpg",
    "status": "staged"
   },
   "1081622948036": {
-   "at": "2026-11-29T22:45:40Z",
+   "at": "2026-11-29T23:17:21Z",
    "en": "Zara Flared Jeans",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Jeans",
+   "photo_from": "qc",
+   "row": {
+    "brand": "",
+    "cat": "Pants",
+    "g": "m",
+    "id": "1081622948036",
+    "platform": "1688",
+    "price": 99,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Light Wash Denim Jeans",
+    "usd": 13.86,
+    "variants": [
+     [
+      "Light Blue",
+      99
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/cPAxG5TYgj-3tu8er7CHG3hbaqHJgCx7d-8QUlAJbx_sXoI5_q9UZhQ61_WGjcZozpilWWwG0wvi8NbwkoPLNgAQOxhrCKTUo9vSKJtLL9UPYVU_RZ61Ix-CofnBAIKULx240ybrGBbI83b1CeKtSJNgl7MpVOcf-jXBVlnfcIg4YxYHSRqv1QutdiMFaR06GJjNbcqyCrlvVb3xsXHhdK-XAGU.webp?c=lQFxbNpW&w=1080",
+   "status": "staged"
   },
   "1082553661970": {
-   "at": "2026-11-29T22:46:47Z",
+   "at": "2026-11-29T23:26:39Z",
    "en": "The North Face Puffer",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Puffer Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "The North Face",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "1082553661970",
+    "platform": "1688",
+    "price": 105,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "The North Face Puffer Jacket Black",
+    "usd": 14.7,
+    "variants": [
+     [
+      "Black",
+      105
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/eZzatUcV8WeV6cbSnHiZwUHIgii02p9S1r9TW-SSdq4ZKX-8K3q0v25iL9f6u0QsfrGy6AQR84tFnFqMU4v5vhOad53hhIoSNZa4V4FxN_Dv4FYtsfNAB2p-QDnROM8IJfkJVZeZmg.webp?c=UohFTWrP&w=1080",
+   "status": "staged"
   },
   "1082566807451": {
-   "at": "2026-11-29T22:50:29Z",
+   "at": "2026-11-29T23:29:04Z",
    "en": "Louis Vuitton Boxers",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1082722622323": {
-   "at": "2026-11-29T22:47:46Z",
-   "en": "24SS in-stock POLO BEAR collaboration collection: round-neck, small bear design, Ralph Lauren summer short-sleeve T-shirt, unisex, cotton",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:30:54Z",
+   "item": "T-Shirt",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1082722622323",
+    "platform": "1688",
+    "price": 113,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Logo T-Shirt Navy",
+    "usd": 15.82,
+    "variants": [
+     [
+      "Navy",
+      113
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN017qIkuOk66vH1chua_!!2222548514180-0-cib.jpg",
+   "status": "staged",
+   "zh": "24SS现货POLO BEAR联名款圆领小熊拉夫劳伦夏季男女情侣短袖T恤棉"
   },
   "1083044485918": {
-   "at": "2026-11-29T22:50:21Z",
+   "at": "2026-11-29T23:33:59Z",
    "en": "Ami Shorts",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1083220164512": {
-   "at": "2026-11-29T22:51:03Z",
+   "at": "2026-11-29T23:33:09Z",
    "en": "Women's Solid Color Long Sleeve Lapel Collar Elastic Waist Pants Set",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1083295017935": {
-   "at": "2026-11-29T22:48:40Z",
+   "at": "2026-11-29T23:31:55Z",
    "en": "2026 Men's and Women's Winter Thickened Color-Block Hooded Cotton Jacket Versatile Casual Cotton Coat Couple's Flight Cotton Jacket Warm Lar",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1084351972741": {
-   "at": "2026-11-29T22:50:09Z",
+   "at": "2026-11-29T23:32:09Z",
    "en": "Acne Studios StudiosSPRAYED 1996 Logo T-Shirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1084483674777": {
-   "at": "2026-11-29T22:53:33Z",
+   "at": "2026-11-29T23:34:56Z",
    "en": "Saint Laurent Jeans",
    "item": "Jeans",
    "row": {
@@ -1019,12 +1457,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01wu2mZf0g4eC2R3rs_!!2223059770334-0-cib.jpg",
    "status": "staged"
   },
   "1084971815838": {
-   "at": "2026-11-29T22:52:14Z",
+   "at": "2026-11-29T23:33:39Z",
    "en": "Louis Vuitton Bracelet",
    "item": "Bracelet",
    "row": {
@@ -1037,7 +1475,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Louis Vuitton Rose Gold Bracelet",
+    "title": "Louis Vuitton Bracelet Rose Gold",
     "usd": 3.36,
     "variants": [
      [
@@ -1047,19 +1485,41 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01akPefaPY3SF0rkgj_!!2223094775263-0-cib.jpg",
    "status": "staged"
   },
   "1085111344591": {
-   "at": "2026-11-29T22:55:39Z",
+   "at": "2026-11-29T23:36:44Z",
    "en": "Nike ACG All Over Print Backpack",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Backpack",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Nike",
+    "cat": "Bags",
+    "g": "m",
+    "id": "1085111344591",
+    "platform": "1688",
+    "price": 52,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Nike Elite Backpack Black",
+    "usd": 7.28,
+    "variants": [
+     [
+      "Black",
+      52
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/AMOAXkEJTJJ4w9C9FLM5y3K0uywz0Ld_e0S8TkK_xhgSikUz2T1vZn8UXKty4ZlfjydF0DCNt_dcDN4pbjnfeOGPuBh_eRDkUZP7eK4u7c-p0hflhNF-RwSETxcgkSHzjUK_wsyvdw.webp?c=6G8CY8cT&w=1080",
+   "status": "staged"
   },
   "1086543267554": {
-   "at": "2026-11-29T22:55:26Z",
+   "at": "2026-11-29T23:35:51Z",
    "en": "GucciMessengerBag Bag",
    "item": "Messenger Bag",
    "row": {
@@ -1082,30 +1542,52 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01A2CDnGbGU3L1OrNE_!!2222863332103-0-cib.jpg",
    "status": "staged"
   },
   "1089825617244": {
-   "at": "2026-11-29T22:43:51Z",
+   "at": "2026-11-29T23:20:24Z",
    "en": "25ss correct version of the unisex round-neck sweater, perfect for autumn and winter, featuring meticulous craftsmanship and a trendy, fashi",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sweater",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Louis Vuitton",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1089825617244",
+    "platform": "1688",
+    "price": 115,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Louis Vuitton Sweater Grey",
+    "usd": 16.1,
+    "variants": [
+     [
+      "Grey",
+      115
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/vodNDwRomk8834jHQ2iVmf05xhjlKh_Q3_AN8Q7xbQU_dUkPmSFNCPnXzAxDn5PgxAUD1YYGaTWLJCHCQqjLqE9pcQwTPDCuAMJHZeo_2XhND5At8FGDall-mDlhN3h003lJ07PH_Q.webp?c=aXwRMxqH&w=1080",
+   "status": "staged"
   },
   "1090315556988": {
-   "at": "2026-11-29T22:54:58Z",
+   "at": "2026-11-29T23:36:01Z",
    "en": "In stock: Original Kangyu MMY classic style, Japanese-style distressed shoes, thick-soled shoes, Yu Wenlu style, casual shoes, unisex shoes",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "1090698200755": {
-   "at": "2026-11-29T22:44:59Z",
+   "at": "2026-11-29T23:17:16Z",
    "en": "Silver cross necklace, simple and versatile, exudes elegance, perfect for everyday wear and as a gift",
    "item": "Necklace",
    "row": {
-    "brand": "Number Nine",
+    "brand": "",
     "cat": "Accessories",
     "g": "m",
     "id": "1090698200755",
@@ -1114,7 +1596,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Number Nine Cross Necklace Silver",
+    "title": "Silver Cross Pendant Necklace",
     "usd": 3.5,
     "variants": [
      [
@@ -1124,61 +1606,40 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01fxBm0Le9siI1chua_!!2218091366473-0-cib.jpg",
    "status": "staged"
   },
   "1093067633684": {
-   "at": "2026-11-29T22:55:50Z",
+   "at": "2026-11-29T23:37:03Z",
    "en": "2026 Heavyweight Fleece-Lined Thickened Cross-Border Hooded Bear Cotton Sweatshirt Unisex Pullover Hoodie",
-   "item": "Hoodie",
-   "row": {
-    "brand": "Ralph Lauren",
-    "cat": "Tops",
-    "g": "m",
-    "id": "1093067633684",
-    "platform": "1688",
-    "price": 70,
-    "qc": 0,
-    "rating": 0,
-    "seller": "1688 Marketplace",
-    "title": "Ralph Lauren Logo Hoodie Black",
-    "usd": 9.8,
-    "variants": [
-     [
-      "Black",
-      70
-     ]
-    ],
-    "views": 0
-   },
-   "rule": 2,
-   "src": "https://cbu01.alicdn.com/img/ibank/O1CN01g3PkyG1KdhHl5maFU_!!2222716431187-0-cib.jpg",
-   "status": "staged"
+   "rule": 3,
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "1096518168794": {
-   "at": "2026-11-29T22:51:34Z",
+   "at": "2026-11-29T23:31:50Z",
    "en": "In stock: European-style rafsomons collaboration sneakers, trendy dad shoes, men's genuine leather casual athletic shoes, height-increasing",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "260820672585": {
-   "at": "2026-11-29T22:53:00Z",
+   "at": "2026-11-29T23:33:20Z",
    "en": "Rick Owens Snakeskin Geo Baskets",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "522615348777": {
-   "at": "2026-11-29T22:51:52Z",
+   "at": "2026-11-29T23:32:31Z",
    "en": "Winter Ingot Needle Three-Hole Knitted Hat Candy-Colored Woolen Hat Digging Hole Baotou Outdoor Cycling Windproof Mask Hat",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "574009479458": {
-   "at": "2026-11-29T22:42:56Z",
+   "at": "2026-11-29T23:16:47Z",
    "en": "Supreme SKI Glasses",
    "item": "Ski Goggles",
    "row": {
@@ -1201,77 +1662,143 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01vrjaZv1YC810IU9Wv_!!3479293022-0-cib.jpg",
    "status": "staged"
   },
   "579348391597": {
-   "at": "2026-11-29T22:44:08Z",
+   "at": "2026-11-29T23:15:06Z",
    "en": "Bracelet Iced Out",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Bracelet",
+   "photo_from": "qc",
+   "row": {
+    "brand": "",
+    "cat": "Accessories",
+    "g": "m",
+    "id": "579348391597",
+    "platform": "1688",
+    "price": 24,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Iced Out Bracelet Silver",
+    "usd": 3.36,
+    "variants": [
+     [
+      "Silver",
+      24
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/_EwDhiWpeyHtaX8ixCQAE7VvrH_ClkdeT1923QDM73eSQfDT1qhkF_Q4xOc2rNpXG7Au59dlJMK9z12sEq2LOyRqJr5FL00f1xTgh6fRrleQMx3iHnoLwSAa_pWHVtLoDZiySCyAGAYBYfiLWK4neGynT4sPIUxgKhQJx24tv0yyWM8P4X1z3CPROLYQNOPy8EB98mQ.webp?c=6c2QURs_&w=1080",
+   "status": "staged"
   },
   "621555100390": {
-   "at": "2026-11-29T22:55:43Z",
+   "at": "2026-11-29T23:36:56Z",
    "en": "Maison Margiela Sneaker",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "654945543094": {
-   "at": "2026-11-29T22:51:46Z",
+   "at": "2026-11-29T23:32:25Z",
    "en": "Simple resin astronaut ornaments home astronaut decorations model room living room porch sales office furnishings",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "675396182544": {
-   "at": "2026-11-29T22:44:43Z",
+   "at": "2026-11-29T23:21:06Z",
    "en": "Bape Rug",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Rug",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Bape",
+    "cat": "Accessories",
+    "g": "m",
+    "id": "675396182544",
+    "platform": "1688",
+    "price": 67,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Bape Milo Rug Brown",
+    "usd": 9.38,
+    "variants": [
+     [
+      "Brown",
+      67
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/E3oI7WF2Fq-HCpfrWPCjr22IepuxvpsRq3jUQNzzZzJAhzU220WdOk_iozuq-3VrjfjkkTQAGNj6th-TeDrRG0f0ZshcN7dK3CKy-EQ5e3RJKcn9uGbFFkgfnvdw5kwNQtOfBCHT1Q.webp?c=nHx7EWF5&w=1080",
+   "status": "staged"
   },
   "682897504558": {
-   "at": "2026-11-29T22:46:34Z",
+   "at": "2026-11-29T23:22:45Z",
    "en": "Esseentials Pants 2",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "699542186258": {
-   "at": "2026-11-29T22:48:45Z",
+   "at": "2026-11-29T23:26:11Z",
    "en": "2026 Spring and Summer New European and American Style Yoga Wear Short-Sleeved Solid Color Basic Tight-Fitting Sports Fitness Clothing Round",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "708125267961": {
-   "at": "2026-11-29T22:50:14Z",
+   "at": "2026-11-29T23:29:30Z",
    "en": "Double-Sided Brushed Flared Yoga Pants Groove Butt-Lifting Flared Pants with a Naked Feel, Slimming High-Waisted Butt-Lifting Quick-Dry Wide",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "744968838675": {
-   "at": "2026-11-29T22:51:17Z",
+   "at": "2026-11-29T23:31:43Z",
    "en": "Vetements Titanic Hoodie",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "774249365947": {
-   "at": "2026-11-29T22:48:25Z",
+   "at": "2026-11-29T23:30:11Z",
    "en": "Gucci Green Interlocking G Track Shorts",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Shorts",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Jordan",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "774249365947",
+    "platform": "1688",
+    "price": 40,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Jordan Black Diamond Shorts",
+    "usd": 5.6,
+    "variants": [
+     [
+      "Black",
+      40
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/A_PhAgVm-LCE-xdME6kfmYxOSQHaAEtTW0sQ_4sHOO47brw3YxTvVpXbYkNLCULgdWQBaYmhIJbod8CDqxHLtnBcRV2_uNNO45vaOjgg6hxCfI2GsRIEXmtLv-5ZpgwiUNq7s27YoA.webp?c=lr_C8I_B&w=1080",
+   "status": "staged"
   },
   "785212297135": {
-   "at": "2026-11-29T22:55:23Z",
+   "at": "2026-11-29T23:36:21Z",
    "en": "Shida Aurora Starry Night Large Capacity Suction Cup Special Accessories Link Cup Lid Doll Handheld Cup Cover Suction Pipe",
-   "item": "Drinking Straw",
+   "item": "Straw",
    "row": {
     "brand": "",
     "cat": "Accessories",
@@ -1292,23 +1819,46 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01uvygAl1NPu8QLvOAE_!!2216391161563-0-cib.jpg",
    "status": "staged"
   },
   "788691187198": {
-   "at": "2026-11-29T22:43:47Z",
-   "en": "Chrome Hearts Shorts",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:17:32Z",
+   "photo_from": "qc",
+   "rule": 3,
+   "status": "skipped",
+   "title": "Nike Tech Fleece Shorts Black",
+   "why": "on the site (same model and colour as 7672729249)"
   },
   "797197220230": {
-   "at": "2026-11-29T22:44:28Z",
+   "at": "2026-11-29T23:16:53Z",
    "en": "Heijue Ak820Pro Three-Mode Mechanical Keyboard and Mouse, Customizable 75-Key Hot-Swappable Gasket Gaming Keyboard with Side Engraving",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Mechanical Keyboard",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ajazz",
+    "cat": "Accessories",
+    "g": "m",
+    "id": "797197220230",
+    "platform": "1688",
+    "price": 110,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ajazz AK820Pro White Mechanical Keyboard",
+    "usd": 15.4,
+    "variants": [
+     [
+      "White",
+      110
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/oeXJxwHb86U-AaM_ZkSOxppsKdx5BUkebZShVnyzafE9Q6DJ_2vTyiV0dW0OqDHNEAGqysI6Ua6q_4N7iH_EBIE9RhbmABqQzXIdsYI18JSdLfxibNz2BinC_CFX.webp?c=ATbf_otO&w=1080",
+   "status": "staged"
   },
   "819784825114": {
    "at": "2026-11-29T22:43:07Z",
@@ -1318,11 +1868,33 @@
    "why": "on the site (same model and colour as 7790232166)"
   },
   "826866884091": {
-   "at": "2026-11-29T22:43:25Z",
+   "at": "2026-11-29T23:19:49Z",
    "en": "Enfants Riches Déprimés Grey Logo Hoodie",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Hoodie",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Enfants Riches Déprimés",
+    "cat": "Tops",
+    "g": "m",
+    "id": "826866884091",
+    "platform": "1688",
+    "price": 199,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Enfants Riches Déprimés Hoodie Grey",
+    "usd": 27.86,
+    "variants": [
+     [
+      "Grey",
+      199
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/5mTsCZEYgkCPBVVpX7ultuZvW3gkKE4EUCzqVB5RFeWcIFSFxeRUwdL_9tzJ4Z7U1UHhJrRfkWHQ9uF6vScWitUmFmC3a7CuzxqAPp6Vp_sjXeTGSbvtUXtOrIYHhKTwtib_koCkYP96sMR-W8ENKroud1-LB1ZNxI2hwxtzh2rTJ_dJzSCYWAUliJU0OHfpFNUP3pk.webp?c=NNJ-4SnC&w=1080",
+   "status": "staged"
   },
   "828725300979": {
    "at": "2026-11-29T22:55:55Z",
@@ -1353,21 +1925,65 @@
    "status": "staged"
   },
   "834987936288": {
-   "at": "2026-11-29T22:45:03Z",
+   "at": "2026-11-29T23:24:01Z",
    "en": "Trapstar T-Shirt 4",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Trapstar",
+    "cat": "Tops",
+    "g": "m",
+    "id": "834987936288",
+    "platform": "1688",
+    "price": 45,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Trapstar T-Shirt White",
+    "usd": 6.3,
+    "variants": [
+     [
+      "White",
+      45
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/DBg2ujUs2x9JlfWyjyTcxKK83tExZcZ6XoFaX-gQTHQW1IxOVCb1mmwJHe_Y7M-HosUM8F5G7nXipGCP4Dye7BlPNYEFma8_aYqklL5wwMVFFf57ps2FnLDPWfxlDdyKuhh5d43VmA.webp?c=9RmsW97a&w=1080",
+   "status": "staged"
   },
   "835932812672": {
-   "at": "2026-11-29T22:42:15Z",
+   "at": "2026-11-29T23:12:50Z",
    "en": "Rick Owens Cargo Pants",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Cargo Pants",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Rick Owens",
+    "cat": "Pants",
+    "g": "m",
+    "id": "835932812672",
+    "platform": "1688",
+    "price": 59,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Rick Owens Cargo Pants Black",
+    "usd": 8.26,
+    "variants": [
+     [
+      "Black",
+      59
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/p5Brjd4Xg3QazKIE8QLhmht3BnaV16VHxDf9oHvlFYLSDmW4b6Xz4Gx48dS1wNBaZDu0_RZDCLImk7mZxFgDtf0tbhSQbNrXEMtB2GG2x3fmRuQ901Y6cCgdd74.webp?c=j9D52RXV&w=1080",
+   "status": "staged"
   },
   "844520502620": {
-   "at": "2026-11-29T22:45:57Z",
+   "at": "2026-11-29T23:27:47Z",
    "en": "Nike Tech Fleece",
    "item": "Hoodie",
    "row": {
@@ -1380,7 +1996,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Nike Tech Fleece Hoodie Grey",
+    "title": "Nike Hoodie Grey",
     "usd": 9.1,
     "variants": [
      [
@@ -1390,19 +2006,41 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01Zr75YH1Fk2c8G1saj_!!2218569000524-0-cib.jpg",
    "status": "staged"
   },
   "845881744073": {
-   "at": "2026-11-29T22:43:21Z",
+   "at": "2026-11-29T23:20:08Z",
    "en": "Gallery Dept Hoodie",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Long Sleeve T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Gallery Dept",
+    "cat": "Tops",
+    "g": "m",
+    "id": "845881744073",
+    "platform": "1688",
+    "price": 57,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Gallery Dept Long Sleeve Tee Grey",
+    "usd": 7.98,
+    "variants": [
+     [
+      "Grey",
+      57
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/cWIo5u7JzuHqSwVjgJ_X-Q626_g8WSNfPiXuAuenz17CP7mIu4tvi5TXDGYB2t2j7vrzzIazuXERbaBN3_6pI5BpfUapnc2QbeCHqo9I9YvviwtNix_Z4FiFW47pqzvp8zXbYbqloA.webp?c=GCukcAuQ&w=1080",
+   "status": "staged"
   },
   "848081882559": {
-   "at": "2026-11-29T22:49:09Z",
+   "at": "2026-11-29T23:29:25Z",
    "en": "Palace Sweater",
    "item": "Sweatshirt",
    "row": {
@@ -1415,7 +2053,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Chinese Dragon Sweatshirt Red",
+    "title": "Dragon Print Sweatshirt Red",
     "usd": 4.2,
     "variants": [
      [
@@ -1425,19 +2063,19 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01ait7l92GsZiUtX8dW_!!2215475499071-0-cib.jpg",
    "status": "staged"
   },
   "852361237817": {
-   "at": "2026-11-29T22:49:41Z",
+   "at": "2026-11-29T23:27:42Z",
    "en": "Amazon Cross-border Slim Pit Round Neck Base Shirt Women's Thread Slim Spice Girl Top Solid Color Short-sleeved T-shirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "857304096312": {
-   "at": "2026-11-29T22:48:08Z",
+   "at": "2026-11-29T23:22:13Z",
    "en": "Bapesta Low Black And White",
    "item": "Sneakers",
    "row": {
@@ -1460,21 +2098,44 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN019dmkF727C8U43Poky_!!2218664487760-0-cib.jpg",
    "status": "staged"
   },
   "865592313660": {
-   "at": "2026-11-29T22:45:24Z",
+   "at": "2026-11-29T23:23:41Z",
    "en": "Stussy Puffer",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Puffer Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Stussy",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "865592313660",
+    "platform": "1688",
+    "price": 125,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Stussy Puffer Jacket Black",
+    "usd": 17.5,
+    "variants": [
+     [
+      "Black",
+      125
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/FfJ2jLgmOVj8cTmmi_9fcaT3aQUALHv2FQdPhBWT7VA1z4lDyFDVQGMHvIQ_p8THOUfUXFntvErzJzCDDuKjKDNcONc_GI9lj8pTotp70vMz1mZPmM4OspLRwN8vcKit-gx2ulFhFA.webp?c=R2e8OJvt&w=1080",
+   "status": "staged"
   },
   "887555906439": {
-   "at": "2026-11-29T22:43:13Z",
+   "at": "2026-11-29T23:15:56Z",
    "en": "Foreign Trade Short Wallet Pu Synthetic Leather Women's Foldableing Multi-Card Slot Wallet Fashion Niche Design Simple Card Holder",
-   "item": "Wallet",
+   "item": "Bifold Wallet",
+   "photo_from": "qc",
    "row": {
     "brand": "",
     "cat": "Accessories",
@@ -1495,23 +2156,24 @@
     ],
     "views": 0
    },
-   "rule": 2,
-   "src": "https://cbu01.alicdn.com/img/ibank/O1CN012SfrT51OyXeuBxNvV_!!2218920911774-0-cib.jpg",
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/FL80u0lcleYu5k6Rc-1lzbvD3XA8MHAGE7RZ0EYMXJFGzd-x_WwN6UmgCKcHeaiFXMBwoKKkZro8TSDSUlZhXJzW4t6aU8EG35buB2VdBazW2vmAhlUidbkjF0oFmveFtSqRF2t0FA.webp?c=spKKfk4J&w=1080",
    "status": "staged"
   },
   "892434856307": {
-   "at": "2026-11-29T22:45:28Z",
-   "en": "Bajia Furry Slippers for Women's Outer Wear 2024 New Letter Embroidered Thick-Soled Lamb Wool Autumn and Winter Flats Slippers",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:28:17Z",
+   "photo_from": "qc",
+   "rule": 3,
+   "status": "skipped",
+   "title": "Balenciaga Furry Slides Black",
+   "why": "on the site (same model and colour as 7717237289)"
   },
   "896267468944": {
-   "at": "2026-11-29T22:56:04Z",
+   "at": "2026-11-29T23:37:15Z",
    "en": "Balenciaga Faux Two-Piece Jeans",
    "item": "Jeans",
    "row": {
-    "brand": "",
+    "brand": "Balenciaga",
     "cat": "Pants",
     "g": "m",
     "id": "896267468944",
@@ -1520,7 +2182,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Faux Two-Piece Light Blue Jeans",
+    "title": "Balenciaga Faux Two-Piece Jeans Light Blue",
     "usd": 54.6,
     "variants": [
      [
@@ -1530,19 +2192,19 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01wx0yAv1vDG5eulIft_!!2217857046138-0-cib.jpg",
    "status": "staged"
   },
   "897336825912": {
-   "at": "2026-11-29T22:52:57Z",
+   "at": "2026-11-29T23:32:59Z",
    "en": "Maison Margiela Belt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "907113156389": {
-   "at": "2026-11-29T22:52:36Z",
+   "at": "2026-11-29T23:29:41Z",
    "en": "CH Pocket Long Sleeve",
    "item": "Long Sleeve T-Shirt",
    "row": {
@@ -1565,40 +2227,40 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01ynhnaflemfK3thOC_!!2219578395090-0-cib.jpg",
    "status": "staged"
   },
   "907116434031": {
-   "at": "2026-11-29T22:59:39Z",
+   "at": "2026-11-29T23:31:24Z",
    "en": "NO E Mosen FUR Jacket",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "909147912005": {
-   "at": "2026-11-29T22:44:21Z",
+   "at": "2026-11-29T23:15:50Z",
    "en": "Our Legacy Black Leather Belt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "922849069620": {
-   "at": "2026-11-29T22:50:17Z",
+   "at": "2026-11-29T23:30:06Z",
    "en": "South Korea's Dongdaemun Erume2026 New High-End Hooded Warm Goose down Short down Jacket Loose Fit for Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "932145613188": {
-   "at": "2026-11-29T22:48:16Z",
-   "en": "Ami Sweatshirt",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "at": "2026-11-29T23:28:16Z",
+   "rule": 3,
+   "status": "error",
+   "tries": 1,
+   "why": "photo did not load: HTTP Error 502: Bad Gateway"
   },
   "936065068550": {
-   "at": "2026-11-29T22:45:16Z",
+   "at": "2026-11-29T23:14:00Z",
    "en": "Chrome HeartsGlasses Sunglasses",
    "item": "Eyeglasses",
    "row": {
@@ -1611,7 +2273,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Chrome Hearts Clear Eyeglasses",
+    "title": "Chrome Hearts Eyeglasses Clear",
     "usd": 1.82,
     "variants": [
      [
@@ -1621,19 +2283,19 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN011PAqFk26fcPc5T1rC_!!2219836167689-0-cib.jpg",
    "status": "staged"
   },
   "940150758407": {
-   "at": "2026-11-29T22:49:28Z",
+   "at": "2026-11-29T23:31:11Z",
    "en": "Lego Ininjago Titan Mech",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "944360093686": {
-   "at": "2026-11-29T22:48:55Z",
+   "at": "2026-11-29T23:21:37Z",
    "en": "Polar BIG BOY Shorts",
    "item": "Denim Shorts",
    "row": {
@@ -1646,7 +2308,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "1688 Marketplace",
-    "title": "Polar Denim Shorts Light Blue",
+    "title": "Polar Big Boy Denim Shorts Light Blue",
     "usd": 5.6,
     "variants": [
      [
@@ -1656,12 +2318,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01M9FDiW1EHMBX0p3oL_!!2220040560326-0-cib.jpg",
    "status": "staged"
   },
   "950208314839": {
-   "at": "2026-11-29T22:50:48Z",
+   "at": "2026-11-29T23:25:57Z",
    "en": "Mag Safe 15W",
    "item": "Charging Cable",
    "row": {
@@ -1684,30 +2346,96 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01sPkCZ41nTjRVvBzZG_!!2201536415091-0-cib.jpg",
    "status": "staged"
   },
   "970746995489": {
-   "at": "2026-11-29T22:47:26Z",
+   "at": "2026-11-29T23:23:17Z",
    "en": "Black Hooded Puffer Jacket",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Puffer Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Dior",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "970746995489",
+    "platform": "1688",
+    "price": 255,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Dior Zip Puffer Jacket Navy",
+    "usd": 35.7,
+    "variants": [
+     [
+      "Navy",
+      255
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/q7AwcbvbKhPDNtxtyaETSljh0CPBjXBOHZaem5TlDcVzcbbqAucgOnAq_MFZA47EkDWMvr9nZ3u8sFUiS8dDwce_g0M6bL_h2eNxqI54VNc2trXl4cfJC4OikLosMyz0Y7dyU_oRbw.webp?c=5yUeNNVq&w=1080",
+   "status": "staged"
   },
   "973726384126": {
-   "at": "2026-11-29T22:43:44Z",
+   "at": "2026-11-29T23:16:22Z",
    "en": "Broken Planet Hoodie",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sweater",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Broken Planet",
+    "cat": "Tops",
+    "g": "m",
+    "id": "973726384126",
+    "platform": "1688",
+    "price": 99,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Broken Planet Sweater Black",
+    "usd": 13.86,
+    "variants": [
+     [
+      "Black",
+      99
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/Vx_BikfDElPa3f00SCPagvzXlmTkWOqKVLEjZP2bVO9-918XKYjDjx7Zwx60ZZpsKVvTDjrHeNyMwr0Q2DLf5NsV4PqBCorsQ1IlLoF7HWNHIQKcwHwRHnLoQoq8JWq_DuOqWTRX3w.webp?c=15scZVI9&w=1080",
+   "status": "staged"
   },
   "977059257117": {
-   "at": "2026-11-29T22:42:24Z",
+   "at": "2026-11-29T23:14:11Z",
    "en": "Cross-Border Popular Summer Women's Polo Shirt with 5 Buttons, Pony Collar, Embroidered Solid Color Slim-Fit Short-Sleeve T-Shirt, Classic P",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Polo Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Tops",
+    "g": "w",
+    "id": "977059257117",
+    "platform": "1688",
+    "price": 50,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Polo Shirt White",
+    "usd": 7.0,
+    "variants": [
+     [
+      "White",
+      50
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/fCclVoW3x2shFn0PMlVxY1H8XkfWN2HXPWz0mFG8nIigP7qURiu2f-QPPjJDtDZxXfz_ihD5BMTzYuLMkleasuv7YCFBefKBfMv6aIHDTfKawJzYR6UkCUeNDz4l-HzkaWCJpWHePWuzEZX9qWZ3jrxGyR3WIb6OB2NlHE_x1maahSBl81IFPedJ1nCqobHJ5UDCsytmEtsdjeoR.webp?c=otWjqHJd&w=1080",
+   "status": "staged"
   },
   "977594377503": {
    "at": "2026-11-29T22:52:05Z",
@@ -1716,35 +2444,79 @@
    "why": "details price 4"
   },
   "978588534191": {
-   "at": "2026-11-29T22:49:56Z",
+   "at": "2026-11-29T23:28:35Z",
    "en": "Project GR Zip Sweatshirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "980227887332": {
-   "at": "2026-11-29T22:42:47Z",
+   "at": "2026-11-29T23:13:05Z",
    "en": "Mowalola Sweatpants",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Sweatpants",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Mowalola",
+    "cat": "Pants",
+    "g": "m",
+    "id": "980227887332",
+    "platform": "1688",
+    "price": 127,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Mowalola Sweatpants Black",
+    "usd": 17.78,
+    "variants": [
+     [
+      "Black",
+      127
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/FUKbza7BYon4kXtfdObAlDnk-8rphz4oSo2IQShTsYqkv3syrGJlgQSIHjFpQVld13u2CSqbTajJxg5LnmNzoZ82Hy8KgCKA3iFhCwwyeMC2uiDB22H47zadyyvH.webp?c=DJA6X10Q&w=1080",
+   "status": "staged"
   },
   "980751786338": {
-   "at": "2026-11-29T22:47:05Z",
+   "at": "2026-11-29T23:22:51Z",
    "en": "Ralph LaurenBaggy Joggers",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Joggers",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Pants",
+    "g": "m",
+    "id": "980751786338",
+    "platform": "1688",
+    "price": 33,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Baggy Joggers Black",
+    "usd": 4.62,
+    "variants": [
+     [
+      "Black",
+      33
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/PLLgFVzBMmxghM1BjCT8pKtnaxgN8mkS29P8hZhfh7pKVABWNoS0xbjuXjv8CqFXJFgDT00WtS0ZydfjWnUDspx8gidEmNsowqVnYzaUqsyj1CO9urC4bn5-gQb18lriNUoeebc2xw.webp?c=gRyTWLRm&w=1080",
+   "status": "staged"
   },
   "982977188935": {
-   "at": "2026-11-29T22:46:31Z",
+   "at": "2026-11-29T23:22:39Z",
    "en": "Uncle Style Retro Woolen Coat British Retro Autumn and Winter Double-Breasted Pure Color Woolen Outwear",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "983282281759": {
-   "at": "2026-11-29T22:43:05Z",
+   "at": "2026-11-29T23:16:16Z",
    "en": "Chrome Hearts Witner Hat",
    "item": "Beanie",
    "row": {
@@ -1767,12 +2539,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01aRP3i51lf41rZithC_!!2219876644845-0-cib.jpg",
    "status": "staged"
   },
   "984728373431": {
-   "at": "2026-11-29T22:49:48Z",
+   "at": "2026-11-29T23:29:10Z",
    "en": "IG Brand Hoodie",
    "item": "Hoodie",
    "row": {
@@ -1795,37 +2567,103 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01HbvbSN23mzypOzbfr_!!2220614817299-0-cib.jpg",
    "status": "staged"
   },
   "987698227996": {
-   "at": "2026-11-29T22:44:52Z",
+   "at": "2026-11-29T23:18:49Z",
    "en": "Cross-Border High-End Chr Erts Kro Autumn Denim Zip-Up Sweatshirt High Street Jacket Collection",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Long Sleeve T-Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Chrome Hearts",
+    "cat": "Tops",
+    "g": "m",
+    "id": "987698227996",
+    "platform": "1688",
+    "price": 95,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Chrome Hearts Long Sleeve Black",
+    "usd": 13.3,
+    "variants": [
+     [
+      "Black",
+      95
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/RzeRDkjQpquZx0IoF6GWlWoVq_87PxXxTCwH_hozugXy9SiXBvIiGl61iaS3cWweRc53oXX8dUZqGPpkI7ak7Yqa1XMghnX4aG8QzYUMdYuZMRNmnO_H0ExMIhU5Kb29bmPQndwZ2w.webp?c=B5xMdN5l&w=1080",
+   "status": "staged"
   },
   "991222683314": {
-   "at": "2026-11-29T22:42:32Z",
+   "at": "2026-11-29T23:12:35Z",
    "en": "Mowalola Short Spliced Sweatshirt Jacket 0Pium Style Playboicarti Sweet Tea Same Style Trendy",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Zip-Up Hoodie",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Mowalola",
+    "cat": "Tops",
+    "g": "m",
+    "id": "991222683314",
+    "platform": "1688",
+    "price": 125,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Mowalola Zip-Up Hoodie Black",
+    "usd": 17.5,
+    "variants": [
+     [
+      "Black",
+      125
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/2WA6NO9Pp-MO6BV4LbCmtnuqpn4vSr_iaTsvZzLreb-s6fV8IWG5B5qTOIqBVUoRDa--3EBL1dphfe1B3gkwKOavUzUwecmAWUDYmTIeMZVvXCV5nHnLdgJZJrQ7jqpE7LOFeJoHud3ZCm3nttEhe2xBnw1OG0g4a0D-vCVl_ySx9DemTW_8fJqXrodhNZS0RjZSaiw.webp?c=epyreD2Q&w=1080",
+   "status": "staged"
   },
   "993809335045": {
-   "at": "2026-11-29T22:54:01Z",
+   "at": "2026-11-29T23:35:04Z",
    "en": "09 E Mosen Hoodie",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "997471107252": {
-   "at": "2026-11-29T22:45:13Z",
+   "at": "2026-11-29T23:26:53Z",
    "en": "European Summer New Genuine Leather Woven Closed-Toe Slip-On Men's Fashion Trendy Heel-Less Lazy Shoes",
-   "rule": 2,
-   "status": "badphoto",
-   "why": "no clean single-product photo in the listing"
+   "item": "Mule",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Bottega Veneta",
+    "cat": "Shoes",
+    "g": "m",
+    "id": "997471107252",
+    "platform": "1688",
+    "price": 308,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Bottega Veneta Woven Mule Black",
+    "usd": 43.12,
+    "variants": [
+     [
+      "Black",
+      308
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://repsapi.pl/v1/photos/YN9Sy176rvn3DHCc1RMaQEJPBTwXGh74UF3ouZRKuRtGkn_xmbKYn3di17S534wLXkExiu6FxqoZXP9eku5xHi0qnjp6cfZz-plboQgH63KK7NnUZwchNO2lRSI6-1y-j81uSolzSjg_r4mcVhudJs_gLm5Lp7LgauS2iLk27mjx5QVg_wvII7G9-3qFviWWffYvagM.webp?c=yLUO-gOS&w=1080",
+   "status": "staged"
   },
   "q02d2faeff01": {
    "at": "2026-11-29T22:54:52Z",
@@ -1856,9 +2694,9 @@
    "status": "staged"
   },
   "q0333e6fe7e3": {
-   "at": "2026-11-29T22:46:50Z",
+   "at": "2026-11-29T23:21:28Z",
    "en": "Foreign Trade Cycling Marathon Running High-Definition Polarized Glasses Outdoor Sunglasses Ultra-Light Anti-Uv Color-Changing Sunglasses",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -1891,18 +2729,18 @@
    "status": "staged"
   },
   "q0635d316407": {
-   "at": "2026-11-29T22:46:07Z",
+   "at": "2026-11-29T23:25:32Z",
    "en": "American Skims Style Sexy One-Shoulder Slit Bodycon Mini Dress Nightclub Dress Solid Color Hot Girl Slim Fit",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q0a9e725a8b1": {
-   "at": "2026-11-29T22:50:04Z",
+   "at": "2026-11-29T23:24:38Z",
    "en": "Daoma Snowy Gray Chimney Collar Woolen Overcoat with Thickened Padding, Old Money Style Cleanfit",
    "item": "Jacket",
    "row": {
-    "brand": "Daoma",
+    "brand": "",
     "cat": "Outerwear",
     "g": "m",
     "id": "q0a9e725a8b1",
@@ -1911,7 +2749,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Daoma Grey Wool Jacket",
+    "title": "Chimney Collar Wool Jacket Grey",
     "usd": 37.38,
     "variants": [
      [
@@ -1921,33 +2759,33 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01OoUugAId0ZD2Ronm_!!2852352727.jpg",
    "status": "staged"
   },
   "q123e2279f69": {
-   "at": "2026-11-29T22:46:59Z",
+   "at": "2026-11-29T23:22:27Z",
    "en": "Bmc Nofaith Classic American Double-Breasted Gray Wool Blend Stand Collar Navy Jacket Simple Coat",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q18fadb062bb": {
-   "at": "2026-11-29T22:43:28Z",
+   "at": "2026-11-29T23:20:53Z",
    "en": "De Xun Shoes Retro Versatile Genuine Leather White Shoes 2024 New Red Flat Spring and Summer Sports Casual Sneakers for Men and Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q225073c275d": {
-   "at": "2026-11-29T22:53:24Z",
+   "at": "2026-11-29T23:33:49Z",
    "en": "Iamgia Cindy Style Faux Eco-Friendly Fur Mid-Length Coat, Trendy Streetwear for European and American Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q23dc7880c11": {
-   "at": "2026-11-29T22:51:11Z",
+   "at": "2026-11-29T23:30:36Z",
    "en": "2026 Casual Export Solid Color Flip-Flops for Bathing, Outdoor Wear, Metal Logo, Men's Wear-Resistant Slippers",
    "item": "Flip-Flops",
    "row": {
@@ -1970,33 +2808,33 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01lHIL4D1CMjgbJVpGM_!!255490067.jpg",
    "status": "staged"
   },
   "q299b53d8a99": {
-   "at": "2026-11-29T22:45:20Z",
+   "at": "2026-11-29T23:22:23Z",
    "en": "Daxzw Trendy Brand Unisex Loose Straight-Leg Sports Sweatpants Casual Pants 2026 Autumn New Colorful Pony",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q2a4a5a4c161": {
-   "at": "2026-11-29T22:43:36Z",
+   "at": "2026-11-29T23:14:04Z",
    "en": "Spring and Summer Sports Short Skirt for Women, Outdoor Anti-Exposure Pleated Half-Length Fitness Running Badminton Golf Tennis Skirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q31a9ab110c9": {
-   "at": "2026-11-29T22:48:20Z",
+   "at": "2026-11-29T23:25:48Z",
    "en": "Y-Exper* Washed Bamboo Cotton Short-Sleeve T-Shirt with Patch Pockets (Red/White/Blue)",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q3b7e093834c": {
-   "at": "2026-11-29T22:45:48Z",
+   "at": "2026-11-29T23:17:51Z",
    "en": "Stainless Steel Toothbrush Holder, Vanity Organizer, Electric Toothbrush and Toothpaste Storage Rack, Toothbrush Stand, Draining Storage, Ba",
    "item": "Toothbrush Holder",
    "row": {
@@ -2019,16 +2857,16 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01sTORkk1Zh6Stk4M0a_!!2206829573225.jpg",
    "status": "staged"
   },
   "q3dd1ebbe640": {
-   "at": "2026-11-29T22:54:32Z",
+   "at": "2026-11-29T23:35:17Z",
    "en": "Joshua Jamal American High Street Camouflage Workwear Three-Quarter Shorts Summer Loose Washed Shorts Vintage",
    "item": "Cargo Shorts",
    "row": {
-    "brand": "Jaded London",
+    "brand": "Joshua Jamal",
     "cat": "Shorts",
     "g": "m",
     "id": "q3dd1ebbe640",
@@ -2037,7 +2875,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Jaded London Camo Cargo Shorts",
+    "title": "Joshua Jamal Camo Cargo Shorts",
     "usd": 28.42,
     "variants": [
      [
@@ -2047,7 +2885,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01PqP8xZ1U1M6YIvxmA_!!1797992457.jpg",
    "status": "staged"
   },
@@ -2080,21 +2918,21 @@
    "status": "staged"
   },
   "q46c155aeb20": {
-   "at": "2026-11-29T22:48:04Z",
+   "at": "2026-11-29T23:26:19Z",
    "en": "High-End 304 Stainless Steel Insulated Cup 30oz Portable Car Cup Outdoor Car-Mounted Water Cup with Straw for Direct Drinking Dual-Use",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q46eb904508b": {
-   "at": "2026-11-29T22:47:54Z",
+   "at": "2026-11-29T23:24:43Z",
    "en": "LAOSHU Gta6 Gave Him the Love of Ps5 Games Physical Blank Disc Model Display Box Commemorative Collection Props and Peripherals",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q4a469699d60": {
-   "at": "2026-11-29T22:53:47Z",
+   "at": "2026-11-29T23:30:30Z",
    "en": "American-Style Religious Denim Jacket for Men, Large Size, White Thick Thread, Authentic Maitreya Buddha Workwear Casual Jacket",
    "item": "Denim Jacket",
    "row": {
@@ -2107,7 +2945,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "True Religion Grey Denim Jacket",
+    "title": "True Religion Denim Jacket Grey",
     "usd": 41.86,
     "variants": [
      [
@@ -2117,7 +2955,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01cLpW901E39rPImJ2b_!!2188500295.jpg",
    "status": "staged"
   },
@@ -2150,7 +2988,7 @@
    "status": "staged"
   },
   "q551a315d022": {
-   "at": "2026-11-29T22:54:38Z",
+   "at": "2026-11-29T23:33:54Z",
    "en": "American-Style Revenge Short-Sleeve Couple's Loose-Fitting Ribbed Smoke Skull Cartoon Letter High Street Vintage T-Shirt",
    "item": "T-Shirt",
    "row": {
@@ -2173,14 +3011,14 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01LAViSE1jXcBtAweRH_!!2196894558.jpg",
    "status": "staged"
   },
   "q64cba35bf41": {
-   "at": "2026-11-29T22:38:26Z",
+   "at": "2026-11-29T23:16:12Z",
    "en": "Za's 2025 Autumn and Winter New Product, High-End Faux Fur Effect Lapel Long-Sleeved Jacket for Women 6318247",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2213,16 +3051,16 @@
    "status": "staged"
   },
   "q6b3e91dcf81": {
-   "at": "2026-11-29T22:38:17Z",
+   "at": "2026-11-29T23:15:00Z",
    "en": "New Lamborghini V12 Electric Remote Control Sports Car Building Blocks Educational Birthday Graduation Gift Toy for Boys",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q6f8edb0135a": {
-   "at": "2026-11-29T22:48:37Z",
+   "at": "2026-11-29T23:26:04Z",
    "en": "American Professional Fitness Long-Sleeved T-Shirt for Women, Spring and Autumn Slim Fit, High Elasticity, Quick-Drying Sports Running Yoga",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2255,39 +3093,18 @@
    "status": "staged"
   },
   "q71a79f69cc3": {
-   "at": "2026-11-29T22:44:17Z",
+   "at": "2026-11-29T23:16:43Z",
    "en": "American Retro Badge Embroidered Commuter Sweatpants for Men, Baggy Versatile Loose Distressed Casual Sports Pants",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q75566b40203": {
-   "at": "2026-11-29T22:45:43Z",
+   "at": "2026-11-29T23:21:01Z",
    "en": "Flower-Themed European and American Style Unisex Pure Cotton Simple Anime Pure Cotton Unisex Washed Student Loose Versatile T-Shirt",
-   "item": "T-Shirt",
-   "row": {
-    "brand": "",
-    "cat": "Tops",
-    "g": "m",
-    "id": "q75566b40203",
-    "platform": "taobao",
-    "price": 51,
-    "qc": 0,
-    "rating": 0,
-    "seller": "Taobao Marketplace",
-    "title": "Football Slogan T-Shirt Black",
-    "usd": 7.14,
-    "variants": [
-     [
-      "Black",
-      51
-     ]
-    ],
-    "views": 0
-   },
-   "rule": 2,
-   "src": "https://img.alicdn.com/imgextra/O1CN01GbM5y91HP5kdEAI9c_!!841790749.jpg",
-   "status": "staged"
+   "rule": 3,
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "q782dcb1140a": {
    "at": "2026-11-29T22:55:35Z",
@@ -2346,14 +3163,14 @@
    "status": "staged"
   },
   "q799820cf2eb": {
-   "at": "2026-11-29T22:49:05Z",
+   "at": "2026-11-29T23:28:42Z",
    "en": "Square Frame Sunglasses, One-Piece Integrated Glasses, Fashionable and Unique, ins Sunglasses",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q79cc1dcfdc1": {
-   "at": "2026-11-29T22:53:29Z",
+   "at": "2026-11-29T23:34:04Z",
    "en": "Canvas Suede Brown Studded Buckle Crossbody Bag, Handbag, Shoulder Bag, Dual-Use Motorcycle Bag, Vintage Style, Versatile for Commuting",
    "item": "Handbag",
    "row": {
@@ -2366,7 +3183,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Studded Suede Crossbody Bag Brown",
+    "title": "Studded Crossbody Bag Brown",
     "usd": 53.9,
     "variants": [
      [
@@ -2376,7 +3193,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01sQAaID1rwMgu6dw3V~crop,0,491,2945,2945~_!!2206448755695.jpg",
    "status": "staged"
   },
@@ -2409,9 +3226,9 @@
    "status": "staged"
   },
   "q809ff5a4372": {
-   "at": "2026-11-29T22:45:52Z",
+   "at": "2026-11-29T23:21:23Z",
    "en": "Eraldo Italian Retro Luxury Style Contrasting Herringbone Pattern High-Twist Cotton Yarn Round Neck Knitted Short-Sleeved T-Shirt for Men",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2444,11 +3261,11 @@
    "status": "staged"
   },
   "q8b4072e38c6": {
-   "at": "2026-11-29T22:56:14Z",
+   "at": "2026-11-29T23:37:21Z",
    "en": "Simple New Product Ac Style Graffiti Splash Ink Mud Dye Print Blue Jeans Washed Loose Straight-Leg Pants",
-   "item": "Jeans",
+   "item": "Wide-Leg Jeans",
    "row": {
-    "brand": "Acne Studios",
+    "brand": "",
     "cat": "Pants",
     "g": "m",
     "id": "q8b4072e38c6",
@@ -2457,7 +3274,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Acne Studios Baggy Jeans Blue",
+    "title": "Paint Splatter Wide-Leg Jeans Blue",
     "usd": 38.5,
     "variants": [
      [
@@ -2467,7 +3284,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01N8AMaw1MsT5HB3yk8_!!2510981490.jpg",
    "status": "staged"
   },
@@ -2556,11 +3373,11 @@
    "status": "staged"
   },
   "q90f348ab5c6": {
-   "at": "2026-11-29T22:47:18Z",
+   "at": "2026-11-29T23:20:02Z",
    "en": "Using My Hands to Express My Heart, Love Creates What if I Never Smoked High-Street Heavyweight Hooded Sweatshirt",
    "item": "Hoodie",
    "row": {
-    "brand": "What If I Never Smoked",
+    "brand": "What If I Never Smoked?",
     "cat": "Tops",
     "g": "m",
     "id": "q90f348ab5c6",
@@ -2569,7 +3386,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "What If I Never Smoked Hoodie Black",
+    "title": "What If I Never Smoked? Hoodie Black",
     "usd": 7.0,
     "variants": [
      [
@@ -2579,28 +3396,28 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01t3X8VT1fxUGQtXUrv_!!2331684073.png",
    "status": "staged"
   },
   "q91d1ed66010": {
-   "at": "2026-11-29T22:49:18Z",
+   "at": "2026-11-29T23:30:33Z",
    "en": "Coconut Sports Slippers for Men, Summer Outdoor Sandals soft sole Thick-Soled, Odor-Resistant, Non-Slip, Internet-Famous Hot Item for Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q944c429a6b9": {
-   "at": "2026-11-29T22:44:34Z",
+   "at": "2026-11-29T23:26:34Z",
    "en": "[in Stock Exclusively] Bdss Independent Style Stars and Stripes Zip-Up Hoodie Jacket",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "q985db4cb1c0": {
-   "at": "2026-11-29T22:50:39Z",
+   "at": "2026-11-29T23:33:43Z",
    "en": "Kun Skool Bread Shoes for Girls, Suede Patchwork Potato Shoes, Low-Top Unisex Shoes Vn0009Qcbmi",
-   "item": "Low-Top Sneakers",
+   "item": "Sneakers",
    "row": {
     "brand": "Vans",
     "cat": "Shoes",
@@ -2621,14 +3438,14 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01sVJ3Qa27Bg3O4OhVK_!!2218116367759.jpg",
    "status": "staged"
   },
   "q9915a3a531e": {
-   "at": "2026-11-29T22:46:38Z",
+   "at": "2026-11-29T23:21:33Z",
    "en": "Xbox One/Ps4/Computer Racing Game Steering Wheel Simulator Switch Racing Simulator Steering Wheel",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2661,9 +3478,9 @@
    "status": "staged"
   },
   "q9c5ac662cbc": {
-   "at": "2026-11-29T22:38:22Z",
+   "at": "2026-11-29T23:13:55Z",
    "en": "Suitable for a Certain High-End 10295 Porsche Sports Car Modified Building Block Mechanical Set Parts Remote Control Electric Motor Moc Ligh",
-   "item": "Model Car",
+   "item": "Building Block Set",
    "row": {
     "brand": "Porsche",
     "cat": "Toys",
@@ -2674,7 +3491,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Porsche 911 Building Block Car White",
+    "title": "Porsche 911 Turbo White",
     "usd": 9.94,
     "variants": [
      [
@@ -2684,12 +3501,12 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01pPASTc1zwNKqskqRF_!!733216778.jpg",
    "status": "staged"
   },
   "q9efd9967a69": {
-   "at": "2026-11-29T22:54:42Z",
+   "at": "2026-11-29T23:34:09Z",
    "en": "Moscot Lemtosh Sunglasses with Nose Pads for Men, Retro Black Acetate Glasses, Light Brown Polarized Sunglasses for Women",
    "item": "Sunglasses",
    "row": {
@@ -2712,7 +3529,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01UuYF7y1LTRl3IR7GK_!!3847671300.jpg",
    "status": "staged"
   },
@@ -2745,32 +3562,11 @@
    "status": "staged"
   },
   "qa09a6c67a55": {
-   "at": "2026-11-29T22:45:06Z",
+   "at": "2026-11-29T23:25:40Z",
    "en": "Korean Version 2026 Spring New Genuine Leather Distressed Shoes for Women, Hidden Heel Star Shoes, Retro Vintage Dirty Shoes for Men and Wom",
-   "item": "Sneakers",
-   "row": {
-    "brand": "Golden Goose",
-    "cat": "Shoes",
-    "g": "m",
-    "id": "qa09a6c67a55",
-    "platform": "taobao",
-    "price": 246,
-    "qc": 0,
-    "rating": 0,
-    "seller": "Taobao Marketplace",
-    "title": "Golden Goose Super-Star White",
-    "usd": 34.44,
-    "variants": [
-     [
-      "White",
-      246
-     ]
-    ],
-    "views": 0
-   },
-   "rule": 2,
-   "src": "https://img.alicdn.com/imgextra/O1CN01icqZaQ1ykdpkmOQLp_!!1638126617.jpg",
-   "status": "staged"
+   "rule": 3,
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "qa0a42e3e150": {
    "at": "2026-11-29T22:53:21Z",
@@ -2829,14 +3625,14 @@
    "status": "staged"
   },
   "qa67dbecc3a9": {
-   "at": "2026-11-29T22:43:40Z",
+   "at": "2026-11-29T23:14:07Z",
    "en": "2025 Spring/Summer New Cross-Border High-Waisted Running Sports Skirt Women's Quick-Drying Fitness Pants Yoga Skirt Anti-Exposure Tennis",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "qb5b236a963a": {
-   "at": "2026-11-29T22:50:34Z",
+   "at": "2026-11-29T23:29:46Z",
    "en": "F-Mutime* Chair Digital Print White T-Shirt",
    "item": "T-Shirt",
    "row": {
@@ -2849,7 +3645,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Mutimer Mid Century Tee White",
+    "title": "Mutimer Mid Century T-Shirt White",
     "usd": 13.86,
     "variants": [
      [
@@ -2859,7 +3655,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN011GBWbz1Ffv8207Fqa_!!2222423850515.jpg",
    "status": "staged"
   },
@@ -2892,16 +3688,16 @@
    "status": "staged"
   },
   "qb9f3283356c": {
-   "at": "2026-11-29T22:52:39Z",
+   "at": "2026-11-29T23:32:16Z",
    "en": "2526 Season Ac Milan Pre-Match Warm-Up Jersey Set for Men, Adults, and Children, Long-Sleeved Football Training Uniform Set",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "qca2acdbc276": {
-   "at": "2026-11-29T22:49:13Z",
+   "at": "2026-11-29T23:25:22Z",
    "en": "Stussy Handmade Carpet, European and American Style, Creative Home Decor for Living Room, Bedside, Master Bedroom, Room Decoration",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2934,16 +3730,16 @@
    "status": "staged"
   },
   "qd5a25458d65": {
-   "at": "2026-11-29T22:49:23Z",
+   "at": "2026-11-29T23:26:29Z",
    "en": "Erd Style Melancholic Rich Kid Vintage American Casual Gray Waffle Sanskrit Boxy Long-Sleeve Sweatshirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "qd9437a75e55": {
-   "at": "2026-11-29T22:46:20Z",
+   "at": "2026-11-29T23:21:19Z",
    "en": "Undercover 02Aw Trash Collaboration Five-Linked Cross Detachable Sterling Silver Necklace Archive",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2976,9 +3772,9 @@
    "status": "staged"
   },
   "qe4f218849d3": {
-   "at": "2026-11-29T22:48:29Z",
+   "at": "2026-11-29T23:25:52Z",
    "en": "Bmc Nofaith Collar Button Deconstructed Detail Linen Cotton Drape Basic Long-Sleeve Solid Color Versatile T-Shirt",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
@@ -2989,21 +3785,21 @@
    "why": "details price 101964"
   },
   "qe728b9c75e4": {
-   "at": "2026-11-29T22:47:58Z",
+   "at": "2026-11-29T23:26:07Z",
    "en": "2024 Summer and Autumn European and American Style New Kardashian-Inspired Black Sexy Tight-Fitting Pure Desire Camisole Jumpsuit in Stock",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "qe853c277061": {
-   "at": "2026-11-29T22:46:01Z",
+   "at": "2026-11-29T23:25:28Z",
    "en": "Tens American Retro Nofaith Japanese-Made Red-Edged Raw Denim Bootcut Jeans Flared Boot Pants",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   },
   "qe900c38395d": {
-   "at": "2026-11-29T22:55:08Z",
+   "at": "2026-11-29T23:35:56Z",
    "en": "T-Alurehop* Music Festival Hoodie",
    "item": "Hoodie",
    "row": {
@@ -3016,7 +3812,7 @@
     "qc": 0,
     "rating": 0,
     "seller": "Taobao Marketplace",
-    "title": "Alurehope Music Festival Hoodie Grey",
+    "title": "Alurehope Hoodie Grey",
     "usd": 28.7,
     "variants": [
      [
@@ -3026,7 +3822,7 @@
     ],
     "views": 0
    },
-   "rule": 2,
+   "rule": 3,
    "src": "https://img.alicdn.com/imgextra/O1CN01jGcj3U70UvD68fzM_!!2222423850515.jpg",
    "status": "staged"
   },
@@ -3059,12 +3855,12 @@
    "status": "staged"
   },
   "qfc0c990b381": {
-   "at": "2026-11-29T22:51:21Z",
+   "at": "2026-11-29T23:32:03Z",
    "en": "Zic Made Heavy-Duty Double-Layer Hooded Camouflage Sweatshirt Jacket Casual Loose-Fit Sweatpants Set for Men and Women",
-   "rule": 2,
+   "rule": 3,
    "status": "badphoto",
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 0.8012
+ "spent_usd": 1.7525
 }
