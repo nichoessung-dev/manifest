@@ -172,6 +172,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   secret `ARCHIVE_PLUNK_API_KEY`. Unsubscribe, /e/ tracker and the Plunk webhook pick the list by host (`dbFor()` in
   `_lib/email.js`; his unsubscribe key is HMAC of "archive:" + id). Suppression is shared. His /stats shows members
   and email. Email copy to his members is a draft the owner reviews (`archive_mailer.py preview DIR`).
+  Sign-up flow (owner, 29 Nov 2026: "the same as on puroclassico.com ... tailored to this store"): with his accounts on, the
+  sign-up card opens like Puro's (after a find is opened, or on the next page) and then the same tour, patched by
+  `tourPatch()` in archive.js: KakoBuy in "how ordering works" and no video, his KakoBuy sign-up with his codes in place
+  of the agent chooser. His /app.js address carries `&av=ARCH_VER` (Cloudflare keeps /app.js a day by its address), and a
+  missing page (404) gets his rewrite too.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
 - Claude API calls: Claude Haiku 5.5 and Sonnet 5.5 think by default and the thinking counts toward max_tokens, so a
