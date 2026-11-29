@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a49";
+export const ARCH_VER = "a50";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -673,7 +673,7 @@ function page(s, url, tt, acct = { on: false }) {
   if (acct.on) {
     // his words on the sign-up card in the HTML itself (no flash of Puro Classico's), and the app script with his account calls
     s = s.replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(ACCT_T[k]))
-      .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}"`);
+      .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`);   // av: Cloudflare keeps /app.js a day by its address, so each ARCH_VER is a new one
   }
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
   // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
