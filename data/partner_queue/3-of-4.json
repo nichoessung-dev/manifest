@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 3 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:40:26Z",
+ "at": "2026-11-29T23:52:44Z",
  "items": {
   "1006293784258": {
    "at": "2026-11-29T23:15:34Z",
@@ -2339,11 +2339,32 @@
    "why": "on the site (same model and colour as 7451822379)"
   },
   "991687621976": {
-   "at": "2026-11-29T23:40:25Z",
+   "at": "2026-11-29T23:52:33Z",
+   "item": "Zip Hoodie",
+   "row": {
+    "brand": "Mowalola",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "991687621976",
+    "platform": "1688",
+    "price": 125,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Mowalola Zip Hoodie Black",
+    "usd": 17.5,
+    "variants": [
+     [
+      "Black",
+      125
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 2,
-   "why": "photo did not load: HTTP Error 502: Bad Gateway"
+   "src": "https://cbu01.alicdn.com/img/ibank/O1CN01CCTN6k1riAQ0uoHnf_!!2217847465664-0-cib.jpg",
+   "status": "staged",
+   "zh": "mowalola卫衣夹克外套playboicarti甜茶同款潮石头岛卫衣正确版本"
   },
   "995937314871": {
    "at": "2026-11-29T23:30:43Z",
@@ -3151,5 +3172,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 1.5619
+ "spent_usd": 1.5672
 }
