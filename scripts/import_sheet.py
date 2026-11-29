@@ -26,8 +26,9 @@ It runs through the Archive import's own photos and apply steps (scripts/import_
            same model check again (shards stage in parallel), then gen_catalog.py and sync_catalog.py --no-thumbs
   report   counts per state and step; the last line, "left N" (to stage + to photograph), is what the workflow goes on by
 
-  python scripts/import_sheet.py stage [--shard 0/1] [--limit 0] [--max-minutes 0] [--max-usd 3] [--ids 1,2] [--dry-run]
-  python scripts/import_sheet.py report
+  python scripts/import_sheet.py stage [--set murphy] [--shard 0/1] [--limit 0] [--max-minutes 0] [--max-usd 3] [--ids 1,2] [--dry-run]
+  python scripts/import_sheet.py report [--set murphy]
+--set queue (29 Nov 2026) stages the partner Priority list's finds that are not on the site yet the same way (see CONF).
 """
 import argparse, collections, json, os, re, sys, time
 
@@ -59,12 +60,27 @@ ROOM = re.compile(r"(?i)\b(rugs?|carpets?|pillows?|cushions?|(room|home) decor)\
 ALICDN = re.compile(r"^https://[\w.-]*\balicdn\.com/")
 
 
+# --set queue (29 Nov 2026): the partner Priority list's finds that are not on the site yet (scripts/rank_priority.py
+# queue writes data/partner_queue_list.json: the list, best first, and the details of each listing in one file). They
+# are staged here the same way, ready to go on the site the moment the partner swaps one (import_archive.py apply --set
+# queue). One without an item id (a Taobao photo match) has the swap id "q" + 11 hex as its id until then.
+CONF = {"murphy": {"list": LIST, "details": DETAILS, "key": "items", "label": "The Da Murphy finds sheet import"},
+        "queue": {"list": os.path.join(ROOT, "data", "partner_queue_list.json"), "details": os.path.join(ROOT, "data", "partner_queue_list.json"),
+                  "key": "details", "label": "The partner Priority queue (scripts/rank_priority.py queue)"}}
+PSEUDO = re.compile(r"q[0-9a-f]{11}")
+
+
+def use_set(name):
+    global SET, LIST, DETAILS
+    SET, LIST, DETAILS = name, CONF[name]["list"], CONF[name]["details"]
+
+
 def load_list():
     return [dict(it, id=str(it["id"])) for it in (load_json(LIST, {}) or {}).get("items") or []]
 
 
 def load_details():
-    return {str(k): v for k, v in ((load_json(DETAILS, {}) or {}).get("items") or {}).items() if isinstance(v, dict)}
+    return {str(k): v for k, v in ((load_json(DETAILS, {}) or {}).get(CONF[SET]["key"]) or {}).items() if isinstance(v, dict)}
 
 
 def detail_problem(it, d):
@@ -80,7 +96,7 @@ def about(it, zh="", en=""):
     s = ("Chinese title: " + json.dumps(zh, ensure_ascii=False) + ". ") if zh or not en else (
         "Its listing title (machine translated, may be long or wrong): " + json.dumps(en, ensure_ascii=False) + ". ")
     name = re.sub(r"(?i)\badd your name\b", " ", no_dash(it.get("sheet_name") or "")).strip(" -,.")
-    s += "A finds sheet lists it under the tab " + json.dumps(it.get("section") or "")
+    s += ("A finds sheet lists it under the tab " + json.dumps(it.get("section") or "")) if it.get("section") else "A finds list has it"
     if name:
         s += (" and calls it " + json.dumps(name, ensure_ascii=False) + " (slang, nicknames and short brand names: use "
               "it for the brand and model only when the photos and the listing's title agree)")
@@ -194,7 +210,7 @@ def stage_one(it, N, keys, d=None):
            "price": price, "usd": round(price / IA.RATE, 2), "qc": 0, "seller": "Weidian" if plat == "weidian" else IA.SELLER[plat],
            "rating": 0, "views": 0, "variants": [[colour or "Standard", price]], "g": c.get("g") if c.get("g") in ("m", "w") else "m"}
     if plat == "weidian": row["itemId"] = x                      # as import_friend.py; the Archive's rows have none
-    bad = IA.row_problems(row, IA.SETS[SET]["platforms"])
+    bad = IA.row_problems(dict(row, id="100000") if PSEUDO.fullmatch(x) else row, IA.SETS[SET]["platforms"])
     if bad: return dict(rec, status="skipped", why="; ".join(bad), title=title)
     key = IA.model_key(row, N)
     if key and key in keys: return dict(rec, status="skipped", why="on the site (same model and colour as %s)" % keys[key], title=title)
@@ -230,8 +246,8 @@ def stage(a):
     want = {x for x in a.ids.replace(" ", "").split(",") if x}
     mine = [it for it in load_list() if shards.mine(it["id"], shard) and (not want or it["id"] in want)]
     todo = [it for it in mine if it["id"] not in done]
-    print("murphy stage, shard %d/%d: this shard %d (weidian %d, with details %d), to do now %d"
-          % (k, n, len(mine), sum(1 for it in mine if it["platform"] == "weidian"),
+    print("%s stage, shard %d/%d: this shard %d (weidian %d, with details %d), to do now %d"
+          % (SET, k, n, len(mine), sum(1 for it in mine if it["platform"] == "weidian"),
              sum(1 for it in mine if it["id"] in details), len(todo)), flush=True)
     if a.dry_run: return
     # no network first: items without details, ids that cannot be a listing, finds the site has
@@ -242,7 +258,7 @@ def stage(a):
             recs[x] = {"at": IA.now(), "status": "needs details", "platform": it["platform"],
                        "why": detail_problem(it, details[x]) if x in details else "no detail source for %s listings yet" % it["platform"]}
             continue
-        if not re.fullmatch(r"[0-9]{6,15}", x): why = "not a listing id"
+        if not re.fullmatch(r"[0-9]{6,15}", x) and not (SET == "queue" and PSEUDO.fullmatch(x)): why = "not a listing id"
         elif x in have: why = "on the site (same id)"
         elif x in other: why = "staged by another import"
         if why: recs[x] = {"at": IA.now(), "status": "skipped", "why": why}
@@ -267,8 +283,8 @@ def stage(a):
         if n_done % 10 == 0:
             save_json(log_path, log); print("  %d done, $%.2f, %.0f s" % (n_done, IF.spent, time.time() - t0), flush=True)
         time.sleep(a.pause)
-    log["about"] = ("The Da Murphy finds sheet import (scripts/import_sheet.py), shard %d of %d: one record per item, a "
-                    "staged one with its catalogue row without the photo plus 'src', the chosen photo." % (k, n))
+    log["about"] = ("%s (scripts/import_sheet.py --set %s), shard %d of %d: one record per item, a staged one with its "
+                    "catalogue row without the photo plus 'src', the chosen photo." % (CONF[SET]["label"], SET, k, n))
     log["spent_usd"] = round(float(log.get("spent_usd") or 0) + IF.spent, 4); log["at"] = IA.now()
     save_json(log_path, log)
     left = sum(1 for it in mine if it["id"] not in done and ready(it, details) and not is_done(recs.get(it["id"]), it["id"], details, have))
@@ -288,7 +304,7 @@ def report(a):
     ph = collections.Counter("on the site" if x in on else "photo " + ((recs.get(x) or {}).get("status") or "not made yet") for x in st)
     to_stage = sum(1 for it in lst if ready(it, details) and not is_done(every.get(it["id"]), it["id"], details, on))
     to_photo = sum(1 for x in st if x not in on and (recs.get(x) or {}).get("status") not in AP.FINAL)
-    print("murphy sheet: list %d %s, details for %d; states %s" % (
+    print("%s: list %d %s, details for %d; states %s" % (SET,
         len(lst), dict(collections.Counter(it["platform"] for it in lst)), len(details), dict(c.most_common())))
     print("  staged %d: %s; to look at again under photo rule %d: %d" % (len(st), dict(ph.most_common()), RULE, old_rule))
     print("left %d" % (to_stage + to_photo))
@@ -300,8 +316,9 @@ def main(argv=None):
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=0); ap.add_argument("--max-usd", type=float, default=3)
     ap.add_argument("--pause", type=float, default=0.6); ap.add_argument("--ids", default="")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--set", default="murphy", choices=sorted(CONF))
     a = ap.parse_args(argv)
+    use_set(a.set)
     return stage(a) if a.step == "stage" else report(a)
 
 

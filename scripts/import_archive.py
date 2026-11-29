@@ -64,7 +64,16 @@ GROUP = re.compile(r"(?i)\b(multiple|various|assorted|mixed brands?|no ?name|etc
 SETS = {"archive": {"label": "Archive", "mark": {"ar": 1}, "platforms": ("1688", "taobao"), "recheck": False},
         "murphy": {"label": "Da Murphy sheet", "stage": os.path.join(ROOT, "data", "sheet_import"),
                    "photos": os.path.join(ROOT, "data", "sheet_photos"), "mark": {}, "platforms": ("weidian", "taobao", "1688"),
-                   "recheck": True, "rule": 2}}   # rule: import_sheet.py RULE; an older staged entry waits to be staged again
+                   "recheck": True, "rule": 2},   # rule: import_sheet.py RULE; an older staged entry waits to be staged again
+        # the partner Priority list's finds that are not on the site yet (scripts/rank_priority.py queue, staged by
+        # scripts/import_sheet.py --set queue): each goes on the site only once the partner swaps it to his own listing
+        # (owner, 29 Nov 2026: "Add each when he swaps it"), so apply adds only the ones with a swap in force
+        # (data/link_swaps.json). Its id is the original listing's, so the swap turns its Buy links to his item; one
+        # without an item id ("q" + 11 hex, a Taobao photo match) becomes his item itself (id, platform, itemId)
+        "queue": {"label": "Partner Priority queue", "stage": os.path.join(ROOT, "data", "partner_queue"),
+                  "photos": os.path.join(ROOT, "data", "partner_queue_photos"), "mark": {}, "platforms": ("weidian", "taobao", "1688"),
+                  "recheck": False, "rule": 2, "swapped_only": True}}
+PSEUDO = re.compile(r"q[0-9a-f]{11}")   # a queue find without an item id
 
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -310,8 +319,14 @@ def apply(a):
         import archive_names as N
         keys = visible_keys(items, N)
     add, why = [], collections.Counter()
+    swaps = {}
+    if S.get("swapped_only"):
+        swaps = {str(k): v for k, v in ((load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}).items()
+                 if isinstance(v, list) and len(v) > 1}
     for oid, v in st.items():
-        if oid in have: why["in the catalogue"] += 1; continue
+        if S.get("swapped_only") and oid not in swaps: why["not swapped yet"] += 1; continue
+        mine = PSEUDO.fullmatch(oid) and swaps.get(oid)   # no item id: the find is his item
+        if oid in have or (mine and str(mine[1]) in have): why["in the catalogue"] += 1; continue
         rec = recs.get(oid) or {}
         if a.test_src_photos:
             url = "/api/img?u=" + urllib.parse.quote(v.get("src") or "", safe="")   # the live photo proxy (preview only)
@@ -320,15 +335,22 @@ def apply(a):
         else:
             why["photo " + (rec.get("status") or "not made yet")] += 1; continue
         row = dict(v["row"]); row["img"] = url; row.update(S["mark"])
+        if mine:
+            row["id"], row["platform"] = str(mine[1]), str(mine[0])
+            row["seller"] = "Weidian" if row["platform"] == "weidian" else SELLER.get(row["platform"], row.get("seller"))
+            if row["platform"] == "weidian": row["itemId"] = row["id"]
+            else: row.pop("itemId", None)
         bad = row_problems(row, S["platforms"])
         m = IMG.match(url or "")
-        if not a.test_src_photos and (not m or (m.group(1) or m.group(2)) != oid): bad.append("photo address")
+        if mine:   # the photo is the queue's own cut-out, named by the swap id
+            if not a.test_src_photos and not re.fullmatch(re.escape(PUB) + r"products/pc2/" + oid + r"-t1(?:\.v[0-9a-f]{6})?\.webp", url or ""): bad.append("photo address")
+        elif not a.test_src_photos and (not m or (m.group(1) or m.group(2)) != oid): bad.append("photo address")
         if bad: why["; ".join(bad)] += 1; print("  not added", oid, bad, row.get("title")); continue
         if keys is not None:
             k = model_key(row, N)
             if k in keys: why["same model and colour as another find"] += 1; continue
             if k: keys[k] = oid
-        add.append(row); have.add(oid)
+        add.append(row); have.add(oid); have.add(row["id"])
     print("%s apply: %d finds to add (%d from the women's tab); left out: %s%s" % (
         a.set, len(add), sum(1 for r in add if r["g"] == "w"), dict(why.most_common()),
         " [TEST: original photos, do not commit]" if a.test_src_photos else ""), flush=True)

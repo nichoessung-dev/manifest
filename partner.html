@@ -327,7 +327,7 @@
         <span class="grow"></span><span class="count" id="count"></span>
       </div>
     </div>
-    <div id="pane-all"><p class="prnote" id="prnote" hidden>The finds we most want in your store. On the site: swap them to your own listing. Not on the site yet: stock them, then tell us.</p><div class="grid" id="grid"></div><div class="more"><button class="btn" type="button" id="more" hidden>Show more</button></div></div>
+    <div id="pane-all"><p class="prnote" id="prnote" hidden>Every find that is not in your store yet, the best to add first: unique, popular, with QC photos, good materials and a good price. Swap any of them to your own listing.</p><div class="grid" id="grid"></div><div class="more"><button class="btn" type="button" id="more" hidden>Show more</button></div></div>
     <div id="pane-swapped" hidden><div class="list" id="swlist"></div></div>
   </div>
 </main>
@@ -348,7 +348,10 @@ const Z={"Your store": "你的店铺", "Your item": "你的商品", "Back to": "
 Object.assign(Z,{"Price on the site": "网站显示价格", "from your item": "来自你的商品", "Updates to your item's price within 15 minutes": "15 分钟内更新为你商品的价格", "Taobao and 1688 prices are not read automatically": "淘宝和 1688 的价格无法自动读取", "Recommended": "推荐"});
 /* 28 Nov 2026: the Priority tab (data/partner_priority.json) */
 Object.assign(Z,{"Priority":"优先","Priority 2":"优先 2","Not on the site yet":"尚未上架网站","Open on 1688":"在 1688 打开","Open on Taobao":"在淘宝打开","Find it on Taobao by photo":"用图片在淘宝搜索","Search by photo":"用图片搜索",
-  "The finds we most want in your store. On the site: swap them to your own listing. Not on the site yet: stock them, then tell us.":"我们最希望你店里有的商品。已在网站上的：替换成你自己的商品链接。尚未上架的：先上架到你的店铺，然后告诉我们。"});
+  "Every find that is not in your store yet, the best to add first: unique, popular, with QC photos, good materials and a good price. Swap any of them to your own listing.":"所有还不在你店里的商品，最值得先上架的排在前面：独特、受欢迎、有QC照片、材质好、价格好。把任何一个替换成你自己的商品链接。",
+  "Original listing":"原始商品链接","On the site":"网站上","Added when you swap it":"你替换后上架",
+  "Swapped. It goes on the site with your link in about 15 minutes.":"已替换。大约15分钟后，它会带着你的链接上架到网站。","Going on the site":"正在上架网站","Taobao photo":"淘宝图片",
+  "The Priority list is being made. Try again in a few minutes.":"优先列表正在生成。请过几分钟再试。"});
 const tr=s=>LANG==="zh"&&Z[s]!=null?Z[s]:s;
 function applyLang(root){
   if(LANG!=="zh"||!root) return;
@@ -362,7 +365,7 @@ const orig=(p,id)=>p==="taobao"?"https://item.taobao.com/item.htm?id="+id:p==="1
 /* the Swaps workflow's file (scripts/bake_swaps.py every 15 minutes): the price the site shows for a swapped find (12 Nov 2026) */
 let BAKED=null;
 const sitePrice=(p,s)=>{ const pr=BAKED&&BAKED.price&&BAKED.price[p.id]; return s&&Array.isArray(pr)&&String(pr[0])===String(s.item_id)&&+pr[1]>0?+pr[1]:0; };
-let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set();
+let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set(), TARGET=new Set(), QBY={}, QUEUE={};
 const err=m=>{ $("err").hidden=!m; $("err").textContent=m||""; };
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); }
 
@@ -401,11 +404,13 @@ async function loadPriority(){
   /* one list, ranked from the most to the least urgent to swap (owner, 29 Nov 2026: "make priority 1 and 2 go together and rank
      the priority ... qc photos, good materials, good price relative to the item, a unique find that we dont already have"):
      data/partner_priority_ranked.json from scripts/rank_priority.py; until it exists, both lists together, the same listing once */
-  const ranked=await one("/data/partner_priority_ranked.json");
-  if(ranked.length){ PRIO=ranked; PRIO2=[]; }
-  else{ const [a,b]=await Promise.all([one("/data/partner_priority.json"),one("/data/partner_priority2.json")]), seen=new Set();
-    PRIO=a.concat(b).filter(e=>{ const k=e.id?e.pl+":"+e.id:e.img||e.n; if(seen.has(k)) return false; seen.add(k); return true; }); PRIO2=[]; }
-  $("n-pr").textContent=PRIO.length.toLocaleString("en-US");
+  /* every find that is not his yet (owner, 29 Nov 2026: "make all finds that are not his store go into priority so the
+     priority has all of the finds ranked from best to worst to add next"): s 1 = a find on the site (pid), s 0 = not on the
+     site yet, pid = its swap id; it goes on the site with his link when he swaps it. data/partner_queue.json: the ones
+     prepared for that (title, brand, category, clean photo; scripts/rank_priority.py ready) */
+  const [ranked,qd]=await Promise.all([one("/data/partner_priority_ranked.json"),fetch("/data/partner_queue.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  QUEUE=(qd&&qd.items)||{};
+  PRIO=ranked; PRIO2=[]; QBY={}; PRIO.forEach(e=>{ if(!e.s){ const d=QUEUE[e.pid]; if(d&&d.length){ e.qt=d[0]; e.qb=d[1]; e.qc=d[2]; e.qi=d[3]; } e.k2=[e.n,e.qt,e.qb,e.id].join(" ").toLowerCase(); QBY[e.pid]=e; } });
   /* All finds shows unique finds only (owner, 28 Nov 2026): the repeats of the same item in data/partner_hide.json are left
      out there; a swapped or friend-store find is never on that list, and the public site keeps every find */
   try{ const h=await fetch("/data/partner_hide.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); HIDE=new Set(((h&&h.hide)||[]).map(String)); }catch(e){ HIDE=new Set(); }
@@ -416,11 +421,14 @@ async function loadPriority(){
     BROKEN=new Set([...((lh&&lh.dead)||[]),...((rp&&rp.hidden)||[])].map(String)); }catch(e){ BROKEN=new Set(); }
 }
 /* the Priority rank and its reasons (scripts/rank_priority.py): "#3 · Unique · 12 QC photos · Good price" */
-function whyLine(rank,why){ if(!rank&&!(why&&why.length)) return ""; return `<span class="why">${rank?"#"+rank:""}${why&&why.length?(rank?" · ":"")+esc(why.slice(0,3).join(" · ")):""}</span>`; }
-function ptile(e){
-  const link=e.id&&e.pl?orig(e.pl,e.id):(e.img||""), tb=!e.id;
-  const pill=tb?tr("Search by photo"):e.pl==="taobao"?tr("Open on Taobao"):tr("Open on 1688");
-  return `<a class="tile ptile" href="${esc(link)}" target="_blank" rel="noopener"><span class="badge new">${esc(tr("Not on the site yet"))}</span><span class="ph">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:""}</span><span class="tx"><span class="br">${esc(plName(e.pl))}</span><span class="tt">${esc(e.n)}</span><span class="mt">${esc(tb?tr("Find it on Taobao by photo"):plName(e.pl)+" "+e.id)}</span><span class="pr">${yuan(e.cny)}</span>${whyLine(e.rank,e.why)}<span class="pill">${esc(pill)}</span></span></a>`;
+const WHY_ZH={"Unique":"独特","Popular":"受欢迎","New to the site":"网站上还没有","Like one of yours":"和你的商品相似","Same as a higher item":"与排名更高的商品相同","No clean photo":"没有干净的图片","Good price":"价格好","Dear":"偏贵","Good materials":"材质好"};
+const whyTr=w=>{ if(LANG!=="zh") return w; let m=/^(\d+) QC photos?$/.exec(w); if(m) return m[1]+" 张QC照片"; if(/^Good materials/.test(w)) return WHY_ZH["Good materials"]; return WHY_ZH[w]||w; };
+function whyLine(rank,why){ if(!rank&&!(why&&why.length)) return ""; return `<span class="why">${rank?"#"+rank.toLocaleString("en-US"):""}${why&&why.length?(rank?" · ":"")+esc(why.slice(0,3).map(whyTr).join(" · ")):""}</span>`; }
+/* a Priority find that is not on the site yet, as a find: its prepared title, brand and clean photo once ready */
+function qfind(e){ return {id:e.pid,q:e,t:e.qt||e.n,b:e.qb||"",pl:e.pl||"taobao",i:e.id||"",img:e.qi||e.img||"",price:e.cny||0,cat:e.qc||"",k:e.k2||""}; }
+function qtile(e){
+  const p=qfind(e);
+  return `<button type="button" class="tile" data-q="${esc(e.pid)}"><span class="ph">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span>${whyLine(e.rank,e.why)}<span class="pill">${esc(tr("Swap"))}</span></span></button>`;
 }
 async function loadCatalog(){
   if(CAT) return CAT;
@@ -444,12 +452,18 @@ async function loadSwaps(){
      Owner, 29 Nov 2026 ("make it update on swaps"): the Swapped count stayed at 485 of 3,046 for the partner. */
   try{ for(let off=0;;off+=1000){ const pg=await rpc("approved_swaps?offset="+off+"&limit=1000",{})||[];
     pg.forEach(r=>{ if(!LIVE[r.pid]) LIVE[r.pid]={pid:r.pid,platform:r.platform,item_id:r.item_id,status:"approved"}; }); if(pg.length<1000) break; } }catch(e){}
-  $("n-sw").textContent=Object.keys(LIVE).length;
+  /* what he swapped is his store too (owner, 29 Nov 2026: "what he swapped is also his store"): every swap in force, and
+     a find whose own listing is an item he swapped to */
+  TARGET=new Set(Object.values(LIVE).map(r=>String(r.item_id)));
+  $("n-sw").textContent=Object.keys(LIVE).length.toLocaleString("en-US");
   /* "Your store" (19 Nov 2026): every find whose Buy link is one of the partner's store items (data/friend_finds.json, the
      2,756 links): the ones added as new finds, the ones that already had that link, and the swapped ones */
   try{ const f=await fetch("/data/friend_finds.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); FRIEND=new Set(((f&&f.ids)||[]).map(String)); }catch(e){}
 }
-function mine(p){ const s=LIVE[p.id]; return FRIEND.has(p.id)||FRIEND.has(p.i)||!!(s&&FRIEND.has(String(s.item_id))); }
+function mine(p){ return FRIEND.has(p.id)||FRIEND.has(p.i)||!!LIVE[p.id]||TARGET.has(p.i)||TARGET.has(p.id); }
+/* the Priority list as it stands: every ranked find that is not his (a swap takes it off at once), best first */
+function prioAll(){ return PRIO.filter(e=>e.s?(BYID[e.pid]&&!mine(BYID[e.pid])&&!BROKEN.has(e.pid)):!LIVE[e.pid]); }
+function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US"); $("n-pr").textContent=prioAll().length.toLocaleString("en-US"); }
 const yuan=n=>n?"¥"+n.toLocaleString("en-US"):"";
 /* "Most popular" (owner, 29 Nov 2026: "have the most popular and unique finds be the highest"): the lists keep their
    popularity order, but each item comes first only once: the other listings of the same item (the same brand and name
@@ -468,35 +482,22 @@ function render(reset){
     mn=parseFloat($("f-min").value), mx=parseFloat($("f-max").value), so=$("f-sort").value;
   const ok=p=>(!pl||p.pl===pl)&&(!cat||p.cat===cat)&&(isNaN(mn)||p.price>=mn)&&(isNaN(mx)||p.price<=mx)&&q.every(w=>p.k.includes(w));
   if(TAB==="swapped"){
-    const rows=Object.values(LIVE).map(r=>({r,p:BYID[r.pid]})).filter(x=>x.p&&ok(x.p)).sort((a,b)=>(b.r.decided_at||"").localeCompare(a.r.decided_at||""));
+    const rows=Object.values(LIVE).map(r=>({r,p:BYID[r.pid]||(QBY[r.pid]&&qfind(QBY[r.pid]))})).filter(x=>x.p&&ok(x.p)).sort((a,b)=>(b.r.decided_at||"").localeCompare(a.r.decided_at||""));
     $("count").textContent=LANG==="zh"?rows.length+" 个已替换":rows.length+" swapped";
-    $("swlist").innerHTML=rows.map(({r,p})=>`<div class="row"><img src="${esc(p.img)}" alt="" loading="lazy"><div style="min-width:0"><b>${esc(p.t)}</b><div class="sw"><a class="old" href="${esc(orig(p.pl,p.i))}" target="_blank" rel="noopener">${esc(plName(p.pl)+" "+p.i)}</a><span class="arrow">→</span><a href="${esc(orig(r.platform,r.item_id))}" target="_blank" rel="noopener">${esc(plName(r.platform)+" "+r.item_id)}</a>${r.by_name?`<span>· ${esc(r.by_name)}</span>`:""}${(r.decided_at||r.created_at)?`<span>· ${esc(new Date(r.decided_at||r.created_at).toLocaleString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>`:""}${r.note?`<span>· ${esc(r.note)}</span>`:""}</div></div><div class="acts"><a class="btn" href="/product/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(tr("View"))}</a>${r.id?`<button class="btn" type="button" data-undo="${r.id}">${esc(tr("Undo"))}</button>`:""}</div></div>`).join("")||`<div class="empty">${esc(tr("Nothing swapped yet"))}</div>`;
+    $("swlist").innerHTML=rows.map(({r,p})=>`<div class="row"><img src="${esc(p.img)}" alt="" loading="lazy"><div style="min-width:0"><b>${esc(p.t)}</b><div class="sw"><a class="old" href="${esc(p.i?orig(p.pl,p.i):p.img)}" target="_blank" rel="noopener">${esc(p.i?plName(p.pl)+" "+p.i:tr("Taobao photo"))}</a><span class="arrow">→</span><a href="${esc(orig(r.platform,r.item_id))}" target="_blank" rel="noopener">${esc(plName(r.platform)+" "+r.item_id)}</a>${r.by_name?`<span>· ${esc(r.by_name)}</span>`:""}${(r.decided_at||r.created_at)?`<span>· ${esc(new Date(r.decided_at||r.created_at).toLocaleString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>`:""}${r.note?`<span>· ${esc(r.note)}</span>`:""}</div></div><div class="acts">${p.q?`<span class="hint">${esc(tr("Going on the site"))}</span>`:`<a class="btn" href="/product/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(tr("View"))}</a>`}${r.id?`<button class="btn" type="button" data-undo="${r.id}">${esc(tr("Undo"))}</button>`:""}</div></div>`).join("")||`<div class="empty">${esc(tr("Nothing swapped yet"))}</div>`;
     return;
   }
-  const PL2=PRIO;
   $("prnote").hidden=TAB!=="priority";
-  if(TAB==="priority"){
-    const pok=e=>(!pl||e.pl===pl)&&(isNaN(mn)||(e.cny||0)>=mn)&&(isNaN(mx)||(e.cny||0)<=mx)&&!cat&&q.every(w=>e.k2.includes(w));
-    let on=[], off=[];
-    const isRanked=PL2.length&&PL2[0].rank!=null;
-    PL2.forEach(e=>{ const p=e.pid&&BYID[e.pid]; if(p){ p._sold=e.sold||0; p._why=e.why||null; p._rank=e.rank||0; if(ok(p)&&(!BROKEN.has(p.id)||LIVE[p.id])) on.push(p); } else if(pok(e)) off.push(e); });
-    if(isRanked){   /* the ranked order, on the site or not: most urgent first; swapped at the bottom */
-      const onS=new Set(on), offS=new Set(off);
-      const all=PL2.map(e=>{ const p=e.pid&&BYID[e.pid]; return p?(onS.has(p)?{p}:null):(offS.has(e)?{e}:null); }).filter(Boolean);
-      const rows=all.filter(x=>!(x.p&&LIVE[x.p.id])).concat(all.filter(x=>x.p&&LIVE[x.p.id]));
-      $("grid").innerHTML=rows.slice(0,SHOWN).map(x=>x.p?tile(x.p):ptile(x.e)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
-      $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+rows.length.toLocaleString("en-US")+"</b> finds, most urgent first";
-      $("more").hidden=rows.length<=SHOWN;
-      return;
+  if(TAB==="priority"){   /* every find that is not his yet, best first (scripts/rank_priority.py); a swap takes it off */
+    const pok=e=>(!pl||e.pl===pl)&&(!cat||e.qc===cat)&&(isNaN(mn)||(e.cny||0)>=mn)&&(isNaN(mx)||(e.cny||0)<=mx)&&q.every(w=>e.k2.includes(w));
+    const rows=[];
+    for(const e of prioAll()){
+      if(e.s){ const p=BYID[e.pid]; p._why=e.why||null; p._rank=e.rank||0; if(ok(p)) rows.push({p}); }
+      else if(pok(e)) rows.push({e});
     }
-    /* most popular and unique first (owner, 29 Nov 2026): on the site, most viewed, then the original's 1688 sales; not on
-       the site yet, the 1688 sales; one listing per item first, other colours and sellers of the same item after */
-    on.sort((a,b)=>b.pop-a.pop||(b._sold||0)-(a._sold||0)||a.n-b.n); off.sort((a,b)=>(a.k==="taobao")-(b.k==="taobao")||(b.sold||0)-(a.sold||0)||a.n-b.n);
-    on=uniqFirst(on,modelKey); off=uniqFirst(off,e=>nameKey(e.n||e.t));
-    const all=on.filter(p=>!LIVE[p.id]).map(p=>({p})).concat(off.map(e=>({e})),on.filter(p=>LIVE[p.id]).map(p=>({p})));   /* swapped at the bottom */
-    $("grid").innerHTML=all.slice(0,SHOWN).map(x=>x.p?tile(x.p):ptile(x.e)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
-    $("count").innerHTML=LANG==="zh"?"<b>"+all.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+all.length.toLocaleString("en-US")+"</b> finds";
-    $("more").hidden=all.length<=SHOWN;
+    $("grid").innerHTML=rows.slice(0,SHOWN).map(x=>x.p?tile(x.p):qtile(x.e)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(PRIO.length?"No finds match these filters":"The Priority list is being made. Try again in a few minutes."))}</div>`;
+    $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个商品，最好的在前面":"<b>"+rows.length.toLocaleString("en-US")+"</b> finds, best first";
+    $("more").hidden=rows.length<=SHOWN;
     return;
   }
   const DUP=(BAKED&&BAKED.dupe_of)||{};   /* the site's photo duplicates (data/dupes.json, owner 29 Nov 2026) */
@@ -508,13 +509,14 @@ function render(reset){
   $("more").hidden=LIST.length<=SHOWN;
 }
 /* the swap sheet */
-function openSheet(id){
-  const p=BYID[id]; if(!p) return; const s=LIVE[p.id];
+function openSheet(id,isQ){
+  const p=isQ?(QBY[id]&&qfind(QBY[id])):BYID[id]; if(!p) return; const s=LIVE[p.id];
   const ov=document.createElement("div"); ov.className="ov";
   ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.t)}" style="position:relative"><button class="ibtn x" type="button" aria-label="${esc(tr("Close"))}" data-close>✕</button>
-    <div class="big"><img src="${esc(p.img)}" alt=""></div>
+    <div class="big"><img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer"></div>
     <div class="body"><div><div class="br" style="font-size:12.5px;color:var(--muted)">${esc(p.b)}</div><h3>${esc(p.t)}</h3></div>
-      <dl class="kv"><dt>${esc(tr("Current link"))}</dt><dd><a href="${esc(orig(p.pl,p.i))}" target="_blank" rel="noopener">${esc(plName(p.pl)+" "+p.i)}</a></dd>
+      <dl class="kv"><dt>${esc(tr(p.q?"Original listing":"Current link"))}</dt><dd>${p.q&&!p.i?`<a href="${esc(p.q.img||p.img)}" target="_blank" rel="noopener">${esc(tr("Find it on Taobao by photo"))}</a>`:`<a href="${esc(orig(p.pl,p.i))}" target="_blank" rel="noopener">${esc(plName(p.pl)+" "+p.i)}</a>`}</dd>
+      ${p.q?`<dt>${esc(tr("On the site"))}</dt><dd>${esc(tr("Added when you swap it"))}</dd>`:""}
       ${s?`<dt>${esc(tr("Swapped to"))}</dt><dd><a href="${esc(orig(s.platform,s.item_id))}" target="_blank" rel="noopener">${esc(plName(s.platform)+" "+s.item_id)}</a></dd>`:""}
       <dt>${esc(tr(s?"Price on the site":"Price"))}</dt><dd>${s&&sitePrice(p,s)?`${yuan(sitePrice(p,s))} <span style="color:var(--muted)">(${esc(tr("from your item"))})</span>`
         :s?`${yuan(p.price)} <span style="color:var(--muted)">(${esc(tr(s.platform==="weidian"?"Updates to your item's price within 15 minutes":"Taobao and 1688 prices are not read automatically"))})</span>`:yuan(p.price)}</dd></dl>
@@ -539,12 +541,12 @@ function openSheet(id){
   go.onclick=async()=>{ const r=check(); if(!r) return; go.disabled=true; err("");
     try{ await rpc("partner_submit",{p_code:CODE,p_pid:p.id,p_platform:r[0],p_item:r[1],p_note:ov.querySelector("#sh-note").value.trim()}); }
     catch(e){ hint.textContent=tr("Couldn't swap: ")+e.message; hint.className="hint"; go.disabled=false; return; }
-    close(); await loadSwaps(); render(false); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; toast(tr(live?"Swapped. The Buy buttons now go to your item.":"Sent. It goes live once it is approved.")); };
+    close(); await loadSwaps(); counts(); render(false); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; toast(tr(live?(p.q?"Swapped. It goes on the site with your link in about 15 minutes.":"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
   setTimeout(()=>inp.focus(),60);
 }
 async function undo(id){
   err(""); try{ await rpc("partner_undo",{p_code:CODE,p_id:id}); }catch(e){ err(tr("Couldn't undo: ")+e.message); return; }
-  document.querySelectorAll(".ov").forEach(o=>o.remove()); await loadSwaps(); render(false); toast(tr("Swap undone"));
+  document.querySelectorAll(".ov").forEach(o=>o.remove()); await loadSwaps(); counts(); render(false); toast(tr("Swap undone"));
 }
 async function start(code){
   err("");
@@ -559,7 +561,7 @@ async function start(code){
   $("signin").hidden=true; $("out").hidden=false; $("tool").hidden=false; $("tabs").hidden=false;
   $("who").innerHTML=`<span class="role">${esc(tr(ROLE==="owner"?"Owner":"Partner"))}</span><span>${esc(ROLE==="owner"?tr("You see every swap and can undo any of them."):ME.name)}</span>`;
   try{ await Promise.all([loadCatalog(),loadSwaps(),loadPriority()]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
-  if(CAT) $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US");
+  counts();
   render(true);
 }
 $("codeform").addEventListener("submit",e=>{ e.preventDefault(); start($("code").value); });
@@ -567,7 +569,7 @@ $("out").onclick=()=>{ try{ localStorage.removeItem("pc.partner.code"); }catch(e
 let ft; ["f-q","f-min","f-max"].forEach(id=>$(id).addEventListener("input",()=>{ clearTimeout(ft); ft=setTimeout(()=>render(true),150); }));
 ["f-pl","f-cat","f-sort"].forEach(id=>$(id).addEventListener("change",()=>render(true)));
 $("more").onclick=()=>{ SHOWN+=120; render(false); };
-$("grid").addEventListener("click",e=>{ const t=e.target.closest(".tile"); if(t&&!t.classList.contains("ptile")) openSheet(t.dataset.id); });
+$("grid").addEventListener("click",e=>{ const t=e.target.closest(".tile"); if(!t) return; if(t.dataset.q) openSheet(t.dataset.q,true); else openSheet(t.dataset.id); });
 document.addEventListener("click",e=>{ const u=e.target.closest("[data-undo]"); if(u) undo(+u.dataset.undo); });
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ TAB=b.dataset.tab; window.scrollTo({top:0});
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));

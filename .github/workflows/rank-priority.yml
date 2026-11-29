@@ -1,9 +1,14 @@
 name: Partner Priority ranking
-# The partner portal's Priority list ranked from the most to the least urgent to swap (scripts/rank_priority.py, owner
-# 29 Nov 2026): material looks (claude-haiku-5-5) and QC lookups (repsapi.pl) for the items still missing them, then the
-# ranking. Photo uniqueness is made locally (it needs the site's CLIP embeddings) and kept in
-# data/partner_priority_facts.json. Each step keeps what it found, so a run that stops early is picked up by the next.
+# The partner portal's Priority list: every find that is not his yet, ranked from the best to the worst to add next
+# (scripts/rank_priority.py, owner 29 Nov 2026). Material looks (claude-haiku-5-5) and QC lookups (repsapi.pl, for the
+# listings the QC bank has not got) for the candidates still missing them, best ranked first, then the ranking, the queue
+# list of the ones not on the site yet, and what is prepared of them. Photo uniqueness is made locally (it needs the site's
+# CLIP embeddings) and kept in data/partner_priority_facts.json; a new find counts half there until the next local run.
+# Each step keeps what it found, so a run that stops early is picked up by the next. Nightly after the QC bank, and when
+# the queue list has new finds, the Prepare partner queue workflow is started.
 on:
+  schedule:
+    - cron: '41 6 * * *'
   workflow_dispatch:
     inputs:
       qc_max:
@@ -14,16 +19,17 @@ on:
         default: "0"
       max_usd:
         description: "spending cap for the material looks, USD"
-        default: "5"
+        default: "10"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: rank-priority
   cancel-in-progress: false
 jobs:
   rank:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,25 +38,38 @@ jobs:
       - run: pip install -q pillow numpy
       - name: Material looks
         continue-on-error: true
+        timeout-minutes: 80
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -u scripts/rank_priority.py materials --max "${{ inputs.materials_max || '0' }}" --max-usd "${{ inputs.max_usd || '5' }}"
+        run: python -u scripts/rank_priority.py materials --max "${{ inputs.materials_max || '0' }}" --max-usd "${{ inputs.max_usd || '10' }}"
       - name: QC lookups
         continue-on-error: true
+        timeout-minutes: 50
         env:
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
           REPSAPI_PAUSE: '0.3'   # repsapi.pl Pro (owner, 29 Nov 2026)
         run: python -u scripts/rank_priority.py qc --max "${{ inputs.qc_max || '0' }}"
-      - name: Rank
+      - name: Rank, the queue list and what is prepared
         if: always()
-        run: python -u scripts/rank_priority.py rank
+        run: |
+          python -u scripts/rank_priority.py ready
+          python -u scripts/rank_priority.py rank
+          python -u scripts/rank_priority.py queue
       - name: Commit
+        id: save
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/partner_priority_facts.json data/partner_priority_ranked.json
+          git add data/partner_priority_facts.json data/partner_priority_ranked.json data/partner_queue_list.json data/partner_queue.json
           git diff --cached --quiet && exit 0
-          git commit -q -m "data: partner Priority ranked (QC photos, materials, price, uniqueness)"
+          q=0; git diff --cached --quiet -- data/partner_queue_list.json || q=1
+          echo "queue=$q" >> "$GITHUB_OUTPUT"
+          git commit -q -m "data: partner Priority ranked (every find not his yet: unique, demand, QC photos, materials, price)"
           for i in 1 2 3 4 5; do if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi; sleep $((i*5)); done
           exit 1
+      - name: Prepare the new queue finds
+        if: steps.save.outputs.queue == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run import-queue.yml --ref "$GITHUB_REF_NAME" -f shards=4 -f limit=0 -f max_usd=2

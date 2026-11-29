@@ -130,17 +130,24 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   photo, title and stars). Sure = near-identical photo, every pair also checked by eye, the original not dearer and at
   least a fifth of the old price. Partner swaps and finds with stored QC photos stay on their listing (the QC bank goes
   by listing). The shop ids stay out of the repo.
-- Partner portal `/partner`: Priority tab (`data/partner_priority.json`, the niche sheet's finds with an original seller,
-  without repeats or finds the site already had), All finds hides repeats of the same item (`data/partner_hide.json`:
-  same brand and category, CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest
-  with a clean photo), swapped finds sit at the bottom of every list. Site-wide photo duplicates (data/dupes.json) are left out of All finds too.
-  One Priority tab (owner, 29 Nov 2026: Priority 1 and 2 together, ranked from the most to the least urgent to swap):
-  `scripts/rank_priority.py` scores each item on uniqueness 40 (CLIP against the finds the site shows, made locally with
-  find_dupes.py's embeddings), QC photos 25 (repsapi.pl), materials 15 (a Haiku vision call) and price against the site's
-  going price for the brand and category 20; facts in data/partner_priority_facts.json, the list in
-  data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` fills the missing QC and material facts and
-  ranks again. Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store
-  and swapped finds.
+- Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
+  CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
+  site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
+  items (data/friend_finds.json) plus every swapped find (owner, 29 Nov 2026: "what he swapped is also his store").
+  Priority (owner, 29 Nov 2026: "make all finds that are not his store go into priority ... ranked from best to worst to
+  add next"): every find the site shows that is not his, plus the niche sheets' finds not on the site
+  (data/partner_priority.json and partner_priority2.json), about 9,500. `scripts/rank_priority.py` scores unique 35 (CLIP
+  against his finds; for one not on the site also against the site; made locally with find_dupes.py's embeddings),
+  demand 20 (data/stats.json), QC photos 20 (data/qc_bank.json, else repsapi.pl), materials 10 (a Haiku vision call),
+  price against the site's going price 15; the same item twice drops down. Facts in data/partner_priority_facts.json, the
+  list in data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` (nightly 06:41 UTC) fills the missing
+  QC and material facts and ranks again. A swap takes a find off Priority at once. Every tile says Swap; a find not on the
+  site goes on it only when he swaps it (owner: "Add each when he swaps it"): `.github/workflows/import-queue.yml`
+  prepares them (import_sheet.py --set queue: English title, brand, category; archive_photos.py --set queue: clean
+  cut-out; /partner shows them from data/partner_queue.json), and the Swaps workflow adds each swapped one
+  (import_archive.py apply --set queue; a Taobao photo match without an item id, swap id "q" + 11 hex, becomes his item
+  itself). Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store and
+  swapped finds.
 - Subcategories (28 Nov 2026): `functions/_lib/subcats.js` maps each category's item types (`weights.js itemTypeOf`) to
   subcategories (12+ finds); chips on the category hubs and in the app (`?sub=`), hubs at `/category/<cat>/<sub>`.
   `index.html` gets a copy through `scripts/sync_weights.py` (run it after editing the table). Nothing is stored per find.

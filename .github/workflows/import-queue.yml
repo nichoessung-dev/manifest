@@ -1,0 +1,183 @@
+name: Prepare partner queue
+# The partner Priority list's finds that are not on the site yet (data/partner_queue_list.json, best first, written by
+# scripts/rank_priority.py queue), made ready to go on the site the moment the partner swaps one (owner, 29 Nov 2026: "Add
+# each when he swaps it" and "we need good photos and titles and everything for like next 1-2k in que for swapping").
+# One job per shard:
+#   1. scripts/import_sheet.py stage --set queue: the listing's photo and title (the details in the list file), one vision
+#      call per item (ANTHROPIC_API_KEY) for the clean single-product photo, an English title in the house style, brand,
+#      category, gender and colour; the duplicate checks. -> data/partner_queue/<k>-of-<n>.json
+#   2. scripts/archive_photos.py --set queue on the same shard: the vision look, the cut-out with clean_photos.py's
+#      pipeline, Supabase products/pc2/<id>-t1.webp (SUPABASE_SERVICE_KEY), new objects only. -> data/partner_queue_photos/
+# Then scripts/rank_priority.py ready writes data/partner_queue.json (what /partner shows for them: the title, brand and
+# clean photo) and the list is ranked again (a find with no clean photo drops down). Nothing is added to the site here:
+# the Swaps workflow adds a find when he swaps it (scripts/import_archive.py apply --set queue). With limit 0, a run that
+# made progress and still has work left starts the next run itself.
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'Parallel shards (1 to 10)'
+        default: '4'
+      limit:
+        description: 'Items per shard and step this run (0 = all; try 3 first)'
+        default: '0'
+      max_usd:
+        description: 'Vision spend per shard and step at most (USD)'
+        default: '2'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: import-queue
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+      left: ${{ steps.p.outputs.left }}
+    env:
+      N: ${{ inputs.shards || '4' }}
+      LIMIT: ${{ inputs.limit || '0' }}
+      USD: ${{ inputs.max_usd || '2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - id: p
+        run: |
+          [[ "$N" =~ ^([1-9]|10)$ ]] || { echo "::error::shards must be 1 to 10"; exit 1; }
+          [[ "$LIMIT" =~ ^[0-9]{1,4}$ ]] || { echo "::error::limit must be a number"; exit 1; }
+          [[ "$USD" =~ ^[0-9]{1,2}(\.[0-9]{1,2})?$ ]] || { echo "::error::bad max_usd"; exit 1; }
+          echo "list=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"
+          python -u scripts/import_sheet.py report --set queue | tee report.log
+          echo "left=$(grep -oP '^left \K[0-9]+' report.log)" >> "$GITHUB_OUTPUT"
+  shards:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ${{ fromJSON(needs.plan.outputs.list) }}
+    env:
+      SHARD: ${{ matrix.k }}/${{ inputs.shards || '4' }}
+      LIMIT: ${{ inputs.limit || '0' }}
+      USD: ${{ inputs.max_usd || '2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install pillow numpy "rembg[cpu]>=2.0.59,<3"
+      - name: Cache background-removal model
+        uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: u2net-isnet-general-use-v1
+      - name: Save helper
+        run: |
+          cat > /tmp/save.sh <<'EOF'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in data/partner_queue data/partner_queue_photos; do [ -d "$d" ] && git add "$d"; done
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "data: partner queue prepared, shard $SHARD [skip ci]"
+          for n in 1 2 3 4 5 6 7 8 9 10; do
+            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            sleep $((n * 5 + RANDOM % 10))
+          done
+          echo "::error::the records could not be saved"; exit 1
+          EOF
+      - name: Stage and photos
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          for pass in 1 2; do
+            python -u scripts/import_sheet.py stage --set queue --shard "$SHARD" --limit "$LIMIT" --max-minutes 50 --max-usd "$USD" \
+              2>&1 | tee -a queue-stage.log
+            bash /tmp/save.sh
+            python -u scripts/archive_photos.py --set queue --shard "$SHARD" --limit "$LIMIT" --max-minutes 60 --max-usd "$USD" \
+              --sheets out/queue-photos 2>&1 | grep -v -i -E 'warning|warn\(' | tee -a queue-photos.log
+            bash /tmp/save.sh
+            if [ "$LIMIT" != "0" ] || { tail -1 queue-stage.log | grep -q '^left 0' && tail -1 queue-photos.log | grep -q '^left 0'; }; then break; fi
+          done
+      - name: Save what is done
+        if: failure() || cancelled()
+        run: bash /tmp/save.sh || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: queue-photos-${{ matrix.k }}
+          path: out/queue-photos/*.jpg
+          if-no-files-found: ignore
+          retention-days: 14
+  ready:
+    needs: shards
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: What /partner shows for them, and the list ranked again
+        run: |
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          python -u scripts/rank_priority.py ready
+          python -u scripts/rank_priority.py rank
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/partner_queue.json data/partner_priority_ranked.json
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          # no [skip ci]: /partner reads these files from the site
+          git commit -q -m "data: partner queue ready (titles, brands, clean photos) and Priority ranked again"
+          for n in 1 2 3 4 5 6; do
+            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::could not be saved"; exit 1
+  next:
+    needs: [plan, shards, ready]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (inputs.limit || '0') == '0' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Go on when there is work left
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEFT0: ${{ needs.plan.outputs.left }}
+          N: ${{ inputs.shards || '4' }}
+          USD: ${{ inputs.max_usd || '2' }}
+        run: |
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          python -u scripts/import_sheet.py report --set queue | tee report.log
+          LEFT=$(grep -oP '^left \K[0-9]+' report.log)
+          echo "left at the start $LEFT0, now $LEFT"
+          if [ -n "$LEFT" ] && [ -n "$LEFT0" ] && [ "$LEFT" -gt 0 ] && [ "$LEFT" -lt "$LEFT0" ]; then
+            gh workflow run import-queue.yml --ref "$GITHUB_REF_NAME" -f shards="$N" -f limit=0 -f max_usd="$USD"
+          fi

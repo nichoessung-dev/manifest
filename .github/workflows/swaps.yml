@@ -24,14 +24,28 @@ jobs:
       - run: python scripts/bake_swaps.py
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      # A Priority find that is not on the site yet goes on it once the partner swaps it (owner, 29 Nov 2026: "Add each
+      # when he swaps it"): the prepared ones (Prepare partner queue workflow) with a swap in force are added, with his
+      # link (scripts/import_archive.py apply --set queue), and the catalogue files are made again.
+      - name: Add swapped Priority finds to the site
+        continue-on-error: true   # never in the way of the swaps themselves
+        run: |
+          set -o pipefail
+          restore() { git checkout -- index.html functions/_lib/catalog.js products.json sitemap.xml 2>/dev/null || true; rm -f apply.log; echo "::warning::the swapped Priority finds were not added this run"; exit 1; }
+          python -u scripts/import_archive.py apply --set queue | tee apply.log || restore
+          if grep -qE 'queue apply: [1-9][0-9]* finds to add' apply.log; then
+            { pip install -q pillow && python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
+          fi
       - name: Commit if changed
         run: |
-          git add data/link_swaps.json functions/_lib/link_swaps.js 2>/dev/null || true
+          git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no change"
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore: refresh partner link swaps"
+            msg="chore: refresh partner link swaps"
+            n=$(grep -oP 'queue apply: \K[0-9]+' apply.log 2>/dev/null || true); [ -n "$n" ] && [ "$n" != "0" ] && msg="feat: $n swapped Priority finds go on the site, and the partner link swaps"
+            git commit -m "$msg"
             ok=0; for i in 1 2 3 4 5; do if git pull --rebase && git push; then ok=1; break; fi; echo "push raced, retry $i"; sleep $((i*5)); done; [ "$ok" = 1 ]
           fi
