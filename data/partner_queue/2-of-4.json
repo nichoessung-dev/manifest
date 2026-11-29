@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 2 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:41:38Z",
+ "at": "2026-11-29T23:44:11Z",
  "items": {
   "1006640022632": {
    "at": "2026-11-29T23:30:55Z",
@@ -1803,11 +1803,33 @@
    "status": "staged"
   },
   "709225939897": {
-   "at": "2026-11-29T23:34:39Z",
+   "at": "2026-11-29T23:43:46Z",
+   "en": "Carhartt Hoodie",
+   "item": "Hoodie",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Carhartt",
+    "cat": "Tops",
+    "g": "m",
+    "id": "709225939897",
+    "platform": "1688",
+    "price": 88,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Carhartt Zip Hoodie Black",
+    "usd": 12.32,
+    "variants": [
+     [
+      "Black",
+      88
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "photo did not load: HTTP Error 502: Bad Gateway"
+   "src": "https://repsapi.pl/v1/photos/6N7-UUHCnIVDy7FSRCyX0Mr3MXCgR1R-5cQzaTZK4zZ9gln1YbZ8j7XEmNCaLkscNWp70NjIcS97Y4bg15xO8y6QV0-zkPRmDcPiE-wxplS-2mL2CFShA12bjKXDsJWRGpDlgoBAf7R0XIKFkDR8ppfaZo8jU3THjAlyrvj7mQuJj2lYeKi6Aw6el91T--p2xyV934A.webp?c=XDiOVN5a&w=1080",
+   "status": "staged"
   },
   "712454564316": {
    "at": "2026-11-29T23:16:22Z",
@@ -2745,11 +2767,33 @@
    "status": "staged"
   },
   "976423589711": {
-   "at": "2026-11-29T23:41:22Z",
+   "at": "2026-11-29T23:43:58Z",
+   "en": "Ralph Lauren Puffer",
+   "item": "Puffer Jacket",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ralph Lauren",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "976423589711",
+    "platform": "1688",
+    "price": 135,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ralph Lauren Black Puffer Jacket",
+    "usd": 18.9,
+    "variants": [
+     [
+      "Black",
+      135
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "photo did not load: HTTP Error 502: Bad Gateway"
+   "src": "https://repsapi.pl/v1/photos/V9Yb3QP8212RmAJWwkosawclMqdKRZg5N3pVSVnNbfdI3iIx4AUQtqEYSciP9_NVYDaib4jd65kbK7hoP2-YgIivBTqdpHCWkMKTrvtHYLlWt0w5I-7OdjNyb1j1D5h6i1EGLfxe2Q.webp?c=mOSdFAb6&w=1080",
+   "status": "staged"
   },
   "979891813864": {
    "at": "2026-11-29T23:28:23Z",
@@ -4259,5 +4303,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 1.9909
+ "spent_usd": 2.0092
 }
