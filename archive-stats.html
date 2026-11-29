@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
 <!-- Archive Finds stats (owner, 28 Nov 2026: "make a /stats for that page too"). Served at www.archive-finds.com/stats by
      functions/_middleware.js; the numbers come from data/archive_stats.json (scripts/archive_stats.py, every 6 hours,
-     from the tables in scripts/archive_stats.sql). Aggregates only. Not linked and not indexed. -->
+     from the tables in scripts/archive_stats.sql). Aggregates only. Not linked and not indexed.
+     The sign-ups board at the top (29 Nov 2026) is live: counts from /api/archive-signups (functions/api/archive-signups.js). -->
 <style>
 :root{--bg:#052419;--card:#0A2E21;--card-2:#0F3628;--ink:#F1DFC1;--ink-2:#E2D0B0;--muted:#B9AB8F;--line:rgba(241,223,193,.14);--bar:#F1DFC1;--up:#9FD8A8;--down:#E8A39A;
   --serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
@@ -50,6 +51,20 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
 td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
 .empty{color:var(--muted);font-size:13.5px;padding:8px 0}
 .bar-in{display:block;height:4px;margin-top:5px;background:rgba(241,223,193,.55);border-radius:2px}
+/* sign-ups board (29 Nov 2026): live counts from /api/archive-signups */
+.su{padding:18px 16px 16px;margin:0 0 18px}
+.su-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.su-h h2{margin:0}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--up);display:inline-block}
+.sk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px;min-height:104px}
+.sk .k{background:var(--card-2)}
+.sk .k.big .v{font-size:38px}
+@media (max-width:760px){.sk{grid-template-columns:repeat(2,minmax(0,1fr));min-height:330px}.sk .k.big{grid-column:span 2}}
+.legend{display:flex;gap:16px;margin:0 0 8px;color:var(--muted);font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{width:10px;height:10px;border-radius:2px;display:inline-block}
+.su h3{margin:14px 0 2px;font:600 15px/1.3 var(--serif)}
 </style>
 </head>
 <body>
@@ -59,6 +74,16 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     <div><h1>Archive Finds <em>stats</em></h1><div class="upd" id="upd">Loading…</div></div>
     <div class="seg" role="tablist" aria-label="Period"><button type="button" data-p="7" class="on">7 days</button><button type="button" data-p="30">30 days</button></div>
   </div>
+  <section class="panel su" id="su" aria-labelledby="su-t">
+    <div class="su-h"><h2 id="su-t">Sign-ups <em>and members</em></h2><span class="live" id="su-upd"><i></i>Loading…</span></div>
+    <div class="sk" id="su-k"></div>
+    <div class="legend"><span><b style="background:#F1DFC1"></b>Joined with email</span><span><b style="background:rgba(241,223,193,.35)"></b>Joined, no email</span></div>
+    <div class="chart" id="c-su"></div>
+    <div class="grid2">
+      <div><h3>Where they <em>joined</em></h3><div id="t-su-src"></div></div>
+      <div><h3>How they <em>sign in</em></h3><div id="t-su-m"></div></div>
+    </div>
+  </section>
   <p class="note" id="note" hidden></p>
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h2>Visits <em>per day</em></h2><p class="sub">Last 30 days</p><div class="chart" id="c-visits"></div></div>
@@ -70,7 +95,7 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     <div class="panel"><h2>Codes <em>copied</em></h2><p class="sub">Last 30 days</p><div id="t-codes"></div></div>
     <div class="panel"><h2>Buyers' <em>countries</em></h2><p class="sub">KakoBuy clicks, last 30 days</p><div id="t-countries"></div></div>
     <div class="panel"><h2>Phone or <em>computer</em></h2><p class="sub">Visits, last 30 days</p><div id="t-devices"></div></div>
-    <div class="panel" id="p-acct" hidden><h2>Members and <em>email</em></h2><p class="sub" id="acct-sub">Accounts on this site and the emails they got, last 30 days</p><div id="t-acct"></div></div>
+    <div class="panel" id="p-acct" hidden><h2>Email <em>results</em></h2><p class="sub" id="acct-sub">The emails his members got, last 30 days</p><div id="t-acct"></div></div>
     <div class="panel" id="p-mail" hidden><h2>Emails <em>sent</em></h2><p class="sub">By email, last 30 days</p><div id="t-mail"></div></div>
   </div>
 </div>
@@ -139,11 +164,51 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     table($("t-countries"), D.countries);
     var dev = D.devices || {}, names = { phone: "Phone", desktop: "Computer", tablet: "Tablet", unknown: "Unknown" };
     if (D.acct) { var A = D.acct; $("p-acct").hidden = false; $("p-mail").hidden = !(A.by_tpl && A.by_tpl.length);
-      table($("t-acct"), [["Members", A.members], ["Joined in the last 7 days", A.new7], ["Joined in the last 30 days", A.new30], ["Get the weekly edit", A.optin],
-        ["Emails sent", A.sent30], ["Email clicks", A.clicks30], ["Unsubscribes", A.unsub30], ["Bounces", A.bounce30], ["Spam reports", A.complaint30]]);
+      table($("t-acct"), [["Emails sent", A.sent30], ["Email clicks", A.clicks30], ["Unsubscribes", A.unsub30], ["Bounces", A.bounce30], ["Spam reports", A.complaint30]]);
       if (A.by_tpl && A.by_tpl.length) table($("t-mail"), A.by_tpl); }
     table($("t-devices"), Object.keys(dev).sort(function (a, b) { return dev[b] - dev[a]; }).map(function (k) { return [names[k] || k, dev[k]]; }));
   }
+  /* sign-ups board: live from /api/archive-signups (counts only), again every minute while the page is open */
+  function stack(el, rows) {
+    var W = 1000, H = 150, pad = 18, n = rows.length, max = 1;
+    rows.forEach(function (r) { if (r[1] > max) max = r[1]; });
+    var bw = W / n, svg = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Sign-ups per day, last 30 days">';
+    svg += '<line x1="0" x2="' + W + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '" stroke="rgba(241,223,193,.2)" stroke-width="1"/>';
+    rows.forEach(function (r, i) {
+      var x = i * bw + 2, w = bw - 4, all = Math.round((H - pad - 8) * r[1] / max), em = Math.round((H - pad - 8) * r[2] / max);
+      if (all > 0) svg += '<rect x="' + x + '" y="' + (H - pad - all) + '" width="' + w + '" height="' + all + '" rx="2" fill="rgba(241,223,193,.35)"/>';
+      if (em > 0) svg += '<rect x="' + x + '" y="' + (H - pad - em) + '" width="' + w + '" height="' + em + '" rx="2" fill="#F1DFC1"/>';
+      svg += '<rect class="hit" data-i="' + i + '" x="' + (i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"/>';
+    });
+    svg += "</svg>";
+    var day = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+    el.innerHTML = svg + '<div style="display:flex;justify-content:space-between" class="ax"><span class="upd">' + esc(rows[0] ? day(rows[0][0]) : "") + '</span><span class="upd">top ' + num(max) + ' a day</span><span class="upd">Today</span></div><div class="tip"></div>';
+    var tip = el.querySelector(".tip");
+    el.querySelectorAll(".hit").forEach(function (h) {
+      h.addEventListener("mouseenter", function () { var r = rows[+h.getAttribute("data-i")], b = h.getBoundingClientRect(), o = el.getBoundingClientRect();
+        tip.textContent = day(r[0]) + ": " + num(r[1]) + " joined, " + num(r[2]) + " with email"; tip.style.left = (b.left - o.left + b.width / 2) + "px"; tip.style.top = "0px"; tip.style.display = "block"; });
+      h.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+    });
+  }
+  function signups() {
+    fetch("/api/archive-signups?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (S) {
+      if (!S.ready) { $("su-upd").innerHTML = "<i style=\"background:var(--muted)\"></i>No sign-up numbers yet"; return; }
+      var tiles = [
+        ["Members", num(S.members), "accounts on the site", 1],
+        ["On the email list", num(S.list), pct(S.list, S.members) + " of members · " + num(S.list7) + " new this week"],
+        ["Joined today", num(S.today), "since midnight (UTC)"],
+        ["Joined this week", num(S.d7), delta(S.d7, S.d7prev)],
+        ["Joined in 30 days", num(S.d30), "about " + num(Math.round(S.d30 / 30)) + " a day"]
+      ];
+      $("su-k").innerHTML = tiles.map(function (t) { return '<div class="k' + (t[3] ? " big" : "") + '"><div class="l">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + "</div></div>"; }).join("");
+      stack($("c-su"), S.daily || []);
+      table($("t-su-src"), S.sources);
+      table($("t-su-m"), S.methods);
+      $("su-upd").innerHTML = "<i></i>Live · " + new Date(S.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    }).catch(function () { $("su-upd").innerHTML = "<i style=\"background:var(--down)\"></i>Could not load the sign-ups. Trying again in a minute."; });
+  }
+  signups();
+  setInterval(function () { if (!document.hidden) signups(); }, 60000);
   document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () {
     P = b.getAttribute("data-p"); document.querySelectorAll(".seg button").forEach(function (x) { x.classList.toggle("on", x === b); }); if (D) kpis(); }); });
   fetch("/data/archive_stats.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {

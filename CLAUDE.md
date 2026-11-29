@@ -148,7 +148,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   covers copied to Supabase `products/archive/tt/`, the list in `products/archive/tiktok.json` (no deploy needed). Every page but his homepage has a canonical to
   www.puroclassico.com. Change `ARCH_VER` after editing (it keys his cached scripts). Images in `img/archive/`.
   His /stats (28 Nov 2026): `archive-stats.html` at www.archive-finds.com/stats, numbers from `data/archive_stats.json`
-  (`scripts/archive_stats.py` in the stats workflow). His visits and clicks (Buy, sign-up button, Discord button, copied codes)
+  (`scripts/archive_stats.py` in the stats workflow); the "Sign-ups and members" board at its top is live
+  (`functions/api/archive-signups.js`: counts only, never an address, 60 s at the edge, owner 29 Nov 2026). His visits and clicks (Buy, sign-up button, Discord button, copied codes)
   go to their own tables `archive_visits` and `archive_clicks` (`scripts/archive_stats.sql`), never into Puro Classico's.
   His SEO pages (29 Nov 2026, owner chose "his own pages"): about 48 pages only his site has, with their OWN canonical
   (every other page of his points at Puro): style hubs (/old-money-outfits, /quiet-luxury, /2000s-fashion ...), old money
