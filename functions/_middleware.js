@@ -8,7 +8,7 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
-import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";
+import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST } from "./_lib/archive.js";
 import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
@@ -118,6 +118,7 @@ export async function onRequest(ctx) {
   if (arch && u0.pathname === "/robots.txt") return new Response(ARCH_ROBOTS, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
   if (arch && u0.pathname === "/sitemap.xml") return archSitemap();   // his own pages only (archive_seo.js)
   if (arch && u0.pathname === "/llms.txt") return archLlms();
+  if (arch && u0.pathname === "/manifest.webmanifest") return new Response(ARCH_MANIFEST, { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
   if (arch && /^\/sitemap[\w-]*\.xml$/.test(u0.pathname)) return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   let res = await route(ctx);
   if (res.status === 404) { const to = rescue(new URL(ctx.request.url).pathname); if (to) return Response.redirect(new URL(to, ctx.request.url).toString(), 301); }

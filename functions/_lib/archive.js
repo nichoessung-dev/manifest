@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a30";
+export const ARCH_VER = "a31";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -497,6 +497,14 @@ export function archiveRedirect(path) {
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
   return null;
 }
+// His web app manifest ("Add to Home Screen"): his name, his green, his icons (29 Nov 2026; it was Puro Classico's, swapped
+// only by name, with the white PC icons and a MyCNBox line)
+export const ARCH_MANIFEST = JSON.stringify({
+  id: "/", name: "Archive Finds", short_name: "Archive Finds",
+  description: "Archive styled fit inspo: old money, quiet luxury and 2000s finds with buyer QC photos and one-tap KakoBuy links.",
+  lang: "en", start_url: "/?src=pwa", scope: "/", display: "standalone", background_color: "#052419", theme_color: "#052419",
+  icons: [{ src: "/img/archive/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/img/archive/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }],
+});
 // robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
 export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: https://www.archive-finds.com/sitemap.xml\n";
 // Owner-only pages never show on his host.
