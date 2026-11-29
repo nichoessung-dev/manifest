@@ -109,7 +109,7 @@ export async function onRequestPost(context) {
     }
   } catch (e) { why = "plunk: no answer"; }
   if (!sent) return json(503, { error: "We couldn't send the email just now. Try again in a minute.", why });
-  return json(200, { ok: true });
+  return json(200, { ok: true, len: code.length });   // the code's length (the Supabase project's setting, 8 here): the form waits for all of it
 }
 
 export async function onRequest() { return json(405, { error: "POST an email" }); }

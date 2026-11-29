@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a45";
+export const ARCH_VER = "a47";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -196,6 +196,7 @@ a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
 html[data-one-agent] :is(.v9-ag,.hx-shop,.buy-more,.buy-dd-caret,.buy-dd-menu,#set-agents,.set-row:has(#set-agents),.pcwf-agents,#pcwf-agents),
 #auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}
+#pc-ask,.pc-askrow,#pd-ask,.pd-ask{display:none!important}   /* no AI assistant on his site (owner, 29 Nov 2026: "remove this") */
 html:root[data-theme] ${TILES}.pc-cut,html:root[data-theme] ${TILES}{--well:#0E3427;background:#0E3427!important}
 html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter:none!important}
 .v9-btn-primary,.btn.primary{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
@@ -377,7 +378,7 @@ const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wante
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
 Object.assign(ARCH_T, { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
-  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
+  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
 const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
@@ -444,6 +445,14 @@ export function dropDeadLinks(html) {
       return before.endsWith(">") && after.startsWith("<") ? "" : inner;   // between tags: a menu entry; else running text
     });
   }).join("");
+}
+// His words (ARCH_T) already in the HTML for every element that shows one, so nothing changes once the app's script
+// runs (owner, 29 Nov 2026: "this button on his site glitched when you refresh": "Browse Finds" became "Browse the
+// sheet" a moment after the page showed). Only plain text right after the opening tag, outside scripts and styles.
+function i18nNow(html) {
+  return html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i).map((part, i) => i % 2 ? part :
+    part.replace(/(<[a-z0-9]+\b[^>]*\bdata-i18n="([a-z0-9_]+)"[^>]*>)([^<]+)(?=<)/gi, (m, open, key, text) =>
+      ARCH_T[key] != null && text.trim() ? open + esc(ARCH_T[key]) : m)).join("");
 }
 function emTitlesIn(s) {
   s = s.replace(/<(h[12])((?:\s[^>]*)?)>([^<]{1,120})<\/\1>/g, (m, tag, attrs, text) => {
@@ -528,7 +537,7 @@ export function appAccounts(body, google) {
 }
 // His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
 const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
-  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
+  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." };
 const ACCT_CSS = `<style id="afx-acct-css">
 html[data-site] #auth-btn{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#F1DFC1!important;background:transparent!important;border:1px solid rgba(241,223,193,.42)!important;border-radius:3px!important;padding:0 14px!important;height:34px!important;display:inline-flex!important;align-items:center}
@@ -575,12 +584,12 @@ async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still 
  if(r.error||!r.data||!r.data.session){if(st){st.textContent=/expired|invalid|not found/i.test((r.error&&r.error.message)||"")?"That code is wrong or has expired. Check the email, or send a new one.":"We couldn't sign you in. Try again.";st.classList.add("err")}return false}
  await join(r.data.user||r.data.session.user,p);put("afx.pending",null);closeAll();
  toast(p.optin===true?"You're in. ${WHOSE === "the" ? "The" : WHOSE} codes are on their way to your inbox.":"You're in. Your saves now follow you to every device.");return true}
-function codeUI(where,email,st){var box=where==="gate"?$("#gate-email-form"):($("#auth-email")&&$("#auth-email").parentNode);if(!box)return;
+function codeUI(where,email,st){var L=((get("afx.pending")||{}).len)||8;var box=where==="gate"?$("#gate-email-form"):($("#auth-email")&&$("#auth-email").parentNode);if(!box)return;
  if(!box.__afx)box.__afx=box.innerHTML;
- var wrap=D.createElement("div");wrap.className="afx-code";wrap.innerHTML='<p class="afx-code-l">We sent a code to <b>'+esc(email)+'</b></p><input id="afx-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="6-digit code" placeholder="000000"><button type="button" id="afx-code-go">Sign in</button><div class="afx-code-more"><button type="button" id="afx-code-again">Send a new code</button><button type="button" id="afx-code-back">Use another email</button></div>';
+ var wrap=D.createElement("div");wrap.className="afx-code";wrap.innerHTML='<p class="afx-code-l">We sent a code to <b>'+esc(email)+'</b></p><input id="afx-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="Code from the email" placeholder="'+"0".repeat(L)+'"><button type="button" id="afx-code-go">Sign in</button><div class="afx-code-more"><button type="button" id="afx-code-again">Send a new code</button><button type="button" id="afx-code-back">Use another email</button></div>';
  if(where==="gate"){box.innerHTML="";box.appendChild(wrap)}else{var i=$("#auth-email"),s=$("#auth-send");if(i)i.style.display="none";if(s)s.style.display="none";var o=$(".afx-code",box);if(o)o.remove();box.insertBefore(wrap,st||null)}
- var inp=$("#afx-code",wrap),go=function(){var v=(inp.value||"").replace(/\\D/g,"");if(v.length<6){if(st){st.textContent="Enter the 6-digit code from the email.";st.classList.add("err")}return}verify(v,st)};
- inp.addEventListener("input",function(){var v=inp.value.replace(/\\D/g,"");if(v!==inp.value)inp.value=v;if(v.length===6)go()});
+ var inp=$("#afx-code",wrap),go=function(){var v=(inp.value||"").replace(/\\D/g,"");if(v.length<(L||6)){if(st){st.textContent="Enter the whole code from the email ("+(L||6)+" digits).";st.classList.add("err")}return}verify(v,st)};
+ inp.addEventListener("input",function(){var v=inp.value.replace(/\\D/g,"");if(v!==inp.value)inp.value=v;if(L&&v.length===L)go()});
  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go()}});
  $("#afx-code-go",wrap).onclick=go;
  $("#afx-code-again",wrap).onclick=function(){var p=get("afx.pending")||{};window.afxSendCode(email,where,p.optin,st)};
@@ -589,7 +598,7 @@ function codeUI(where,email,st){var box=where==="gate"?$("#gate-email-form"):($(
 window.afxSendCode=async function(email,where,optin,st){if(st){st.classList.remove("err");st.textContent="Sending your code\\u2026"}
  try{var r=await fetch("/api/archive-auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email,optin:!!optin})});var d={};try{d=await r.json()}catch(e){}
   if(!r.ok){if(st){st.textContent=d.error||"Something went wrong. Try again.";st.classList.add("err")}return}
-  put("afx.pending",{email:email,where:where,optin:optin===true?true:null,at:Date.now()});try{if(where==="gate"&&LS){LS.setItem("pc.optin",optin?"1":"0");LS.setItem("pc.optin.asked","1")}}catch(e){}codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
+  put("afx.pending",{email:email,where:where,optin:optin===true?true:null,len:(+d.len>=6&&+d.len<=10)?+d.len:null,at:Date.now()});try{if(where==="gate"&&LS){LS.setItem("pc.optin",optin?"1":"0");LS.setItem("pc.optin.asked","1")}}catch(e){}codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
  }catch(e){if(st){st.textContent="No connection. Try again.";st.classList.add("err")}}};
 // the button in the code email: #afx-otp=<code>&e=<address>
 try{var h=location.hash;if(/^#afx-otp=/.test(h)){var q=new URLSearchParams(h.slice(1)),code=q.get("afx-otp"),em=q.get("e");history.replaceState(history.state,"",location.pathname+location.search);
@@ -664,7 +673,7 @@ function page(s, url, tt, acct = { on: false }) {
     .split(' (<a href="/guides/how-to-qc">what to look for</a>)').join("")
     .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
     .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "");
-  s = dropDeadLinks(emTitles(s));
+  s = dropDeadLinks(emTitles(i18nNow(s)));
   if (acct.on && home) s = s.replace(/(<a class="v9-btn v9-btn-primary" id="v9-browse"[\s\S]*?<\/a>\s*<\/div>)/, '$1<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p>');
   const tail = footerHtml(acct) + AFX_JS + (acct.on ? ACCT_JS : "");
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
