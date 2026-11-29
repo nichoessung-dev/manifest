@@ -817,7 +817,7 @@ function settle(){
 function liveStats(){
   return fetch(SB+"/rest/v1/rpc/site_stats",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"})
     .then(r=>{ if(!r.ok) throw new Error("live numbers "+r.status); return r.json(); })
-    .then(d=>{ LIVE=d; $("k-members").textContent=fmt(d.total); $("k-members-d").className="delta up"; $("k-members-d").textContent="+"+fmt(d.last_7d)+" this week · +"+fmt(d.last_24h)+" today";
+    .then(d=>{ LIVE=d; $("k-members").textContent=fmt(d.total); $("k-members-d").className="delta up"; $("k-members-d").textContent="+"+fmt(d.last_7d)+" this week · +"+fmt(d.last_24h)+" in 24 hours";
       $("k-opt").textContent=fmt(d.opted_in); $("k-opt-d").textContent=d.total? Math.round(d.opted_in/d.total*100)+"% of members":""; });
 }
 /* every 15 seconds while the tab is open: only the small live numbers, then the charts redraw (a no-op when nothing changed) */

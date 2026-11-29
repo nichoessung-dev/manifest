@@ -10,6 +10,9 @@ ever pinged it, so new finds reached those engines only when their crawler happe
       brand hubs, and the main hubs whose server cards follow the view counts (homepage, agent and style spreadsheets).
   python scripts/indexnow.py all [--dry]
       every URL in the live sitemaps, for a site-wide change (run by hand, not on a schedule).
+  python scripts/indexnow.py archive [--dry]
+      every URL in www.archive-finds.com's own sitemap (his SEO pages, functions/_lib/archive_seo.js; 29 Nov 2026), sent
+      for his host with the same key (the key file is a static file, so it is on his host too).
   python scripts/indexnow.py list FILE [--dry]
       the paths (or full URLs) in FILE, one per line, # for comments: the pages a hand-made change touched, including
       pages that now redirect (23 Nov 2026).
@@ -85,14 +88,18 @@ def changed_urls(args):
     urls += [SITE + p for p in DAILY if SITE + p in pages or p == "/"]
     return urls
 
-def submit(urls, dry):
+ARCH_SITE = "https://www.archive-finds.com"
+
+def submit(urls, dry, host=None):
+    host = host or HOST
+    site = "https://" + host
     urls = list(dict.fromkeys(urls))
     print("URLs to submit: %d" % len(urls))
     for u in urls[:12]: print("  " + u)
     if dry or not urls: return True
     ok = True
     for i in range(0, len(urls), 10000):
-        body = json.dumps({"host": HOST, "key": KEY, "keyLocation": "%s/%s.txt" % (SITE, KEY), "urlList": urls[i:i + 10000]}).encode()
+        body = json.dumps({"host": host, "key": KEY, "keyLocation": "%s/%s.txt" % (site, KEY), "urlList": urls[i:i + 10000]}).encode()
         req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
                                      headers={"Content-Type": "application/json; charset=utf-8", **UA})
         try:
@@ -105,6 +112,9 @@ def submit(urls, dry):
 def main():
     args = sys.argv[1:]
     mode = args[0] if args else "changed"
+    if mode == "archive":
+        urls = re.findall(r"<loc>([^<]+)</loc>", get(ARCH_SITE + "/sitemap.xml"))
+        sys.exit(0 if submit([u for u in urls if u.startswith(ARCH_SITE + "/")], "--dry" in args, host="www.archive-finds.com") else 1)
     if mode == "list":
         rows = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")]
         urls = [u if u.startswith("http") else SITE + u for u in rows]

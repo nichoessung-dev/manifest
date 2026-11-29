@@ -436,6 +436,13 @@ async function loadSwaps(){
 }
 function mine(p){ const s=LIVE[p.id]; return FRIEND.has(p.id)||FRIEND.has(p.i)||!!(s&&FRIEND.has(String(s.item_id))); }
 const yuan=n=>n?"¥"+n.toLocaleString("en-US"):"";
+/* "Most popular" (owner, 29 Nov 2026: "have the most popular and unique finds be the highest"): the lists keep their
+   popularity order, but each item comes first only once: the other listings of the same item (the same brand and name
+   without its colour words, so other colours and other sellers) follow after every unique item */
+const COLOURS=/\b(black|white|navy|grey|gray|blue|red|green|brown|beige|cream|pink|purple|yellow|orange|olive|khaki|tan|camel|silver|gold|multi|multicolou?r|light|dark|off|ecru|burgundy|charcoal|sand|stone|mint|lilac|teal|ivory|wine|coffee|apricot|army|sky|royal|baby|washed|colou?rs?|colorway|\d+)\b/g;
+const nameKey=t=>String(t||"").toLowerCase().replace(COLOURS," ").replace(/[^a-z]+/g," ").trim();
+const modelKey=p=>(p.b||"").toLowerCase()+"|"+nameKey(p.t);
+function uniqFirst(list,key){ const seen=new Set(), a=[], b=[]; for(const x of list){ const k=key(x); (k&&seen.has(k)?b:a).push(x); if(k) seen.add(k); } return a.concat(b); }
 function tile(p){
   const s=LIVE[p.id];
   return `<button type="button" class="tile${s?" is-sw":""}" data-id="${esc(p.id)}">${s?`<span class="badge">✓ ${esc(tr("Swapped"))}</span>`:FRIEND.has(p.id)||FRIEND.has(p.i)?`<span class="badge">✓ ${esc(tr("Your item"))}</span>`:""}<span class="ph"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"></span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(s?plName(s.platform)+" "+s.item_id:plName(p.pl)+" "+p.i)}</span><span class="pr">${yuan(sitePrice(p,s)||p.price)}</span><span class="pill">${esc(tr(s?"Change":"Swap"))}</span></span></button>`;
@@ -455,9 +462,12 @@ function render(reset){
   $("prnote").hidden=TAB!=="priority"&&TAB!=="priority2";
   if(TAB==="priority"||TAB==="priority2"){
     const pok=e=>(!pl||e.pl===pl)&&(isNaN(mn)||(e.cny||0)>=mn)&&(isNaN(mx)||(e.cny||0)<=mx)&&!cat&&q.every(w=>e.k2.includes(w));
-    const on=[], off=[];
-    PL2.forEach(e=>{ const p=e.pid&&BYID[e.pid]; if(p){ if(ok(p)) on.push(p); } else if(pok(e)) off.push(e); });
-    on.sort((a,b)=>b.pop-a.pop||a.n-b.n); off.sort((a,b)=>(a.k==="taobao")-(b.k==="taobao")||a.n-b.n);
+    let on=[], off=[];
+    PL2.forEach(e=>{ const p=e.pid&&BYID[e.pid]; if(p){ p._sold=e.sold||0; if(ok(p)) on.push(p); } else if(pok(e)) off.push(e); });
+    /* most popular and unique first (owner, 29 Nov 2026): on the site, most viewed, then the original's 1688 sales; not on
+       the site yet, the 1688 sales; one listing per item first, other colours and sellers of the same item after */
+    on.sort((a,b)=>b.pop-a.pop||(b._sold||0)-(a._sold||0)||a.n-b.n); off.sort((a,b)=>(a.k==="taobao")-(b.k==="taobao")||(b.sold||0)-(a.sold||0)||a.n-b.n);
+    on=uniqFirst(on,modelKey); off=uniqFirst(off,e=>nameKey(e.n||e.t));
     const all=on.filter(p=>!LIVE[p.id]).map(p=>({p})).concat(off.map(e=>({e})),on.filter(p=>LIVE[p.id]).map(p=>({p})));   /* swapped at the bottom */
     $("grid").innerHTML=all.slice(0,SHOWN).map(x=>x.p?tile(x.p):ptile(x.e)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
     $("count").innerHTML=LANG==="zh"?"<b>"+all.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+all.length.toLocaleString("en-US")+"</b> finds";
@@ -465,7 +475,7 @@ function render(reset){
     return;
   }
   LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB!=="all"||!HIDE.has(p.id)||mine(p)||LIVE[p.id]));
-  if(so==="low") LIST.sort((a,b)=>a.price-b.price); else if(so==="high") LIST.sort((a,b)=>b.price-a.price); else if(so==="az") LIST.sort((a,b)=>a.t.localeCompare(b.t)); else if(so==="new") LIST.sort((a,b)=>b.n-a.n); else LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n);
+  if(so==="low") LIST.sort((a,b)=>a.price-b.price); else if(so==="high") LIST.sort((a,b)=>b.price-a.price); else if(so==="az") LIST.sort((a,b)=>a.t.localeCompare(b.t)); else if(so==="new") LIST.sort((a,b)=>b.n-a.n); else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
   LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026) */
   $("grid").innerHTML=LIST.slice(0,SHOWN).map(tile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
   $("count").innerHTML=LANG==="zh"?"<b>"+LIST.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+LIST.length.toLocaleString("en-US")+"</b> finds";

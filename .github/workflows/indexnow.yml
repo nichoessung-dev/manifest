@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'changed (pages changed in the last day) or all (every sitemap URL, only after a site-wide change)'
+        description: 'changed (pages changed in the last day), all (every sitemap URL, only after a site-wide change) or archive (www.archive-finds.com''s own pages)'
         default: 'changed'
 permissions:
   contents: read
@@ -25,3 +25,8 @@ jobs:
           python-version: '3.11'
       - name: Submit changed pages
         run: python scripts/indexnow.py ${{ github.event.inputs.mode || 'changed' }}
+      # Archive Finds (29 Nov 2026): his own SEO pages (his sitemap), once a week, on Mondays; their cards follow the views
+      - name: Archive Finds pages (Mondays)
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%u)" = 1 ]; then python scripts/indexnow.py archive; else echo "not Monday"; fi
