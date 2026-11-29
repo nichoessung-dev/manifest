@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a58";
+export const ARCH_VER = "a59";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -390,8 +390,14 @@ const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="fo
   `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");` +
   `/*ACCT*/["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
   (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
-const ACCT_FLOW = 'l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");if(l.getItem("afx.flow")!=="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.setItem("afx.flow","1")}}catch(e){}';
-const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[^}]*\}catch\(e\)\{\}/, ACCT_FLOW) : ARCH_HEAD.replace("/*ACCT*/", "");
+// ?preview=visitor (owner, 29 Nov 2026: "send me a link where i can simulate the process"): this browser starts over as a
+// first-time visitor (onboarding marks cleared, not saved finds or the account), then the sign-up card opens when a find is
+// opened, as for a new visitor, even when signed in.
+const ACCT_FLOW = 'if(/[?&]preview=visitor(&|$)/.test(location.search)){["pc.gate","pc.views","pc.tut.seen","pc.optin","pc.optin.asked","pc.optin.done","pc.agent.picked","pc.agent.saved","pc.taste","pc.size.asked","pc.hint.done","pc.body","pc.style","afx.flow"].forEach(function(k){l.removeItem(k)});try{sessionStorage.clear()}catch(e){}window.__pcPreview=1;history.replaceState(null,"",location.pathname)}' +
+  'l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");if(l.getItem("afx.flow")!=="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.setItem("afx.flow","1")}}catch(e){}';
+// (29 Nov 2026: the pattern was /\/\*ACCT\*\/[^}]*\}catch.../, which stopped at the forEach's own "}" and never matched, so
+// every visitor's card was marked as seen and never opened on his site)
+const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[\s\S]*?\}catch\(e\)\{\}/, ACCT_FLOW) : ARCH_HEAD.replace("/*ACCT*/", "");
 // The app's own words on his site (the T table in index.html, every language).
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",

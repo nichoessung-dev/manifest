@@ -425,9 +425,10 @@ async function loadSwaps(){
   ROWS=[]; for(let off=0;;off+=1000){ const pg=await rpc("partner_list?offset="+off+"&limit=1000",{p_code:CODE})||[]; ROWS=ROWS.concat(pg); if(pg.length<1000) break; }
   const last={}; ROWS.filter(r=>r.status==="approved"||r.status==="removed").forEach(r=>{ const d=r.decided_at||r.created_at, o=last[r.pid]; if(!o||(o.decided_at||o.created_at)<d) last[r.pid]=r; });
   LIVE={}; for(const k in last) if(last[k].status==="approved") LIVE[k]=last[k];
-  /* the owner sees every swap in force: approved_swaps() has them all, so one the list did not return (an older database
-     function stopped at 500) still shows, without an Undo until that function is updated (19 Nov 2026) */
-  if(ROLE==="owner") try{ for(let off=0;;off+=1000){ const pg=await rpc("approved_swaps?offset="+off+"&limit=1000",{})||[];
+  /* every swap in force, for the partner too: approved_swaps() has them all, so one the list did not return (the database's
+     partner list still stops at the newest 500) still shows, without an Undo until that function is updated (19 Nov 2026).
+     Owner, 29 Nov 2026 ("make it update on swaps"): the Swapped count stayed at 485 of 3,046 for the partner. */
+  try{ for(let off=0;;off+=1000){ const pg=await rpc("approved_swaps?offset="+off+"&limit=1000",{})||[];
     pg.forEach(r=>{ if(!LIVE[r.pid]) LIVE[r.pid]={pid:r.pid,platform:r.platform,item_id:r.item_id,status:"approved"}; }); if(pg.length<1000) break; } }catch(e){}
   $("n-sw").textContent=Object.keys(LIVE).length;
   /* "Your store" (19 Nov 2026): every find whose Buy link is one of the partner's store items (data/friend_finds.json, the
