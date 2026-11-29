@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a36";
+export const ARCH_VER = "a37";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -427,7 +427,7 @@ const LI_DEAD = /<li>\s*<a\b[^>]*?\bhref="([^"]*)"[^>]*>((?:(?!<\/?a\b|<\/?li\b)
 export function dropDeadLinks(html) {
   return html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i).map((part, i) => {
     if (i % 2) return part;
-    part = part.replace(/<footer>\s*<div class="wrap foot-bar">[\s\S]*?<\/footer>/, "");
+    part = part.replace(/<footer>\s*<div class="wrap foot-bar">[\s\S]*?<\/footer>/, '<span id="foot-count" hidden></span>');   // the app's render() writes its count
     if (ONLY_AGENT) part = part.replace(/<div class="hx-shop">[\s\S]*?<\/div><\/div>/g, "");
     part = part.replace(LI_DEAD, (m, h) => deadHref(h) ? "" : m)
       .replace(/<div class="hx-group"><h3>[^<]*<\/h3><ul class="hx-links[^"]*"><\/ul><\/div>/g, "");
