@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 1 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:42:02Z",
+ "at": "2026-11-29T23:44:56Z",
  "items": {
   "1000299344371": {
    "at": "2026-11-29T23:24:24Z",
@@ -61,11 +61,33 @@
    "status": "staged"
   },
   "1003204413246": {
-   "at": "2026-11-29T23:34:37Z",
+   "at": "2026-11-29T23:44:42Z",
+   "en": "Football Shirt",
+   "item": "Football Shirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Nike",
+    "cat": "Tops",
+    "g": "m",
+    "id": "1003204413246",
+    "platform": "1688",
+    "price": 56,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Nike Boca Juniors Jersey Navy",
+    "usd": 7.84,
+    "variants": [
+     [
+      "Navy",
+      56
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"Tops\", \"item\": \"Football Shirt\", \"colour\": \"\", \"g\": \"m\"}"
+   "src": "https://repsapi.pl/v1/photos/_HhDmcjD77zHKJ69QQxZDeBJyxY3AkyG4M-UABhPvzojDSjk5Tayd1jy3Ms_-Y4HaGp-F5nUrJbbY0vB8veHnezcquDRzbAuY4KsDu6CKs_YODNu5YbyEVAzpT8RimykjBeItFXsIw.webp?c=hRZUz26k&w=1080",
+   "status": "staged"
   },
   "1007484597493": {
    "at": "2026-11-29T23:24:17Z",
@@ -2707,11 +2729,33 @@
    "status": "staged"
   },
   "978500720012": {
-   "at": "2026-11-29T23:15:07Z",
+   "at": "2026-11-29T23:44:13Z",
+   "en": "Erd Grjkd Style Melancholic Rich Second-Generation Memories of Dancers Old Washed Raglan Sleeve Round Neck Sweatshirt for Men and Women",
+   "item": "Sweatshirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Enfants Riches Déprimés",
+    "cat": "Tops",
+    "g": "m",
+    "id": "978500720012",
+    "platform": "1688",
+    "price": 130,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Enfants Riches Déprimés New York Young Sweatshirt Burgundy",
+    "usd": 18.2,
+    "variants": [
+     [
+      "Burgundy",
+      130
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"Tops\", \"item\": \"Sweatshirt\", \"colour\": \"\", \"g\": \"u\"}"
+   "src": "https://repsapi.pl/v1/photos/-4N85PEgBUMzZ4h6FRoKyjf0EjSSWQnhNOepE0DPJfC2KYFQ-EH17di57Wel3i1bDULShEkEMpI9beIMWrCJNp4AllwNd_jEwNGuygWVLpL4zho-cVZIYknoqPeI.webp?c=Pa2DHmOz&w=1080",
+   "status": "staged"
   },
   "979422621108": {
    "at": "2026-11-29T23:16:35Z",
@@ -2785,11 +2829,33 @@
    "status": "staged"
   },
   "982026160642": {
-   "at": "2026-11-29T23:27:51Z",
+   "at": "2026-11-29T23:44:31Z",
+   "en": "West Coast Choppers Black Red Long Sleeve",
+   "item": "Thermal Longsleeve Top",
+   "photo_from": "qc",
+   "row": {
+    "brand": "West Coast Choppers",
+    "cat": "Tops",
+    "g": "m",
+    "id": "982026160642",
+    "platform": "1688",
+    "price": 75,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "West Coast Choppers Cream Thermal Longsleeve",
+    "usd": 10.5,
+    "variants": [
+     [
+      "Cream",
+      75
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "photo did not load: HTTP Error 502: Bad Gateway"
+   "src": "https://repsapi.pl/v1/photos/CQu-cFcmTjHhgPfRCxeSec-zFUFSB7t3IN0S706krIrgq8DgSzBX6mu6E49XFU083tctcGKvq_ru-NffCluDG1YgDLeUucFPV9SV0ZGDgk88bi8u2tpXCMDPomqt.webp?c=mGLgP--b&w=1080",
+   "status": "staged"
   },
   "982217292027": {
    "at": "2026-11-29T23:17:12Z",
@@ -4154,5 +4220,5 @@
    "status": "staged"
   }
  },
- "spent_usd": 1.8575
+ "spent_usd": 1.8871
 }
