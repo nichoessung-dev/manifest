@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a63";
+export const ARCH_VER = "a64";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -859,7 +859,7 @@ export async function archiveRewrite(ctx, res, url) {
   // again on every visit, each after up to four lookups one after another (0.5 to 2 s on a new server instance), while
   // Puro Classico's come from the edge cache: now kept 5 minutes at the edge too, and the lookups run side by side
   // (never the APIs, which pass through here too: the live count, a visitor's own country, sign-in; nor tracked links)
-  const short = !cacheable && res.status === 200 && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);
+  const short = !cacheable && (res.status === 200 || (res.status === 404 && html)) && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);   // a missing page (the spreadsheet with a notice) too
   const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : short ? shortKey(url) : null;
   if (key && !short) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
   const qcP = /html|json/i.test(type) ? archQc() : null;
