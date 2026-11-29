@@ -150,5 +150,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   /sitemap.xml lists them; his homepage has his own about block, FAQ and structured data (his TikTok, Discord); "Edits" is
   in his header and footer; his /llms.txt is his own. IndexNow: `scripts/indexnow.py archive` (Mondays in indexnow.yml).
   They target searches Puro's pages do not ("old money outfits", not "old money reps"), so the sites do not compete.
+  Links to pages his site has not got (Puro's guides, tools, about, the other agents' spreadsheets) are taken out of his
+  HTML (`dropDeadLinks` in archive.js, 29 Nov 2026); keep the hidden `#foot-count` (the app's render() writes it). The
+  daily Site health check covers his site too.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
+- Claude API calls: Claude Haiku 5.5 and Sonnet 5.5 think by default and the thinking counts toward max_tokens, so a
+  short answer can come back empty (stop_reason max_tokens). For short JSON answers use `think_off()` (Haiku: thinking
+  disabled; Sonnet 5.5: `between_tools`, it rejects disabled), as in `scripts/archive_photos.py` (29 Nov 2026).
