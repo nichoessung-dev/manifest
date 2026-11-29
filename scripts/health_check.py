@@ -63,6 +63,23 @@ def pages():
             if st != 200 or len(body) > LIMIT: bad.append("catalog part %d: %d, %.1f MB" % (i, st, len(body) / 1048576))
     return ("FAIL", "; ".join(bad)) if bad else ("OK", "key pages 200, under 2 MB, cards in the HTML, catalogue parts fine")
 
+def archive():
+    """Archive Finds (the friend's site on the same deployment, by host): his homepage, an SEO page of his, a product page,
+    his sitemap and /stats answer 200; his homepage carries his KakoBuy code; no page of his links to Puro's guides."""
+    A, bad = "https://www.archive-finds.com", []
+    for path in ["/", "/old-money-outfits", "/product/7563973209", "/kakobuy-spreadsheet"]:
+        st, _, body = req(A + path)
+        if st != 200: bad.append("%s answered %d" % (path, st)); continue
+        if b"Archive Finds" not in body: bad.append("%s is not his page" % path)
+        if path == "/" and b"affcode=" not in body and b"ikako.vip/r/" not in body: bad.append("homepage has no KakoBuy code")
+        if re.search(rb'href="/(guides|tools)/', re.sub(rb"<script[\s\S]*?</script>", b"", body)): bad.append("%s links to Puro's guides or tools" % path)
+    st, _, body = req(A + "/sitemap.xml")
+    n = len(re.findall(rb"<loc>", body or b""))
+    if st != 200 or n < 20: bad.append("sitemap: %d, %d URLs" % (st, n))
+    st, _, _ = req(A + "/stats")
+    if st != 200: bad.append("/stats answered %d" % st)
+    return ("FAIL", "; ".join(bad)) if bad else ("OK", "his pages, KakoBuy code, sitemap (%d URLs) and /stats fine" % n)
+
 def sitemaps():
     n = {name: len(re.findall(rb"<loc>", req("%s/%s" % (SITE, name))[2])) for name in ("sitemap-pages.xml", "sitemap-products.xml")}
     if n["sitemap-pages.xml"] < 300 or n["sitemap-products.xml"] < 1500: return "FAIL", "only %(sitemap-pages.xml)d page URLs and %(sitemap-products.xml)d product URLs" % n
@@ -145,6 +162,7 @@ def welcome():
 check("Discord invite", discord)
 check("Key pages", pages)
 check("Sitemaps", sitemaps)
+check("Archive Finds", archive)
 check("One-click unsubscribe", unsubscribe)
 check("QC photo quota", qc_quota)
 check("Postiz API", postiz)
