@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a22";
+export const ARCH_VER = "a23";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -375,7 +375,7 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
   `el.innerHTML=E(w.slice(0,w.length-n).join(" "))+' <em class="afx-em">'+E(w.slice(-n).join(" "))+"</em>"}` +
   `function run(){var a=document.querySelectorAll("h1,h2");for(var i=0;i<a.length;i++){var h=a[i];if(h.closest(".afx-prof,.afx-foot,header,.afx-name"))continue;` +
   `var s=h.querySelector(":scope>span[data-i18n]");if(s){em(s,0);continue}if(h.children.length)continue;em(h,h.tagName==="H1")}}` +
-  `var q=0;function later(){if(q)return;q=1;requestAnimationFrame(function(){q=0;run()})}run();` +
+  `function later(){run()}run();` +
   `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
 function footerHtml() {
   const links = (CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : []).concat(ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
@@ -425,6 +425,8 @@ function page(s, url, tt) {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
+  if (ONLY_AGENT) s = s.replace(/<span class="spx-stack" aria-hidden="true">[\s\S]*?<\/span><span>Buy in <b>\d+<\/b> agents<\/span>/,
+    `<span class="spx-stack" aria-hidden="true">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="24" height="24"')}</span><span>One-tap <b>KakoBuy</b> links</span>`);
   s = emTitles(s);
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
