@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 3 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:37:49Z",
+ "at": "2026-11-29T23:40:26Z",
  "items": {
   "1006293784258": {
    "at": "2026-11-29T23:15:34Z",
@@ -155,11 +155,33 @@
    "status": "staged"
   },
   "1022880532848": {
-   "at": "2026-11-29T23:18:29Z",
+   "at": "2026-11-29T23:39:50Z",
+   "en": "Cross-Border Hs Autumn and Winter Series】Fog High Street Washed and Distressed Heavy Worker Head Print Casual Sweatshirt Couple's Matching O",
+   "item": "Sweatpants",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Hellstar",
+    "cat": "Pants",
+    "g": "m",
+    "id": "1022880532848",
+    "platform": "1688",
+    "price": 78,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Hellstar Sweatpants Black",
+    "usd": 10.92,
+    "variants": [
+     [
+      "Black",
+      78
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"Tops\", \"item\": \"Sweatshirt\", \"colour\": \"\", \"g\": \"u\"}"
+   "src": "https://repsapi.pl/v1/photos/skeeWu03_k31luAkUCPh44ILD2uVddmUQ6zi0yRyNJTC0JqDrDMdfF3_E1KiTkHNhMt3XieHTUjl_2Ln8v0_CHefSEOdn1snhayvUipJyFFPBDnckAHLQoDbadIMYBJfqWDHgYICYQ.webp?c=kEcBd5MA&w=1080",
+   "status": "staged"
   },
   "1024023310014": {
    "at": "2026-11-29T23:34:00Z",
@@ -2317,10 +2339,10 @@
    "why": "on the site (same model and colour as 7451822379)"
   },
   "991687621976": {
-   "at": "2026-11-29T23:37:00Z",
+   "at": "2026-11-29T23:40:25Z",
    "rule": 3,
    "status": "error",
-   "tries": 1,
+   "tries": 2,
    "why": "photo did not load: HTTP Error 502: Bad Gateway"
   },
   "995937314871": {
@@ -3129,5 +3151,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 1.5487
+ "spent_usd": 1.5619
 }
