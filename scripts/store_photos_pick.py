@@ -206,19 +206,9 @@ def sharpness(im):
     return float(np.percentile(lap, 99.5))
 
 
-def think_off(model):
-    """29 Nov 2026: Claude Haiku 5.5 and Sonnet 5.5 think by default, and the thinking counts toward max_tokens: on short
-    answers it used the whole budget and the reply came back empty (stop_reason max_tokens). Haiku: thinking off (allowed at
-    its default effort); Sonnet 5.5: thinking only between tool calls (its way to turn thinking off); other models: low effort."""
-    m = str(model or "")
-    if "haiku" in m: return {"thinking": {"type": "disabled"}}
-    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
-    return {"output_config": {"effort": "low"}}
-
-
 def claude(content, max_tokens=4000):
     global spent
-    body = json.dumps({"model": MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}], **think_off(MODEL)}).encode()
+    body = json.dumps({"model": MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}]}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
     # rate limits and overload (several shards run at once): exponential back-off, about 2 minutes in all
