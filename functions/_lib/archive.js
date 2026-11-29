@@ -502,7 +502,7 @@ const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on ever
 const ACCT_CSS = `<style id="afx-acct-css">
 html[data-site] #auth-btn{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#F1DFC1!important;background:transparent!important;border:1px solid rgba(241,223,193,.42)!important;border-radius:3px!important;padding:0 14px!important;height:34px!important;display:inline-flex!important;align-items:center}
 html[data-site] #auth-btn:hover{border-color:#F1DFC1!important}
-html[data-site] #gate .gate-logo-img{background:url(/img/archive/avatar-160.webp) center/cover no-repeat!important;width:64px!important;height:64px!important;border-radius:50%!important;filter:none!important;box-shadow:0 0 0 1px rgba(241,223,193,.4)}
+html[data-site] #gate .gate-logo-img{background:url(/img/archive/avatar-160.webp) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;width:64px!important;height:64px!important;margin:0 auto 6px!important;border-radius:50%!important;filter:none!important;box-shadow:0 0 0 1px rgba(241,223,193,.4)}
 html[data-site] #gate h2{font-family:"Playfair Display",Georgia,serif!important;font-weight:600!important;letter-spacing:0!important}
 html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 .afx-code-l{margin:2px 0 10px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center}
@@ -636,7 +636,7 @@ function page(s, url, tt, acct = { on: false }) {
     .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
     .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "");
   s = dropDeadLinks(emTitles(s));
-  if (acct.on && home) s = s.replace('<div class="afx-cps">', '<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p><div class="afx-cps">');
+  if (acct.on && home) s = s.replace(/(<a class="v9-btn v9-btn-primary" id="v9-browse"[\s\S]*?<\/a>\s*<\/div>)/, '$1<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p>');
   const tail = footerHtml(acct) + AFX_JS + (acct.on ? ACCT_JS : "");
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
   return s;

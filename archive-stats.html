@@ -70,6 +70,8 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     <div class="panel"><h2>Codes <em>copied</em></h2><p class="sub">Last 30 days</p><div id="t-codes"></div></div>
     <div class="panel"><h2>Buyers' <em>countries</em></h2><p class="sub">KakoBuy clicks, last 30 days</p><div id="t-countries"></div></div>
     <div class="panel"><h2>Phone or <em>computer</em></h2><p class="sub">Visits, last 30 days</p><div id="t-devices"></div></div>
+    <div class="panel" id="p-acct" hidden><h2>Members and <em>email</em></h2><p class="sub" id="acct-sub">Accounts on this site and the emails they got, last 30 days</p><div id="t-acct"></div></div>
+    <div class="panel" id="p-mail" hidden><h2>Emails <em>sent</em></h2><p class="sub">By email, last 30 days</p><div id="t-mail"></div></div>
   </div>
 </div>
 <script>
@@ -136,6 +138,10 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     table($("t-codes"), D.codes);
     table($("t-countries"), D.countries);
     var dev = D.devices || {}, names = { phone: "Phone", desktop: "Computer", tablet: "Tablet", unknown: "Unknown" };
+    if (D.acct) { var A = D.acct; $("p-acct").hidden = false; $("p-mail").hidden = !(A.by_tpl && A.by_tpl.length);
+      table($("t-acct"), [["Members", A.members], ["Joined in the last 7 days", A.new7], ["Joined in the last 30 days", A.new30], ["Get the weekly edit", A.optin],
+        ["Emails sent", A.sent30], ["Email clicks", A.clicks30], ["Unsubscribes", A.unsub30], ["Bounces", A.bounce30], ["Spam reports", A.complaint30]]);
+      if (A.by_tpl && A.by_tpl.length) table($("t-mail"), A.by_tpl); }
     table($("t-devices"), Object.keys(dev).sort(function (a, b) { return dev[b] - dev[a]; }).map(function (k) { return [names[k] || k, dev[k]]; }));
   }
   document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () {

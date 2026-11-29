@@ -50,12 +50,34 @@ def source_of(s):
     return s.split(".")[0][:20]
 
 
+def accounts(now, since):
+    """His members and email (scripts/archive_accounts.sql, 29 Nov 2026): counts only. None until those tables exist."""
+    try:
+        mem = fetch_all("archive_members?select=created_at,marketing_opt_in&order=created_at.asc")
+        sends = fetch_all(f"archive_email_sends?select=template,status,created_at&status=eq.sent&created_at=gte.{since}&order=created_at.asc")
+        evs = fetch_all(f"archive_email_events?select=type,created_at&created_at=gte.{since}&order=created_at.asc")
+    except Exception as e:
+        print("his account tables not there yet (run scripts/archive_accounts.sql):", str(e)[:100]); return None
+    d7, d30 = now - datetime.timedelta(days=7), now - datetime.timedelta(days=30)
+    joined = [ts(x.get("created_at")) for x in mem]
+    s30 = [x for x in sends if (t := ts(x.get("created_at"))) and t >= d30]
+    e30 = collections.Counter(x.get("type") for x in evs if (t := ts(x.get("created_at"))) and t >= d30)
+    names = {"w0": "Welcome (his codes)", "w0-late": "Welcome, late", "w1": "How to order", "w2": "Old money edit", "w3": "Picked for you",
+             "picks": "Weekly edit", "alert": "Saved-find alerts", "wb1": "Win-back 1", "wb2": "Win-back 2"}
+    return {"members": len(mem), "new7": sum(1 for t in joined if t and t >= d7), "new30": sum(1 for t in joined if t and t >= d30),
+            "optin": sum(1 for x in mem if x.get("marketing_opt_in") is True), "sent30": len(s30),
+            "clicks30": e30.get("click", 0), "unsub30": e30.get("unsubscribe", 0), "bounce30": e30.get("bounce", 0), "complaint30": e30.get("complaint", 0),
+            "by_tpl": [[names.get(k, k), n] for k, n in collections.Counter(x.get("template") for x in s30).most_common()]}
+
+
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     out = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "ready": False}
     if not KEY:
         print("no SUPABASE_SERVICE_KEY"); json.dump(out, open(OUT, "w")); return
     since = (now - datetime.timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    acct = accounts(now, since)
+    if acct: out["acct"] = acct
     try:
         visits = fetch_all(f"archive_visits?select=started_at,active_s,pages,finds,buys,entry,return_visit,source,device&started_at=gte.{since}&order=started_at.asc")
         clicks = fetch_all(f"archive_clicks?select=created_at,agent,item_id,country,ref,campaign&created_at=gte.{since}&order=created_at.asc")
