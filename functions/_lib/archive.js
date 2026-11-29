@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a55";
+export const ARCH_VER = "a56";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -786,8 +786,9 @@ async function archQc() {
   try { const r = await fetch(QC_AF_INDEX, { cf: { cacheTtl: 300 } }); if (r.ok) { const j = await r.json(); QC_AF.set = new Set(j.names || []); } } catch (e) {}
   return QC_AF.set;
 }
-const QC_RX = /\/products\/qc\/([a-z0-9]+-\d+-\d+\.webp)/g;
-export const qcSwap = (s, set) => (set && set.size ? s.replace(QC_RX, (m, n) => (set.has(n) ? "/products/qc-af/" + n : m)) : s);
+// plain and inside an /api/img?u=... address (URL-encoded)
+const QC_RX = /(\/|%2F)products(\/|%2F)qc(\/|%2F)([a-z0-9]+-\d+-\d+\.webp)/gi;
+export const qcSwap = (s, set) => (set && set.size ? s.replace(QC_RX, (m, a, b, c, n) => (set.has(n) ? `${a}products${b}qc-af${c}${n}` : m)) : s);
 export async function archiveRewrite(ctx, res, url) {
   const type = res.headers.get("content-type") || "";
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
@@ -798,7 +799,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
   setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
-  if (/html|json/i.test(type) && body.includes("/products/qc/")) body = qcSwap(body, await archQc());
+  if (/html|json/i.test(type) && /products(\/|%2F)qc(\/|%2F)/i.test(body)) body = qcSwap(body, await archQc());
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
