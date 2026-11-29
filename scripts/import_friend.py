@@ -59,6 +59,16 @@ def jpg64(im, side=512):
     return base64.b64encode(b.getvalue()).decode()
 
 
+def think_off(model):
+    """29 Nov 2026: Claude Haiku 5.5 and Sonnet 5.5 think by default, and the thinking counts toward max_tokens: on short
+    answers it used the whole budget and the reply came back empty (stop_reason max_tokens). Haiku: thinking off (allowed at
+    its default effort); Sonnet 5.5: thinking only between tool calls (its way to turn thinking off); other models: low effort."""
+    m = str(model or "")
+    if "haiku" in m: return {"thinking": {"type": "disabled"}}
+    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {"output_config": {"effort": "low"}}
+
+
 def classify(photos, zh, hint, about="", shop="Weidian"):
     """One call: pick the clean single-product photo among the listing's photos (main + colour options) and name it.
     photos: [(label, PIL image)]. hint: the matcher's naming of the listing (brand/title), used when it fits. about: said
@@ -82,7 +92,7 @@ def classify(photos, zh, hint, about="", shop="Weidian"):
         "Ralph Lauren, Bape); football kits: the kit maker if its logo shows, else the club or team. '' only when there is truly no "
         "brand. cat: exactly one of " + json.dumps(CATS) + ". item: the item type. colour: its main colour. g: 'm', 'w' or 'u'. "
         'Answer only JSON, no code fence: {"photo":0,"title":"","brand":"","cat":"","item":"","colour":"","g":"m"}'})
-    body = json.dumps({"model": MODEL, "max_tokens": 2000, "messages": [{"role": "user", "content": content}]}).encode()
+    body = json.dumps({"model": MODEL, "max_tokens": 2000, "messages": [{"role": "user", "content": content}], **think_off(MODEL)}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r: d = json.load(r)

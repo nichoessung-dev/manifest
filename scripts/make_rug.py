@@ -100,13 +100,23 @@ LOOK = os.environ.get("RUG_LOOK", "claude" if CLAUDE_KEY else "")
 CLAUDE_MODEL = os.environ.get("RUG_CLAUDE_MODEL", "claude-haiku-5-5")
 
 
+def think_off(model):
+    """29 Nov 2026: Claude Haiku 5.5 and Sonnet 5.5 think by default, and the thinking counts toward max_tokens: on short
+    answers it used the whole budget and the reply came back empty (stop_reason max_tokens). Haiku: thinking off (allowed at
+    its default effort); Sonnet 5.5: thinking only between tool calls (its way to turn thinking off); other models: low effort."""
+    m = str(model or "")
+    if "haiku" in m: return {"thinking": {"type": "disabled"}}
+    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {"output_config": {"effort": "low"}}
+
+
 def claude_json(text, ims, max_tokens=2000, side=768):
     """One Claude vision call (text, then the images in order); the JSON object of its answer."""
     content = [{"type": "text", "text": text}]
     for im in ims:
         content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg(im, side)).decode()}})
     content.append({"type": "text", "text": "Answer with the JSON object only, no code fence, keep any \"why\" under 25 words."})
-    body = {"model": CLAUDE_MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}]}   # no temperature: the model refuses it (HTTP 400)
+    body = {"model": CLAUDE_MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}], **think_off(CLAUDE_MODEL)}   # no temperature: the model refuses it (HTTP 400)
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
                                  headers={"x-api-key": CLAUDE_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     for attempt in range(3):
