@@ -361,7 +361,7 @@ const orig=(p,id)=>p==="taobao"?"https://item.taobao.com/item.htm?id="+id:p==="1
 /* the Swaps workflow's file (scripts/bake_swaps.py every 15 minutes): the price the site shows for a swapped find (12 Nov 2026) */
 let BAKED=null;
 const sitePrice=(p,s)=>{ const pr=BAKED&&BAKED.price&&BAKED.price[p.id]; return s&&Array.isArray(pr)&&String(pr[0])===String(s.item_id)&&+pr[1]>0?+pr[1]:0; };
-let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set();
+let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set();
 const err=m=>{ $("err").hidden=!m; $("err").textContent=m||""; };
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); }
 
@@ -402,6 +402,11 @@ async function loadPriority(){
   /* All finds shows unique finds only (owner, 28 Nov 2026): the repeats of the same item in data/partner_hide.json are left
      out there; a swapped or friend-store find is never on that list, and the public site keeps every find */
   try{ const h=await fetch("/data/partner_hide.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); HIDE=new Set(((h&&h.hide)||[]).map(String)); }catch(e){ HIDE=new Set(); }
+  /* broken links (owner, 29 Nov 2026: "remove broken links in /partner too"): the dead listings of the weekly link check and
+     every find the site itself hides (data/reported.json: member reports, the photo check, the owner's hides) leave every
+     list here too; his store finds and his swapped finds always stay */
+  try{ const [lh,rp]=await Promise.all([fetch("/data/link_health.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null),fetch("/data/reported.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null)]);
+    BROKEN=new Set([...((lh&&lh.dead)||[]),...((rp&&rp.hidden)||[])].map(String)); }catch(e){ BROKEN=new Set(); }
 }
 function ptile(e){
   const link=e.id&&e.pl?orig(e.pl,e.id):(e.img||""), tb=!e.id;
@@ -476,7 +481,7 @@ function render(reset){
     return;
   }
   const DUP=(BAKED&&BAKED.dupe_of)||{};   /* the site's photo duplicates (data/dupes.json, owner 29 Nov 2026) */
-  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB!=="all"||!(HIDE.has(p.id)||DUP[p.id])||mine(p)||LIVE[p.id]));
+  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB!=="all"||!(HIDE.has(p.id)||DUP[p.id])||mine(p)||LIVE[p.id])&&(!BROKEN.has(p.id)||mine(p)||LIVE[p.id]));
   if(so==="low") LIST.sort((a,b)=>a.price-b.price); else if(so==="high") LIST.sort((a,b)=>b.price-a.price); else if(so==="az") LIST.sort((a,b)=>a.t.localeCompare(b.t)); else if(so==="new") LIST.sort((a,b)=>b.n-a.n); else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
   LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026) */
   $("grid").innerHTML=LIST.slice(0,SHOWN).map(tile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
