@@ -6,6 +6,7 @@
 // unsubscribe link. Env (Cloudflare Pages): UNSUB_SECRET, SUPABASE_SERVICE_KEY. Tables: scripts/email_v2.sql.
 // The page changes nothing on a GET (mail scanners open every link in an email); only a POST (a button) does.
 import { header, THEME_HEAD, PAGE_JS, DS_VER, esc, ic } from "./site.js";
+import { SITE_NAME as ARCH_NAME } from "./archive.js";   // his site's name (Wishifinds, 29 Nov 2026)
 
 export const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 export { esc };
@@ -16,8 +17,8 @@ export { esc };
 const ARCH_HOSTS = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const PURO_DB = { key: "puro", members: "profiles", sends: "email_sends", events: "email_events", salt: "", name: "Puro Classico",
   what: "our weekly picks, saved-find alerts and other emails" };
-export const ARCH_DB = { key: "archive", members: "archive_members", sends: "archive_email_sends", events: "archive_email_events", salt: "archive:", name: "Archive Finds",
-  what: "the weekly edit, saved-find alerts and other Archive Finds emails" };
+export const ARCH_DB = { key: "archive", members: "archive_members", sends: "archive_email_sends", events: "archive_email_events", salt: "archive:", name: ARCH_NAME,
+  what: `the weekly edit, saved-find alerts and other ${ARCH_NAME} emails` };
 export const dbFor = url => { try { return ARCH_HOSTS.test(new URL(url).hostname) ? ARCH_DB : PURO_DB; } catch (e) { return PURO_DB; } };
 
 export async function hmacHex(secret, msg) {

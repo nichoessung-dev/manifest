@@ -15,6 +15,8 @@
 import { idx } from "./site.js";
 import { OLD_MONEY } from "./content.js";
 import { ARCH_COPY } from "./archive_seo_copy.js";
+// His name, handle and icons (archive.js imports this file too: read them only inside functions, never while loading)
+import { CREATOR, SITE_NAME, ICONS } from "./archive.js";
 
 export const MIN_FINDS = 12;
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -157,7 +159,7 @@ import { hub } from "./pages.js";
 import { esc, BUILT } from "./site.js";
 
 const ORIGIN = "https://www.archive-finds.com";
-const SUFFIX = " | Archive Finds";
+const suffix = () => " | " + SITE_NAME;
 const GROUP_NAME = Object.fromEntries(GROUPS);
 const plusN = n => n >= 100 ? (Math.floor(n / 10) * 10).toLocaleString("en-US") + "+" : String(n);
 function medUsd(list) {
@@ -165,7 +167,7 @@ function medUsd(list) {
   return a.length ? "$" + Math.round(a[Math.floor(a.length / 2)]) : "";
 }
 const fill = (s, list) => String(s || "").replace(/\{n\}/g, plusN(list.length)).replace(/\{med\}/g, medUsd(list));
-const fullTitle = t => (t + SUFFIX).length <= 60 ? t + SUFFIX : t;
+const fullTitle = t => (t + suffix()).length <= 60 ? t + suffix() : t;
 const linksOf = (group, except) => archPages().filter(p => p.group === group && p.slug !== except).map(p => [p.name, "/" + p.slug]);
 
 // One of his pages, page n (pages 2+ list the next 60 finds, with their own title and description, as the other hubs)
@@ -206,36 +208,38 @@ export function archSitemapUrls() { return ["/"].concat(archPages().map(p => "/"
 // ------------------------------------------------------------------ his homepage: the about block and structured data
 // In place of Puro Classico's "agent-neutral rep finds spreadsheet" block (index.html #seo): what the site is, every edit
 // (the same groups as /edits), and his FAQ. The FAQPage data below is the same questions, so it matches what is shown.
-const HOME_FAQ = [
-  ["What is Archive Finds?", "The spreadsheet behind the @archivefinds10 TikTok: old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links."],
+// His TikTok: "the @wishifinds TikTok" (CREATOR), or none without a creator
+const ttName = () => (CREATOR ? `the @${CREATOR.handle} TikTok` : "the Archive Finds TikTok");
+const homeFaq = () => [
+  [`What is ${SITE_NAME}?`, `The spreadsheet behind ${ttName()}: old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links.`],
   ["How do I buy a find?", "Open a find and tap Buy. It opens the listing on KakoBuy, which buys the item for you, photographs it in its warehouse and ships your haul to your door."],
   ["Is there a KakoBuy coupon?", "New KakoBuy users who sign up through the link at the top of this page get up to $410 in coupons. Then use the code wishi20 for 20% off or wishi15 for $15 off an order."],
   ["What are QC photos?", "Quality check photos: real photos of your exact item, taken in the agent's warehouse before it ships. Check the stitching, logos, colour and size before you pay for shipping."],
-  ["Where do the outfit ideas come from?", "From the videos on TikTok @archivefinds10 and from the edits on this site: old money outfits, quiet luxury, preppy style, 2000s fashion, Y2K and archive fashion, with every piece linked."],
+  ["Where do the outfit ideas come from?", (CREATOR ? `From the videos on TikTok @${CREATOR.handle} and from` : "From") + " the edits on this site: old money outfits, quiet luxury, preppy style, 2000s fashion, Y2K and archive fashion, with every piece linked."],
 ];
 const ICON = n => `<span class="ic-tile" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg></span>`;
 const CHEV = `<svg class="ic sm" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg>`;
 export function archHomeSection(count) {
   const G_IC = { style: "layers", old: "award", y2k: "flame", brand: "tag", series: "star", price: "coins" };
   const edits = GROUPS.map(([g, name]) => { const L = linksOf(g); return L.length ? `<details class="seo-q seo-links"><summary>${ICON(G_IC[g] || "tag")}<h3>${esc(name)}</h3>${CHEV}</summary><div class="seo-lk"><div class="seo-chips">${L.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}<a href="/edits">all edits</a></div></div></details>` : ""; }).join("");
-  const faq = HOME_FAQ.map(([q, a]) => `<details class="seo-q"><summary>${ICON("info")}<h3>${esc(q)}</h3>${CHEV}</summary><p>${esc(a)}</p></details>`).join("");
-  return `<section id="seo" aria-label="About Archive Finds"><div class="wrap seo-in"><h2>Archive styled finds, in one sheet</h2>` +
-    `<p class="seo-p1">Archive Finds is the spreadsheet behind the <a href="https://www.tiktok.com/@archivefinds10" rel="noopener" target="_blank">@archivefinds10</a> TikTok: ` +
+  const faq = homeFaq().map(([q, a]) => `<details class="seo-q"><summary>${ICON("info")}<h3>${esc(q)}</h3>${CHEV}</summary><p>${esc(a)}</p></details>`).join("");
+  return `<section id="seo" aria-label="About ${esc(SITE_NAME)}"><div class="wrap seo-in"><h2>Archive styled finds, in one sheet</h2>` +
+    `<p class="seo-p1">${esc(SITE_NAME)} is the spreadsheet behind ` + (CREATOR ? `the <a href="${CREATOR.url}" rel="noopener" target="_blank">@${esc(CREATOR.handle)}</a> TikTok` : "the Archive Finds TikTok") + `: ` +
     `${esc(count || "")} finds in the <a href="/old-money-outfits">old money</a>, <a href="/quiet-luxury">quiet luxury</a>, <a href="/preppy-style">preppy</a>, ` +
     `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on KakoBuy in one tap. ` +
     (archPages().length ? `Start with the <a href="/fashion-wishlist">fashion wishlist</a>.` : "") + `</p><div class="seo-qs">${edits}${faq}</div></div></section>`;
 }
 export function archHomeLd(desc) {
   const g = [
-    { "@type": "Organization", "@id": ORIGIN + "/#org", name: "Archive Finds", url: ORIGIN + "/", logo: ORIGIN + "/img/archive/icon-512.png",
-      sameAs: ["https://www.tiktok.com/@archivefinds10", "https://discord.com/invite/baSN9mVhj8"] },
-    { "@type": "WebSite", "@id": ORIGIN + "/#website", url: ORIGIN + "/", name: "Archive Finds", alternateName: ["Archive Finds Spreadsheet", "archivefinds10"],
+    { "@type": "Organization", "@id": ORIGIN + "/#org", name: SITE_NAME, url: ORIGIN + "/", logo: ORIGIN + ICONS.i512,
+      sameAs: [CREATOR && CREATOR.url, "https://discord.com/invite/baSN9mVhj8"].filter(Boolean) },
+    { "@type": "WebSite", "@id": ORIGIN + "/#website", url: ORIGIN + "/", name: SITE_NAME, alternateName: [SITE_NAME + " Spreadsheet", CREATOR && CREATOR.handle, SITE_NAME !== "Archive Finds" && "Archive Finds"].filter(Boolean),
       description: desc, publisher: { "@id": ORIGIN + "/#org" }, inLanguage: "en",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: ORIGIN + "/spreadsheet?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
-    { "@type": "CollectionPage", "@id": ORIGIN + "/#home", url: ORIGIN + "/", name: "Archive Finds: old money and 2000s finds spreadsheet", isPartOf: { "@id": ORIGIN + "/#website" },
+    { "@type": "CollectionPage", "@id": ORIGIN + "/#home", url: ORIGIN + "/", name: SITE_NAME + ": old money and 2000s finds spreadsheet", isPartOf: { "@id": ORIGIN + "/#website" },
       about: ["old money outfits", "quiet luxury", "2000s fashion", "archive fashion", "KakoBuy spreadsheet", "QC photos"],
       hasPart: archPages().filter(p => p.group === "style" || p.group === "series").map(p => ({ "@type": "CollectionPage", name: p.name, url: ORIGIN + "/" + p.slug })) },
-    { "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: HOME_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: homeFaq().map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": g }).replace(/</g, "\\u003c")}</script>`;
 }
@@ -247,7 +251,7 @@ export function archFooterEdits() {
 
 // /llms.txt on his host: what the site is and where his pages are, for AI search tools (Puro Classico's file is about Puro)
 export function archLlms() {
-  const lines = ["# Archive Finds", "", "> The spreadsheet behind the @archivefinds10 TikTok (https://www.tiktok.com/@archivefinds10): old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links.", "",
+  const lines = ["# " + SITE_NAME, "", "> The spreadsheet behind " + ttName() + (CREATOR ? ` (${CREATOR.url})` : "") + ": old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links.", "",
     "Every find opens on the shopping agent KakoBuy, which buys the item, photographs it in its warehouse (QC photos) and ships it. New KakoBuy users can sign up through the link on the homepage for up to $410 in coupons; codes wishi20 (20% off) and wishi15 ($15 off).", ""];
   for (const [g, name] of GROUPS) {
     const L = archPages().filter(p => p.group === g); if (!L.length) continue;
@@ -255,6 +259,6 @@ export function archLlms() {
     for (const p of L) { const c = ARCH_COPY[p.slug] || {}, list = archPageList(p.slug); lines.push(`- [${p.name}](${ORIGIN}/${p.slug}): ${fill(c.lead || "", list)}`); }
     lines.push("");
   }
-  lines.push("## More", "", `- [The full sheet](${ORIGIN}/spreadsheet)`, `- [TikTok @archivefinds10](https://www.tiktok.com/@archivefinds10)`, "");
+  lines.push("## More", "", `- [The full sheet](${ORIGIN}/spreadsheet)`, ...(CREATOR ? [`- [TikTok @${CREATOR.handle}](${CREATOR.url})`] : []), "");
   return new Response(lines.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

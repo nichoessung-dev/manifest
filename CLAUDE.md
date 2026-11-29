@@ -140,7 +140,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Sizing <brand> reps" for 13 brands (`BRAND_SIZING` in `content3.js`). Shipping tables (`shipping_lines.js`) were read
   from the KakoBuy, Sugargoo and Oopbuy estimators for ten countries on 28 Nov 2026; read them again every few weeks.
   Change log: `data/seo_changes.md`.
-- Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (TikTok @archivefinds10).
+- Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (his main TikTok @wishifinds;
+  until 29 Nov 2026 it was built around his second account, @archivefinds10).
+  Name Wishifinds (owner, 29 Nov 2026: "make the site go more with his main account ... use its profile picture"; chose the
+  name Wishifinds everywhere, keep the green look, no video row, his profile photo as the icon): `CREATOR.site` and
+  `SITE_NAME` in archive.js name the header, titles, footer, app manifest, his SEO pages and structured data, the sign-in
+  email, his list emails (archive_mailer.py reads it) and his QC badges; `ICONS` are img/archive/wishi-*.png and og-wishi.jpg
+  (new file names, as /img/* is cached 30 days). The domain stays archive-finds.com. Sentences on his pages that point at
+  Puro's tools and guides go out in `deTools()` (sweep of 29 Nov 2026).
   Everything is in `functions/_lib/archive.js`; the middleware switches it on by host (www.archive-finds.com, and
   archive.manifest-bq9.pages.dev, the preview of the `archive` branch: `git push -f origin HEAD:archive` to update it).
   Every find, his style first (owner 28 Nov 2026; `ARCH_ALL`, `archiveKeep`: old money and 2000s brands get the `ar` mark on his
@@ -149,7 +156,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   owner's own pages (guides, how to order, tools, about redirect to his homepage). Accounts and email of his own: see below.
   `CREATOR = null` makes it a general Archive Finds site. KakoBuy only (`ONLY_AGENT`), with his code `wishi`
   (`ARCHIVE_CODES`, his sign-up link ikako.vip/r/wishi). His real TikToks, follower and like counts:
-  `scripts/archive_tiktok.py` every 4 hours (`.github/workflows/archive-tiktok.yml`, TikTok's public creator embed),
+  `scripts/archive_tiktok.py` (@wishifinds; the site ignores a tiktok.json of another handle) every 4 hours (`.github/workflows/archive-tiktok.yml`, TikTok's public creator embed),
   covers copied to Supabase `products/archive/tt/`, the list in `products/archive/tiktok.json` (no deploy needed). Every page but his homepage has a canonical to
   www.puroclassico.com. Change `ARCH_VER` after editing (it keys his cached scripts). Images in `img/archive/`.
   His /stats (28 Nov 2026): `archive-stats.html` at www.archive-finds.com/stats, numbers from `data/archive_stats.json`

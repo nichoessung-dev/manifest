@@ -3,18 +3,22 @@
 
 The photos in the QC bank carry Puro Classico's corner badge (a QR code to puroclassico.com over the "puro classico"
 wordmark, painted by scripts/qc_badge.py where qualit.ly's badge was) or its "puroclassico.com" pill. His site shows a
-copy of each with his own badge in the same place: his bottle green, a QR code to archive-finds.com and "Archive Finds"
-in Playfair Display italic (or an "archive-finds.com" pill).
+copy of each with his own badge in the same place: his bottle green, a QR code to archive-finds.com and his site's name
+(SITE: CREATOR.site in functions/_lib/archive.js, "Wishifinds" since 29 Nov 2026) in Playfair Display italic (or an
+"archive-finds.com" pill).
 
-Copies: Supabase storage products/qc-af/<name>, the same names as products/qc/. products/qc-af/index.json lists them
-({"names": [...with a copy], "checked": [...every photo looked at]}); his site (archQc in functions/_lib/archive.js)
-swaps products/qc/<name> for products/qc-af/<name> only for the listed names, so a photo banked since the last run shows
-as it is until the next one (nightly, .github/workflows/archive-qc.yml).
+Copies: Supabase storage products/<dir>/<name>, the same names as products/qc/; dir is "qc-af" for "Archive Finds" and
+"qc-" + the name for any other (qc-wishifinds). products/qc-af/index.json lists them ({"dir", "text", "names": [...with a
+copy], "checked": [...every photo looked at]}); his site (archQc in functions/_lib/archive.js) swaps products/qc/<name>
+for products/<dir>/<name> only for the listed names, so a photo banked since the last run shows as it is until the next
+one (nightly, .github/workflows/archive-qc.yml). When the name changes, every copy is made again in the new folder (the
+copies are kept a year by browsers) and the index moves there only at the end, so his site never shows Puro Classico's
+badge in between; --limit is ignored for that run.
 
   python scripts/archive_qc_badge.py [--limit N] [--dry]
   python scripts/archive_qc_badge.py --try in.webp out.png      one photo, no upload
 """
-import io, json, os, sys, tempfile, time, urllib.error, urllib.request
+import io, json, os, re, sys, tempfile, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -27,6 +31,18 @@ SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co"
 PUB = SUPA + "/storage/v1/object/public/products/"
 UA = {"User-Agent": "Mozilla/5.0 ArchiveFindsQC/1.0"}
 URL, LABEL = "https://archive-finds.com", "archive-finds.com"
+
+
+def _site():
+    """His site's name: CREATOR.site in functions/_lib/archive.js ("Wishifinds"), "Archive Finds" without a creator."""
+    try: t = open(os.path.join(ROOT, "functions", "_lib", "archive.js"), encoding="utf-8").read()
+    except OSError: return "Archive Finds"
+    m = None if re.search(r"export const CREATOR = null", t) else re.search(r'export const CREATOR = \{[^}]*\bsite: "([^"]+)"', t)
+    return m.group(1) if m else "Archive Finds"
+
+
+SITE = _site()
+DIR = "qc-af" if SITE == "Archive Finds" else "qc-" + re.sub(r"[^a-z0-9]+", "-", SITE.lower()).strip("-")[:30]
 GREEN, CREAM = (5, 36, 25), (241, 223, 193)
 FONT_WOFF2 = os.path.join(ROOT, "fonts", "playfair-italic-latin.woff2")
 _font_path = None
@@ -59,7 +75,7 @@ def qr_matrix(url):
 
 def his_badge(bw, bh):
     """Our badge's shape (qc_badge.make_badge) in his look: a bottle green card with a cream hairline, a cream panel with
-    the QR code to his site in green, and "Archive Finds" in cream Playfair italic under it."""
+    the QR code to his site in green, and his site's name (SITE) in cream Playfair italic under it."""
     ss = 5
     W, H = bw * ss, bh * ss
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -83,9 +99,9 @@ def his_badge(bw, bh):
         d.rounded_rectangle([x0, y0, x0 + 7 * cell - 1, y0 + 7 * cell - 1], radius=cell * 2.2, fill=ink)
         d.rounded_rectangle([x0 + cell, y0 + cell, x0 + 6 * cell - 1, y0 + 6 * cell - 1], radius=cell * 1.5, fill=CREAM + (255,))
         d.rounded_rectangle([x0 + 2 * cell, y0 + 2 * cell, x0 + 5 * cell - 1, y0 + 5 * cell - 1], radius=cell * 0.9, fill=ink)
-    # "Archive Finds" in the space under the panel, as large as fits
+    # his site's name in the space under the panel, as large as fits
     ly0, ly1 = pad + side, H - rim * 3
-    text = "Archive Finds"
+    text = SITE
     size = max(8, int((ly1 - ly0) * 0.62)); f = playfair(size)
     while size > 8:
         f = playfair(size); bb = d.textbbox((0, 0), text, font=f)
@@ -201,7 +217,7 @@ def one(name, dry):
             raw = urllib.request.urlopen(urllib.request.Request(PUB + "qc/" + name, headers=UA), timeout=30).read()
             out, what = rebadge(Image.open(io.BytesIO(raw)))
             if what and not dry:
-                buf = io.BytesIO(); out.save(buf, "WEBP", quality=80); upload("qc-af/" + name, buf.getvalue(), "image/webp")
+                buf = io.BytesIO(); out.save(buf, "WEBP", quality=80); upload(DIR + "/" + name, buf.getvalue(), "image/webp")
             return name, what or "clean"
         except urllib.error.HTTPError as e:
             if e.code in (400, 404): return name, "missing"
@@ -221,7 +237,11 @@ def main():
     try: idx = json.loads(urllib.request.urlopen(urllib.request.Request(PUB + "qc-af/index.json?t=%d" % time.time(), headers=UA), timeout=30).read())
     except Exception: idx = {}
     names, checked = set(idx.get("names") or []), set(idx.get("checked") or [])
+    moving = (idx.get("dir") or "qc-af") != DIR or (idx.get("text") or "Archive Finds") != SITE
     todo = [n for n in names_in_bank() if n not in checked]
+    if moving:   # a new name on the badge: every copy again, in its own folder, the index moved at the end
+        todo = sorted(names) + todo; names = set(); limit = 0
+        print("badge words now %r: all %d copies made again in %s/" % (SITE, len(todo), DIR), flush=True)
     if limit: todo = todo[:limit]
     print("bank photos to look at: %d (already: %d checked, %d with his badge)" % (len(todo), len(checked), len(names)), flush=True)
     counts = {}
@@ -233,8 +253,8 @@ def main():
             if k % 100 == 0: print("  %d done %s" % (k, counts), flush=True)
     print("done:", counts, "| with his badge now:", len(names), flush=True)
     if not dry:
-        upload("qc-af/index.json", json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "names": sorted(names),
-                                               "checked": sorted(checked)}, separators=(",", ":")).encode(), "application/json")
+        upload("qc-af/index.json", json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "dir": DIR, "text": SITE,
+                                               "names": sorted(names), "checked": sorted(checked)}, separators=(",", ":")).encode(), "application/json")
         print("index saved")
 
 

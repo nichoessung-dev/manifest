@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a57";
+export const ARCH_VER = "a58";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -26,7 +26,17 @@ export const MAIN = "https://www.puroclassico.com";
 // its just a general archive finds site if i want"). Set CREATOR to null for a general Archive Finds site: no profile
 // photo, handle, TikTok buttons or "from the videos" wording. To swap in someone else, change these fields (and the
 // photo file). The agent codes (ARCHIVE_CODES below) are a separate switch.
-export const CREATOR = { name: "Wishi", handle: "archivefinds10", url: "https://www.tiktok.com/@archivefinds10", avatar: "/img/archive/avatar-160.webp", bio: "Archive styled fit inspo." };
+// His main account (owner, 29 Nov 2026: "make the site go more with his main account ... use its profile picture"): the
+// site carries its name (site), handle, photo and bio. It was built around his second account, @archivefinds10.
+export const CREATOR = { name: "Wishi", site: "Wishifinds", handle: "wishifinds", url: "https://www.tiktok.com/@wishifinds", avatar: "/img/archive/wishi-160.webp", avatarLg: "/img/archive/wishi-400.webp", bio: "Archived style fit inspo." };
+// The site's name: his (CREATOR.site), or Archive Finds without a creator. The header, titles, footer, app manifest,
+// sign-in emails and his list emails (scripts/archive_mailer.py reads site from CREATOR) all use it.
+export const SITE_NAME = (CREATOR && CREATOR.site) || "Archive Finds";
+const BIO = (CREATOR && CREATOR.bio) || "Archive styled fit inspo.";
+// His icons and share image: his profile photo (owner, 29 Nov 2026); the Archive Finds monogram without a creator. New
+// file names, not new pictures under the old names: /img/* is kept 30 days by browsers and the CDN.
+export const ICONS = CREATOR ? { fav: "/img/archive/wishi-favicon.png", apple: "/img/archive/wishi-apple-touch.png", i192: "/img/archive/wishi-192.png", i512: "/img/archive/wishi-512.png", og: "/img/archive/og-wishi.jpg" }
+  : { fav: "/img/archive/favicon.png", apple: "/img/archive/apple-touch-icon.png", i192: "/img/archive/icon-192.png", i512: "/img/archive/icon-512.png", og: "/img/archive/og.jpg" };
 // Whose codes the sign-up card and the emails name ("Wishi's codes"); without a creator: "the codes". The emails
 // (scripts/archive_mailer.py) read CREATOR, ARCHIVE_CODES, AGENT_SIGNUP, COUPONS and the Discord link in LINKS from this
 // file, so the site and the emails change together (owner, 29 Nov 2026: the site and its email list are the owner's).
@@ -122,11 +132,12 @@ function videosHtml(tt) {
 const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>';
 function profileHtml(c, tt) {
-  if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">Archive Finds</h1>` +
+  if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">${esc(SITE_NAME)}</h1>` +
     `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
     linksHtml();
-  return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="Archive Finds on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatar)}" width="96" height="96" alt="Archive Finds"></a>` +
-    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">Archive Finds</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
+  if (tt && tt.handle && tt.handle !== TT.handle) tt = null;   // TikTok numbers and photo of another account (the sync has not run yet)
+  return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="${esc(SITE_NAME)} on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatarLg || CREATOR.avatar)}" width="96" height="96" alt="${esc(SITE_NAME)}"></a>` +
+    `<div class="afx-id"><h1 class="afx-name" id="v9-hero-title">${esc(SITE_NAME)}</h1><span class="afx-stats"><a class="afx-handle" href="${TT.url}" target="_blank" rel="noopener">@${TT.handle}</a>` +
     (tt && tt.followers ? `<span class="afx-sep" aria-hidden="true"> · </span><span><b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes</span>` : "") + `</span></div></div>` +
     `<p class="afx-bio">${esc(CREATOR.bio)}</p>` +
     linksHtml();
@@ -193,7 +204,7 @@ html[data-site] body :is(h1,h2,.v9-hero-h,.v9-head h2,.hx-top h1,.hx-title,.hx-h
 header.h .w>a:first-child{text-decoration:none!important}
 ${CREATOR ? `a.brand,header.h .w>a:first-child{display:inline-flex!important;align-items:center;gap:10px}
 a.brand::before,header.h .w>a:first-child::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:url(${CREATOR.avatar}) center/cover;box-shadow:0 0 0 1.5px rgba(241,223,193,.55)}` : ""}
-a.brand::after,header.h .w>a:first-child::after{content:"Archive Finds";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
+a.brand::after,header.h .w>a:first-child::after{content:"${SITE_NAME}";font:600 23px/1 ${SERIF};color:#F1DFC1;white-space:nowrap;letter-spacing:.005em}
 @media (max-width:560px){a.brand::after,header.h .w>a:first-child::after{font-size:20px}}
 html[data-one-agent] :is(.v9-ag,.hx-shop,.buy-more,.buy-dd-caret,.buy-dd-menu,#set-agents,.set-row:has(#set-agents),.pcwf-agents,#pcwf-agents),
 #auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}
@@ -384,7 +395,7 @@ const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[^}]*\}catch\(e\)\{\}
 // The app's own words on his site (the T table in index.html, every language).
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
-  hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
+  hero_h: SITE_NAME, footer: BIO, footer_line: BIO + " Buy links via your agent." };
 Object.assign(ARCH_T, { gate_h: "Get $410 in coupons", gate_sub: "Sign up free and we email you up to $410 in KakoBuy new-user coupons" + (CREATOR ? " and " + WHOSE + " codes" : "") + ", plus the best new finds.",
   send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." });
@@ -398,7 +409,7 @@ const CODE_RE = CODE_KEYS.length ? new RegExp(CODE_KEYS.map(reEsc).join("|"), "g
 const BRAND_RE = /https?:\/\/(?:www\.)?puroclassico\.com|(?<![@.\w-])puroclassico\.com|Puro Classico|Puro classico|puro classico|PURO CLASSICO|PuroClassico/g;
 function swap(s, origin, host) {
   if (CODE_RE) s = s.replace(CODE_RE, m => ARCHIVE_CODES[m]);
-  s = s.replace(BRAND_RE, m => m.startsWith("http") ? origin : m.endsWith(".com") ? host : m === "PURO CLASSICO" ? "ARCHIVE FINDS" : m === "puro classico" ? "archive finds" : "Archive Finds");
+  s = s.replace(BRAND_RE, m => m.startsWith("http") ? origin : m.endsWith(".com") ? host : m === "PURO CLASSICO" ? SITE_NAME.toUpperCase() : m === "puro classico" ? SITE_NAME.toLowerCase() : SITE_NAME);
   const c = archiveCounts();
   if (FINDS_PLUS) s = s.split(FINDS_PLUS).join(c.plus);
   if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
@@ -415,10 +426,10 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
   `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
 function footerHtml(acct = { on: false }) {
   const links = (acct.on ? [["Sign in or join free", "/?signin=1"]] : []).concat(CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : [], ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
-  return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">Archive Finds</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
+  return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">${esc(SITE_NAME)}</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
     (archFooterEdits().length ? `<nav class="afx-foot-links afx-foot-edits" aria-label="The edits">${archFooterEdits().map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</nav>` : "") +
     `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
-    `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; Archive Finds</p></div></footer>`;
+    `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${esc(SITE_NAME)}</p></div></footer>`;
 }
 // The italic last words of titles (AFX_JS's rule) already in the HTML, so the page does not change once its script runs:
 // plain-text h1 and h2, and the app's row titles (their text from ARCH_T, as the app sets it).
@@ -579,7 +590,7 @@ const ACCT_T = { gate_h: "Get $410 in coupons", gate_sub: "Sign up free and we e
 const ACCT_CSS = `<style id="afx-acct-css">
 html[data-site] #auth-btn{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#F1DFC1!important;background:transparent!important;border:1px solid rgba(241,223,193,.42)!important;border-radius:3px!important;padding:0 14px!important;height:34px!important;display:inline-flex!important;align-items:center}
 html[data-site] #auth-btn:hover{border-color:#F1DFC1!important}
-html[data-site] #gate .gate-logo-img{background:url(/img/archive/avatar-160.webp) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;width:64px!important;height:64px!important;margin:0 auto 6px!important;border-radius:50%!important;filter:none!important;box-shadow:0 0 0 1px rgba(241,223,193,.4)}
+html[data-site] #gate .gate-logo-img{background:url(${CREATOR ? CREATOR.avatar : ICONS.fav}) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;width:64px!important;height:64px!important;margin:0 auto 6px!important;border-radius:50%!important;filter:none!important;box-shadow:0 0 0 1px rgba(241,223,193,.4)}
 html[data-site] #gate h2{font-family:"Playfair Display",Georgia,serif!important;font-weight:600!important;letter-spacing:0!important}
 html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 .afx-code-l{margin:2px 0 10px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center}
@@ -662,7 +673,7 @@ D.addEventListener("click",function(e){var f=e.target&&e.target.closest&&e.targe
  toast("Saved on this device. Sign up free to keep your saves everywhere and get up to $410 in KakoBuy coupons.","Sign up free",function(){try{showGate()}catch(e){}},9000)},60)},true);
 // "Delete my data" in the account menu: two taps, then his member row and saves go (archive_delete_me)
 function addDel(){var m=$("#acct-menu");if(!m||m.hidden||$("#m-del",m)||!$("#m-out",m))return;var b=D.createElement("button");b.id="m-del";b.type="button";b.textContent="Delete my data";m.appendChild(b);var armed=0;
- b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your Archive Finds data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
+ b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your ${SITE_NAME} data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
 var am=$("#acct-menu");if(am&&window.MutationObserver)new MutationObserver(addDel).observe(am,{childList:true,attributes:true});
 // his codes in the tour's KakoBuy step: copy, counted like the codes copied on his homepage (his /stats)
 D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-afx-copy]");if(!b)return;e.preventDefault();var c=b.getAttribute("data-afx-copy"),d=function(){if(b.classList.contains("on"))return;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent="Copy";b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}try{navigator.sendBeacon("/api/click",new Blob([JSON.stringify({a:"code",c:c,pg:location.pathname})],{type:"application/json"}))}catch(x){}});
@@ -676,6 +687,27 @@ const AG_ONE = `(?:<a [^>]*>)?(?:${AGN})(?:<\/a>)?`;
 const AG_LIST = new RegExp(`${AG_ONE}(?:(?:,\\s*|\\s+(?:and|or)\\s+)${AG_ONE})+(?:,?\\s+(?:and|or)\\s+(?:\\d+ more agents|more|every other agent|any (?:other )?shopping agent|another shopping agent|your agent|other agents))?`, "g");
 const SIGN_LI = `<li><strong>Sign up to KakoBuy.</strong> Every Buy button here opens on KakoBuy. New accounts made through ` +
   `<a href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${CREATOR ? esc(WHOSE) + " link" : "this link"}</a> get up to $410 in coupons.</li>`;
+// Sentences on his pages that point at Puro Classico's tools and guides (size estimator, shipping calculator, QC finder, link
+// converter, guides), which his site has not got (the sweep of 29 Nov 2026, owner: "make sure other stuff like this also
+// doesnt exist"). dropDeadLinks would drop the links and leave their words in the sentence, so the sentence goes, or keeps
+// what still helps. The KakoBuy invite link points at his KakoBuy sign-up, and "our Discord" (privacy, terms) at his Discord.
+export function deTools(s) {
+  return s
+    .split(' For other weights, the <a href="/tools/shipping-calculator">shipping calculator</a> gives a ballpark and <a href="/guides/shipping-lines">shipping lines explained</a> says what tax-free, EMS and express lines mean.').join("")
+    .split(' Get a rough figure with the <a href="/tools/shipping-calculator">shipping calculator</a>, compare lines in <a href="/guides/shipping-lines">shipping lines explained</a>, and follow').join(" Follow")
+    .replace(/ ?The <a href="\/tools\/link-converter">link converter<\/a> turns a full [^<]{0,40} link, or an agent link, into a buy link for every agent, and the <a href="\/tools\/qc-checker">QC photo finder<\/a> looks up buyer QC photos for it\./g, "")
+    .split(' For a link that is not on the spreadsheet, paste it into the <a href="/tools/qc-checker">QC finder</a>.').join("")
+    .replace(/<details[^>]*><summary[^>]*>(?:(?!<\/summary>)[\s\S])*?Can I find QC photos for a link that is not here\?[\s\S]*?<\/details>/g, "")
+    .replace(/,?\{"@type":"Question","name":"Can I find QC photos for a link that is not here\?","acceptedAnswer":\{"@type":"Answer","text":"[^"]*"\}\}/g, "")
+    .split(' See the <a href="/guides/sizing">rep sizing guide</a> or try the <a href="/tools/size-estimator">size estimator</a>.').join("")
+    .split(', or use the <a href="/tools/size-estimator">size estimator</a>.').join(".")
+    .split(': see <a href="/guides/how-to-qc">how to read QC photos</a>.').join(".")
+    .split(', see <a href="/guides/how-to-qc">how to read QC photos</a>, then').join(", then")
+    .split('; read <a href="/guides/how-to-qc">how to read QC photos</a>.').join(".")
+    .split(' (<a href="/guides/kakobuy-coupon-code">details</a>)').join("")
+    .split('<a href="/guides/kakobuy-coupon-code">KakoBuy invite link</a>').join(`<a href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">KakoBuy invite link</a>`)
+    .split('<a href="/discord">our Discord</a>').join(ARCH_DISCORD ? `<a href="${ARCH_DISCORD}" target="_blank" rel="noopener">our Discord</a>` : "our Discord");   // privacy and terms
+}
 export function deAgent(s) {
   return s
     // the KakoBuy page's comparison with MyCNBox (Puro Classico's MyCNBox code in it) and its "all six agents" line
@@ -725,12 +757,12 @@ function page(s, url, tt, acct = { on: false }) {
   // without scripts see them (29 Nov 2026)
   if (ONLY_AGENT === "kakobuy") s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="mycnbox" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via MyCNBox"/g,
     (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(kakoUrl(pl, iid))}" data-agent="kakobuy" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via KakoBuy"`);
-  s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, '$1/img/archive/favicon.png"').replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, '$1/img/archive/apple-touch-icon.png"');
+  s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${ICONS.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${ICONS.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
-  s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}/img/archive/og.jpg"`);
+  s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}${ICONS.og}"`);
   if (home) {
     const c = archiveCounts();
-    const T = `Archive Finds: Old Money and 2000s KakoBuy Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
+    const T = `${SITE_NAME}: Old Money and 2000s KakoBuy Spreadsheet`, D = `The ${SITE_NAME} spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
@@ -766,6 +798,7 @@ function page(s, url, tt, acct = { on: false }) {
     .split(' (<a href="/guides/how-to-qc">what to look for</a>)').join("")
     .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
     .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "");
+  s = deTools(s);
   s = dropDeadLinks(emTitles(i18nNow(s)));
   if (ONLY_AGENT) s = deAgent(s);
   if (acct.on && home) s = s.replace(/(<a class="v9-btn v9-btn-primary" id="v9-browse"[\s\S]*?<\/a>\s*<\/div>)/, '$1<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p>');
@@ -777,18 +810,23 @@ function page(s, url, tt, acct = { on: false }) {
 // The response for his host: pages, scripts, styles and JSON rewritten; the scripts and styles kept in the edge cache.
 // His QC photos with his own corner badge (owner, 29 Nov 2026): the banked photos carry Puro Classico's QR badge, so his
 // site shows the copies scripts/archive_qc_badge.py makes (products/qc-af/<name>, listed in products/qc-af/index.json,
-// read every 10 minutes). A photo without a copy yet shows as it is.
+// read every 10 minutes). A photo without a copy yet shows as it is. The copies' folder is the index's "dir": a new folder
+// whenever the badge's words change (qc-af for "Archive Finds", qc-wishifinds for "Wishifinds" since 29 Nov 2026), as the
+// copies are kept a year by browsers; the index moves to the new folder only once every copy is in it.
 const QC_AF_INDEX = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc-af/index.json";
-let QC_AF = { at: 0, set: null };
+let QC_AF = { at: 0, set: null, dir: "qc-af" };
 async function archQc() {
-  if (QC_AF.at && Date.now() - QC_AF.at < 600000) return QC_AF.set;
+  if (QC_AF.at && Date.now() - QC_AF.at < 600000) return QC_AF;
   QC_AF.at = Date.now();
-  try { const r = await fetch(QC_AF_INDEX, { cf: { cacheTtl: 300 } }); if (r.ok) { const j = await r.json(); QC_AF.set = new Set(j.names || []); } } catch (e) {}
-  return QC_AF.set;
+  try {
+    const r = await fetch(QC_AF_INDEX, { cf: { cacheTtl: 300 } });
+    if (r.ok) { const j = await r.json(); QC_AF.set = new Set(j.names || []); QC_AF.dir = /^qc-[a-z0-9-]{1,30}$/.test(j.dir || "") ? j.dir : "qc-af"; }
+  } catch (e) {}
+  return QC_AF;
 }
 // plain and inside an /api/img?u=... address (URL-encoded)
 const QC_RX = /(\/|%2F)products(\/|%2F)qc(\/|%2F)([a-z0-9]+-\d+-\d+\.webp)/gi;
-export const qcSwap = (s, set) => (set && set.size ? s.replace(QC_RX, (m, a, b, c, n) => (set.has(n) ? `${a}products${b}qc-af${c}${n}` : m)) : s);
+export const qcSwap = (s, set, dir = "qc-af") => (set && set.size ? s.replace(QC_RX, (m, a, b, c, n) => (set.has(n) ? `${a}products${b}${dir}${c}${n}` : m)) : s);
 export async function archiveRewrite(ctx, res, url) {
   const type = res.headers.get("content-type") || "";
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
@@ -799,7 +837,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
   setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
-  if (/html|json/i.test(type) && /products(\/|%2F)qc(\/|%2F)/i.test(body)) body = qcSwap(body, await archQc());
+  if (/html|json/i.test(type) && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await archQc(); body = qcSwap(body, q.set, q.dir); }
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
@@ -846,10 +884,10 @@ export function archiveRedirect(path) {
 // His web app manifest ("Add to Home Screen"): his name, his green, his icons (29 Nov 2026; it was Puro Classico's, swapped
 // only by name, with the white PC icons and a MyCNBox line)
 export const ARCH_MANIFEST = JSON.stringify({
-  id: "/", name: "Archive Finds", short_name: "Archive Finds",
-  description: "Archive styled fit inspo: old money, quiet luxury and 2000s finds with buyer QC photos and one-tap KakoBuy links.",
+  id: "/", name: SITE_NAME, short_name: SITE_NAME,
+  description: BIO.replace(/\.$/, "") + ": old money, quiet luxury and 2000s finds with buyer QC photos and one-tap KakoBuy links.",
   lang: "en", start_url: "/?src=pwa", scope: "/", display: "standalone", background_color: "#052419", theme_color: "#052419",
-  icons: [{ src: "/img/archive/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/img/archive/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }],
+  icons: [{ src: ICONS.i192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICONS.i512, sizes: "512x512", type: "image/png", purpose: "any" }],
 });
 // robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
 export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: https://www.archive-finds.com/sitemap.xml\n";

@@ -70,7 +70,7 @@ def archive():
     for path in ["/", "/old-money-outfits", "/product/7563973209", "/kakobuy-spreadsheet"]:
         st, _, body = req(A + path)
         if st != 200: bad.append("%s answered %d" % (path, st)); continue
-        if b"Archive Finds" not in body: bad.append("%s is not his page" % path)
+        if b"Wishifinds" not in body and b"Archive Finds" not in body: bad.append("%s is not his page" % path)   # his name (Wishifinds since 29 Nov 2026)
         if path == "/" and b"affcode=" not in body and b"ikako.vip/r/" not in body: bad.append("homepage has no KakoBuy code")
         if re.search(rb'href="/(guides|tools)/', re.sub(rb"<script[\s\S]*?</script>", b"", body)): bad.append("%s links to Puro's guides or tools" % path)
     st, _, body = req(A + "/sitemap.xml")

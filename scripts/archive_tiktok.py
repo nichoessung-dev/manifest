@@ -8,9 +8,14 @@ expire after a few days, so every cover is copied to Supabase storage (products/
 result goes to products/archive/tiktok.json, which the site reads (functions/_lib/archive.js, archiveTikTok), so an
 update needs no commit or deploy. Runs every few hours (.github/workflows/archive-tiktok.yml).
 
-  python scripts/archive_tiktok.py [--handle archivefinds10] [--dry]   (needs SUPABASE_SERVICE_KEY unless --dry)
+  python scripts/archive_tiktok.py [--handle wishifinds] [--dry]   (needs SUPABASE_SERVICE_KEY unless --dry)
+
+His main account @wishifinds since 29 Nov 2026 (owner: "make the site go more with his main account"); before that his
+second account @archivefinds10. The handle must match CREATOR.handle in functions/_lib/archive.js: the site ignores a
+file of another account. The avatar is stored under a new name whenever it changes (archive/avatar-<handle>-<hash>.webp),
+because storage files are kept a year by browsers.
 """
-import argparse, io, json, os, re, sys, time, urllib.request
+import argparse, hashlib, io, json, os, re, sys, time, urllib.request
 from PIL import Image
 
 SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co"
@@ -56,7 +61,7 @@ def webp(raw, w):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--handle", default="archivefinds10"); ap.add_argument("--dry", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--handle", default="wishifinds"); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if not a.dry and not KEY: sys.exit("SUPABASE_SERVICE_KEY is not set")
     emb = state(get("https://www.tiktok.com/embed/@%s" % a.handle).decode("utf-8", "ignore"), "__FRONTITY_CONNECT_STATE__")
@@ -68,6 +73,7 @@ def main():
     if not vids: sys.exit("no posts found: TikTok's embed page changed or refused the request")
     try: old = json.loads(get(SUPA + "/storage/v1/object/public/products/archive/tiktok.json?t=%d" % time.time()))
     except Exception: old = {}
+    if old.get("handle") and old.get("handle") != a.handle: old = {}   # another account's posts and avatar: start fresh
     have = {v["id"]: v for v in old.get("videos") or []}
     out = []
     for v in vids[:12]:
@@ -89,7 +95,9 @@ def main():
     avatar = (old.get("avatar") or "")
     src = us.get("avatarLarger") or us.get("avatarMedium")
     if src and not a.dry:
-        try: avatar = upload("archive/avatar.webp", webp(get(src), 320), "image/webp")
+        try:
+            data = webp(get(src), 320)
+            avatar = upload("archive/avatar-%s-%s.webp" % (a.handle, hashlib.md5(data).hexdigest()[:8]), data, "image/webp")
         except Exception as e: print("avatar not copied:", e)
     doc = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "handle": a.handle, "name": us.get("nickname") or "",
            "bio": us.get("signature") or "", "followers": int(st.get("followerCount") or 0), "likes": int(st.get("heartCount") or st.get("heart") or 0),

@@ -9,6 +9,7 @@
 // shows no email sign-in), ARCHIVE_FROM (default hello@archive-finds.com, its domain verified in that project).
 // Limits: 6 codes per network address in 10 minutes and 3 per email address in 15 minutes (a 429 says so). The answer
 // never says whether an address has an account.
+import { SITE_NAME } from "../_lib/archive.js";   // his site's name (Wishifinds, owner 29 Nov 2026)
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const PLUNK = "https://next-api.useplunk.com/v1/send";
 const SITE = "https://www.archive-finds.com";
@@ -46,7 +47,7 @@ function admin(env, path, body) {
 export function codeEmail(code, link) {
   const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif", SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Archive Finds</title>
+<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${SITE_NAME}</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&amp;display=swap" rel="stylesheet">
 <style>@media (prefers-color-scheme:dark){.bg{background:#052419!important}.ink{color:#F1DFC1!important}.mut{color:#B9AB8F!important}.box{background:#0A2E21!important;border-color:#3A5A4B!important}.btn{background:#F1DFC1!important}.btn a{color:#052419!important}}</style></head>
 <body class="bg" style="margin:0;padding:0;background:#F6EEDF;">
@@ -59,7 +60,7 @@ export function codeEmail(code, link) {
 <tr><td style="padding:0 0 24px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="box ink" style="padding:16px 26px;border:1px solid #E4D6BC;border-radius:3px;background:#FFFBF2;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:32px;line-height:36px;font-weight:700;letter-spacing:.28em;color:#052419;">${esc(code)}</td></tr></table></td></tr>
 <tr><td style="padding:0 0 28px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="btn" bgcolor="#052419" style="border-radius:3px;background:#052419;"><a href="${esc(link)}" style="display:inline-block;padding:15px 28px;font-family:${SANS};font-size:15px;line-height:18px;font-weight:600;color:#F1DFC1;text-decoration:none;">Sign in</a></td></tr></table></td></tr>
 <tr><td class="mut" style="padding:0;font-family:${SANS};font-size:13px;line-height:20px;color:#56655C;">The code expires soon. If you didn't ask for it, ignore this email: nobody can sign in without it.</td></tr>
-<tr><td class="mut" style="padding:28px 0 0;font-family:${SANS};font-size:12px;line-height:18px;color:#56655C;">&copy; Archive Finds</td></tr>
+<tr><td class="mut" style="padding:28px 0 0;font-family:${SANS};font-size:12px;line-height:18px;color:#56655C;">&copy; ${SITE_NAME}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -98,7 +99,7 @@ export async function onRequestPost(context) {
   let sent = false;
   try {
     const r = await fetch(PLUNK, { method: "POST", headers: { Authorization: "Bearer " + env.ARCHIVE_PLUNK_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ to: email, subject: `Your Archive Finds code: ${code}`, body: codeEmail(code, link), from: { name: "Archive Finds", email: from } }) });
+      body: JSON.stringify({ to: email, subject: `Your ${SITE_NAME} code: ${code}`, body: codeEmail(code, link), from: { name: SITE_NAME, email: from } }) });
     sent = r.ok;
     if (!r.ok) {
       const t = await r.text();

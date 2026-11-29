@@ -38,7 +38,8 @@ def _site_config():
     t = M.local_text("functions/_lib/archive.js") or ""
     grab = lambda rx, d=None: (re.search(rx, t).group(1) if re.search(rx, t) else d)
     creator = None if re.search(r"export const CREATOR = null", t) else {
-        "name": grab(r'export const CREATOR = \{[^}]*\bname: "([^"]+)"'), "url": grab(r'export const CREATOR = \{[^}]*\burl: "([^"]+)"')}
+        "name": grab(r'export const CREATOR = \{[^}]*\bname: "([^"]+)"'), "url": grab(r'export const CREATOR = \{[^}]*\burl: "([^"]+)"'),
+        "site": grab(r'export const CREATOR = \{[^}]*\bsite: "([^"]+)"')}
     code = grab(r'export const ARCHIVE_CODES = \{\s*w5war:\s*"([^"]+)"', "w5war")
     signup = grab(r'const AGENT_SIGNUP = "([^"]+)"', "https://www.kakobuy.com/register/?affcode=" + code)
     coupons = re.findall(r'\["([^"]+)",\s*"([^"]+)"\]', grab(r"export const COUPONS = (\[[^;]*\]);", "[]"))
@@ -49,6 +50,9 @@ def _site_config():
 CREATOR, CODE, SIGNUP, COUPONS, DISCORD = _site_config()
 WHO = CREATOR["name"] + "'s" if CREATOR and CREATOR.get("name") else ""      # "Wishi's", or nobody's
 TIKTOK = CREATOR.get("url") if CREATOR else ""
+SITE = (CREATOR or {}).get("site") or "Archive Finds"      # the site's name: "Wishifinds" (his, 29 Nov 2026), else Archive Finds
+# the header wordmark: the last word in italic like his titles ("Archive <em>Finds</em>"), one word as it is ("Wishifinds")
+WORDMARK = (lambda w: " ".join(w[:-1]) + ' <em style="font-style:italic;">' + w[-1] + "</em>" if len(w) > 1 else w[0])([x.replace("&", "&amp;") for x in SITE.split()])
 WHOSE = lambda thing: ("%s %s" % (WHO, thing)) if WHO else "the " + thing      # "Wishi's codes" / "the codes"
 EDITS = [("Old money outfits", "/old-money-outfits"), ("Quiet luxury", "/quiet-luxury"), ("2000s fashion", "/2000s-fashion"), ("Fashion wishlist", "/fashion-wishlist")]
 
@@ -56,7 +60,7 @@ EDITS = [("Old money outfits", "/old-money-outfits"), ("Quiet luxury", "/quiet-l
 M.T.update(members="archive_members", saves="archive_saves", views=None, sends="archive_email_sends",
            events="archive_email_events", state="archive_email_state")
 M.FROM = {"automated": M.env("ARCHIVE_FROM", "hello@archive-finds.com"), "news": M.env("ARCHIVE_FROM", "hello@archive-finds.com")}
-M.FROM_NAME = "Archive Finds"
+M.FROM_NAME = SITE
 M.REPLY_TO = M.env("ARCHIVE_REPLY_TO")
 M.ALERTS_PARTNER_ONLY = False                # alerts on every find a member saved
 M.DISCORD, M.SUBREDDIT = DISCORD or "", ""
@@ -333,11 +337,11 @@ def wrap(ctx, inner, pre_text, why):
                             + " Links to KakoBuy are affiliate links: we may earn a commission at no extra cost to you.")
               + p % ("0 0 6px", SANS, MUT, fl % (esc(ctx.unsub()), MUT, "Unsubscribe"))
               + (p % ("0 0 6px", SANS, MUT, esc(M.FOOTER_ADDRESS)) if M.FOOTER_ADDRESS else "")
-              + p % ("0", SANS, MUT, "&copy; Archive Finds"))
+              + p % ("0", SANS, MUT, "&copy; " + esc(SITE)))
     return ("""<!DOCTYPE html><html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting">
-<title>Archive Finds</title>
+<title>""" + esc(SITE) + """</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&amp;display=swap" rel="stylesheet">
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>table,td,h1,h2,p,a,div{font-family:Georgia,serif!important}</style><![endif]-->
 <style>%s</style><style>%s</style></head>
@@ -348,7 +352,7 @@ def wrap(ctx, inner, pre_text, why):
 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;">
 <tr><td class="af-pad" style="padding:28px 32px 20px;">
 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr>
-<td align="left"><a href="%s" class="af-ink" style="font-family:%s;font-size:22px;line-height:26px;font-weight:600;color:%s;text-decoration:none;">Archive <em style="font-style:italic;">Finds</em></a></td>
+<td align="left"><a href="%s" class="af-ink" style="font-family:%s;font-size:22px;line-height:26px;font-weight:600;color:%s;text-decoration:none;">""" + WORDMARK + """</a></td>
 <td align="right"><a href="%s" class="af-mut" style="font-family:%s;font-size:13px;line-height:26px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:%s;text-decoration:none;">The sheet</a></td>
 </tr></table></td></tr>
 <tr><td class="af-pad" style="padding:0 32px;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr><td class="af-line" height="1" style="height:1px;line-height:1px;font-size:1px;background:%s;">&nbsp;</td></tr></table></td></tr>
@@ -386,7 +390,7 @@ def how_block():
 
 def render_w0(ctx, m, cat, arm="a"):
     inner = (h1('Welcome to the <em style="font-style:italic;">archive</em>')
-             + p_("Thanks for joining Archive Finds. Here is everything for your first order: %s and the KakoBuy sign-up with up to $410 in coupons." % WHOSE("codes"), 16, 26)
+             + p_("Thanks for joining %s. Here is everything for your first order: %s and the KakoBuy sign-up with up to $410 in coupons." % (esc(SITE), WHOSE("codes")), 16, 26)
              + signup_block(ctx) + codes_block()
              + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block())
     items = []
@@ -395,12 +399,12 @@ def render_w0(ctx, m, cat, arm="a"):
         if items: inner += sp(8) + h2("Start <em style=\"font-style:italic;\">here</em>") + p_("Two of the most wanted finds right now.", 15, 18, MUT, "af-mut") + grid(ctx, cat, items)
     inner += sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds")
     inner += small("Save any find with the star: we email you when its price drops, it is back in stock or new QC photos arrive.", 20)
-    return mail(ctx, "Your Archive Finds codes are in", inner, "wishi20, wishi15 and up to $410 in coupons", WHY_NEW, items, "w0-row:%s" % arm)
+    return mail(ctx, "Your %s codes are in" % SITE, inner, "wishi20, wishi15 and up to $410 in coupons", WHY_NEW, items, "w0-row:%s" % arm)
 
 
 def render_w0_late(ctx, m, cat):
     inner = (h1("Sorry, your codes are <em style=\"font-style:italic;\">late</em>")
-             + p_("You joined Archive Finds a little while ago and our welcome email did not go out on time. Here it is: %s and the KakoBuy sign-up with up to $410 in coupons." % WHOSE("codes"), 16, 26)
+             + p_("You joined %s a little while ago and our welcome email did not go out on time. Here it is: %s and the KakoBuy sign-up with up to $410 in coupons." % (esc(SITE), WHOSE("codes")), 16, 26)
              + signup_block(ctx) + codes_block() + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block()
              + sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds"))
     return mail(ctx, "Sorry, your codes are late", inner, "%s and the KakoBuy coupons" % WHOSE("codes").capitalize() if not WHO else "%s and the KakoBuy coupons" % WHOSE("codes"), WHY_NEW)
@@ -533,7 +537,7 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "preview" and len(argv) == 1: argv.append("archive_email_preview")
     if argv and argv[0] == "run":
-        M.say("Archive Finds email: tables %s, sender %s <%s>" % (M.T["members"], M.FROM_NAME, M.FROM["automated"]))
+        M.say(SITE + " email: tables %s, sender %s <%s>" % (M.T["members"], M.FROM_NAME, M.FROM["automated"]))
     return M.main(argv)
 
 
