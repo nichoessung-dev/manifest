@@ -1,24 +1,48 @@
 {
- "at": "2026-11-29T01:27:06+00:00",
+ "at": "2026-11-29T01:41:36+00:00",
  "items": {
   "1005006028499": {
-   "at": "2026-11-29T01:07:39+00:00",
+   "at": "2026-11-29T01:39:48+00:00",
+   "fidelity": 0.0,
+   "kb": 43,
+   "mask": "rembg:isnet-general-use",
+   "notes": [],
+   "object": "products/pc2/1005006028499-t1.webp",
    "plain_border": 0.126,
+   "sha1": "8a35248b6df1c9caa01c14e8051f55f6a702340c",
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01kn5n3NfN6IG2vHAO_!!2220868832142-0-cib.jpg",
-   "status": "kept",
-   "vision": {},
-   "why": [
-    "busy background (13% of the border is white) and no vision look"
-   ]
+   "stats": {
+    "cover": 0.262,
+    "fill": 0.611,
+    "largest_share": 0.998,
+    "off_x": 0.0,
+    "off_y": -0.005,
+    "parts": 1,
+    "soft": 0.076,
+    "solidity": 0.723,
+    "specks": 1,
+    "touches": 0
+   },
+   "status": "cut",
+   "url": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/1005006028499-t1.webp",
+   "vision": {
+    "issue": "",
+    "ok": true,
+    "several": false
+   }
   },
   "1006293784258": {
-   "at": "2026-11-29T01:07:57+00:00",
+   "at": "2026-11-29T01:40:41+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01ePziUY27JSv74DIfu_!!2219618927776-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "four different jackets in one photo plus shopping bag and packaging in background",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: four different jackets in one photo plus shopping bag and packaging in backgroun"
    ]
   },
   "1007360876373": {
@@ -208,13 +232,31 @@
    ]
   },
   "1030595694419": {
-   "at": "2026-11-29T01:09:40+00:00",
+   "at": "2026-11-29T01:40:43+00:00",
+   "mask": "rembg:isnet-general-use",
+   "notes": [],
    "plain_border": 0.146,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01u9s2bs1CPU1x6VCkG_!!2218399050073-0-cib.jpg",
+   "stats": {
+    "cover": 0.304,
+    "fill": 0.875,
+    "largest_share": 0.587,
+    "off_x": 0.044,
+    "off_y": -0.062,
+    "parts": 2,
+    "soft": 0.089,
+    "solidity": 0.58,
+    "specks": 0,
+    "touches": 1
+   },
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "",
+    "ok": true,
+    "several": true
+   },
    "why": [
-    "busy background (15% of the border is white) and no vision look"
+    "item cut off at the photo edge"
    ]
   },
   "1031718845160": {
@@ -464,13 +506,17 @@
    }
   },
   "1055453690040": {
-   "at": "2026-11-29T01:10:48+00:00",
+   "at": "2026-11-29T01:40:47+00:00",
    "plain_border": 0.002,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01b3AjUM1cBuKNSplVc_!!2219395683563-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "hand holding the shoe; price tag and Chinese text attached to the product",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: hand holding the shoe; price tag and Chinese text attached to the product"
    ]
   },
   "1056867720087": {
@@ -646,13 +692,17 @@
    ]
   },
   "1062919247982": {
-   "at": "2026-11-29T01:12:06+00:00",
+   "at": "2026-11-29T01:40:48+00:00",
    "plain_border": 0.001,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01L9nYFY1kLzzE1yTZe_!!2222673074668-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "necklace photographed on top of a box with printed website text",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: necklace photographed on top of a box with printed website text"
    ]
   },
   "1063034041695": {
@@ -670,13 +720,17 @@
    ]
   },
   "1065284895502": {
-   "at": "2026-11-29T01:12:25+00:00",
+   "at": "2026-11-29T01:40:49+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN014Baalx23F6jEk7Gry_!!3363577225-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "hanger hook and a hanger clip visible in the photo; hoodie and pants shown as separate pieces hung on a rack, not cleanly staged",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: hanger hook and a hanger clip visible in the photo; hoodie and pants shown as se"
    ]
   },
   "1066477075683": {
@@ -778,23 +832,31 @@
    ]
   },
   "1070865821495": {
-   "at": "2026-11-29T01:12:56+00:00",
+   "at": "2026-11-29T01:40:52+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01W5VBfbFoYNE1DWvw_!!2222635442456-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "shows three different shorts together, not one product alone",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: shows three different shorts together, not one product alone"
    ]
   },
   "1071423191914": {
-   "at": "2026-11-29T01:13:15+00:00",
+   "at": "2026-11-29T01:40:54+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01BPYq65Aa9vB1chua_!!2222466304886-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "red boxes and paper with text visible in background",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: red boxes and paper with text visible in background"
    ]
   },
   "1072258722897": {
@@ -974,13 +1036,17 @@
    ]
   },
   "1077787429474": {
-   "at": "2026-11-29T01:14:47+00:00",
+   "at": "2026-11-29T01:40:55+00:00",
    "plain_border": 0.007,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01M09XLGIe3bL2BxNI_!!2222906591561-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "magazine photo with a person in the background corner",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (1% of the border is white) and no vision look"
+    "vision: magazine photo with a person in the background corner"
    ]
   },
   "1078379214422": {
@@ -1026,23 +1092,31 @@
    ]
   },
   "1080892884177": {
-   "at": "2026-11-29T01:15:20+00:00",
+   "at": "2026-11-29T01:40:57+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01oXPSeQEUTeB0eHZ2_!!2222903063786-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "the sweatshirt is a blue hoodie with no visible zip, not the named Denim Tears camo zip sweatshirt; the item shown does not match the listing product",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: the sweatshirt is a blue hoodie with no visible zip, not the named Denim Tears c"
    ]
   },
   "1081741750540": {
-   "at": "2026-11-29T01:15:37+00:00",
+   "at": "2026-11-29T01:40:58+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01rP4tuF29eeVD2NeaJ_!!2217633678093-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "collage of front and back photos; yellow tag with text attached",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: collage of front and back photos; yellow tag with text attached"
    ]
   },
   "1082107072762": {
@@ -1060,33 +1134,45 @@
    ]
   },
   "1083336038739": {
-   "at": "2026-11-29T01:15:56+00:00",
+   "at": "2026-11-29T01:41:02+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01oktgaLl4LHD2b8G8_!!2222845808887-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "Chinese caption/price tag label visible next to the item and box packaging in frame",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: Chinese caption/price tag label visible next to the item and box packaging in fr"
    ]
   },
   "1083438282788": {
-   "at": "2026-11-29T01:16:16+00:00",
+   "at": "2026-11-29T01:41:04+00:00",
    "plain_border": 0.006,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01zhHTdbXhfYK2vHAO_!!2222999994539-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "background shows other items and text (CHANEL box, printed label) that would survive the cut-out",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (1% of the border is white) and no vision look"
+    "vision: background shows other items and text (CHANEL box, printed label) that would sur"
    ]
   },
   "1085737192858": {
-   "at": "2026-11-29T01:16:36+00:00",
+   "at": "2026-11-29T01:41:06+00:00",
    "plain_border": 0.004,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01DoOH8jfKLKI1chua_!!2222964458533-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "hanger and pink price tag with text visible; other text in background",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: hanger and pink price tag with text visible; other text in background"
    ]
   },
   "1085797272350": {
@@ -1104,13 +1190,17 @@
    ]
   },
   "1086548388475": {
-   "at": "2026-11-29T01:16:56+00:00",
+   "at": "2026-11-29T01:41:07+00:00",
    "plain_border": 0.627,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01iyEWE33tzZB1chua_!!2222955204684-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "background is a shop environment with other items and a visible CHANEL-style logo box on the right; product is on a hanger/mannequin area, not isolated",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (63% of the border is white) and no vision look"
+    "vision: background is a shop environment with other items and a visible CHANEL-style log"
    ]
   },
   "1086799202733": {
@@ -1140,13 +1230,17 @@
    "vision": {}
   },
   "1086880155276": {
-   "at": "2026-11-29T01:17:38+00:00",
+   "at": "2026-11-29T01:41:08+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01GkUSiu59gfB2BxHU_!!2215915497484-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "box visible behind shoes; blurred patch on box/background",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: box visible behind shoes; blurred patch on box/background"
    ]
   },
   "1087583306222": {
@@ -1244,13 +1338,17 @@
    ]
   },
   "659766751240": {
-   "at": "2026-11-29T01:18:25+00:00",
+   "at": "2026-11-29T01:41:10+00:00",
    "plain_border": 0.027,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01jJZNHK1l9SKCok92h_!!2212822604776-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "text captions on the poster beside the scarf survive the cut-out",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (3% of the border is white) and no vision look"
+    "vision: text captions on the poster beside the scarf survive the cut-out"
    ]
   },
   "673465450284": {
@@ -1296,13 +1394,17 @@
    ]
   },
   "723860234205": {
-   "at": "2026-11-29T01:18:53+00:00",
+   "at": "2026-11-29T01:41:11+00:00",
    "plain_border": 0.086,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN016VSNSb25644kWsfEI_!!2209639467476-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "two different plaques plus added Chinese captions and banner text",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (9% of the border is white) and no vision look"
+    "vision: two different plaques plus added Chinese captions and banner text"
    ]
   },
   "741183399453": {
@@ -1391,13 +1493,34 @@
    ]
   },
   "788825428172": {
-   "at": "2026-11-29T01:19:39+00:00",
+   "at": "2026-11-29T01:41:13+00:00",
+   "mask": "rembg:isnet-general-use",
+   "notes": [
+    "dropped 1 loose piece(s)",
+    "DAMAGED: 1 pieces, 1.0% of the item cut loose"
+   ],
    "plain_border": 0.002,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01BXfiCo1ey73Sk5u94_!!2217351923939-0-cib.jpg",
+   "stats": {
+    "cover": 0.548,
+    "fill": 0.911,
+    "largest_share": 1.0,
+    "off_x": 0.008,
+    "off_y": -0.023,
+    "parts": 1,
+    "soft": 0.055,
+    "solidity": 0.7,
+    "specks": 0,
+    "touches": 0
+   },
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "",
+    "ok": true,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "1 pieces, 1.0% of the item cut loose"
    ]
   },
   "816313279379": {
@@ -1443,23 +1566,31 @@
    ]
   },
   "830697065769": {
-   "at": "2026-11-29T01:20:05+00:00",
+   "at": "2026-11-29T01:41:17+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN015WmDAw280yQ9qTuVM_!!2218508327871-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "small text caption printed near bottom hem of pants appears to be added/visible text; otherwise single item alone",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: small text caption printed near bottom hem of pants appears to be added/visible "
    ]
   },
   "841760103979": {
-   "at": "2026-11-29T01:20:23+00:00",
+   "at": "2026-11-29T01:41:18+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01uFMise218Zh7QSE1S_!!2214768456940-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "other garments and price tag/text visible in frame",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: other garments and price tag/text visible in frame"
    ]
   },
   "847413980600": {
@@ -1477,14 +1608,34 @@
    ]
   },
   "849845511359": {
-   "at": "2026-11-29T01:20:45+00:00",
+   "at": "2026-11-29T01:41:20+00:00",
+   "fidelity": 0.0,
+   "kb": 54,
+   "mask": "rembg:isnet-general-use",
+   "notes": [],
+   "object": "products/pc2/849845511359-t1.webp",
    "plain_border": 0.0,
+   "sha1": "f9b6716c5b7b8a56f94affea539386d8778b05a0",
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01CHC5Ht1Ff0BhwAF3C_!!2218756520513-0-cib.jpg",
-   "status": "kept",
-   "vision": {},
-   "why": [
-    "busy background (0% of the border is white) and no vision look"
-   ]
+   "stats": {
+    "cover": 0.224,
+    "fill": 0.75,
+    "largest_share": 1.0,
+    "off_x": -0.021,
+    "off_y": 0.016,
+    "parts": 1,
+    "soft": 0.08,
+    "solidity": 0.844,
+    "specks": 0,
+    "touches": 0
+   },
+   "status": "cut",
+   "url": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/849845511359-t1.webp",
+   "vision": {
+    "issue": "",
+    "ok": true,
+    "several": false
+   }
   },
   "855413510165": {
    "at": "2026-11-29T01:21:04+00:00",
@@ -1501,13 +1652,17 @@
    ]
   },
   "856734115059": {
-   "at": "2026-11-29T01:21:06+00:00",
+   "at": "2026-11-29T01:41:25+00:00",
    "plain_border": 0.005,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01XHjmq31ZYOniO1WHT_!!2214269653206-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "hanging tag with printed text and numbers attached at bottom",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: hanging tag with printed text and numbers attached at bottom"
    ]
   },
   "856825046152": {
@@ -1567,13 +1722,17 @@
    ]
   },
   "878616368612": {
-   "at": "2026-11-29T01:21:31+00:00",
+   "at": "2026-11-29T01:41:27+00:00",
    "plain_border": 0.024,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01LFHczZ1NhJ8Aajdtt_!!2217746101601-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "two hoodies shown joined together, not a single product",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (2% of the border is white) and no vision look"
+    "vision: two hoodies shown joined together, not a single product"
    ]
   },
   "886276353585": {
@@ -1645,13 +1804,17 @@
    ]
   },
   "893643357619": {
-   "at": "2026-11-29T01:22:21+00:00",
+   "at": "2026-11-29T01:41:28+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN011y0UdN2EF4Lytrsgn_!!2218721638714-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "shows pants on a hanger plus a second garment (plaid boxer waistband) layered beneath, not the product alone",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: shows pants on a hanger plus a second garment (plaid boxer waistband) layered be"
    ]
   },
   "893676553959": {
@@ -1711,13 +1874,17 @@
    ]
   },
   "899479933128": {
-   "at": "2026-11-29T01:22:53+00:00",
+   "at": "2026-11-29T01:41:29+00:00",
    "plain_border": 0.032,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01nnympQ1fMqX29AkKj_!!2217984923993-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "hang tag attached to the product",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (3% of the border is white) and no vision look"
+    "vision: hang tag attached to the product"
    ]
   },
   "907960343997": {
@@ -1804,13 +1971,17 @@
    ]
   },
   "923948255163": {
-   "at": "2026-11-29T01:23:36+00:00",
+   "at": "2026-11-29T01:41:31+00:00",
    "plain_border": 0.0,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01yI6eoo29XmK2vOjvl_!!2216876728078-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "box packaging is the subject with several different products (watch plus two bracelets) inside",
+    "ok": false,
+    "several": true
+   },
    "why": [
-    "busy background (0% of the border is white) and no vision look"
+    "vision: box packaging is the subject with several different products (watch plus two bra"
    ]
   },
   "925275585112": {
@@ -1976,23 +2147,31 @@
    ]
   },
   "958278620740": {
-   "at": "2026-11-29T01:25:12+00:00",
+   "at": "2026-11-29T01:41:32+00:00",
    "plain_border": 0.056,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01LLc2d92GOLeLmscFk_!!2215841029005-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "photo shows the sweatshirt on a mannequin/dress form; mannequin stand visible and base is part of the frame, not a clean product-alone shot",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (6% of the border is white) and no vision look"
+    "vision: photo shows the sweatshirt on a mannequin/dress form; mannequin stand visible an"
    ]
   },
   "970310205520": {
-   "at": "2026-11-29T01:25:31+00:00",
+   "at": "2026-11-29T01:41:33+00:00",
    "plain_border": 0.06,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01s1sbvv20zsG2JbByR_!!2219598626921-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "Chinese caption/label text visible on the hanger and the photo has a watermark-like printed mark; product is shown on a white chair with background elements",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (6% of the border is white) and no vision look"
+    "vision: Chinese caption/label text visible on the hanger and the photo has a watermark-l"
    ]
   },
   "974109320834": {
@@ -2130,15 +2309,19 @@
    ]
   },
   "999689932205": {
-   "at": "2026-11-29T01:26:47+00:00",
+   "at": "2026-11-29T01:41:34+00:00",
    "plain_border": 0.018,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01fIbEP71OmdQlqtolu_!!2220401671748-0-cib.jpg",
    "status": "kept",
-   "vision": {},
+   "vision": {
+    "issue": "white price/size tag hanging from hoodie sleeve edge and a small label on the bottom hem visible",
+    "ok": false,
+    "several": false
+   },
    "why": [
-    "busy background (2% of the border is white) and no vision look"
+    "vision: white price/size tag hanging from hoodie sleeve edge and a small label on the bo"
    ]
   }
  },
- "spent_usd": 0.4921
+ "spent_usd": 0.5296
 }
