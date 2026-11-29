@@ -83,6 +83,38 @@ def ask(raw, old, brand, cat):
     return {}, 0.0
 
 
+# The facts a title carries stay (29 Nov 2026, after the first run: Sonnet dropped "Kids", collab names like "New Era",
+# model names like "Speed 2.0" and changed navy to black): a new title may replace the old title's GENERIC words (the
+# item and style words: "Pink Bag" on a card wallet becomes "Card Wallet Pink"), but every other word of the old title,
+# its colours, model names, numbers, sizes (kids, mini) and collab partners, must still be in it. One that drops such a
+# word is held ("held", "held_why") and the find keeps its title.
+from catalog_common import COLOURS  # noqa: E402
+from apply_catalog_ai import ITEM_WORDS  # noqa: E402
+GENERIC = set(ITEM_WORDS) | set("""shoe sneaker trainer runner tee shirt top tops t pant trouser jogger cargo track short hoodie hooded
+sweater sweatshirt jumper pullover crewneck crew neck zip zipper full half quarter long sleeve button jacket coat parka puffer vest
+gilet bag tote pouch backpack crossbody shoulder messenger wallet cardholder holder purse case cover logo logos graphic graphics
+print printed pattern patterned monogram embroidered embroidery design style classic casual basic plain oversized loose slim fit
+regular straight wide leg high low mid sport sports running training fashion trendy luxury premium bling iced diamond diamonds
+chain pendant necklace ring rings bracelet earring earrings stud studs jewelry jewellery accessory accessories item cap hat beanie
+slide slides sandal sandals slipper slippers boot boots loafer loafers heel heels dress skirt jersey polo knit knitted knitwear
+denim jean jeans leather suede cotton wool nylon washed wash vintage retro distressed men mens man male unisex new edition
+version style with and of the in for a an x""".split()) - {"x"}
+KEEP = {"tracksuit", "set", "pair", "kid", "kids", "child", "children", "toddler", "youth", "junior", "baby", "mini", "s925", "925",
+        "women", "womens", "x"}
+COLOUR_WORDS = {w for c in COLOURS for w in c.lower().split()} - {"light", "dark", "off"}
+
+
+def norm_words(t):
+    return {re.sub(r"(?<=[a-z]{3})(es|s)$", "", w) for w in re.findall(r"[a-z0-9]+", no_dash(t).lower().replace("t-shirt", "tee"))}
+
+
+def facts_kept(old, new):
+    """[] when the new title keeps every fact of the old one, else the old words it drops (see GENERIC)."""
+    o, n = norm_words(old), norm_words(new)
+    gen = {re.sub(r"(?<=[a-z]{3})(es|s)$", "", w) for w in GENERIC}
+    return sorted(w for w in o - n if w in KEEP or w in COLOUR_WORDS or w not in gen)
+
+
 def clean(t, brand):
     """The answer's title after the house rules, or None when it breaks one."""
     t = re.sub(r"\s+", " ", no_dash(str(t or ""))).strip(" .,")
@@ -116,7 +148,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=4000); ap.add_argument("--max-usd", type=float, default=40.0)
     ap.add_argument("--workers", type=int, default=6); ap.add_argument("--ids", default=""); ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--recheck", action="store_true", help="no calls: apply the facts rule to the stored answers again")
     a = ap.parse_args()
+    if a.recheck:
+        doc = load_json(OUT, {}) or {}; held = back = 0
+        for rec in (doc.get("items") or {}).values():
+            cand = rec.get("new") or rec.get("held")
+            if not cand: continue
+            lost = facts_kept(rec.get("old") or "", cand)
+            rec.pop("new", None); rec.pop("held", None); rec.pop("held_why", None)
+            if lost: rec["held"], rec["held_why"] = cand, "drops " + ", ".join(lost); held += 1
+            else: rec["new"] = cand; back += 1
+        save_json(OUT, doc)
+        return print("recheck: %d new titles kept, %d held (they drop a fact of the old title)" % (back, held))
     if not os.environ.get("ANTHROPIC_API_KEY"): sys.exit("ANTHROPIC_API_KEY is not set")
     doc = load_json(OUT, {}) or {}
     items = doc.setdefault("items", {})
@@ -139,7 +183,10 @@ def main():
         try: conf = float(ans.get("confidence") or 0)
         except (TypeError, ValueError): conf = 0.0
         rec = {"old": old, "why": str(ans.get("why") or "")[:120], "conf": round(conf, 2), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        if new and conf >= MIN_CONF and new.lower() != old.lower(): rec["new"] = new
+        if new and conf >= MIN_CONF and new.lower() != old.lower():
+            lost = facts_kept(old, new)
+            if lost: rec["held"], rec["held_why"] = new, "drops " + ", ".join(lost)
+            else: rec["new"] = new
         elif not new and ans: rec["rejected"] = str(ans.get("title") or "")[:100]
         return pid, rec, cost
     n = changed = 0
