@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 2 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T22:59:02Z",
+ "at": "2026-11-29T23:03:02Z",
  "items": {
   "1006640022632": {
    "at": "2026-11-29T22:51:39Z",
@@ -1484,11 +1484,11 @@
    "why": "no clean single-product photo in the listing"
   },
   "892939753995": {
-   "at": "2026-11-29T22:44:16Z",
+   "at": "2026-11-29T23:02:57Z",
+   "en": "Nike Nocta Tech Fleece Pants",
    "rule": 2,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"\", \"item\": \"\", \"colour\": \"\", \"g\": \"m\"}"
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "894785589474": {
    "at": "2026-11-29T22:45:03Z",
@@ -3269,5 +3269,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 0.883
+ "spent_usd": 0.8871
 }
