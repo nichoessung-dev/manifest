@@ -398,7 +398,9 @@ def stage_rank():
     for r in rows:
         x = r["x"]
         tw = [t for t in (facts.get(x["key"], {}).get("tw") or []) if t in placed]
-        nm = (N.fold(x.get("b") or ""), re.sub(r"\s+", " ", (x.get("n") or "").lower()).strip()) if x["s"] else None
+        pr_row = (prep.get(x["pid"]) or {}).get("row") if not x["s"] else None   # the queue's title, once prepared
+        nm = (N.fold(x.get("b") or ""), re.sub(r"\s+", " ", (x.get("n") or "").lower()).strip()) if x["s"] else \
+            (N.fold(pr_row.get("brand") or ""), re.sub(r"\s+", " ", (pr_row.get("title") or "").lower()).strip()) if pr_row else None
         if tw: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = placed[tw[0]]
         elif nm and nm in names: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = names[nm]
         placed[x["key"]] = x["pid"]
