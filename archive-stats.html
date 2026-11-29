@@ -198,7 +198,7 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
         ["On the email list", num(S.list), pct(S.list, S.members) + " of members · " + num(S.list7) + " new this week"],
         ["Joined today", num(S.today), "since midnight (UTC)"],
         ["Joined this week", num(S.d7), delta(S.d7, S.d7prev)],
-        ["Joined in 30 days", num(S.d30), "about " + num(Math.round(S.d30 / 30)) + " a day"]
+        ["Joined in 30 days", num(S.d30), S.d30 >= 30 ? "about " + num(Math.round(S.d30 / 30)) + " a day" : "the last 30 days"]
       ];
       $("su-k").innerHTML = tiles.map(function (t) { return '<div class="k' + (t[3] ? " big" : "") + '"><div class="l">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + "</div></div>"; }).join("");
       stack($("c-su"), S.daily || []);
