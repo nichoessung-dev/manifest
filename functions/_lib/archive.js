@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a40";
+export const ARCH_VER = "a41";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -493,6 +493,9 @@ export function appAccounts(body, google) {
   body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,data:{marketing_opt_in:!!(oc&&oc.checked)}}}); if(error)throw error; if(st)st.textContent=t("check_email");',
     'await window.afxSendCode(email,"gate",!!(oc&&oc.checked),st); return;');
   body = body.replace("const HOSTS=/^(?:(?:www\\.)?puroclassico\\.com|v9-preview\\.manifest-bq9\\.pages\\.dev)$/;", google ? "const HOSTS=/^(?:www\\.)?archive-finds\\.com$/;" : "const HOSTS=/^$/;");
+  // the one-time email question for members who never answered, in his words
+  body = body.replace('<span class="ot-msg">🔔 Want first access to new drops &amp; restocks?</span>', '<span class="ot-msg">Get the weekly edit by email?</span>')
+    .replace('<button type="button" id="ot-yes">Notify me</button>', '<button type="button" id="ot-yes">Yes, email me</button>');
   return body;
 }
 // His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
@@ -513,8 +516,8 @@ html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1
 .afx-code-more{display:flex;justify-content:center;gap:18px;margin-top:12px}
 .afx-code-more button{background:none;border:0;padding:6px 2px;font:500 13px/1.2 Inter,system-ui,sans-serif;color:#B9AB8F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .afx-code-more button:hover{color:#F1DFC1}
-.afx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(440px,calc(100vw - 32px));padding:14px 16px;background:#F1DFC1;color:#052419;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14.5px/1.45 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center}
-.afx-toast button{flex:none;background:#052419;color:#F1DFC1;border:0;border-radius:3px;padding:9px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.afx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:14px 12px 14px 16px;background:#F1DFC1;color:#052419;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14.5px/1.45 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center}
+.afx-toast>span{flex:1;min-width:0}.afx-toast button{flex:none;background:#052419;color:#F1DFC1;border:0;border-radius:3px;padding:9px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .afx-toast .afx-x{background:transparent;color:#052419;padding:6px;font-size:18px;line-height:1}
 #acct-menu #m-del{color:#E9A99A}
 .afx-join-l{display:block;margin:14px auto 0;text-align:center;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#E2D0B0}
@@ -558,7 +561,7 @@ function codeUI(where,email,st){var box=where==="gate"?$("#gate-email-form"):($(
 window.afxSendCode=async function(email,where,optin,st){if(st){st.classList.remove("err");st.textContent="Sending your code\\u2026"}
  try{var r=await fetch("/api/archive-auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email,optin:!!optin})});var d={};try{d=await r.json()}catch(e){}
   if(!r.ok){if(st){st.textContent=d.error||"Something went wrong. Try again.";st.classList.add("err")}return}
-  put("afx.pending",{email:email,where:where,optin:optin===true?true:null,at:Date.now()});codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
+  put("afx.pending",{email:email,where:where,optin:optin===true?true:null,at:Date.now()});try{if(where==="gate"&&LS){LS.setItem("pc.optin",optin?"1":"0");LS.setItem("pc.optin.asked","1")}}catch(e){}codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
  }catch(e){if(st){st.textContent="No connection. Try again.";st.classList.add("err")}}};
 // the button in the code email: #afx-otp=<code>&e=<address>
 try{var h=location.hash;if(/^#afx-otp=/.test(h)){var q=new URLSearchParams(h.slice(1)),code=q.get("afx-otp"),em=q.get("e");history.replaceState(history.state,"",location.pathname+location.search);

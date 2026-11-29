@@ -133,8 +133,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   archive.manifest-bq9.pages.dev, the preview of the `archive` branch: `git push -f origin HEAD:archive` to update it).
   Every find, his style first (owner 28 Nov 2026; `ARCH_ALL`, `archiveKeep`: old money and 2000s brands get the `ar` mark on his
   host; the friend's store finds still lead), his own look, not ours (bottle green #052419, cream #F1DFC1, Playfair Display, last
-  words of titles in italic like his covers, film grain, square corners, arch category frames, open cards), his TikTok profile and video tiles on his homepage, no sign-up, emails, chat
-  or saving, and none of the owner's own pages (guides, how to order, tools, about redirect to his homepage).
+  words of titles in italic like his covers, film grain, square corners, arch category frames, open cards), his TikTok profile and video tiles on his homepage, no chat, and none of the
+  owner's own pages (guides, how to order, tools, about redirect to his homepage). Accounts and email of his own: see below.
   `CREATOR = null` makes it a general Archive Finds site. KakoBuy only (`ONLY_AGENT`), with his code `wishi`
   (`ARCHIVE_CODES`, his sign-up link ikako.vip/r/wishi). His real TikToks, follower and like counts:
   `scripts/archive_tiktok.py` every 4 hours (`.github/workflows/archive-tiktok.yml`, TikTok's public creator embed),
@@ -153,6 +153,17 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Links to pages his site has not got (Puro's guides, tools, about, the other agents' spreadsheets) are taken out of his
   HTML (`dropDeadLinks` in archive.js, 29 Nov 2026); keep the hidden `#foot-count` (the app's render() writes it). The
   daily Site health check covers his site too.
+- Archive Finds accounts and email (29 Nov 2026, owner: "a complete email system and account system"): his OWN list,
+  never Puro's. The app's sign-up card, account menu, stars and saved finds on his host write `archive_members` and
+  `archive_saves` (`appAccounts()` in archive.js rewrites his /app.js; `scripts/archive_accounts.sql`). Sign-in: a 6-digit
+  code from his domain (`functions/api/archive-auth.js`: Supabase admin generate_link, sent with his Plunk project), Google
+  only with `ARCHIVE_GOOGLE=1`. It switches itself on once `ARCHIVE_PLUNK_API_KEY` (Cloudflare Pages) and his tables exist
+  (`archAccounts()`); `?afxacct=1` previews it. Email: `scripts/archive_mailer.py` runs Puro's engine (`mailer.py`, table
+  map `T`) on his tables with his templates (W0 his codes, W1 how to order on KakoBuy, W2 old money edit, W3 picked for
+  you, weekly edit on Thursdays, saved-find alerts, win-back), `.github/workflows/archive-email.yml` every 15 minutes,
+  secret `ARCHIVE_PLUNK_API_KEY`. Unsubscribe, /e/ tracker and the Plunk webhook pick the list by host (`dbFor()` in
+  `_lib/email.js`; his unsubscribe key is HMAC of "archive:" + id). Suppression is shared. His /stats shows members
+  and email. Email copy to his members is a draft the owner reviews (`archive_mailer.py preview DIR`).
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
 - Claude API calls: Claude Haiku 5.5 and Sonnet 5.5 think by default and the thinking counts toward max_tokens, so a

@@ -78,7 +78,13 @@ def archive():
     if st != 200 or n < 20: bad.append("sitemap: %d, %d URLs" % (st, n))
     st, _, _ = req(A + "/stats")
     if st != 200: bad.append("/stats answered %d" % st)
-    return ("FAIL", "; ".join(bad)) if bad else ("OK", "his pages, KakoBuy code, sitemap (%d URLs) and /stats fine" % n)
+    if bad: return "FAIL", "; ".join(bad)
+    # his accounts and email (29 Nov 2026): sign-in codes need ARCHIVE_PLUNK_API_KEY in Cloudflare Pages
+    st, _, body = req(A + "/api/archive-auth")
+    try: mail_on = json.loads(body or b"{}").get("email") is True
+    except ValueError: mail_on = False
+    if not mail_on: return "WARN", "his site is fine, but his sign-in and emails are not set up yet (ARCHIVE_PLUNK_API_KEY in Cloudflare Pages, scripts/archive_accounts.sql)"
+    return "OK", "his pages, KakoBuy code, sitemap (%d URLs), /stats and sign-in fine" % n
 
 def sitemaps():
     n = {name: len(re.findall(rb"<loc>", req("%s/%s" % (SITE, name))[2])) for name in ("sitemap-pages.xml", "sitemap-products.xml")}
