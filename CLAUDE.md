@@ -141,5 +141,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   His /stats (28 Nov 2026): `archive-stats.html` at www.archive-finds.com/stats, numbers from `data/archive_stats.json`
   (`scripts/archive_stats.py` in the stats workflow). His visits and clicks (Buy, sign-up button, Discord button, copied codes)
   go to their own tables `archive_visits` and `archive_clicks` (`scripts/archive_stats.sql`), never into Puro Classico's.
+  His SEO pages (29 Nov 2026, owner chose "his own pages"): about 48 pages only his site has, with their OWN canonical
+  (every other page of his points at Puro): style hubs (/old-money-outfits, /quiet-luxury, /2000s-fashion ...), old money
+  and 2000s pieces, brand edits, his video series (/autumn-wishlist, /winter-fits ...), budget edits, and /edits. Filters in
+  `functions/_lib/archive_seo.js` (PAGES), words in `archive_seo_copy.js`, rendered with pages.js `hub()`. His
+  /sitemap.xml lists them; his homepage has his own about block, FAQ and structured data (his TikTok, Discord); "Edits" is
+  in his header and footer; his /llms.txt is his own. IndexNow: `scripts/indexnow.py archive` (Mondays in indexnow.yml).
+  They target searches Puro's pages do not ("old money outfits", not "old money reps"), so the sites do not compete.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.

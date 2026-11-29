@@ -16,8 +16,9 @@
 import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
+import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a24";
+export const ARCH_VER = "a29";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -247,6 +248,8 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
 .afx-foot-links a{font:500 14px Inter,system-ui,sans-serif;color:#E2D0B0;text-decoration:none}
 .afx-foot-links a:hover{color:#F1DFC1;text-decoration:underline;text-underline-offset:3px}
+.afx-foot-edits{max-width:760px}.afx-foot-edits a{font:italic 500 15px/1.4 ${SERIF};color:#F1DFC1}
+.afx-tips{margin:6px 0 0;padding-left:20px}.afx-tips li{margin:4px 0}
 html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .v9-mini,#theme,#tools-btn,a[href="/how-to-order"],a[href="/guides"],a[href^="/guides/"],a[href="/tools"],a[href^="/tools/"],a[href="/about"]{display:none!important}
 .afx-series{padding:8px 0 4px}
 .afx-series-in{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
@@ -380,6 +383,7 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
 function footerHtml() {
   const links = (CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : []).concat(ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
   return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">Archive Finds</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
+    (archFooterEdits().length ? `<nav class="afx-foot-links afx-foot-edits" aria-label="The edits">${archFooterEdits().map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</nav>` : "") +
     `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
     `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; Archive Finds</p></div></footer>`;
 }
@@ -391,7 +395,11 @@ function emWords(t, h1) {
   const n = w.length >= 3 ? 2 : 1;
   return w.slice(0, w.length - n).join(" ") + ' <em class="afx-em">' + w.slice(-n).join(" ") + "</em>";
 }
-function emTitles(s) {
+function emTitles(html) {
+  // only outside <script> elements: a script that writes a title (the QC block's "Real QC photos") must stay as it is
+  return html.split(/(<script\b[\s\S]*?<\/script>)/i).map((part, i) => i % 2 ? part : emTitlesIn(part)).join("");
+}
+function emTitlesIn(s) {
   s = s.replace(/<(h[12])((?:\s[^>]*)?)>([^<]{1,120})<\/\1>/g, (m, tag, attrs, text) => {
     if (/afx-name/.test(attrs)) return m;
     const e = emWords(text, tag === "h1"); return e ? `<${tag}${attrs}>${e}</${tag}>` : m;
@@ -401,32 +409,50 @@ function emTitles(s) {
     return `<span data-i18n="${key}">${e || t}</span></h2>`;
   });
 }
+const ORIG = { weidian: i => `https://weidian.com/item.html?itemID=${i}`, taobao: i => `https://item.taobao.com/item.htm?id=${i}`, "1688": i => `https://detail.1688.com/offer/${i}.html` };
+const kakoUrl = (pl, iid) => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
 function page(s, url, tt) {
   const origin = url.origin, home = url.pathname === "/";
   s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, ARCH_CSS + "</head>") : s.replace(/<a class="brand"/, ARCH_CSS + '<a class="brand"');
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
+  // SEO (29 Nov 2026): "Edits" in the header, next to Finds and Brands: his own pages (archive_seo.js) one click from everywhere
+  if (archPages().length) s = s.replace('<a class="v9-nl" href="/brands" data-i18n="nav_brands">Brands</a>', m => m + '<a class="v9-nl" href="/edits">Edits</a>')
+    .replace(/(<nav id="pc-nav"[^>]*>[\s\S]*?<a href="\/brands">Brands<\/a>)/, m => m + '<a href="/edits">Edits</a>');
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
     .split("Buy via MyCNBox").join("Buy via KakoBuy");
+  // The server-rendered cards of the list pages (pages.js grid(), his SEO pages among them) carry a MyCNBox Buy link until
+  // their script runs: on his host they carry his KakoBuy link (code wishi) in the HTML itself, as crawlers and visitors
+  // without scripts see them (29 Nov 2026)
+  if (ONLY_AGENT === "kakobuy") s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="mycnbox" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via MyCNBox"/g,
+    (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(kakoUrl(pl, iid))}" data-agent="kakobuy" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via KakoBuy"`);
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, '$1/img/archive/favicon.png"').replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, '$1/img/archive/apple-touch-icon.png"');
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
   s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}/img/archive/og.jpg"`);
   if (home) {
     const c = archiveCounts();
-    const T = `Archive Finds: Old Money and 2000s Finds Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
+    const T = `Archive Finds: Old Money and 2000s KakoBuy Spreadsheet`, D = `The Archive Finds spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for MyCNBox, KakoBuy and more"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta name="twitter:description" content=")[^"]*"/i, `$1${D}"`);
     s = s.replace(/<h1 class="hero-h v9-hero-h"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/, profileHtml(c, tt));
+    // SEO (29 Nov 2026): his own about block (what the site is, every edit, his FAQ) and structured data (his TikTok and
+    // Discord, KakoBuy), not Puro Classico's "agent-neutral" block and its 17 agents
+    s = s.replace(/<section id="seo" aria-label="[^"]*">[\s\S]*?<\/section>/, () => archHomeSection(c.plus));
+    s = s.replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>/, () => archHomeLd(D));
     const h = s.indexOf('<section class="hero"'), e = h < 0 ? -1 : s.indexOf("</section>", h);
     if (e > 0 && SHOW_VIDEOS) s = s.slice(0, e + 10) + (CREATOR ? videosHtml(tt) : seriesHtml()) + s.slice(e + 10);
   } else {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
-    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
+    // ... except his own SEO pages (archive_seo.js), which are his alone and keep their own canonical
+    if (!archSeoPath(url.pathname)) s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
   if (ONLY_AGENT) s = s.replace(/<span class="spx-stack" aria-hidden="true">[\s\S]*?<\/span><span>Buy in <b>\d+<\/b> agents<\/span>/,
     `<span class="spx-stack" aria-hidden="true">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="24" height="24"')}</span><span>One-tap <b>KakoBuy</b> links</span>`);
+  // Puro Classico's footer of the server pages (hidden on his site) out of the HTML too: its links are Puro's guides and
+  // agent pages, which crawlers would otherwise read on every page of his (29 Nov 2026). His own footer goes in below.
+  s = s.replace(/<footer class="f">[\s\S]*?<\/footer>/, "");
   s = emTitles(s);
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
@@ -472,6 +498,6 @@ export function archiveRedirect(path) {
   return null;
 }
 // robots.txt for his host: his homepage is his; the rest points at www.puroclassico.com (canonical), so no sitemap here.
-export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n";
+export const ARCH_ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: https://www.archive-finds.com/sitemap.xml\n";
 // Owner-only pages never show on his host.
 export const ARCH_BLOCK = /^\/(partner|admin|reddit|links|archive-stats)(\.html)?\/?$/;   // /stats is his own (archive-stats.html)

@@ -8,7 +8,8 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
-import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";   // Archive Finds (28 Nov 2026)
+import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK } from "./_lib/archive.js";
+import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
 const STYLE_JS = `<script>window.PC_OLD_MONEY=${JSON.stringify(OLD_MONEY.brands).replace(/</g, "\\u003c")}</script>`;
@@ -115,6 +116,8 @@ export async function onRequest(ctx) {
   const ar = arch ? archiveRedirect(u0.pathname) : null;
   if (ar) return Response.redirect(u0.origin + ar, 302);
   if (arch && u0.pathname === "/robots.txt") return new Response(ARCH_ROBOTS, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  if (arch && u0.pathname === "/sitemap.xml") return archSitemap();   // his own pages only (archive_seo.js)
+  if (arch && u0.pathname === "/llms.txt") return archLlms();
   if (arch && /^\/sitemap[\w-]*\.xml$/.test(u0.pathname)) return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   let res = await route(ctx);
   if (res.status === 404) { const to = rescue(new URL(ctx.request.url).pathname); if (to) return Response.redirect(new URL(to, ctx.request.url).toString(), 301); }
@@ -401,7 +404,9 @@ async function route(ctx) {
   // Edge cache for the hub and list pages (20 Oct 2026): building one takes 0.3-0.6 s (catalogue index + view stats), a
   // cached copy ~0.05 s. The key holds the catalogue build, the page template version and the homepage's ETag, so a
   // new deploy or a new catalogue never serves an old copy. The query string (utm tags) doesn't change the page.
-  const pageCache = request.method === "GET" && (path === "/" || path === "/spreadsheet" || /^\/(brand|category|brands|old-money|guides|best|tools|new)(\/|$)|^\/[a-z0-9]+-spreadsheet(\/|$)/.test(path));
+  // Archive Finds (29 Nov 2026): his own SEO pages (functions/_lib/archive_seo.js), on his host only
+  const archSeo = isArchive(url) ? archSeoPath(path) : null;
+  const pageCache = request.method === "GET" && (path === "/" || path === "/spreadsheet" || !!archSeo || /^\/(brand|category|brands|old-money|guides|best|tools|new)(\/|$)|^\/[a-z0-9]+-spreadsheet(\/|$)/.test(path));
   let ckey = null;
   if (pageCache) {
     try {
@@ -430,7 +435,7 @@ async function route(ctx) {
     }
     return r;
   };
-  const usesStats = /^\/(brand|category|brands|old-money|guides|best|new(\/|$))|^\/[a-z0-9]+-spreadsheet/.test(path);
+  const usesStats = !!archSeo || /^\/(brand|category|brands|old-money|guides|best|new(\/|$))|^\/[a-z0-9]+-spreadsheet/.test(path);
   if (usesStats) await ensureStats(url.origin);
   // 23 Nov 2026 (SEO pass): the finds hidden after reports or the photo check, so the spreadsheet, QC and model pages count
   // and list only what a visitor can see (shown() in site.js). Read once per 10 minutes per instance (reported.js).
@@ -442,6 +447,13 @@ async function route(ctx) {
   // indexable (idx().groupPick in site.js) goes by views; without the stats this sitemap listed 132 finds whose pages say
   // noindex (25 of a sample of 600 live URLs) and left out 60 indexable ones.
   if (path === "/sitemap-products.xml") { await ensureStats(url.origin); return sitemapProducts(await reportedIds(ctx.env, url.origin)); }   // removed finds are noindex
+  if (archSeo) {
+    const r = archSeo.edits ? paged((_, n) => renderArchEdits(n), null, archSeo.nStr, url.origin + "/edits")
+      : paged((s, n) => renderArchPage(s, n), archSeo.slug, archSeo.nStr, url.origin + "/" + archSeo.slug);
+    if (!r) return notFound(path);
+    if (!statsLoaded() && r.status === 200) r.headers.set("cache-control", "public, max-age=60");
+    return keep(r);
+  }
   const spec = hubSpec(path);
   if (spec) return keep(await hubApp(ctx, url, spec));
   if (path === "/brands") res = renderBrands();

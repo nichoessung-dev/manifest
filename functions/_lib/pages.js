@@ -603,7 +603,7 @@ html.hub .v9-hero-in{align-items:flex-start;text-align:left}
 // lead: one short plain-text sentence under the h1. filters: [[text, url, class?]] for the one row of related links.
 // shop: { label, links } for the agent logo row (hxShop). groups: [[title, [[text, url]]]] for the About section's link
 // lists. intro and extra (HTML) and the FAQ are page 1 only, in the About section under the grid.
-function hub({ path, n, list, title, desc, h1, intro = "", lead = "", trail, filters = [], shop = null, groups = [], top = "", extra = "", faq = null, total = null, ldCount = undefined, idxFirst = false, facts = [], full = "", aboutTitle = "", key = "" }) {
+export function hub({ path, n, list, title, desc, h1, intro = "", lead = "", trail, filters = [], shop = null, groups = [], top = "", extra = "", faq = null, total = null, ldCount = undefined, idxFirst = false, facts = [], full = "", aboutTitle = "", key = "" }) {
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   if (n < 1 || n > pages) return null;
   // idxFirst (brand and category hubs, 28 Oct 2026): page 1 is the app with the 60 most viewed. From page 2 on, the finds
