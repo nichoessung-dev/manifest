@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a31";
+export const ARCH_VER = "a33";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -409,6 +409,8 @@ function emTitlesIn(s) {
     return `<span data-i18n="${key}">${e || t}</span></h2>`;
   });
 }
+const ARCH_TREND = [["Ralph Lauren", "Ralph Lauren"], ["Quarter zip", "quarter zip"], ["Cable knit", "cable knit"], ["Loafers", "loafer"], ["Moncler", "Moncler"],
+  ["Zip hoodie", "zip hoodie"], ["Baggy jeans", "baggy jeans"], ["Loro Piana", "Loro Piana"], ["Stone Island", "Stone Island"]];
 const ORIG = { weidian: i => `https://weidian.com/item.html?itemID=${i}`, taobao: i => `https://item.taobao.com/item.htm?id=${i}`, "1688": i => `https://detail.1688.com/offer/${i}.html` };
 const kakoUrl = (pl, iid) => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
 function page(s, url, tt) {
@@ -453,6 +455,11 @@ function page(s, url, tt) {
   // Puro Classico's footer of the server pages (hidden on his site) out of the HTML too: its links are Puro's guides and
   // agent pages, which crawlers would otherwise read on every page of his (29 Nov 2026). His own footer goes in below.
   s = s.replace(/<footer class="f">[\s\S]*?<\/footer>/, "");
+  // The related-links toggle of the list pages: he has no guides (29 Nov 2026)
+  s = s.split("Guides and related pages").join("More edits");
+  // His trending searches on /spreadsheet: his styles, not Puro Classico's (Nike, Watches, Arc'teryx) (29 Nov 2026)
+  s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
+    ARCH_TREND.map(([label, q]) => `<a class="spx-chip" href="/spreadsheet?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(label)}</a>`).join("") + end);
   s = emTitles(s);
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
