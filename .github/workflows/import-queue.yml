@@ -135,21 +135,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: What /partner shows for them, and the list ranked again
-        run: |
-          git pull -q --rebase origin "$GITHUB_REF_NAME"
-          python -u scripts/rank_priority.py ready
-          python -u scripts/rank_priority.py rank
-      - name: Save
+      # made from the newest main each try (the ranking workflow writes the same files), so a push never meets a conflict;
+      # no [skip ci]: /partner reads these files from the site
+      - name: What /partner shows for them, the list ranked again, and save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/partner_queue.json data/partner_priority_ranked.json
-          git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          # no [skip ci]: /partner reads these files from the site
-          git commit -q -m "data: partner queue ready (titles, brands, clean photos) and Priority ranked again"
           for n in 1 2 3 4 5 6; do
-            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            python -u scripts/rank_priority.py ready && python -u scripts/rank_priority.py rank || exit 1
+            git add data/partner_queue.json data/partner_priority_ranked.json
+            git diff --cached --quiet && { echo "nothing new"; exit 0; }
+            git commit -q -m "data: partner queue ready (titles, brands, clean photos) and Priority ranked again"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
             sleep $((n * 7))
           done
           echo "::error::could not be saved"; exit 1

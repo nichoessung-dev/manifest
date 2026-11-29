@@ -66,7 +66,7 @@ ALICDN = re.compile(r"^https://[\w.-]*\balicdn\.com/")
 # queue). One without an item id (a Taobao photo match) has the swap id "q" + 11 hex as its id until then.
 CONF = {"murphy": {"list": LIST, "details": DETAILS, "key": "items", "label": "The Da Murphy finds sheet import"},
         "queue": {"list": os.path.join(ROOT, "data", "partner_queue_list.json"), "details": os.path.join(ROOT, "data", "partner_queue_list.json"),
-                  "key": "details", "label": "The partner Priority queue (scripts/rank_priority.py queue)"}}
+                  "key": "details", "label": "The partner Priority queue"}}
 PSEUDO = re.compile(r"q[0-9a-f]{11}")
 
 
@@ -242,7 +242,9 @@ def stage(a):
     _, items, _, _ = load_catalog()
     have = {str(p["id"]) for p in items} | {str(p.get("itemId")) for p in items if p.get("itemId")}
     done = {x for x, r in IA.staged(SET, every=True).items() if is_done(r, x, details, have)}   # every shard's file
-    other = {x for name in IA.SETS if name != SET for x in IA.staged(name)}
+    # another import's staged finds are its own; the queue's are not on the site (an earlier import left their photo out),
+    # so the queue stages them again with its own vision look
+    other = set() if SET == "queue" else {x for name in IA.SETS if name != SET for x in IA.staged(name)}
     want = {x for x in a.ids.replace(" ", "").split(",") if x}
     mine = [it for it in load_list() if shards.mine(it["id"], shard) and (not want or it["id"] in want)]
     todo = [it for it in mine if it["id"] not in done]

@@ -49,24 +49,26 @@ jobs:
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
           REPSAPI_PAUSE: '0.3'   # repsapi.pl Pro (owner, 29 Nov 2026)
         run: python -u scripts/rank_priority.py qc --max "${{ inputs.qc_max || '0' }}"
-      - name: Rank, the queue list and what is prepared
-        if: always()
-        run: |
-          python -u scripts/rank_priority.py ready
-          python -u scripts/rank_priority.py rank
-          python -u scripts/rank_priority.py queue
-      - name: Commit
+      # The ranking, the queue list and what is prepared are made from the newest main each try (other workflows write
+      # the prepared finds), so a push never meets a conflict; the facts file is this workflow's own.
+      - name: Rank and save
         id: save
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/partner_priority_facts.json data/partner_priority_ranked.json data/partner_queue_list.json data/partner_queue.json
-          git diff --cached --quiet && exit 0
-          q=0; git diff --cached --quiet -- data/partner_queue_list.json || q=1
-          echo "queue=$q" >> "$GITHUB_OUTPUT"
-          git commit -q -m "data: partner Priority ranked (every find not his yet: unique, demand, QC photos, materials, price)"
-          for i in 1 2 3 4 5; do if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi; sleep $((i*5)); done
+          cp data/partner_priority_facts.json /tmp/facts.json
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            cp /tmp/facts.json data/partner_priority_facts.json
+            python -u scripts/rank_priority.py ready && python -u scripts/rank_priority.py rank && python -u scripts/rank_priority.py queue || exit 1
+            git add data/partner_priority_facts.json data/partner_priority_ranked.json data/partner_queue_list.json data/partner_queue.json
+            git diff --cached --quiet && exit 0
+            q=0; git diff --cached --quiet -- data/partner_queue_list.json || q=1
+            git commit -q -m "data: partner Priority ranked (every find not his yet: unique, demand, QC photos, materials, price)"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then echo "queue=$q" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep $((i*7))
+          done
           exit 1
       - name: Prepare the new queue finds
         if: steps.save.outputs.queue == '1'
