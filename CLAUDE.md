@@ -116,6 +116,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (branches `photos-400` and `photos-720`, made nightly by `.github/workflows/resize-photos.yml` and
   `scripts/resize_photos.py`) and falls back to the original. This site may hold only 20,000 files (the account is not on
   a paid zone plan), so the copies must never go on `main`.
+- Reseller originals (29 Nov 2026, owner chose "Find the originals"): finds from five Weidian shops that resell other
+  sellers' items at a markup were image-searched on Oopbuy (1688) and compared by CLIP. Sure matches moved to the
+  original listing: `data/originals.json` (find id: platform, item id, price, similarity) applied by
+  `scripts/apply_originals.py` (only the row's platform, itemId, price, usd, seller and variants; the find keeps its id,
+  photo, title and stars). Sure = near-identical photo, every pair also checked by eye, the original not dearer and at
+  least a fifth of the old price. Partner swaps and finds with stored QC photos stay on their listing (the QC bank goes
+  by listing). The shop ids stay out of the repo.
 - Partner portal `/partner`: Priority tab (`data/partner_priority.json`, the niche sheet's finds with an original seller,
   without repeats or finds the site already had), All finds hides repeats of the same item (`data/partner_hide.json`:
   same brand and category, CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest
