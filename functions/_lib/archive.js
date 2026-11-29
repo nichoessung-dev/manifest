@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a33";
+export const ARCH_VER = "a34";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -331,6 +331,11 @@ html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .body{padding:12px 2px 6p
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{min-height:0!important;margin-top:2px!important}
+/* owner, 29 Nov 2026 ("make it same place on every product"): the brand and the name keep to one line each (a long name
+   ends in "...", the full name is on the find's page and in its labels), so price and Buy sit at the same height on every
+   card of a row, right under the name */
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card :is(.title,.brand-line),html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c :is(.ct,.cbr){display:block!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset!important;max-width:100%}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .price-row{padding-top:0!important;min-height:32px!important;align-items:center!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .card-acts{margin-top:8px!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
