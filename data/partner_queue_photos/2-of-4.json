@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T23:44:18+00:00",
+ "at": "2026-11-29T23:53:39+00:00",
  "items": {
   "1010720517933": {
    "at": "2026-11-29T22:59:05+00:00",
@@ -32,21 +32,21 @@
    }
   },
   "1016990952559": {
-   "at": "2026-11-29T22:59:39+00:00",
+   "at": "2026-11-29T23:52:37+00:00",
    "plain_border": 0.001,
    "src": "https://cbu01.alicdn.com/img/ibank/O1CN01ExULX01FbnWqwYMSk_!!2219636440506-0-cib.jpg",
    "status": "kept",
    "vision": {
-    "issue": "small white tag/label in bottom-left corner is visible; otherwise shows the product alone",
+    "issue": "tag/label with text beside the item at lower left",
     "ok": false,
     "several": false
    },
    "why": [
-    "vision: small white tag/label in bottom-left corner is visible; otherwise shows the prod"
+    "vision: tag/label with text beside the item at lower left"
    ]
   },
   "1025328767205": {
-   "at": "2026-11-29T22:59:40+00:00",
+   "at": "2026-11-29T23:52:39+00:00",
    "mask": "rembg:isnet-general-use",
    "notes": [],
    "plain_border": 1.0,
@@ -76,49 +76,67 @@
    ]
   },
   "1025640239896": {
-   "at": "2026-11-29T23:41:41+00:00",
+   "at": "2026-11-29T23:53:30+00:00",
    "plain_border": 0.0,
    "src": "https://repsapi.pl/v1/photos/heswJB5-zGb9lBNTUVdL2hyeUZbyabaFcxTDybP_HrQ5MARvYY8tTfJYaSLlOf6CANmyfejxaITckYMGnLcbKo2Y85KJ2n5cMoWnIMvFLs1QCD6J-pgrBOdple6PF0W0W44Ahc--tw.webp?c=HTNUQU8-&w=1080",
    "status": "kept",
    "vision": {
-    "issue": "price tag in top-left corner and measurement ruler with numbers along bottom edge",
+    "issue": "price tag attached to the jeans at the waistband",
     "ok": false,
     "several": false
    },
    "why": [
-    "vision: price tag in top-left corner and measurement ruler with numbers along bottom edg"
+    "vision: price tag attached to the jeans at the waistband"
    ]
   },
   "1025968402184": {
-   "at": "2026-11-29T23:41:42+00:00",
+   "at": "2026-11-29T23:53:31+00:00",
+   "fidelity": 0.0,
+   "kb": 34,
+   "mask": "rembg:isnet-general-use",
+   "notes": [
+    "trimmed hook at top"
+   ],
+   "object": "products/pc2/1025968402184-t1.webp",
    "plain_border": 0.001,
+   "sha1": "a1119586d56e0ff281aa63ab48ef33596eee272a",
    "src": "https://repsapi.pl/v1/photos/FxJOWDS0T7RI6ZI1pHXScPks_FtHcauUgHKm-QoQLABMdGByo9xhbK4vpfE13tx6dryC7xlBqV3gVY6kqc4DJtEM6AektibsFRYAGXRxV6CEsxbgCWKk8ZVzn4BGJ8YE7hNZrt6QzA.webp?c=QEcgc4kc&w=1080",
-   "status": "kept",
-   "vision": {
-    "issue": "ruler and white card/paper strip next to the item; measuring scale added to the photo",
-    "ok": false,
-    "several": false
+   "stats": {
+    "cover": 0.394,
+    "fill": 0.818,
+    "largest_share": 1.0,
+    "off_x": 0.039,
+    "off_y": 0.021,
+    "parts": 1,
+    "soft": 0.051,
+    "solidity": 0.631,
+    "specks": 0,
+    "touches": 0
    },
-   "why": [
-    "vision: ruler and white card/paper strip next to the item; measuring scale added to the "
-   ]
+   "status": "cut",
+   "url": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/1025968402184-t1.webp",
+   "vision": {
+    "issue": "",
+    "ok": true,
+    "several": false
+   }
   },
   "1028235075370": {
-   "at": "2026-11-29T23:41:43+00:00",
+   "at": "2026-11-29T23:53:35+00:00",
    "plain_border": 0.002,
    "src": "https://repsapi.pl/v1/photos/Cak946vDkuFKKF7scq8kkkRK-xq0RsBmMYFdRG4hlOMPDpcIKq6DHfkmezKp5mAd_C8znYF1zNePE9bbC31xcKoHIKHNDuxNB3uohhfX7oAMfc464xOk7JBptmRocza-egvVRUA0o_3oSkjjkxJ1m-wrusLRZ2QYFhr-0kEwEvCs2pmuGMkAgdSNwqTfclj0h-exK-K0-YN0lhjK4Q.webp?c=sfrC6WDe&w=1080",
    "status": "kept",
    "vision": {
-    "issue": "added timestamp/weight text and ruler overlay on photo",
+    "issue": "two shorts shown together (multiple pieces), with timestamp/weight overlay text and a tag attached to one item",
     "ok": false,
     "several": true
    },
    "why": [
-    "vision: added timestamp/weight text and ruler overlay on photo"
+    "vision: two shorts shown together (multiple pieces), with timestamp/weight overlay text "
    ]
   },
   "1032159292279": {
-   "at": "2026-11-29T22:59:42+00:00",
+   "at": "2026-11-29T23:53:36+00:00",
    "mask": "rembg:isnet-general-use",
    "notes": [],
    "plain_border": 0.875,
@@ -2354,5 +2372,5 @@
    }
   }
  },
- "spent_usd": 0.1421
+ "spent_usd": 0.149
 }
