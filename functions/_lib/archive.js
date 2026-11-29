@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a50";
+export const ARCH_VER = "a51";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -602,7 +602,8 @@ html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1
 .afx-tw-reg-x{display:flex;flex-direction:column;flex:1;min-width:0}
 .afx-tw-reg-x b{font:600 16px/1.25 Inter,system-ui,sans-serif}
 .afx-tw-reg-x small{font:400 13px/1.35 Inter,system-ui,sans-serif;color:#2C4A3D}
-.afx-tw-cps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.afx-tw-reg+.tw-lab{margin-top:20px}
+.afx-tw-cps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
 .afx-tw-cp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border:1px dashed rgba(241,223,193,.4);border-radius:3px}
 .afx-tw-cp span{font:400 13px/1.3 Inter,system-ui,sans-serif;color:#E2D0B0;min-width:0}
 .afx-tw-cp b{display:block;font:700 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#F1DFC1;letter-spacing:.03em}
