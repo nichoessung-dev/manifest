@@ -29,11 +29,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mailer as M  # noqa: E402
 
 PURO = "https://www.puroclassico.com"       # the catalogue data is read from here (his host rewrites JSON for his pages)
-CODE = "wishi"                               # his KakoBuy code (ARCHIVE_CODES in functions/_lib/archive.js)
-SIGNUP = "https://www.kakobuy.com/register/?affcode=wishi"
-DISCORD = "https://discord.com/invite/baSN9mVhj8"
-TIKTOK = "https://www.tiktok.com/@archivefinds10"
-COUPONS = [("wishi20", "20% off"), ("wishi15", "$15 off")]   # COUPONS in functions/_lib/archive.js
+
+
+def _site_config():
+    """The creator, KakoBuy code, sign-up link, coupon codes and Discord from functions/_lib/archive.js (CREATOR,
+    ARCHIVE_CODES, AGENT_SIGNUP, COUPONS, LINKS), so the site and its emails always change together. The site and its
+    email list are the owner's (29 Nov 2026): with CREATOR = null and the owner's own code there, the emails name no one."""
+    t = M.local_text("functions/_lib/archive.js") or ""
+    grab = lambda rx, d=None: (re.search(rx, t).group(1) if re.search(rx, t) else d)
+    creator = None if re.search(r"export const CREATOR = null", t) else {
+        "name": grab(r'export const CREATOR = \{[^}]*\bname: "([^"]+)"'), "url": grab(r'export const CREATOR = \{[^}]*\burl: "([^"]+)"')}
+    code = grab(r'export const ARCHIVE_CODES = \{\s*w5war:\s*"([^"]+)"', "w5war")
+    signup = grab(r'const AGENT_SIGNUP = "([^"]+)"', "https://www.kakobuy.com/register/?affcode=" + code)
+    coupons = re.findall(r'\["([^"]+)",\s*"([^"]+)"\]', grab(r"export const COUPONS = (\[[^;]*\]);", "[]"))
+    discord = grab(r'u: "(https://discord\.(?:com|gg)/[^"]+)"')
+    return creator, code, signup, coupons, discord
+
+
+CREATOR, CODE, SIGNUP, COUPONS, DISCORD = _site_config()
+WHO = CREATOR["name"] + "'s" if CREATOR and CREATOR.get("name") else ""      # "Wishi's", or nobody's
+TIKTOK = CREATOR.get("url") if CREATOR else ""
+WHOSE = lambda thing: ("%s %s" % (WHO, thing)) if WHO else "the " + thing      # "Wishi's codes" / "the codes"
 EDITS = [("Old money outfits", "/old-money-outfits"), ("Quiet luxury", "/quiet-luxury"), ("2000s fashion", "/2000s-fashion"), ("Every edit", "/edits")]
 
 # ---------------------------------------------------------------- the engine on his tables, senders and links
@@ -43,7 +59,7 @@ M.FROM = {"automated": M.env("ARCHIVE_FROM", "hello@archive-finds.com"), "news":
 M.FROM_NAME = "Archive Finds"
 M.REPLY_TO = M.env("ARCHIVE_REPLY_TO")
 M.ALERTS_PARTNER_ONLY = False                # alerts on every find a member saved
-M.DISCORD, M.SUBREDDIT = DISCORD, ""
+M.DISCORD, M.SUBREDDIT = DISCORD or "", ""
 M.ALLOW = re.compile(r"^(www\.)?archive-finds\.com$|^(www\.)?kakobuy\.com$|^ikako\.vip$|^(www\.)?discord\.(gg|com)$|^(www\.)?tiktok\.com$", re.I)
 for _t, _c in (("w0", "welcome"), ("w0-late", "welcome"), ("w1", "ordering"), ("w2", "edit"), ("w3", "edit"),
                ("picks", "weekly"), ("alert", "saved"), ("wb1", "winback"), ("wb2", "winback")):
@@ -307,10 +323,11 @@ def wrap(ctx, inner, pre_text, why):
     home, browse = esc(ctx.page("header", "/")), esc(ctx.page("header-browse", "/spreadsheet"))
     fl = '<a href="%s" class="af-mut" style="color:%s;text-decoration:underline;">%s</a>'
     p = '<p class="af-mut" style="margin:%s;font-family:%s;font-size:12px;line-height:19px;color:%s;text-align:center;">%s</p>'
-    social = ('<p class="af-ink" style="margin:22px 0 0;font-family:%s;font-size:13px;line-height:20px;color:%s;text-align:center;">'
-              'Fit inspo on <a class="af-ink" href="%s" style="color:%s;font-weight:600;text-decoration:underline;">TikTok</a>, finds and QC help on '
-              '<a class="af-ink" href="%s" style="color:%s;font-weight:600;text-decoration:underline;">Discord</a>.</p>'
-              % (SANS, INK, esc(ctx.link("footer-tiktok", TIKTOK)), INK, esc(ctx.link("footer-discord", DISCORD)), INK))
+    sl = '<a class="af-ink" href="%s" style="color:%s;font-weight:600;text-decoration:underline;">%s</a>'
+    bits = ([("Fit inspo on " + sl % (esc(ctx.link("footer-tiktok", TIKTOK)), INK, "TikTok"))] if TIKTOK else []) + \
+           ([("finds and QC help on " + sl % (esc(ctx.link("footer-discord", DISCORD)), INK, "Discord"))] if DISCORD else [])
+    social = ('<p class="af-ink" style="margin:22px 0 0;font-family:%s;font-size:13px;line-height:20px;color:%s;text-align:center;">%s.</p>'
+              % (SANS, INK, ", ".join(bits)[:1].upper() + ", ".join(bits)[1:])) if bits else ""
     footer = (social + p % ("14px 0 6px", SANS, MUT, (why % (fl % (esc(ctx.page("footer-site", "/")), MUT, "archive-finds.com")))
                             + " Links to KakoBuy are affiliate links: we may earn a commission at no extra cost to you.")
               + p % ("0 0 6px", SANS, MUT, fl % (esc(ctx.unsub()), MUT, "Unsubscribe"))
@@ -351,23 +368,24 @@ def mail(ctx, subject, inner, pre, why, items=(), variant=None):
 # ---------------------------------------------------------------- templates
 def signup_block(ctx, key="coupon"):
     return well(h2("Get up to <em style=\"font-style:italic;\">$410</em> in coupons")
-                + p_("New KakoBuy accounts made through Wishi's link get welcome coupons, mostly for shipping. It takes a minute.", 15, 18, MUT, "af-mut")
+                + p_("New KakoBuy accounts made through %s get welcome coupons, mostly for shipping. It takes a minute." % WHOSE("link"), 15, 18, MUT, "af-mut")
                 + btn(ctx.link(key, SIGNUP), "Sign up to KakoBuy"))
 
 
 def codes_block():
-    return well(h2("Wishi's <em style=\"font-style:italic;\">codes</em>") + p_("Save these for your KakoBuy orders:", 15, 14, MUT, "af-mut") + codes_html())
+    if not COUPONS: return ""
+    return well(h2((esc(WHO) + " " if WHO else "The ") + "<em style=\"font-style:italic;\">codes</em>") + p_("Save these for your KakoBuy orders:", 15, 14, MUT, "af-mut") + codes_html())
 
 
 def how_block():
-    return steps_html([("Tap Buy on any find", "It opens on KakoBuy with the item ready, through Wishi's link."),
+    return steps_html([("Tap Buy on any find", "It opens on KakoBuy with the item ready, through %s." % WHOSE("link")),
                        ("Pick your size and pay", "You pay for the item and the trip to KakoBuy's warehouse in China."),
                        ("Check the QC photos, then ship", "KakoBuy photographs your item before it ships. Put a few finds in one parcel to save on shipping.")])
 
 
 def render_w0(ctx, m, cat, arm="a"):
     inner = (h1('Welcome to the <em style="font-style:italic;">archive</em>')
-             + p_("Thanks for joining Archive Finds. Here is everything for your first order: Wishi's codes and the KakoBuy sign-up with up to $410 in coupons.", 16, 26)
+             + p_("Thanks for joining Archive Finds. Here is everything for your first order: %s and the KakoBuy sign-up with up to $410 in coupons." % WHOSE("codes"), 16, 26)
              + signup_block(ctx) + codes_block()
              + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block())
     items = []
@@ -381,15 +399,15 @@ def render_w0(ctx, m, cat, arm="a"):
 
 def render_w0_late(ctx, m, cat):
     inner = (h1("Sorry, your codes are <em style=\"font-style:italic;\">late</em>")
-             + p_("You joined Archive Finds a little while ago and our welcome email did not go out on time. Here it is: Wishi's codes and the KakoBuy sign-up with up to $410 in coupons.", 16, 26)
+             + p_("You joined Archive Finds a little while ago and our welcome email did not go out on time. Here it is: %s and the KakoBuy sign-up with up to $410 in coupons." % WHOSE("codes"), 16, 26)
              + signup_block(ctx) + codes_block() + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block()
              + sp(8) + btn(ctx.page("browse", "/"), "Browse the finds") + edits_line(ctx))
-    return mail(ctx, "Sorry, your codes are late", inner, "Wishi's codes and the KakoBuy coupons", WHY_NEW)
+    return mail(ctx, "Sorry, your codes are late", inner, "%s and the KakoBuy coupons" % WHOSE("codes").capitalize() if not WHO else "%s and the KakoBuy coupons" % WHOSE("codes"), WHY_NEW)
 
 
 def render_w1(ctx, m, cat):
     steps = steps_html([
-        ("Make your KakoBuy account", "Through Wishi's link, so the welcome coupons (up to $410) land in your account."),
+        ("Make your KakoBuy account", "Through %s, so the welcome coupons (up to $410) land in your account." % WHOSE("link")),
         ("Tap Buy on a find", "The listing opens on KakoBuy, ready to order. No links to copy."),
         ("Pick size and colour, then pay", "You pay for the item and delivery to KakoBuy's warehouse. Check the size chart on the listing."),
         ("Check the QC photos", "KakoBuy photographs your item at the warehouse. Look at the logo, stitching and shape before you ship."),
@@ -414,7 +432,7 @@ def render_w2(ctx, m, cat):
 
 def render_w3(ctx, m, cat, picks):
     inner = (h1("Picked for <em style=\"font-style:italic;\">you</em>")
-             + p_("Six finds from the archive, matched to what you saved and the styles you like. Tap Buy and the find opens on KakoBuy with Wishi's link.", 16, 28)
+             + p_("Six finds from the archive, matched to what you saved and the styles you like. Tap Buy and the find opens on KakoBuy with %s." % WHOSE("link"), 16, 28)
              + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("browse", "/"), "Browse the finds")
              + small("From now on you get the weekly edit on Thursdays, plus a note when a find you saved drops in price, is back in stock or gets new QC photos. One email a day at most.", 20)
              + edits_line(ctx))

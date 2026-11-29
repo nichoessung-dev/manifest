@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a41";
+export const ARCH_VER = "a43";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -26,7 +26,11 @@ export const MAIN = "https://www.puroclassico.com";
 // its just a general archive finds site if i want"). Set CREATOR to null for a general Archive Finds site: no profile
 // photo, handle, TikTok buttons or "from the videos" wording. To swap in someone else, change these fields (and the
 // photo file). The agent codes (ARCHIVE_CODES below) are a separate switch.
-export const CREATOR = { handle: "archivefinds10", url: "https://www.tiktok.com/@archivefinds10", avatar: "/img/archive/avatar-160.webp", bio: "Archive styled fit inspo." };
+export const CREATOR = { name: "Wishi", handle: "archivefinds10", url: "https://www.tiktok.com/@archivefinds10", avatar: "/img/archive/avatar-160.webp", bio: "Archive styled fit inspo." };
+// Whose codes the sign-up card and the emails name ("Wishi's codes"); without a creator: "the codes". The emails
+// (scripts/archive_mailer.py) read CREATOR, ARCHIVE_CODES, AGENT_SIGNUP, COUPONS and the Discord link in LINKS from this
+// file, so the site and the emails change together (owner, 29 Nov 2026: the site and its email list are the owner's).
+const WHOSE = CREATOR && CREATOR.name ? CREATOR.name + "'s" : "the";
 const TT = CREATOR || { handle: "", url: "" };
 
 // His agent codes, keyed by ours (REFS in site.js, plus the MyCNBox sign-up code AACPYA and the KakoBuy sign-up code).
@@ -372,7 +376,7 @@ const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="fo
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
-Object.assign(ARCH_T, { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with Wishi's codes in your first email.",
+Object.assign(ARCH_T, { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
   send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
   check_email: "Check your inbox for the code." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
@@ -475,10 +479,27 @@ async function tablesReady(env) {
   } catch (e) { TABLES = { ok: false, at: Date.now() }; }
   return TABLES.ok;
 }
+// Google sign-in shows once Google allows his address for the site's Google client (owner: Google Cloud, Credentials, the
+// OAuth client, Authorized JavaScript origins: https://www.archive-finds.com). Found by itself: Google's button answers
+// 200 for an allowed address and 403 otherwise (checked at most every 10 minutes, an hour once allowed).
+// ARCHIVE_GOOGLE=0 turns it off, =1 on.
+const GIS_CLIENT = "336486221723-74qu6phm5g88r9fsab0dvt473bub6p1r.apps.googleusercontent.com";
+let GOOG = { ok: null, at: 0 };
+async function googleReady(env) {
+  if (env && env.ARCHIVE_GOOGLE === "0") return false;
+  if (env && env.ARCHIVE_GOOGLE === "1") return true;
+  if (GOOG.ok !== null && Date.now() - GOOG.at < (GOOG.ok ? 3600e3 : 600e3)) return GOOG.ok;
+  try {
+    const r = await fetch(`https://accounts.google.com/gsi/button?type=standard&is_fedcm_supported=true&client_id=${GIS_CLIENT}`,
+      { headers: { Referer: "https://www.archive-finds.com/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36" } });
+    GOOG = { ok: r.status === 200, at: Date.now() };
+  } catch (e) { GOOG = { ok: false, at: Date.now() }; }
+  return GOOG.ok;
+}
 export async function archAccounts(env, url) {
   const live = !!(env && env.ARCHIVE_PLUNK_API_KEY && env.SUPABASE_SERVICE_KEY) && await tablesReady(env);
   const on = live || !!(url && url.searchParams.get("afxacct") === "1");
-  return { on, live, google: on && !!env && env.ARCHIVE_GOOGLE === "1" };
+  return { on, live, google: on && await googleReady(env) };
 }
 // What ARCH_CSS hides; with accounts on, the account parts come back (the QC filter chip, Puro Classico's Discord and
 // MyCNBox parts stay hidden, and Discord sign-in, which needs a redirect his address does not have)
@@ -493,13 +514,18 @@ export function appAccounts(body, google) {
   body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,data:{marketing_opt_in:!!(oc&&oc.checked)}}}); if(error)throw error; if(st)st.textContent=t("check_email");',
     'await window.afxSendCode(email,"gate",!!(oc&&oc.checked),st); return;');
   body = body.replace("const HOSTS=/^(?:(?:www\\.)?puroclassico\\.com|v9-preview\\.manifest-bq9\\.pages\\.dev)$/;", google ? "const HOSTS=/^(?:www\\.)?archive-finds\\.com$/;" : "const HOSTS=/^$/;");
+  // Google signs in on the page (Google Identity Services); when that fails, the email code, never the redirect flow
+  // (Supabase would send the visitor back to puroclassico.com without his address in its redirect list)
+  body = body.replace('const fallback=()=>{ off(); say("Google sign-in hit a snag, opening the Google page instead."); try{ oauth("google"); }catch(e){} };',
+    'const fallback=()=>{ off(); say("Google sign-in didn\'t work just now. Use your email instead."); };')
+    .replace("async function oauth(provider){", 'async function oauth(provider){ if(1){ try{ ["#gate-email-status","#auth-status"].forEach(function(i){ var a=document.querySelector(i); if(a){ a.textContent="Google is still loading. Try again in a second, or use your email."; a.classList.add("err"); } }); }catch(e){} return; }');
   // the one-time email question for members who never answered, in his words
   body = body.replace('<span class="ot-msg">🔔 Want first access to new drops &amp; restocks?</span>', '<span class="ot-msg">Get the weekly edit by email?</span>')
     .replace('<button type="button" id="ot-yes">Notify me</button>', '<button type="button" id="ot-yes">Yes, email me</button>');
   return body;
 }
 // His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
-const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with Wishi's codes in your first email.",
+const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
   send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
   check_email: "Check your inbox for the code." };
 const ACCT_CSS = `<style id="afx-acct-css">
@@ -546,7 +572,7 @@ async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still 
  var r;try{r=await c.auth.verifyOtp({email:p.email,token:String(code).trim(),type:"email"})}catch(e){r={error:e}}
  if(r.error||!r.data||!r.data.session){if(st){st.textContent=/expired|invalid|not found/i.test((r.error&&r.error.message)||"")?"That code is wrong or has expired. Check the email, or send a new one.":"We couldn't sign you in. Try again.";st.classList.add("err")}return false}
  await join(r.data.user||r.data.session.user,p);put("afx.pending",null);closeAll();
- toast(p.optin===true?"You're in. Wishi's codes are on their way to your inbox.":"You're in. Your saves now follow you to every device.");return true}
+ toast(p.optin===true?"You're in. ${WHOSE === "the" ? "The" : WHOSE} codes are on their way to your inbox.":"You're in. Your saves now follow you to every device.");return true}
 function codeUI(where,email,st){var box=where==="gate"?$("#gate-email-form"):($("#auth-email")&&$("#auth-email").parentNode);if(!box)return;
  if(!box.__afx)box.__afx=box.innerHTML;
  var wrap=D.createElement("div");wrap.className="afx-code";wrap.innerHTML='<p class="afx-code-l">We sent a code to <b>'+esc(email)+'</b></p><input id="afx-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="6-digit code" placeholder="000000"><button type="button" id="afx-code-go">Sign in</button><div class="afx-code-more"><button type="button" id="afx-code-again">Send a new code</button><button type="button" id="afx-code-back">Use another email</button></div>';
