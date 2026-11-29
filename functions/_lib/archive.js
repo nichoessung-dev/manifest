@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a35";
+export const ARCH_VER = "a36";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -418,6 +418,26 @@ function emTitles(html) {
   // only outside <script> elements: a script that writes a title (the QC block's "Real QC photos") must stay as it is
   return html.split(/(<script\b[\s\S]*?<\/script>)/i).map((part, i) => i % 2 ? part : emTitlesIn(part)).join("");
 }
+// Links to pages his site does not have (the owner's guides, tools and about page, the other agents' spreadsheets) all
+// redirected to his homepage: Google read about 25 of them on every page of his (29 Nov 2026). Out of the HTML: Puro
+// Classico's app footer (hidden here), the other-agents row, a list item or menu entry that is only such a link, and a
+// link list left empty; a link in running text keeps its words.
+const deadHref = h => /^\/(?!\/)/.test(h) && archiveRedirect(h.split(/[?#]/)[0]) != null;
+const LI_DEAD = /<li>\s*<a\b[^>]*?\bhref="([^"]*)"[^>]*>((?:(?!<\/?a\b|<\/?li\b)[\s\S])*?)<\/a>\s*<\/li>/g;
+export function dropDeadLinks(html) {
+  return html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/<footer>\s*<div class="wrap foot-bar">[\s\S]*?<\/footer>/, "");
+    if (ONLY_AGENT) part = part.replace(/<div class="hx-shop">[\s\S]*?<\/div><\/div>/g, "");
+    part = part.replace(LI_DEAD, (m, h) => deadHref(h) ? "" : m)
+      .replace(/<div class="hx-group"><h3>[^<]*<\/h3><ul class="hx-links[^"]*"><\/ul><\/div>/g, "");
+    return part.replace(/<a\b[^>]*?\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, h, inner, off, all) => {
+      if (!deadHref(h)) return m;
+      const before = all.slice(Math.max(0, off - 40), off).replace(/\s+$/, ""), after = all.slice(off + m.length, off + m.length + 40).replace(/^\s+/, "");
+      return before.endsWith(">") && after.startsWith("<") ? "" : inner;   // between tags: a menu entry; else running text
+    });
+  }).join("");
+}
 function emTitlesIn(s) {
   s = s.replace(/<(h[12])((?:\s[^>]*)?)>([^<]{1,120})<\/\1>/g, (m, tag, attrs, text) => {
     if (/afx-name/.test(attrs)) return m;
@@ -479,7 +499,7 @@ function page(s, url, tt) {
   // His trending searches on /spreadsheet: his styles, not Puro Classico's (Nike, Watches, Arc'teryx) (29 Nov 2026)
   s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
     ARCH_TREND.map(([label, q]) => `<a class="spx-chip" href="/spreadsheet?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(label)}</a>`).join("") + end);
-  s = emTitles(s);
+  s = dropDeadLinks(emTitles(s));
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
 }
