@@ -51,7 +51,7 @@ export async function onRequestGet({ request, env }) {
   let body;
   try {
     const [visits, clicks, signups] = await Promise.all([
-      rows(env, `site_visits?select=started_at,buys&source=eq.${code}&started_at=gte.${since}&order=started_at.asc`),
+      rows(env, `site_visits?select=started_at,buys&or=(source.eq.${code},source.like.${code}.*)&started_at=gte.${since}&order=started_at.asc`),   // "code" or "code.<campaign>"
       rows(env, `buy_clicks?select=created_at,agent&ref=eq.${code}&created_at=gte.${since}&order=created_at.asc`),
       rows(env, `profiles?select=referred_at&referred_by=eq.${code}&order=referred_at.asc`),
     ]);
