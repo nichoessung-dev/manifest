@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a64";
+export const ARCH_VER = "a65";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -752,7 +752,10 @@ function page(s, url, tt, acct = { on: false }) {
   if (acct.on) {
     // his words on the sign-up card in the HTML itself (no flash of Puro Classico's), and the app script with his account calls
     s = s.replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(ACCT_T[k]))
-      .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`);   // av: Cloudflare keeps /app.js a day by its address, so each ARCH_VER is a new one
+      .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`)   // av: Cloudflare keeps /app.js a day by its address, so each ARCH_VER is a new one
+      // and the preload of it the same address (29 Nov 2026: the preload kept the plain one, so phones fetched the app twice,
+      // 163 KB more, and the script that ran was not the preloaded one)
+      .replace(/(<link rel="preload" href="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`);
   }
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
   s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address

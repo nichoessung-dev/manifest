@@ -5,6 +5,6 @@
 // /api/creator). Counts only, never a name or an address, so the page can be shared with the creator.
 // To add one: { code: { name, tiktok, land, since } } (code: 3 to 24 lowercase letters, digits, - or _).
 export const CREATORS = {
-  grishism: { name: "Grishism", tiktok: "https://www.tiktok.com/@grishism", land: "/grisch-spreadsheet", since: "2026-11-29" },
+  grishism: { name: "Grishism", tiktok: "https://www.tiktok.com/@grishism", land: "/", since: "2026-11-29" },   // the homepage (owner, 29 Nov 2026)
 };
 export const creatorOf = code => (Object.prototype.hasOwnProperty.call(CREATORS, code) ? CREATORS[code] : null);
