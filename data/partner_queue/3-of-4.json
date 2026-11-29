@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 3 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T22:54:29Z",
+ "at": "2026-11-29T22:57:16Z",
  "items": {
   "1006293784258": {
    "at": "2026-11-29T22:42:38Z",
@@ -45,11 +45,11 @@
    "why": "no clean single-product photo in the listing"
   },
   "1022880532848": {
-   "at": "2026-11-29T22:43:55Z",
+   "at": "2026-11-29T22:57:08Z",
+   "en": "Cross-Border Hs Autumn and Winter Series】Fog High Street Washed and Distressed Heavy Worker Head Print Casual Sweatshirt Couple's Matching O",
    "rule": 2,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"\", \"item\": \"\", \"colour\": \"\", \"g\": \"u\"}"
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "1024023310014": {
    "at": "2026-11-29T22:51:33Z",
@@ -408,11 +408,11 @@
    "status": "staged"
   },
   "1063034041695": {
-   "at": "2026-11-29T22:49:07Z",
+   "at": "2026-11-29T22:57:12Z",
+   "en": "Long-Term Experience in Foreign Trade, High-Quality 2025 New Style Short-Sleeved T-Shirt, 230g Heavyweight, High-Quality for Both Men and Wo",
    "rule": 2,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"Tops\", \"item\": \"T-Shirt\", \"colour\": \"White\", \"g\": \"u\"}"
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "1065284895502": {
    "at": "2026-11-29T22:52:19Z",
@@ -2337,5 +2337,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 0.6911
+ "spent_usd": 0.7
 }
