@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a34";
+export const ARCH_VER = "a35";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -331,6 +331,18 @@ html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .body{padding:12px 2px 6p
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{min-height:0!important;margin-top:2px!important}
+/* the list pages' server cards (pages.js grid(): his SEO pages, /best, /new) in the same open look as the app's cards
+   (29 Nov 2026) */
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .ci{border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(241,223,193,.1)!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .cb{padding:12px 2px 0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .cbr{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;color:#C9B48E!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .ct{min-height:0!important;margin-top:2px!important;font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .ca{align-items:center!important;padding:8px 2px 0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .cp{padding:0!important;font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .cbuy{flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;height:32px!important;min-width:56px;padding:0 14px!important;border-radius:2px!important;
+  background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .c .cbuy:hover{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
 /* owner, 29 Nov 2026 ("make it same place on every product"): the brand and the name keep to one line each (a long name
    ends in "...", the full name is on the find's page and in its labels), so price and Buy sit at the same height on every
    card of a row, right under the name */
@@ -379,7 +391,7 @@ function swap(s, origin, host) {
 // The last words of each title in italic, like the titles on his covers ("Fall Jackets you need"): "Most wanted right now"
 // -> "Most wanted <em>right now</em>". Page titles (h1) of more than 3 words (product names) stay as they are.
 const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};` +
-  `function em(el,h1){if(el.querySelector("em"))return;var t=el.textContent.trim();if(!t||t.length>44)return;var w=t.split(/\\s+/);if(w.length<2||(h1&&w.length>3))return;var n=w.length>=3?2:1;` +
+  `function em(el,h1){if(el.querySelector("em"))return;var t=el.textContent.trim();if(!t||t.length>44)return;var w=t.split(/\\s+/);if(w.length<2||(h1&&w.length>3))return;var n=/^(about|more|every|keep|from|all)$/i.test(w[0])?w.length-1:(w.length>=3?2:1);` +
   `el.innerHTML=E(w.slice(0,w.length-n).join(" "))+' <em class="afx-em">'+E(w.slice(-n).join(" "))+"</em>"}` +
   `function run(){var a=document.querySelectorAll("h1,h2");for(var i=0;i<a.length;i++){var h=a[i];if(h.closest(".afx-prof,.afx-foot,header,.afx-name"))continue;` +
   `var s=h.querySelector(":scope>span[data-i18n]");if(s){em(s,0);continue}if(h.children.length)continue;em(h,h.tagName==="H1")}}` +
@@ -394,10 +406,12 @@ function footerHtml() {
 }
 // The italic last words of titles (AFX_JS's rule) already in the HTML, so the page does not change once its script runs:
 // plain-text h1 and h2, and the app's row titles (their text from ARCH_T, as the app sets it).
+const LEAD_WORD = /^(about|more|every|keep|from|all)$/i;
 function emWords(t, h1) {
   const raw = t.trim(), w = raw.split(/\s+/);
   if (!raw || raw.length > 44 || w.length < 2 || (h1 && w.length > 3)) return null;
-  const n = w.length >= 3 ? 2 : 1;
+  // "About old money outfits" -> "About <em>old money outfits</em>": after a lead word, the whole subject (29 Nov 2026)
+  const n = LEAD_WORD.test(w[0]) ? w.length - 1 : w.length >= 3 ? 2 : 1;
   return w.slice(0, w.length - n).join(" ") + ' <em class="afx-em">' + w.slice(-n).join(" ") + "</em>";
 }
 function emTitles(html) {
