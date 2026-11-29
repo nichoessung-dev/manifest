@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 0 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T22:56:20Z",
+ "at": "2026-11-29T22:59:43Z",
  "items": {
   "1002178826719": {
    "at": "2026-11-29T22:44:48Z",
@@ -1570,11 +1570,11 @@
    "status": "staged"
   },
   "907116434031": {
-   "at": "2026-11-29T22:50:56Z",
+   "at": "2026-11-29T22:59:39Z",
+   "en": "NO E Mosen FUR Jacket",
    "rule": 2,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"\", \"item\": \"\", \"colour\": \"\", \"g\": \"u\"}"
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "909147912005": {
    "at": "2026-11-29T22:44:21Z",
@@ -3066,5 +3066,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 0.7977
+ "spent_usd": 0.8012
 }
