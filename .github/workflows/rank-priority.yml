@@ -1,0 +1,55 @@
+name: Partner Priority ranking
+# The partner portal's Priority list ranked from the most to the least urgent to swap (scripts/rank_priority.py, owner
+# 29 Nov 2026): material looks (claude-haiku-5-5) and QC lookups (repsapi.pl) for the items still missing them, then the
+# ranking. Photo uniqueness is made locally (it needs the site's CLIP embeddings) and kept in
+# data/partner_priority_facts.json. Each step keeps what it found, so a run that stops early is picked up by the next.
+on:
+  workflow_dispatch:
+    inputs:
+      qc_max:
+        description: "QC lookups at most (0: all that are missing)"
+        default: "0"
+      materials_max:
+        description: "material looks at most (0: all that are missing)"
+        default: "0"
+      max_usd:
+        description: "spending cap for the material looks, USD"
+        default: "5"
+permissions:
+  contents: write
+concurrency:
+  group: rank-priority
+  cancel-in-progress: false
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow numpy
+      - name: Material looks
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -u scripts/rank_priority.py materials --max "${{ inputs.materials_max || '0' }}" --max-usd "${{ inputs.max_usd || '5' }}"
+      - name: QC lookups
+        continue-on-error: true
+        env:
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+        run: python -u scripts/rank_priority.py qc --max "${{ inputs.qc_max || '0' }}"
+      - name: Rank
+        if: always()
+        run: python -u scripts/rank_priority.py rank
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/partner_priority_facts.json data/partner_priority_ranked.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "data: partner Priority ranked (QC photos, materials, price, uniqueness)"
+          for i in 1 2 3 4 5; do if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi; sleep $((i*5)); done
+          exit 1

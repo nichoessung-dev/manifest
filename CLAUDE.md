@@ -132,6 +132,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   without repeats or finds the site already had), All finds hides repeats of the same item (`data/partner_hide.json`:
   same brand and category, CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest
   with a clean photo), swapped finds sit at the bottom of every list. Site-wide photo duplicates (data/dupes.json) are left out of All finds too.
+  One Priority tab (owner, 29 Nov 2026: Priority 1 and 2 together, ranked from the most to the least urgent to swap):
+  `scripts/rank_priority.py` scores each item on uniqueness 40 (CLIP against the finds the site shows, made locally with
+  find_dupes.py's embeddings), QC photos 25 (repsapi.pl), materials 15 (a Haiku vision call) and price against the site's
+  going price for the brand and category 20; facts in data/partner_priority_facts.json, the list in
+  data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` fills the missing QC and material facts and
+  ranks again. Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store
+  and swapped finds.
 - Subcategories (28 Nov 2026): `functions/_lib/subcats.js` maps each category's item types (`weights.js itemTypeOf`) to
   subcategories (12+ finds); chips on the category hubs and in the app (`?sub=`), hubs at `/category/<cat>/<sub>`.
   `index.html` gets a copy through `scripts/sync_weights.py` (run it after editing the table). Nothing is stored per find.
