@@ -3401,6 +3401,10 @@ html body #pp-grid>.card.rc .fav::after{content:"";position:absolute;inset:-7px}
 html body #pp-grid>.card.rc .fav[aria-pressed="true"]{opacity:1}
 @media (hover:hover){html body #pp-grid>.card.rc:hover .fav{opacity:.8}html body #pp-grid>.card.rc .fav:hover{opacity:1;background:color-mix(in srgb,var(--surface) 88%,transparent)!important}}
 @media (hover:none){html body #pp-grid>.card.rc .fav{opacity:.6}}
+/* 29 Nov 2026 (owner: "when you hover an item the qc photo shows and then the star in the corner becomes invisible"): the star stays
+   above the hover QC photo (img.qch, z-index 2) and, while it shows, sits on the same chip as the camera badge so it reads on any photo */
+html .card .thumb .fav{z-index:4}
+html body .card .thumb.qc-on .fav,html body .v9-home .v9-rail>.card.rc .thumb.qc-on .fav,html body #grid>.card.rc .thumb.qc-on .fav,html body #pp-grid>.card.rc .thumb.qc-on .fav{background:color-mix(in srgb,var(--surface) 90%,transparent)!important;box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)!important;opacity:1!important}
 /* QC: a small camera chip on the star's centre line, same weight as the star */
 html body #pp-grid>.card.rc .tbadges{top:9px;left:9px}
 html body #pp-grid>.card.rc .tbadges .qcb{width:24px;height:24px;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
