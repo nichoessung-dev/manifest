@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a44";
+export const ARCH_VER = "a45";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -490,9 +490,11 @@ async function googleReady(env) {
   if (env && env.ARCHIVE_GOOGLE === "1") return true;
   if (GOOG.ok !== null && Date.now() - GOOG.at < (GOOG.ok ? 3600e3 : 600e3)) return GOOG.ok;
   try {
-    const r = await fetch(`https://accounts.google.com/gsi/button?type=standard&is_fedcm_supported=true&client_id=${GIS_CLIENT}`,
+    // the button's own request (iframe_id included: without it Google answers 400 whatever the address)
+    const r = await fetch(`https://accounts.google.com/gsi/button?type=standard&is_fedcm_supported=true&client_id=${GIS_CLIENT}&iframe_id=gsi_1_0`,
       { headers: { Referer: "https://www.archive-finds.com/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36" } });
-    GOOG = { ok: r.status === 200, at: Date.now() };
+    // 200: allowed; 403: not allowed (yet); anything else: unknown, asked again in a minute
+    GOOG = { ok: r.status === 200, at: r.status === 200 || r.status === 403 ? Date.now() : Date.now() - 540e3 };
   } catch (e) { GOOG = { ok: false, at: Date.now() }; }
   return GOOG.ok;
 }
