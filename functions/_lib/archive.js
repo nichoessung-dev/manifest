@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a43";
+export const ARCH_VER = "a44";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -613,9 +613,7 @@ function page(s, url, tt, acct = { on: false }) {
       .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}"`);
   }
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
-  // SEO (29 Nov 2026): "Edits" in the header, next to Finds and Brands: his own pages (archive_seo.js) one click from everywhere
-  if (archPages().length) s = s.replace('<a class="v9-nl" href="/brands" data-i18n="nav_brands">Brands</a>', m => m + '<a class="v9-nl" href="/edits">Edits</a>')
-    .replace(/(<nav id="pc-nav"[^>]*>[\s\S]*?<a href="\/brands">Brands<\/a>)/, m => m + '<a href="/edits">Edits</a>');
+  // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
     .split("Buy via MyCNBox").join("Buy via KakoBuy");
   // The server-rendered cards of the list pages (pages.js grid(), his SEO pages among them) carry a MyCNBox Buy link until
@@ -706,7 +704,7 @@ const square = s => s.replace(/border-radius:([^;}"!]+)/g, (m, v) => "border-rad
 // The other agents' spreadsheets and MyCNBox guides send his visitors to his one agent's pages.
 export function archiveRedirect(path) {
   // the owner's own guides, how-to-order video, tools and about page are not part of his site
-  if (/^\/(how-to-order|about|guides|tools)(\/|\.html|$)/.test(path)) return "/";
+  if (/^\/(how-to-order|about|guides|tools|edits)(\/|\.html|$)/.test(path)) return "/";   // /edits: removed (owner, 29 Nov 2026)
   if (!ONLY_AGENT) return null;
   if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";

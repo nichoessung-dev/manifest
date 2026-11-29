@@ -148,7 +148,7 @@ export function archPage(slug) {
 export function archSeoPath(path) {
   const m = path.match(/^\/([a-z0-9-]+)(?:\/(\d+))?$/);
   if (!m) return null;
-  if (m[1] === "edits") return { edits: true, nStr: m[2] };
+  if (m[1] === "edits") return null;   // the /edits page is gone (owner, 29 Nov 2026): archiveRedirect sends it home
   return BY_SLUG.has(m[1]) ? { slug: m[1], nStr: m[2] } : null;
 }
 
@@ -177,8 +177,8 @@ export function renderArchPage(slug, n) {
   const groups = [[`More ${GROUP_NAME[pg.group].toLowerCase()}`, same]].concat(GROUPS.filter(([g]) => g !== pg.group).map(([g, name]) => [name, linksOf(g, slug).slice(0, 8)]));
   return hub({
     path: "/" + slug, n, list, title: fullTitle(f(c.title)), desc: f(c.desc), h1: c.h1, lead: f(c.lead), intro: f(c.intro), extra: tips,
-    key: pg.name, trail: [["Home", "/"], ["The edits", "/edits"], [pg.name, "/" + slug]], aboutTitle: "About " + (pg.group === "brand" || /^[A-Z0-9]{2}/.test(pg.name) ? pg.name : pg.name.charAt(0).toLowerCase() + pg.name.slice(1)),
-    filters: [["All edits", "/edits"]].concat(same.slice(0, 12)), groups, faq: (c.faq || []).map(([q, a]) => [f(q), f(a)]),
+    key: pg.name, trail: [["Home", "/"], [pg.name, "/" + slug]], aboutTitle: "About " + (pg.group === "brand" || /^[A-Z0-9]{2}/.test(pg.name) ? pg.name : pg.name.charAt(0).toLowerCase() + pg.name.slice(1)),
+    filters: same.slice(0, 12), groups, faq: (c.faq || []).map(([q, a]) => [f(q), f(a)]),
   });
 }
 // /edits: every edit, in its group, over his best finds (the Fashion wishlist list)
@@ -192,16 +192,16 @@ export function renderArchEdits(n) {
   });
 }
 
-// His sitemap (/sitemap.xml on his host): his homepage, /edits and page 1 of every edit. Every other page of his site
+// His sitemap (/sitemap.xml on his host): his homepage and page 1 of every edit (no /edits page since 29 Nov 2026). Every other page of his site
 // points at www.puroclassico.com (canonical), so it is not listed here.
 export function archSitemap() {
   const day = String(BUILT || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
-  const urls = [["/", "1.0"]].concat(archPages().length ? [["/edits", "0.8"]] : [], archPages().map(p => ["/" + p.slug, p.group === "style" || p.group === "series" ? "0.8" : "0.7"]));
+  const urls = [["/", "1.0"]].concat(archPages().map(p => ["/" + p.slug, p.group === "style" || p.group === "series" ? "0.8" : "0.7"]));
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(([u, pr]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq><priority>${pr}</priority></url>`).join("\n") + `\n</urlset>\n`;
   return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
-export function archSitemapUrls() { return ["/"].concat(archPages().length ? ["/edits"] : [], archPages().map(p => "/" + p.slug)).map(u => ORIGIN + u); }
+export function archSitemapUrls() { return ["/"].concat(archPages().map(p => "/" + p.slug)).map(u => ORIGIN + u); }
 
 // ------------------------------------------------------------------ his homepage: the about block and structured data
 // In place of Puro Classico's "agent-neutral rep finds spreadsheet" block (index.html #seo): what the site is, every edit
@@ -223,7 +223,7 @@ export function archHomeSection(count) {
     `<p class="seo-p1">Archive Finds is the spreadsheet behind the <a href="https://www.tiktok.com/@archivefinds10" rel="noopener" target="_blank">@archivefinds10</a> TikTok: ` +
     `${esc(count || "")} finds in the <a href="/old-money-outfits">old money</a>, <a href="/quiet-luxury">quiet luxury</a>, <a href="/preppy-style">preppy</a>, ` +
     `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on KakoBuy in one tap. ` +
-    (archPages().length ? `Start with the <a href="/fashion-wishlist">fashion wishlist</a> or browse <a href="/edits">every edit</a>.` : "") + `</p><div class="seo-qs">${edits}${faq}</div></div></section>`;
+    (archPages().length ? `Start with the <a href="/fashion-wishlist">fashion wishlist</a>.` : "") + `</p><div class="seo-qs">${edits}${faq}</div></div></section>`;
 }
 export function archHomeLd(desc) {
   const g = [
@@ -242,7 +242,7 @@ export function archHomeLd(desc) {
 // The footer's links to the edits (his footer, every page): the style hubs and his video series
 export function archFooterEdits() {
   if (!archPages().length) return [];
-  return archPages().filter(p => p.group === "style" || p.group === "series").map(p => [p.name, "/" + p.slug]).concat([["All edits", "/edits"]]);
+  return archPages().filter(p => p.group === "style" || p.group === "series").map(p => [p.name, "/" + p.slug]);
 }
 
 // /llms.txt on his host: what the site is and where his pages are, for AI search tools (Puro Classico's file is about Puro)
@@ -255,6 +255,6 @@ export function archLlms() {
     for (const p of L) { const c = ARCH_COPY[p.slug] || {}, list = archPageList(p.slug); lines.push(`- [${p.name}](${ORIGIN}/${p.slug}): ${fill(c.lead || "", list)}`); }
     lines.push("");
   }
-  lines.push("## More", "", `- [All edits](${ORIGIN}/edits)`, `- [The full sheet](${ORIGIN}/spreadsheet)`, `- [TikTok @archivefinds10](https://www.tiktok.com/@archivefinds10)`, "");
+  lines.push("## More", "", `- [The full sheet](${ORIGIN}/spreadsheet)`, `- [TikTok @archivefinds10](https://www.tiktok.com/@archivefinds10)`, "");
   return new Response(lines.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

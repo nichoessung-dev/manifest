@@ -50,7 +50,7 @@ CREATOR, CODE, SIGNUP, COUPONS, DISCORD = _site_config()
 WHO = CREATOR["name"] + "'s" if CREATOR and CREATOR.get("name") else ""      # "Wishi's", or nobody's
 TIKTOK = CREATOR.get("url") if CREATOR else ""
 WHOSE = lambda thing: ("%s %s" % (WHO, thing)) if WHO else "the " + thing      # "Wishi's codes" / "the codes"
-EDITS = [("Old money outfits", "/old-money-outfits"), ("Quiet luxury", "/quiet-luxury"), ("2000s fashion", "/2000s-fashion"), ("Every edit", "/edits")]
+EDITS = [("Old money outfits", "/old-money-outfits"), ("Quiet luxury", "/quiet-luxury"), ("2000s fashion", "/2000s-fashion"), ("Fashion wishlist", "/fashion-wishlist")]
 
 # ---------------------------------------------------------------- the engine on his tables, senders and links
 M.T.update(members="archive_members", saves="archive_saves", views=None, sends="archive_email_sends",
