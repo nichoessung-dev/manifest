@@ -1,0 +1,29 @@
+name: Archive Finds QC badges
+# His QC photos (owner, 29 Nov 2026): a copy of every banked QC photo that carries Puro Classico's corner badge, with his
+# own badge in its place (scripts/archive_qc_badge.py -> Supabase products/qc-af/, listed in products/qc-af/index.json).
+# His site shows the copies (archQc in functions/_lib/archive.js). Nightly after the QC photo bank (03:17), and by hand.
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Most photos this run (0 = all)'
+        default: '0'
+permissions:
+  contents: read
+concurrency: archive-qc
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy opencv-python-headless qrcode fonttools brotli
+      - name: His badges on the QC photos
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/archive_qc_badge.py --limit "${{ inputs.limit || '0' }}"

@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a52";
+export const ARCH_VER = "a53";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -683,6 +683,7 @@ export function deAgent(s) {
     // "Pick your agent" in the platform pages' how-to steps, and their video and agent-choice line
     .replace(/<li><strong>Pick your agent\.<\/strong>[\s\S]*?<\/li>/g, SIGN_LI)
     .replace(/<p>Prefer video\?[\s\S]*?<\/p>/g, "")
+    .replace(/ Our guide on [^.<]*\./g, "")
     .replace(/ through any agent<\/h3>/g, " on KakoBuy</h3>")
     // "X on other agents" and "can I use another agent?", visible and in the FAQ data
     .replace(/<div class="hx-group"><h3>[^<]*on other agents<\/h3>[\s\S]*?<\/div>/g, "")
@@ -700,6 +701,7 @@ export function deAgent(s) {
     .replace(/(?:buy )?buttons? for \d+ (?:other )?agents/g, "a KakoBuy button")
     .split("Every find opens on your agent.").join("Every find opens on KakoBuy.")
     .split(">Buy through your agent<").join(">Buy on KakoBuy<")
+    .split("Price, QC &amp; Agent Links").join("Price, QC &amp; KakoBuy Link").split("Price, QC & Agent Links").join("Price, QC & KakoBuy Link")
     .split("Google or Discord sign-in").join("Google sign-in")
     .split("Email me new drops &amp; deals").join("Email me the weekly edit")
     .replace(/\bMyCNBox\b/g, "KakoBuy");
@@ -773,6 +775,19 @@ function page(s, url, tt, acct = { on: false }) {
 }
 
 // The response for his host: pages, scripts, styles and JSON rewritten; the scripts and styles kept in the edge cache.
+// His QC photos with his own corner badge (owner, 29 Nov 2026): the banked photos carry Puro Classico's QR badge, so his
+// site shows the copies scripts/archive_qc_badge.py makes (products/qc-af/<name>, listed in products/qc-af/index.json,
+// read every 10 minutes). A photo without a copy yet shows as it is.
+const QC_AF_INDEX = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc-af/index.json";
+let QC_AF = { at: 0, set: null };
+async function archQc() {
+  if (QC_AF.at && Date.now() - QC_AF.at < 600000) return QC_AF.set;
+  QC_AF.at = Date.now();
+  try { const r = await fetch(QC_AF_INDEX, { cf: { cacheTtl: 300 } }); if (r.ok) { const j = await r.json(); QC_AF.set = new Set(j.names || []); } } catch (e) {}
+  return QC_AF.set;
+}
+const QC_RX = /\/products\/qc\/([a-z0-9]+-\d+-\d+\.webp)/g;
+export const qcSwap = (s, set) => (set && set.size ? s.replace(QC_RX, (m, n) => (set.has(n) ? "/products/qc-af/" + n : m)) : s);
 export async function archiveRewrite(ctx, res, url) {
   const type = res.headers.get("content-type") || "";
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
@@ -783,6 +798,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
   setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(await res.text(), url.origin, url.host);
+  if (/html|json/i.test(type) && body.includes("/products/qc/")) body = qcSwap(body, await archQc());
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
@@ -791,6 +807,7 @@ export async function archiveRewrite(ctx, res, url) {
     if (a === "1" || a === "2") body = tourPatch(appAccounts(body, a === "2"));
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
     if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
+    if (ONLY_AGENT) body = body.split('"QC Photos & Buy on Any Agent"').join('"QC Photos & Buy on KakoBuy"');   // the tab title of an open find
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
