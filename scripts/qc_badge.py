@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 URL = "https://puroclassico.com"
 LABEL = "puroclassico.com"
-_FONTS = ["/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+_FONTS = ["/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
 
 def _font(size):
@@ -143,8 +143,39 @@ def swap(im):
     return out, True
 
 
+# A clean photo (no badge of its own) gets our pill in the top-right corner (owner, 29 Nov 2026: "make the top right say
+# puroclassico.com instead"): the repsapi.pl photos, once they come clean. On repsapi.pl's free plan their photos carry
+# a small repsapi.pl badge there, and the clean links are what their Pro plan sells, so that badge is never painted over:
+# scripts/qc_bank.py stamps only photos that came clean (links with c=..., Pro).
+def make_pill(h):
+    """A dark rounded pill, white "puroclassico.com", at height h (width from the text)."""
+    ss = 4; H = h * ss
+    f = _font(int(H * 0.46))
+    tw = int(f.getlength(LABEL)) if hasattr(f, "getlength") else f.getsize(LABEL)[0]
+    padx = int(H * 0.42); W = tw + 2 * padx
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=H // 2, fill=(14, 14, 14, 228))
+    d.rounded_rectangle([2, 2, W - 3, H - 3], radius=H // 2 - 2, outline=(255, 255, 255, 46), width=max(2, H // 40))
+    asc, desc = f.getmetrics()
+    d.text((padx, (H - (asc + desc)) // 2), LABEL, font=f, fill=(255, 255, 255, 255))
+    return im.resize((max(1, W // ss), h), Image.LANCZOS)
+
+
+def stamp(im):
+    """Our pill in the top-right corner of a clean photo: height 7% of the shorter side, the margin a third of that."""
+    rgb = im.convert("RGB"); w, h = rgb.size
+    ph = max(18, int(min(w, h) * 0.07)); pill = make_pill(ph)
+    m = max(6, ph // 3)
+    if pill.width + 2 * m > w: return rgb
+    out = rgb.copy(); out.paste(pill, (w - pill.width - m, m), pill)
+    return out
+
+
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]
-    out, ok = swap(Image.open(src))
-    out.save(dst)
-    print("swapped" if ok else "no badge")
+    if len(sys.argv) > 3 and sys.argv[3] == "--stamp":
+        stamp(Image.open(src)).save(dst); print("stamped")
+    else:
+        out, ok = swap(Image.open(src))
+        out.save(dst)
+        print("swapped" if ok else "no badge")

@@ -120,15 +120,37 @@ def upload(name, data):
     urllib.request.urlopen(req, timeout=60).read()
 
 
-def store(key, thumbs, badge=True):
+def clean_link(u):
+    """A repsapi.pl photo link that comes without their badge (Pro plan: ?c=...)."""
+    return "c=" in urllib.parse.urlsplit(u).query
+
+
+def mark(im):
+    """Our puroclassico.com pill in the top-right corner of a clean photo (scripts/qc_badge.py stamp, 29 Nov 2026)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from qc_badge import stamp
+        return stamp(im)
+    except Exception as e:
+        print("   pill not added: %s" % str(e)[:80]); return im
+
+
+def repsapi_qc_clean(u):
+    return clean_link(u)
+
+
+def store(key, thumbs, badge=True, pill=False):
     """Download, shrink and upload up to MAX_THUMBS photos; returns how many were stored (in order, k = 0..n-1).
-    badge: swap qualit.ly's corner badge for ours (only qualit.ly's own photos; another source's photos stay as sent)."""
+    badge: swap qualit.ly's corner badge for ours (only qualit.ly's own photos; another source's photos stay as sent).
+    pill: our puroclassico.com pill on the photos that came clean (repsapi.pl Pro links); a photo with the source's own
+    badge keeps it (owner, 29 Nov 2026; repsapi.pl's free plan badge is theirs, the clean photo is what Pro pays for)."""
     n = 0; name = key.replace("/", "-")
     for u in thumbs:
         if n >= MAX_THUMBS: break
         try:
             im = Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB"); im.thumbnail((900, 900))
             if badge: im = rebadge(im)
+            if pill and clean_link(u): im = mark(im)
             buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
             upload("%s-%d.webp" % (name, n), buf.getvalue()); n += 1
         except Exception as e:
@@ -254,8 +276,8 @@ def main():
                     continue
                 checked["rep:" + key] = now.date().isoformat()
                 if ph:
-                    n = store(key, ph, badge=False)
-                    if n: items[key] = [max(total, n), n]; checked[key] = now.date().isoformat(); found += 1
+                    n = store(key, ph, badge=False, pill=True)
+                    if n: items[key] = [max(total, n), n]; checked[key] = now.date().isoformat(); checked["repsrc:" + key] = "clean" if all(map(repsapi_qc_clean, ph)) else "free"; found += 1
                     print("%-28s repsapi photos %d stored %d" % (key, total, n))
                 elif key not in items:
                     items[key] = [0, 0]; checked[key] = now.date().isoformat()
@@ -263,6 +285,29 @@ def main():
                 if asked % 50 == 0: save(bank, now)
             save(bank, now)
             print("repsapi.pl: asked %d, finds with photos stored %d" % (asked, found))
+            # Pro (29 Nov 2026): once repsapi.pl answers with clean links, the finds banked earlier with their free-plan badge
+            # are asked again and stored clean with our pill, up to --repsapi-refresh-max a run, newest lookups first.
+            # A find banked from repsapi.pl before the source was recorded: its "rep:" day is the day it was stored.
+            rfmax = arg("--repsapi-refresh-max", 400)
+            old_free = [k for k, x in items.items() if x[1] > 0 and checked.get("rep:" + k) and checked.get("repsrc:" + k) != "clean"
+                        and (checked.get("repsrc:" + k) == "free" or checked.get(k) == checked.get("rep:" + k))]
+            if old_free and rfmax:
+                st0, tot0, ph0 = repsapi_qc.photos(*old_free[0].split("/"))
+                if st0 == 200 and ph0 and all(map(repsapi_qc_clean, ph0)):
+                    redone = 0
+                    for key in old_free[:rfmax]:
+                        sf, sid = key.split("/")
+                        rst, total, ph = (st0, tot0, ph0) if key == old_free[0] else repsapi_qc.photos(sf, sid)
+                        if rst == 429: print("repsapi.pl: allowance used up during the refresh"); break
+                        if rst == 200 and ph and all(map(repsapi_qc_clean, ph)):
+                            n = store(key, ph, badge=False, pill=True)
+                            if n: items[key] = [max(total, n), n]; checked["repsrc:" + key] = "clean"; redone += 1
+                        time.sleep(repsapi_qc.PAUSE)
+                        if redone and redone % 50 == 0: save(bank, now)
+                    save(bank, now)
+                    print("repsapi.pl Pro: %d finds stored again without their badge, with ours (%d left)" % (redone, max(0, len(old_free) - redone)))
+                else:
+                    print("repsapi.pl: %d finds carry the free plan's badge; they are stored again with our pill once the key is on Pro" % len(old_free))
             todo = [t for t in todo if not (t[1] in items and items[t[1]][1] > 0)]
         else:
             print("repsapi.pl: REPSAPI_KEY is not set, skipped")
