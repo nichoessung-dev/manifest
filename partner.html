@@ -350,7 +350,7 @@ Object.assign(Z,{"Price on the site": "网站显示价格", "from your item": "�
 Object.assign(Z,{"Priority":"优先","Priority 2":"优先 2","Not on the site yet":"尚未上架网站","Open on 1688":"在 1688 打开","Open on Taobao":"在淘宝打开","Find it on Taobao by photo":"用图片在淘宝搜索","Search by photo":"用图片搜索",
   "Every find that is not in your store yet, the best to add first: unique, popular, with QC photos, good materials and a good price. Swap any of them to your own listing.":"所有还不在你店里的商品，最值得先上架的排在前面：独特、受欢迎、有QC照片、材质好、价格好。把任何一个替换成你自己的商品链接。",
   "Original listing":"原始商品链接","On the site":"网站上","Added when you swap it":"你替换后上架",
-  "Swapped. It goes on the site with your link in about 15 minutes.":"已替换。大约15分钟后，它会带着你的链接上架到网站。","Going on the site":"正在上架网站","Taobao photo":"淘宝图片",
+  "Swapped. It goes on the site with your link soon.":"已替换。它很快会带着你的链接上架到网站。","Going on the site":"正在上架网站","Taobao photo":"淘宝图片",
   "The Priority list is being made. Try again in a few minutes.":"优先列表正在生成。请过几分钟再试。"});
 const tr=s=>LANG==="zh"&&Z[s]!=null?Z[s]:s;
 function applyLang(root){
@@ -541,7 +541,7 @@ function openSheet(id,isQ){
   go.onclick=async()=>{ const r=check(); if(!r) return; go.disabled=true; err("");
     try{ await rpc("partner_submit",{p_code:CODE,p_pid:p.id,p_platform:r[0],p_item:r[1],p_note:ov.querySelector("#sh-note").value.trim()}); }
     catch(e){ hint.textContent=tr("Couldn't swap: ")+e.message; hint.className="hint"; go.disabled=false; return; }
-    close(); await loadSwaps(); counts(); render(false); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; toast(tr(live?(p.q?"Swapped. It goes on the site with your link in about 15 minutes.":"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
+    close(); await loadSwaps(); counts(); render(false); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; toast(tr(live?(p.q?"Swapped. It goes on the site with your link soon.":"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
   setTimeout(()=>inp.focus(),60);
 }
 async function undo(id){
