@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a37";
+export const ARCH_VER = "a38";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -499,6 +499,13 @@ function page(s, url, tt) {
   // His trending searches on /spreadsheet: his styles, not Puro Classico's (Nike, Watches, Arc'teryx) (29 Nov 2026)
   s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
     ARCH_TREND.map(([label, q]) => `<a class="spx-chip" href="/spreadsheet?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(label)}</a>`).join("") + end);
+  // Product pages: the QC finder, the shipping calculator and the guides are Puro Classico's, so his copy does not point
+  // at them (29 Nov 2026)
+  s = s.replace(/<p class="qc-tool"[^>]*>[\s\S]*?<\/p>/g, "")
+    .replace(/<p>Step by step: <a href="\/guides\/how-to-qc">[\s\S]*?<\/p>/, "<p>No buyer photos yet? Your agent photographs your own item at its warehouse: check those photos before you ship.</p>")
+    .split(', check our <a href="/guides/sizing">sizing guide</a>, and pay').join(" and pay")
+    .split(' (<a href="/guides/how-to-qc">what to look for</a>)').join("")
+    .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("");
   s = dropDeadLinks(emTitles(s));
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
