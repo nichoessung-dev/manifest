@@ -10,6 +10,16 @@ import { header, THEME_HEAD, PAGE_JS, DS_VER, esc, ic } from "./site.js";
 export const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 export { esc };
 
+// Which list a request belongs to (29 Nov 2026): Archive Finds keeps its own members and email log
+// (scripts/archive_accounts.sql) and its own unsubscribe key ("archive:" + member id), so an unsubscribe on one site never
+// touches the other's list. The suppression list (bounces, spam reports) is shared on purpose.
+const ARCH_HOSTS = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
+export const PURO_DB = { key: "puro", members: "profiles", sends: "email_sends", events: "email_events", salt: "", name: "Puro Classico",
+  what: "our weekly picks, saved-find alerts and other emails" };
+export const ARCH_DB = { key: "archive", members: "archive_members", sends: "archive_email_sends", events: "archive_email_events", salt: "archive:", name: "Archive Finds",
+  what: "the weekly edit, saved-find alerts and other Archive Finds emails" };
+export const dbFor = url => { try { return ARCH_HOSTS.test(new URL(url).hostname) ? ARCH_DB : PURO_DB; } catch (e) { return PURO_DB; } };
+
 export async function hmacHex(secret, msg) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
@@ -27,10 +37,10 @@ export function sameText(a, b) {
 
 // "ok", "invalid" (a bad or incomplete link: the visitor's side) or "error" (missing settings: ours). Only "error" may
 // answer 5xx, so the daily health check (a deliberately bad token on /unsubscribe) stays green while a real failure shows.
-export async function checkToken(env, uid, token) {
+export async function checkToken(env, uid, token, db = PURO_DB) {
   if (!env || !env.UNSUB_SECRET || !env.SUPABASE_SERVICE_KEY) return "error";
   if (!uid || !token || uid.length > 64 || token.length > 128) return "invalid";
-  return sameText(String(token).toLowerCase(), await hmacHex(env.UNSUB_SECRET, uid)) ? "ok" : "invalid";
+  return sameText(String(token).toLowerCase(), await hmacHex(env.UNSUB_SECRET, db.salt + uid)) ? "ok" : "invalid";
 }
 
 export function sb(env, path, { method = "GET", body, prefer } = {}) {
@@ -43,9 +53,9 @@ const rows = async r => { try { const a = await r.json(); return Array.isArray(a
 
 // The member's email state. { ok: false } when Supabase did not answer; row is null when the account is gone.
 export const PROFILE_COLS = "email,marketing_opt_in,unsubscribed_at";
-export async function readProfile(env, uid) {
+export async function readProfile(env, uid, db = PURO_DB) {
   try {
-    const r = await sb(env, `profiles?id=eq.${encodeURIComponent(uid)}&select=${PROFILE_COLS}`);
+    const r = await sb(env, `${db.members}?id=eq.${encodeURIComponent(uid)}&select=${PROFILE_COLS}`);
     if (!r.ok) return { ok: false };
     const row = (await rows(r))[0] || null;
     if (row && row.email) {   // an address we must not send to any more (hard bounce, spam report): the page says so
@@ -61,30 +71,30 @@ export async function readProfile(env, uid) {
 // never chose, or have no unsubscribe on record yet (the app's own toggle can switch opt-in back on without clearing it).
 // When the update changed the profile, an email_events row (type unsubscribe) is written after the answer, linked to the
 // last email the member got, so unsubscribes count per email on /stats. Returns "ok" or "error".
-export async function unsubscribeMember(ctx, uid, source) {
+export async function unsubscribeMember(ctx, uid, source, db = PURO_DB) {
   const env = ctx.env, id = encodeURIComponent(uid);
   try {
-    let r = await sb(env, `profiles?id=eq.${id}&or=(marketing_opt_in.is.true,marketing_opt_in.is.null,unsubscribed_at.is.null)&select=id,email`,
+    let r = await sb(env, `${db.members}?id=eq.${id}&or=(marketing_opt_in.is.true,marketing_opt_in.is.null,unsubscribed_at.is.null)&select=id,email`,
       { method: "PATCH", body: { marketing_opt_in: false, unsubscribed_at: new Date().toISOString(), unsub_source: source }, prefer: "return=representation" });
     if (r.status === 400) {
       // scripts/email_v2.sql not run yet (no unsubscribed_at column): the opt-out alone, as before Email v2
-      r = await sb(env, `profiles?id=eq.${id}`, { method: "PATCH", body: { marketing_opt_in: false }, prefer: "return=minimal" });
+      r = await sb(env, `${db.members}?id=eq.${id}`, { method: "PATCH", body: { marketing_opt_in: false }, prefer: "return=minimal" });
       return r.ok ? "ok" : "error";
     }
     if (!r.ok) return "error";
     const changed = (await rows(r))[0];
-    if (changed) later(ctx, logUnsubscribe(env, uid, source, changed.email));
+    if (changed) later(ctx, logUnsubscribe(env, uid, source, changed.email, db));
     return "ok";
   } catch (e) { return "error"; }
 }
 
-async function logUnsubscribe(env, uid, source, email) {
+async function logUnsubscribe(env, uid, source, email, db = PURO_DB) {
   let send = null;
   try {
-    const r = await sb(env, `email_sends?member_id=eq.${encodeURIComponent(uid)}&status=neq.failed&select=id,template&order=created_at.desc&limit=1`);
+    const r = await sb(env, `${db.sends}?member_id=eq.${encodeURIComponent(uid)}&status=neq.failed&select=id,template&order=created_at.desc&limit=1`);
     if (r.ok) send = (await rows(r))[0] || null;
   } catch (e) {}
-  await logEvent(env, { send_id: send ? send.id : null, member_id: uid, type: "unsubscribe", meta: { source, template: send ? send.template : null, mbox: mailbox(email) } });
+  await logEvent(env, { send_id: send ? send.id : null, member_id: uid, type: "unsubscribe", meta: { source, template: send ? send.template : null, mbox: mailbox(email) } }, db);
 }
 
 // The mailbox group of an address (gmail, outlook, yahoo, icloud or other), so /stats can show delivery, bounces, complaints
@@ -99,8 +109,8 @@ export function mailbox(email) {
   return "other";
 }
 
-export async function logEvent(env, row) {
-  try { await sb(env, "email_events", { method: "POST", body: row, prefer: "return=minimal" }); } catch (e) {}
+export async function logEvent(env, row, db = PURO_DB) {
+  try { await sb(env, db.events, { method: "POST", body: row, prefer: "return=minimal" }); } catch (e) {}
 }
 
 // Work that must not hold up the answer (the database write behind an unsubscribe, a webhook's writes).

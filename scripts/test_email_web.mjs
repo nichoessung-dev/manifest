@@ -290,4 +290,53 @@ const oneClick = (s = q(), env = ENV) => call(unsub.onRequestPost, unsubUrl(s), 
   assert.equal((await call(unsub.onRequestGet, unsubUrl())).status, 200, "the page still shows its button");
 }
 
+// ------------------------------------------------------------------ Archive Finds (29 Nov 2026): his list on his host
+{
+  const AH = "https://www.archive-finds.com";
+  const ATOKEN = await hmacHex(SECRET, "archive:" + UID);
+  const arch = () => {
+    const db = makeDb({ profiles: [PROFILE], sends: SENDS });
+    db.archive_members = [{ ...PROFILE }];
+    db.archive_email_sends = [{ id: SEND, batch_id: "b1", member_id: UID, template: "picks", status: "sent", provider_id: PLUNK_ID, created_at: "2026-11-29T16:00:00Z" }];
+    db.archive_email_events = [];
+    return db;
+  };
+  // his page asks first (GET changes nothing), in his words
+  let db = arch();
+  let res = await call(unsub.onRequestGet, `${AH}/unsubscribe?u=${UID}&t=${ATOKEN}`);
+  assert.equal(res.status, 200);
+  let html = await res.text();
+  assert.match(html, /the weekly edit/); assert.ok(!/weekly picks/.test(html));
+  assert.equal(writes(db).length, 0);
+  // one click on his host: his list only, Puro Classico's profile untouched, the event in his table
+  res = await call(unsub.onRequestPost, `${AH}/unsubscribe?u=${UID}&t=${ATOKEN}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } });
+  assert.equal(res.status, 200);
+  assert.equal(db.archive_members[0].marketing_opt_in, false); assert.equal(db.archive_members[0].unsub_source, "header");
+  assert.equal(db.profiles[0].marketing_opt_in, true, "Puro Classico's list is not touched");
+  assert.equal(db.archive_email_events.length, 1); assert.equal(db.archive_email_events[0].type, "unsubscribe"); assert.equal(db.archive_email_events[0].send_id, SEND);
+  assert.equal(db.email_events.length, 0);
+  // a Puro Classico token does not work on his host, nor his on Puro's
+  db = arch();
+  assert.equal((await call(unsub.onRequestPost, `${AH}/unsubscribe?u=${UID}&t=${TOKEN}`, { method: "POST", body: "List-Unsubscribe=One-Click" })).status, 400);
+  assert.equal((await call(unsub.onRequestPost, `${SITE}/unsubscribe?u=${UID}&t=${ATOKEN}`, { method: "POST", body: "List-Unsubscribe=One-Click" })).status, 400);
+  assert.equal(db.archive_members[0].marketing_opt_in, true); assert.equal(db.profiles[0].marketing_opt_in, true);
+  // undo on his host turns his emails back on
+  db = arch(); db.archive_members[0].marketing_opt_in = false; db.archive_members[0].unsubscribed_at = "2026-11-29T10:00:00Z";
+  res = await call(unsub.onRequestPost, `${AH}/unsubscribe?u=${UID}&t=${ATOKEN}`, { method: "POST", body: "via=undo", headers: { "content-type": "application/x-www-form-urlencoded" } });
+  assert.equal(res.status, 200); assert.match(await res.text(), /the weekly edit/);
+  assert.equal(db.archive_members[0].marketing_opt_in, true); assert.equal(db.archive_email_events[0].type, "resubscribe");
+  // his Plunk project's webhook: the event in his table, matched to his send; the suppression list is shared
+  db = arch();
+  res = await post(bounce(), { authorization: "Bearer " + HOOK }, AH + "/api/email-hook");
+  assert.equal(res.status, 200);
+  assert.equal(db.archive_email_events.length, 1); assert.equal(db.archive_email_events[0].send_id, SEND); assert.equal(db.email_events.length, 0);
+  assert.equal(db.email_suppression.length, 1);
+  // a spam report on his list unsubscribes him there only
+  db = arch();
+  res = await post(JSON.stringify({ type: "email.complaint", email: "nina.test@example.com", emailId: PLUNK_ID, messageId: "m2", feedbackType: "abuse", suppressed: "false", at: "2026-11-29T16:05:00Z" }), { authorization: "Bearer " + HOOK }, AH + "/api/email-hook");
+  assert.equal(res.status, 200);
+  assert.equal(db.archive_members[0].marketing_opt_in, false); assert.equal(db.archive_members[0].unsub_source, "complaint");
+  assert.equal(db.profiles[0].marketing_opt_in, true);
+}
+
 console.log("email web: all tests passed");

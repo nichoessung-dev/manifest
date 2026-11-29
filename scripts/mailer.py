@@ -76,6 +76,10 @@ FB_SITE = "https://fb.puroclassico.com"
 PLUNK_API = "https://next-api.useplunk.com"
 AHASEND_API = "https://api.ahasend.com"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+# The tables (29 Nov 2026): scripts/archive_mailer.py runs this same engine for Archive Finds on its own tables
+# (scripts/archive_accounts.sql). The suppression list is shared on purpose: an address that bounced gets email from neither site.
+T = {"members": "profiles", "saves": "favorites", "views": "product_views", "sends": "email_sends", "events": "email_events",
+     "state": "email_state", "suppression": "email_suppression"}
 
 
 def env(name, default=""):
@@ -376,7 +380,7 @@ _STATE_WARNED = []
 
 def state_get(key):
     try:
-        rows = sb("email_state?key=eq.%s&select=value" % urllib.parse.quote(key))
+        rows = sb(T["state"] + "?key=eq.%s&select=value" % urllib.parse.quote(key))
         return rows[0]["value"] if rows else None
     except SupaError as e:
         if e.status in (400, 404):
@@ -387,7 +391,7 @@ def state_get(key):
 
 def state_put(key, value):
     try:
-        sb("email_state?on_conflict=key", "POST", {"key": key, "value": value, "updated_at": iso(utcnow())},
+        sb(T["state"] + "?on_conflict=key", "POST", {"key": key, "value": value, "updated_at": iso(utcnow())},
            prefer="resolution=merge-duplicates,return=minimal")
     except SupaError as e:
         say("email_state %s not saved: %s" % (key, e))
@@ -792,7 +796,7 @@ class Member:
 
 def load_members():
     try:
-        profiles = sb_all("profiles?select=%s&order=id" % PROFILE_COLS)
+        profiles = sb_all(T["members"] + "?select=%s&order=id" % PROFILE_COLS)
     except SupaError as e:
         if e.status == 400: raise NoSQL("profiles is missing the Email v2 columns (%s): run scripts/email_v2.sql in Supabase" % hide(e.text)[:120])
         raise Fatal("profiles not readable: %s" % e)
@@ -806,7 +810,7 @@ def load_activity(members, now):
     """Product views (120 days) and saved finds, per member. The last visit counts for everyone (when to stop email);
     which finds were viewed counts only for members who said yes to personalisation (taste_weight, pick_finds)."""
     by = {m.id: m for m in members}
-    views = sb_all("product_views?select=user_id,product_id,brand,cat,viewed_at&user_id=not.is.null&viewed_at=gte.%s&order=viewed_at.desc" % iso(now - timedelta(days=SUNSET_DAYS)))
+    views = sb_all(T["views"] + "?select=user_id,product_id,brand,cat,viewed_at&user_id=not.is.null&viewed_at=gte.%s&order=viewed_at.desc" % iso(now - timedelta(days=SUNSET_DAYS))) if T["views"] else []
     taste_from = now - timedelta(days=60)
     for v in views:
         m = by.get(v.get("user_id"))
@@ -818,8 +822,8 @@ def load_activity(members, now):
         if t and t >= taste_from:
             if v.get("brand"): m.brands[v["brand"]] = m.brands.get(v["brand"], 0) + 1
             if v.get("cat"): m.cats[v["cat"]] = m.cats.get(v["cat"], 0) + 1
-    try: favs = sb_all("favorites?select=user_id,product_id,created_at&order=user_id,product_id")
-    except SupaError: favs = sb_all("favorites?select=user_id,product_id&order=user_id,product_id")
+    try: favs = sb_all(T["saves"] + "?select=user_id,product_id,created_at&order=user_id,product_id")
+    except SupaError: favs = sb_all(T["saves"] + "?select=user_id,product_id&order=user_id,product_id")
     for f in favs:
         m = by.get(f.get("user_id"))
         if m: m.saves[str(f.get("product_id"))] = parse_ts(f.get("created_at"))
@@ -829,7 +833,7 @@ def load_activity(members, now):
 def load_emailed(members, now):
     """Finds each member got in an email in the last 60 days (email_sends.meta.items): weekly picks never repeat them."""
     by = {m.id: m for m in members}
-    rows = sb_all("email_sends?select=member_id,meta&status=neq.failed&created_at=gte.%s&meta=not.is.null&order=created_at" % iso(now - timedelta(days=60)))
+    rows = sb_all(T["sends"] + "?select=member_id,meta&status=neq.failed&created_at=gte.%s&meta=not.is.null&order=created_at" % iso(now - timedelta(days=60)))
     for r in rows:
         m = by.get(r.get("member_id"))
         if m and isinstance(r.get("meta"), dict): m.emailed.update(map(str, r["meta"].get("items") or []))
@@ -1563,7 +1567,7 @@ class Sender:
 
     # -- what was sent before
     def load_keys(self, flt):
-        rows = sb_all("email_sends?select=member_id,template,campaign_key,status,error,created_at&%s&order=created_at" % flt)
+        rows = sb_all(T["sends"] + "?select=member_id,template,campaign_key,status,error,created_at&%s&order=created_at" % flt)
         for r in rows:
             k = (r.get("member_id"), r.get("template"), r.get("campaign_key"))
             if r.get("status") == "failed":
@@ -1573,7 +1577,7 @@ class Sender:
     def load_log(self):
         """Today's volume, the warm-up day and each member's recent marketing emails (frequency caps)."""
         if self.log_loaded: return
-        rows = sb_all("email_sends?select=member_id,template,stream,status,created_at&status=neq.failed&created_at=gte.%s&order=created_at" % iso(self.now - timedelta(days=7)))
+        rows = sb_all(T["sends"] + "?select=member_id,template,stream,status,created_at&status=neq.failed&created_at=gte.%s&order=created_at" % iso(self.now - timedelta(days=7)))
         for r in rows:
             t = parse_ts(r.get("created_at"))
             if not t: continue
@@ -1582,7 +1586,7 @@ class Sender:
                 self.today_at.append((r.get("template"), t))
             if r.get("member_id") and r.get("template") in FREQ_TEMPLATES:
                 self.recent.setdefault(r["member_id"], []).append(t)
-        first = sb("email_sends?select=created_at&status=eq.sent&stream=neq.test&order=created_at.asc&limit=1")
+        first = sb(T["sends"] + "?select=created_at&status=eq.sent&stream=neq.test&order=created_at.asc&limit=1")
         t0 = parse_ts(first[0].get("created_at")) if first else None
         self.day_n = (self.today - day_at(t0)).days + 1 if t0 else 1
         self.cap = next(c for d, c in RAMP if d is None or self.day_n <= d)
@@ -1620,17 +1624,17 @@ class Sender:
         k = (template, variant)
         if k not in self.batches:
             v = "variant=eq.%s" % urllib.parse.quote(variant) if variant else "variant=is.null"
-            rows = sb("email_sends?select=batch_id&template=eq.%s&%s&batch_id=not.is.null&stream=neq.test&created_at=gte.%s&order=created_at.asc&limit=1"
+            rows = sb(T["sends"] + "?select=batch_id&template=eq.%s&%s&batch_id=not.is.null&stream=neq.test&created_at=gte.%s&order=created_at.asc&limit=1"
                       % (urllib.parse.quote(template), v, iso(self.today)))
             self.batches[k] = uuid.UUID(rows[0]["batch_id"]) if rows else mail_links.new_send_id()
         return self.batches[k]
 
     def fresh_ok(self, m, template):
         """Opt-out and suppression, read again right before the send."""
-        rows = sb("profiles?id=eq.%s&select=marketing_opt_in,email_freq,email_paused_until,email_sunset_at,welcomed" % urllib.parse.quote(m.id))
+        rows = sb(T["members"] + "?id=eq.%s&select=marketing_opt_in,email_freq,email_paused_until,email_sunset_at,welcomed" % urllib.parse.quote(m.id))
         if not rows: return False
         p = rows[0]
-        if sb("email_suppression?email=eq.%s&select=email" % urllib.parse.quote(m.email_l, safe="")): return False
+        if sb(T["suppression"] + "?email=eq.%s&select=email" % urllib.parse.quote(m.email_l, safe="")): return False
         if template in W0S: return p.get("welcomed") is not True
         if p.get("marketing_opt_in") is not True: return False
         freq = (p.get("email_freq") or "weekly").lower()
@@ -1671,7 +1675,7 @@ class Sender:
                "campaign": tpl["campaign"], "variant": mail.variant, "subject": mail.subject, "provider": prov,
                "status": "sending", "campaign_key": key, "meta": meta}
         try:
-            sb("email_sends", "POST", row, prefer="return=minimal")
+            sb(T["sends"], "POST", row, prefer="return=minimal")
         except SupaError as e:
             if e.status == 409 and "pkey" not in e.text:       # the guard: this email was sent (or is going) already
                 self.keys[gk] = self.now; return False
@@ -1707,7 +1711,7 @@ class Sender:
         upd = {"status": "sent" if res.ok else "failed", "provider_id": res.provider_id,
                "error": hide(res.error or res.note or "")[:300] or None}
         if res.contact: upd["meta"] = dict(meta or {}, contact=res.contact)
-        try: sb("email_sends?id=eq.%s" % sid, "PATCH", upd, prefer="return=minimal")
+        try: sb(T["sends"] + "?id=eq.%s" % sid, "PATCH", upd, prefer="return=minimal")
         except SupaError as e: say("email_sends row not updated: %s" % e)
 
     def check_delivery(self):
@@ -1722,7 +1726,7 @@ class Sender:
                 st = plunk_status(eid)
                 if st in ("FAILED", "CANCELLED"):
                     bad += 1
-                    try: sb("email_sends?id=eq.%s" % sid, "PATCH", {"status": "failed", "error": "%s at Plunk after it was accepted" % st.lower()}, prefer="return=minimal")
+                    try: sb(T["sends"] + "?id=eq.%s" % sid, "PATCH", {"status": "failed", "error": "%s at Plunk after it was accepted" % st.lower()}, prefer="return=minimal")
                     except SupaError as e: say("email_sends row not marked failed: %s" % e)
                     if undo: patch_profile(m.id, undo)
                     self.stats["sent"] -= 1; self.stats["failed"] += 1
@@ -1745,20 +1749,20 @@ def stop_lines(S):
     if off and off > now:
         say("::warning::the stop lines are off until %s (STOP_LINES_OFF_UNTIL)" % iso(off)); return None
     since = now - timedelta(days=30)
-    ev = sb_all("email_events?select=type,send_id,meta,created_at&type=in.(complaint,bounce)&created_at=gte.%s&order=created_at" % iso(since))
+    ev = sb_all(T["events"] + "?select=type,send_id,meta,created_at&type=in.(complaint,bounce)&created_at=gte.%s&order=created_at" % iso(since))
     kind = lambda e: (e.get("meta") or {}).get("kind") if isinstance(e.get("meta"), dict) else None
     complaints = [e for e in ev if e.get("type") == "complaint" and kind(e) != "suppressed"]
-    sends30 = sb_count("email_sends?select=id&status=eq.sent&stream=neq.test&created_at=gte.%s" % iso(since))
+    sends30 = sb_count(T["sends"] + "?select=id&status=eq.sent&stream=neq.test&created_at=gte.%s" % iso(since))
     if complaints and (not sends30 or len(complaints) / float(sends30) >= STOP_COMPLAINT_RATE):
         return "%d spam complaints in 30 days, %.2f%% of %d sends (the line is 0.1%%)" % (len(complaints), 100.0 * len(complaints) / max(1, sends30), sends30)
     S.load_log()
     day = [e for e in complaints if (parse_ts(e.get("created_at")) or since) >= now - timedelta(hours=24)]
     if S.day_n <= 30 and len(day) >= STOP_NEW_COMPLAINTS:
         return "%d spam complaints in the last 24 hours in the first 30 days of sending (Plunk switches a new project off at 7)" % len(day)
-    last = sb("email_sends?select=created_at&status=eq.sent&stream=neq.test&order=created_at.desc&limit=1")
+    last = sb(T["sends"] + "?select=created_at&status=eq.sent&stream=neq.test&order=created_at.desc&limit=1")
     t = parse_ts(last[0].get("created_at")) if last else None
     if t:
-        ids = {r["id"] for r in sb_all("email_sends?select=id&status=eq.sent&stream=neq.test&created_at=gte.%s&order=id" % iso(t - timedelta(hours=24)))}
+        ids = {r["id"] for r in sb_all(T["sends"] + "?select=id&status=eq.sent&stream=neq.test&created_at=gte.%s&order=id" % iso(t - timedelta(hours=24)))}
         hard = sum(1 for e in ev if e.get("type") == "bounce" and kind(e) == "hard" and e.get("send_id") in ids)
         if ids and hard >= 2 and hard / float(len(ids)) >= STOP_BOUNCE_RATE:
             return "hard bounces at %.1f%% of the last day's sends (%d of %d, the line is 2%%)" % (100.0 * hard / len(ids), hard, len(ids))
@@ -1770,7 +1774,7 @@ def ts_now(S): return iso(S.now)
 
 
 def patch_profile(mid, body):
-    try: sb("profiles?id=eq.%s" % urllib.parse.quote(mid), "PATCH", body, prefer="return=minimal")
+    try: sb(T["members"] + "?id=eq.%s" % urllib.parse.quote(mid), "PATCH", body, prefer="return=minimal")
     except SupaError as e: say("profile not updated: %s" % e)
 
 
@@ -2050,7 +2054,7 @@ def stream_sunset(S, members, act_get, state):
     if SUNSET_MIN_EMAILS:
         for part in chunks(cand, 60):
             since = min(m.last_active() for m in part)
-            rows = sb_all("email_sends?select=member_id,created_at&status=eq.sent&member_id=in.%s&created_at=gte.%s&order=created_at" % (in_list(m.id for m in part), iso(since)))
+            rows = sb_all(T["sends"] + "?select=member_id,created_at&status=eq.sent&member_id=in.%s&created_at=gte.%s&order=created_at" % (in_list(m.id for m in part), iso(since)))
             la = {m.id: m.last_active() for m in part}
             for r in rows:
                 t = parse_ts(r.get("created_at"))
@@ -2083,7 +2087,7 @@ def mode_run(mode, provs):
     now = utcnow()
     S = Sender(mode, now, provs)
     try:
-        S.suppressed = {str(r.get("email") or "").lower() for r in sb_all("email_suppression?select=email&order=email")}
+        S.suppressed = {str(r.get("email") or "").lower() for r in sb_all(T["suppression"] + "?select=email&order=email")}
     except SupaError as e:
         if missing_sql(e): raise NoSQL("email_suppression is missing: run scripts/email_v2.sql, then scripts/email_v2_engine.sql, in Supabase")
         raise Fatal("email_suppression not readable (%s): run scripts/email_v2.sql in Supabase" % e)

@@ -21,7 +21,10 @@
 //   email.bounce    {"type":"email.bounce","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","bounceType":"{{event.bounceType}}","bounceSubType":"{{event.bounceSubType}}","suppressed":"{{event.suppressedByProvider}}","diagnosticCode":"{{event.diagnosticCode}}","at":"{{event.bouncedAt}}"}
 //   email.complaint {"type":"email.complaint","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","feedbackType":"{{event.complaintFeedbackType}}","suppressed":"{{event.suppressedByProvider}}","at":"{{event.complainedAt}}"}
 //   email.delivery  {"type":"email.delivery","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","at":"{{event.deliveredAt}}"}
-import { sb, mailbox } from "../_lib/email.js";
+import { sb, mailbox, dbFor, PURO_DB } from "../_lib/email.js";
+// Archive Finds (29 Nov 2026): his Plunk project's workflows POST to https://www.archive-finds.com/api/email-hook (same
+// secret); dbFor() sends those events to his tables (archive_email_sends, archive_email_events, archive_members). The
+// suppression list is shared: an address that bounced on one site gets no email from the other either.
 
 const MAX_BODY = 65536;
 const TYPES = { "email.bounce": "bounce", bounce: "bounce", "email.complaint": "complaint", complaint: "complaint",
@@ -91,30 +94,30 @@ export function normalize(body, qType = "") {
 const one = async r => { try { const a = await r.json(); return Array.isArray(a) ? a[0] || null : null; } catch (e) { return null; } };
 
 // The writes for one event, after the answer. Returns what it did (for the tests and the logs).
-export async function apply(env, ev) {
+export async function apply(env, ev, db = PURO_DB) {
   const done = { send: null, duplicate: false, stored: false, suppressed: false, optedOut: false };
   const ids = [ev.emailId, ev.messageId].filter(Boolean);
   let send = null;
   if (ids.length) {
-    const r = await sb(env, `email_sends?provider_id=in.(${ids.map(i => encodeURIComponent(`"${i}"`)).join(",")})&select=id,member_id,template&limit=1`);
+    const r = await sb(env, `${db.sends}?provider_id=in.(${ids.map(i => encodeURIComponent(`"${i}"`)).join(",")})&select=id,member_id,template&limit=1`);
     if (r.ok) send = await one(r);
   }
   done.send = send ? send.id : null;
   const personal = ev.type === "bounce" || ev.type === "complaint";
   let member = send && send.member_id || null, email = ev.email;
   if (personal && !member && email) {
-    const r = await sb(env, `profiles?email=eq.${encodeURIComponent(email)}&select=id&limit=1`);
+    const r = await sb(env, `${db.members}?email=eq.${encodeURIComponent(email)}&select=id&limit=1`);
     if (r.ok) member = ((await one(r)) || {}).id || null;
   }
   if (personal && !email && member) {
-    const r = await sb(env, `profiles?id=eq.${encodeURIComponent(member)}&select=email`);
+    const r = await sb(env, `${db.members}?id=eq.${encodeURIComponent(member)}&select=email`);
     if (r.ok) email = String(((await one(r)) || {}).email || "").toLowerCase();
   }
   const meta = { ...ev.meta };
   if (!meta.mbox && email) meta.mbox = mailbox(email);   // the address came from the profile
   if (!send && ids.length) meta.pid = ids[0];   // no send matched: keep Plunk's id, so the event can still be matched later
   const row = { send_id: send ? send.id : null, member_id: personal ? member : null, type: ev.type, meta, dedupe: ev.dedupe };
-  const ins = await sb(env, "email_events?on_conflict=dedupe&select=id", { method: "POST", body: row, prefer: "resolution=ignore-duplicates,return=representation" });
+  const ins = await sb(env, `${db.events}?on_conflict=dedupe&select=id`, { method: "POST", body: row, prefer: "resolution=ignore-duplicates,return=representation" });
   if (ins.ok) {
     let a = null; try { a = await ins.json(); } catch (e) {}
     if (Array.isArray(a) && a.length === 0) { done.duplicate = true; return done; }   // seen before: everything below already ran
@@ -131,8 +134,8 @@ export async function apply(env, ev) {
   // A spam report is an unsubscribe: marketing off, with when and why (not for a provider block, see the top).
   if (ev.type === "complaint" && ev.kind !== "suppressed" && (member || email)) {
     const where = member ? `id=eq.${encodeURIComponent(member)}` : `email=eq.${encodeURIComponent(email)}`;
-    let r = await sb(env, `profiles?${where}`, { method: "PATCH", body: { marketing_opt_in: false, unsubscribed_at: new Date().toISOString(), unsub_source: "complaint" }, prefer: "return=minimal" });
-    if (r.status === 400) r = await sb(env, `profiles?${where}`, { method: "PATCH", body: { marketing_opt_in: false }, prefer: "return=minimal" });   // email_v2.sql not run yet
+    let r = await sb(env, `${db.members}?${where}`, { method: "PATCH", body: { marketing_opt_in: false, unsubscribed_at: new Date().toISOString(), unsub_source: "complaint" }, prefer: "return=minimal" });
+    if (r.status === 400) r = await sb(env, `${db.members}?${where}`, { method: "PATCH", body: { marketing_opt_in: false }, prefer: "return=minimal" });   // email_v2.sql not run yet
     done.optedOut = r.ok;
     if (!r.ok) console.error("email-hook: profile not updated", r.status);
   }
@@ -154,6 +157,6 @@ export async function onRequest(context) {
   const ev = normalize(body, url.searchParams.get("type") || "");
   if (!ev) return json({ error: "body is not a JSON object" }, 400);
   if (!KEEP.has(ev.type)) return json({ ok: true, ignored: ev.type || "unknown event" });
-  context.waitUntil(apply(env, ev).catch(e => console.error("email-hook:", e && e.message)));
+  context.waitUntil(apply(env, ev, dbFor(request.url)).catch(e => console.error("email-hook:", e && e.message)));
   return json({ ok: true, type: ev.type });
 }

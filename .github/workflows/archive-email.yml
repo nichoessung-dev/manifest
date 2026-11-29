@@ -1,0 +1,80 @@
+name: Archive Finds email
+# Archive Finds email (29 Nov 2026): scripts/archive_mailer.py (Puro Classico's email engine on his own tables and with
+# his templates) every 15 minutes: W0 (his codes) to new members, the welcome series, saved-find alerts, the weekly
+# edit on Thursdays, win-back and sunset. His members only (archive_members): Puro Classico's list is never touched.
+# Until it is set up, each run says what is missing and sends nothing:
+#   secrets    ARCHIVE_PLUNK_API_KEY (the Plunk project of archive-finds.com), plus SUPABASE_SERVICE_KEY and UNSUB_SECRET
+#              (shared with the Email workflow)
+#   variables  ARCHIVE_FROM (default hello@archive-finds.com: its domain must be verified in that Plunk project),
+#              ARCHIVE_REPLY_TO (optional), FOOTER_ADDRESS (shared), ARCHIVE_EMAIL=off pauses the timer
+#   Supabase   scripts/archive_accounts.sql (his tables)
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  # GitHub's own timer is unreliable: start with the Finds carousel, which the owner's Supabase timer starts every 15 minutes
+  workflow_run:
+    workflows: ["Finds carousel"]
+    types: [requested]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'run (as the timer does), backfill (W0 for members of the last 14 days who got none), preview (HTML files, nothing sent), test (to test_email only)'
+        type: choice
+        options: [run, backfill, preview, test]
+        default: run
+      test_email:
+        description: 'test: the address to send to'
+        required: false
+        default: ''
+      template:
+        description: 'test: all, a template (w0, w0-late, w1, w2, w3, picks, alert, wb1, wb2) or a preview name (w0-b, picks-b ...)'
+        required: false
+        default: 'all'
+# One run at a time: two overlapping runs could both see a member as not yet emailed.
+concurrency:
+  group: archive-email
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    if: ${{ vars.ARCHIVE_EMAIL != 'off' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      UNSUB_SECRET: ${{ secrets.UNSUB_SECRET }}
+      PLUNK_API_KEY: ${{ secrets.ARCHIVE_PLUNK_API_KEY }}
+      PROVIDER_AUTOMATED: plunk
+      PROVIDER_NEWS: plunk
+      ARCHIVE_FROM: ${{ vars.ARCHIVE_FROM }}
+      ARCHIVE_REPLY_TO: ${{ vars.ARCHIVE_REPLY_TO }}
+      FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS }}
+      EMAIL_LOGOS: ${{ vars.EMAIL_LOGOS }}
+      STOP_LINES_OFF_UNTIL: ${{ vars.ARCHIVE_STOP_LINES_OFF_UNTIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow   # the square product pictures in his emails (email/af/<id>.jpg)
+      - name: Send
+        id: send
+        run: python scripts/archive_mailer.py "$MODE"
+        env:
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TEST_TEMPLATE: ${{ github.event.inputs.template }}
+          PREVIEW_DIR: archive_email_preview
+      - name: Plunk key missing
+        if: ${{ steps.send.outputs.nokey == '1' }}
+        run: echo "ARCHIVE_PLUNK_API_KEY is not set, so no Archive Finds email went out. Add it under Settings, Secrets and variables, Actions."
+      - name: Tables missing
+        if: ${{ steps.send.outputs.nosql == '1' }}
+        run: echo "His tables are not in Supabase yet, so no email went out. Run scripts/archive_accounts.sql in the Supabase SQL editor."
+      - name: Preview files
+        if: ${{ github.event.inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-email-preview
+          path: archive_email_preview

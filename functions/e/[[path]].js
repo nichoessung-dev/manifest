@@ -15,8 +15,12 @@
 // Env (Cloudflare Pages): UNSUB_SECRET, SUPABASE_SERVICE_KEY. Table: public.email_events (scripts/email_v2.sql).
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const HOME = "https://www.puroclassico.com/";
-const OWN = /^(www\.|fb\.)?puroclassico\.com$/i;
-const ALLOW = /^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|fb\.)?puroclassico\.com$|^(m\.)?mycnbox\.com$|^ikako\.vip$|^(www\.)?(kakobuy|oopbuy|lovegobuy|sugargoo|litbuy|hipobuy|boonbuy|joyagoo|usfans|gtbuy|itaobuy|cssbuy|hubbuy|bbdbuy|bbdbuyeu|superbuy|fishgoo)\.com$/i;   // bbdbuyeu: BBDBuy's sign-up link
+const OWN = /^(www\.|fb\.)?puroclassico\.com$|^(www\.)?archive-finds\.com$/i;
+// Archive Finds (29 Nov 2026): his emails' links go through his host; their clicks go to his own table
+// (archive_email_events, scripts/archive_accounts.sql) and a bad link lands on his homepage.
+const ARCH_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
+const siteOf = url => ARCH_HOST.test(url.hostname) ? { home: "https://www.archive-finds.com/", table: "archive_email_events" } : { home: HOME, table: "email_events" };
+const ALLOW = /^(www\.)?archive-finds\.com$|^(www\.)?tiktok\.com$|^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|fb\.)?puroclassico\.com$|^(m\.)?mycnbox\.com$|^ikako\.vip$|^(www\.)?(kakobuy|oopbuy|lovegobuy|sugargoo|litbuy|hipobuy|boonbuy|joyagoo|usfans|gtbuy|itaobuy|cssbuy|hubbuy|bbdbuy|bbdbuyeu|superbuy|fishgoo)\.com$/i;   // bbdbuyeu: BBDBuy's sign-up link
 const SLUG = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const GIF = Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), c => c.charCodeAt(0));
 
@@ -61,9 +65,9 @@ async function netHash(request, secret) {
   return b64u(d).slice(0, 12);
 }
 
-function log(ctx, env, row) {
+function log(ctx, env, row, table = "email_events") {
   if (!env.SUPABASE_SERVICE_KEY) return;
-  ctx.waitUntil(fetch(`${SUPA}/rest/v1/email_events`, {
+  ctx.waitUntil(fetch(`${SUPA}/rest/v1/${table}`, {
     method: "POST",
     headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY,
       "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -83,6 +87,7 @@ export async function onRequest(ctx) {
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean);   // ["e", ...]
   const secret = env.UNSUB_SECRET || "";
+  const site = siteOf(url);
 
   // open pixel: /e/o/<send>/<campaign>.gif
   if (parts[1] === "o") {
@@ -90,7 +95,7 @@ export async function onRequest(ctx) {
     if (send && SLUG.test(campaign) && request.method === "GET") {
       const f = facts(request);
       log(ctx, env, { send_id: send.uuid, type: "open", link: campaign, ...f,
-        meta: { age_ms: send.at ? Date.now() - send.at : null, net: secret ? await netHash(request, secret) : null } });
+        meta: { age_ms: send.at ? Date.now() - send.at : null, net: secret ? await netHash(request, secret) : null } }, site.table);
     }
     return new Response(GIF, { headers: { "content-type": "image/gif", "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex" } });
   }
@@ -101,7 +106,7 @@ export async function onRequest(ctx) {
   const dest = url.searchParams.get("u") || "";
   let target = null;
   try { const d = new URL(dest); if (d.protocol === "https:" && ALLOW.test(d.hostname)) target = d.toString(); } catch (e) {}
-  if (!send || !SLUG.test(campaign || "") || !SLUG.test(link || "") || !target) return go(HOME);
+  if (!send || !SLUG.test(campaign || "") || !SLUG.test(link || "") || !target) return go(site.home);
   // A wrong signature means the link was changed: no logging, and only a destination on the allow list is honoured.
   const good = secret ? same(url.searchParams.get("h") || "", await hmac(secret, `${sid}|${campaign}|${link}|${dest}`)) : false;
   const to = tagged(target, campaign, link);
@@ -111,7 +116,7 @@ export async function onRequest(ctx) {
     log(ctx, env, { send_id: send.uuid, type: "click", link, ...f,
       meta: { campaign, dest: new URL(target).hostname + new URL(target).pathname.slice(0, 80),
         age_ms: send.at ? Date.now() - send.at : null, net: await netHash(request, secret),
-        purpose: request.headers.get("sec-purpose") || request.headers.get("purpose") || null } });
+        purpose: request.headers.get("sec-purpose") || request.headers.get("purpose") || null } }, site.table);
   }
   return go(to);
 }

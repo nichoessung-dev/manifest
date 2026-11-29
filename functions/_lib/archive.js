@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a39";
+export const ARCH_VER = "a40";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -372,6 +372,9 @@ const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="fo
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
+Object.assign(ARCH_T, { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with Wishi's codes in your first email.",
+  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
+  check_email: "Check your inbox for the code." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
 const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
 
@@ -397,8 +400,8 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
   `var s=h.querySelector(":scope>span[data-i18n]");if(s){em(s,0);continue}if(h.children.length)continue;em(h,h.tagName==="H1")}}` +
   `function later(){run()}run();` +
   `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
-function footerHtml() {
-  const links = (CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : []).concat(ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
+function footerHtml(acct = { on: false }) {
+  const links = (acct.on ? [["Sign in or join free", "/?signin=1"]] : []).concat(CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : [], ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
   return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">Archive Finds</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
     (archFooterEdits().length ? `<nav class="afx-foot-links afx-foot-edits" aria-label="The edits">${archFooterEdits().map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</nav>` : "") +
     `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
@@ -452,10 +455,134 @@ const ARCH_TREND = [["Ralph Lauren", "Ralph Lauren"], ["Quarter zip", "quarter z
   ["Zip hoodie", "zip hoodie"], ["Baggy jeans", "baggy jeans"], ["Loro Piana", "Loro Piana"], ["Stone Island", "Stone Island"]];
 const ORIG = { weidian: i => `https://weidian.com/item.html?itemID=${i}`, taobao: i => `https://item.taobao.com/item.htm?id=${i}`, "1688": i => `https://detail.1688.com/offer/${i}.html` };
 const kakoUrl = (pl, iid) => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
-function page(s, url, tt) {
+// ---------------------------------------------------------------- accounts (29 Nov 2026)
+// Owner, 29 Nov 2026: "make a complete email system and account system for archive finds". The app's own account
+// machinery (the sign-up card #gate, the account menu, the stars, saved finds, settings) on his host, pointed at his own
+// tables (scripts/archive_accounts.sql: archive_members, archive_saves), with sign-in by a 6-digit code from his domain
+// (functions/api/archive-auth.js) instead of Supabase's Puro Classico email, and Google once his address is allowed.
+// It switches itself on when everything it needs is there: ARCHIVE_PLUNK_API_KEY (Cloudflare Pages) and his tables;
+// ARCHIVE_GOOGLE=1 adds "Continue with Google" (once https://www.archive-finds.com is an authorised JavaScript origin of
+// the Google client). Until then the site stays as it was: no sign-in anywhere. ?afxacct=1 shows the account parts to
+// look at them before that (sign-in itself then answers "not set up yet").
+const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
+let TABLES = { ok: null, at: 0 };
+async function tablesReady(env) {
+  if (!env || !env.SUPABASE_SERVICE_KEY) return false;
+  if (TABLES.ok !== null && Date.now() - TABLES.at < (TABLES.ok ? 3600e3 : 300e3)) return TABLES.ok;
+  try {
+    const r = await fetch(`${SUPA}/rest/v1/archive_members?select=id&limit=1`, { headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY } });
+    TABLES = { ok: r.ok, at: Date.now() };
+  } catch (e) { TABLES = { ok: false, at: Date.now() }; }
+  return TABLES.ok;
+}
+export async function archAccounts(env, url) {
+  const live = !!(env && env.ARCHIVE_PLUNK_API_KEY && env.SUPABASE_SERVICE_KEY) && await tablesReady(env);
+  const on = live || !!(url && url.searchParams.get("afxacct") === "1");
+  return { on, live, google: on && !!env && env.ARCHIVE_GOOGLE === "1" };
+}
+// What ARCH_CSS hides; with accounts on, the account parts come back (the QC filter chip, Puro Classico's Discord and
+// MyCNBox parts stay hidden, and Discord sign-in, which needs a redirect his address does not have)
+const HIDE_ALL = `#auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],button.fav,[data-fav],.saved-chip,#saved-chip,#pp-saved{display:none!important}`;
+const hideAcct = google => `#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],#qc-chip,#pp-qc,#gate-discord,#auth-discord,#m-ref` +
+  (google ? "" : `,#gate-google,#auth-google,.gis-slot,#gate .ordiv,#auth-modal .ordiv`) + `{display:none!important}`;
+// The app's sign-in calls on his host (the /app.js rewrite, a=1, or a=2 with Google)
+export function appAccounts(body, google) {
+  body = body.split('.from("favorites")').join('.from("archive_saves")').split('.from("profiles")').join('.from("archive_members")');
+  body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}}); if(error)throw error; st.textContent=t("check_email");',
+    'await window.afxSendCode(email,"signin",null,st); return;');
+  body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,data:{marketing_opt_in:!!(oc&&oc.checked)}}}); if(error)throw error; if(st)st.textContent=t("check_email");',
+    'await window.afxSendCode(email,"gate",!!(oc&&oc.checked),st); return;');
+  body = body.replace("const HOSTS=/^(?:(?:www\\.)?puroclassico\\.com|v9-preview\\.manifest-bq9\\.pages\\.dev)$/;", google ? "const HOSTS=/^(?:www\\.)?archive-finds\\.com$/;" : "const HOSTS=/^$/;");
+  return body;
+}
+// His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
+const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with Wishi's codes in your first email.",
+  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a 6-digit code. No password to remember.",
+  check_email: "Check your inbox for the code." };
+const ACCT_CSS = `<style id="afx-acct-css">
+html[data-site] #auth-btn{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#F1DFC1!important;background:transparent!important;border:1px solid rgba(241,223,193,.42)!important;border-radius:3px!important;padding:0 14px!important;height:34px!important;display:inline-flex!important;align-items:center}
+html[data-site] #auth-btn:hover{border-color:#F1DFC1!important}
+html[data-site] #gate .gate-logo-img{background:url(/img/archive/avatar-160.webp) center/cover no-repeat!important;width:64px!important;height:64px!important;border-radius:50%!important;filter:none!important;box-shadow:0 0 0 1px rgba(241,223,193,.4)}
+html[data-site] #gate h2{font-family:"Playfair Display",Georgia,serif!important;font-weight:600!important;letter-spacing:0!important}
+html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1!important;color:#052419!important;border-color:#F1DFC1!important}
+.afx-code-l{margin:2px 0 10px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#E2D0B0;text-align:center}
+.afx-code-l b{color:#F1DFC1;font-weight:600}
+#afx-code{width:100%;height:52px;text-align:center;font:600 26px/1 "SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.32em;color:#F1DFC1;background:#0A2E21;border:1px solid rgba(241,223,193,.35);border-radius:3px;padding:0 0 0 .32em}
+#afx-code:focus{outline:2px solid #F1DFC1;outline-offset:1px}
+#afx-code-go{width:100%;height:48px;margin-top:10px;font:600 15px/1 Inter,system-ui,sans-serif;border:1px solid;border-radius:3px;cursor:pointer}
+.afx-code-more{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.afx-code-more button{background:none;border:0;padding:6px 2px;font:500 13px/1.2 Inter,system-ui,sans-serif;color:#B9AB8F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.afx-code-more button:hover{color:#F1DFC1}
+.afx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(440px,calc(100vw - 32px));padding:14px 16px;background:#F1DFC1;color:#052419;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14.5px/1.45 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center}
+.afx-toast button{flex:none;background:#052419;color:#F1DFC1;border:0;border-radius:3px;padding:9px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.afx-toast .afx-x{background:transparent;color:#052419;padding:6px;font-size:18px;line-height:1}
+#acct-menu #m-del{color:#E9A99A}
+.afx-join-l{display:block;margin:14px auto 0;text-align:center;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#E2D0B0}
+.afx-join-l a{color:#F1DFC1;text-decoration:underline;text-underline-offset:3px}
+</style>`;
+// The code form, the link in the code email (#afx-otp=...), his list choice at sign-in, the nudge after a first save
+// and "Delete my data" in the account menu. Uses the app's own supabase client (sb), member (ME) and sign-up card.
+const ACCT_JS = `<script>(function(){
+var D=document,LS;try{LS=localStorage}catch(e){LS=null}
+function $(s,r){return (r||D).querySelector(s)}
+function cl(){try{return typeof sb!=="undefined"&&sb?sb:null}catch(e){return null}}
+function me(){try{return typeof ME!=="undefined"&&ME?ME:null}catch(e){return null}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function get(k){try{return LS&&JSON.parse(LS.getItem(k)||"null")}catch(e){return null}}
+function put(k,v){try{LS&&(v==null?LS.removeItem(k):LS.setItem(k,JSON.stringify(v)))}catch(e){}}
+var tt=0;function toast(html,btn,fn,ms){var o=$(".afx-toast");if(o)o.remove();var t=D.createElement("div");t.className="afx-toast";t.setAttribute("role","status");t.innerHTML="<span>"+html+"</span>"+(btn?"<button type=button class=afx-tb>"+esc(btn)+"</button>":"")+"<button type=button class=afx-x aria-label=Close>&times;</button>";D.body.appendChild(t);var b=$(".afx-tb",t);if(b)b.onclick=function(){t.remove();fn&&fn()};$(".afx-x",t).onclick=function(){t.remove()};clearTimeout(tt);tt=setTimeout(function(){t.remove()},ms||7000)}
+function ready(fn,n){n=n||0;if(cl())return fn(cl());if(n<60)setTimeout(function(){ready(fn,n+1)},250)}
+async function join(u,p){var c=cl();if(!c||!u)return;var row={id:u.id,email:u.email||null,auth_provider:(u.app_metadata&&u.app_metadata.provider)||"email",updated_at:new Date().toISOString(),source:(p&&p.where)||"signin"};
+ if(p&&p.optin===true)row.marketing_opt_in=true;
+ try{await c.from("archive_members").upsert(row,{onConflict:"id",ignoreDuplicates:true})}catch(e){}
+ if(p&&p.optin===true){try{await c.from("archive_members").update({marketing_opt_in:true,updated_at:row.updated_at}).eq("id",u.id)}catch(e){}}}
+function closeAll(){try{var g=$("#gate");if(g&&!g.hidden&&typeof gateSignedIn==="function")gateSignedIn()}catch(e){}try{var m=$("#auth-modal");if(m)m.hidden=true}catch(e){}}
+async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still loading. Try again in a second.";st.classList.add("err")}return false}
+ p=p||get("afx.pending");if(!p||!p.email){if(st){st.textContent="Send a new code first.";st.classList.add("err")}return false}
+ if(st){st.classList.remove("err");st.textContent="Signing you in\\u2026"}
+ var r;try{r=await c.auth.verifyOtp({email:p.email,token:String(code).trim(),type:"email"})}catch(e){r={error:e}}
+ if(r.error||!r.data||!r.data.session){if(st){st.textContent=/expired|invalid|not found/i.test((r.error&&r.error.message)||"")?"That code is wrong or has expired. Check the email, or send a new one.":"We couldn't sign you in. Try again.";st.classList.add("err")}return false}
+ await join(r.data.user||r.data.session.user,p);put("afx.pending",null);closeAll();
+ toast(p.optin===true?"You're in. Wishi's codes are on their way to your inbox.":"You're in. Your saves now follow you to every device.");return true}
+function codeUI(where,email,st){var box=where==="gate"?$("#gate-email-form"):($("#auth-email")&&$("#auth-email").parentNode);if(!box)return;
+ if(!box.__afx)box.__afx=box.innerHTML;
+ var wrap=D.createElement("div");wrap.className="afx-code";wrap.innerHTML='<p class="afx-code-l">We sent a code to <b>'+esc(email)+'</b></p><input id="afx-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="6-digit code" placeholder="000000"><button type="button" id="afx-code-go">Sign in</button><div class="afx-code-more"><button type="button" id="afx-code-again">Send a new code</button><button type="button" id="afx-code-back">Use another email</button></div>';
+ if(where==="gate"){box.innerHTML="";box.appendChild(wrap)}else{var i=$("#auth-email"),s=$("#auth-send");if(i)i.style.display="none";if(s)s.style.display="none";var o=$(".afx-code",box);if(o)o.remove();box.insertBefore(wrap,st||null)}
+ var inp=$("#afx-code",wrap),go=function(){var v=(inp.value||"").replace(/\\D/g,"");if(v.length<6){if(st){st.textContent="Enter the 6-digit code from the email.";st.classList.add("err")}return}verify(v,st)};
+ inp.addEventListener("input",function(){var v=inp.value.replace(/\\D/g,"");if(v!==inp.value)inp.value=v;if(v.length===6)go()});
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go()}});
+ $("#afx-code-go",wrap).onclick=go;
+ $("#afx-code-again",wrap).onclick=function(){var p=get("afx.pending")||{};window.afxSendCode(email,where,p.optin,st)};
+ $("#afx-code-back",wrap).onclick=function(){if(where==="gate"){box.innerHTML=box.__afx;var e2=$("#gate-email-input");if(e2){e2.value=email;e2.focus()}}else{wrap.remove();var i2=$("#auth-email"),s2=$("#auth-send");if(i2){i2.style.display="";i2.focus()}if(s2)s2.style.display=""}if(st){st.textContent="";st.classList.remove("err")}};
+ setTimeout(function(){try{inp.focus()}catch(e){}},50)}
+window.afxSendCode=async function(email,where,optin,st){if(st){st.classList.remove("err");st.textContent="Sending your code\\u2026"}
+ try{var r=await fetch("/api/archive-auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email,optin:!!optin})});var d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){if(st){st.textContent=d.error||"Something went wrong. Try again.";st.classList.add("err")}return}
+  put("afx.pending",{email:email,where:where,optin:optin===true?true:null,at:Date.now()});codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
+ }catch(e){if(st){st.textContent="No connection. Try again.";st.classList.add("err")}}};
+// the button in the code email: #afx-otp=<code>&e=<address>
+try{var h=location.hash;if(/^#afx-otp=/.test(h)){var q=new URLSearchParams(h.slice(1)),code=q.get("afx-otp"),em=q.get("e");history.replaceState(history.state,"",location.pathname+location.search);
+ if(code&&em){var pp=get("afx.pending");var p={email:em,where:"link",optin:pp&&pp.email===em?pp.optin:null};ready(function(){verify(code,null,p).then(function(ok){if(!ok)toast("That sign-in link has expired. Send a new code.","Sign in",function(){try{showGate()}catch(e){}})})})}}}catch(e){}
+// Google sign-in (or any other): his list choice from the sign-up card, then the member row
+ready(function(c){try{c.auth.onAuthStateChange(function(ev,s){if(ev!=="SIGNED_IN"||!s||!s.user)return;var g=$("#gate"),oc=$("#gate-optin");var opt=!!(g&&!g.hidden&&oc&&oc.checked);setTimeout(function(){join(s.user,{where:"signin",optin:opt?true:null})},0)})}catch(e){}});
+// a first save without an account: keep it on every device
+D.addEventListener("click",function(e){var f=e.target&&e.target.closest&&e.target.closest("[data-fav],.d-fav");if(!f||me())return;setTimeout(function(){if(f.getAttribute("aria-pressed")!=="true")return;try{if(sessionStorage.getItem("afx.nudge"))return;sessionStorage.setItem("afx.nudge","1")}catch(e){}
+ toast("Saved on this device. Join free to keep your saves everywhere and get the weekly edit.","Join free",function(){try{showGate()}catch(e){}},9000)},60)},true);
+// "Delete my data" in the account menu: two taps, then his member row and saves go (archive_delete_me)
+function addDel(){var m=$("#acct-menu");if(!m||m.hidden||$("#m-del",m)||!$("#m-out",m))return;var b=D.createElement("button");b.id="m-del";b.type="button";b.textContent="Delete my data";m.appendChild(b);var armed=0;
+ b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your Archive Finds data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
+var am=$("#acct-menu");if(am&&window.MutationObserver)new MutationObserver(addDel).observe(am,{childList:true,attributes:true});
+})()</script>`;
+function page(s, url, tt, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/";
   s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
-  s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, ARCH_CSS + "</head>") : s.replace(/<a class="brand"/, ARCH_CSS + '<a class="brand"');
+  const css = acct.on ? ARCH_CSS.replace(HIDE_ALL, hideAcct(acct.google)) + ACCT_CSS : ARCH_CSS;
+  s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<a class="brand"/, css + '<a class="brand"');
+  if (acct.on) {
+    // his words on the sign-up card in the HTML itself (no flash of Puro Classico's), and the app script with his account calls
+    s = s.replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(ACCT_T[k]))
+      .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}"`);
+  }
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
   // SEO (29 Nov 2026): "Edits" in the header, next to Finds and Brands: his own pages (archive_seo.js) one click from everywhere
   if (archPages().length) s = s.replace('<a class="v9-nl" href="/brands" data-i18n="nav_brands">Brands</a>', m => m + '<a class="v9-nl" href="/edits">Edits</a>')
@@ -509,7 +636,9 @@ function page(s, url, tt) {
     .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
     .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "");
   s = dropDeadLinks(emTitles(s));
-  s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
+  if (acct.on && home) s = s.replace('<div class="afx-cps">', '<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p><div class="afx-cps">');
+  const tail = footerHtml(acct) + AFX_JS + (acct.on ? ACCT_JS : "");
+  s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
   return s;
 }
 
@@ -524,8 +653,10 @@ export async function archiveRewrite(ctx, res, url) {
   let body = swap(await res.text(), url.origin, url.host);
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
-  if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null);
+  if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
   else if (url.pathname === "/app.js") {
+    const a = url.searchParams.get("a");   // set by page() when his accounts are on (2: with Google)
+    if (a === "1" || a === "2") body = appAccounts(body, a === "2");
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
     if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
   }
