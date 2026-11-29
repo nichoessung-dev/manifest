@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a54";
+export const ARCH_VER = "a55";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -716,6 +716,7 @@ function page(s, url, tt, acct = { on: false }) {
       .replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`);   // av: Cloudflare keeps /app.js a day by its address, so each ARCH_VER is a new one
   }
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
+  s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address
   // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
     .split("Buy via MyCNBox").join("Buy via KakoBuy");
@@ -801,6 +802,12 @@ export async function archiveRewrite(ctx, res, url) {
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
+  else if (url.pathname === "/track.js") {
+    // live viewers on his /stats (/api/archive-live, owner 29 Nov 2026): his visits report a few seconds after a page
+    // opens and every minute while the tab is open, not only after 2 minutes of use, so the 5-minute count is current
+    body = body.replace("vBeat = 0, vVis", "vBeat = 0, vLive = 0, vVis")
+      .replace("if (V && V.a - vBeat >= 120000) { vBeat = V.a; vSend(); }", "if (V && (V.a - vBeat >= 120000 || Date.now() - vLive >= 60000)) { vBeat = V.a; vLive = Date.now(); vSend(); }");
+  }
   else if (url.pathname === "/app.js") {
     const a = url.searchParams.get("a");   // set by page() when his accounts are on (2: with Google)
     if (a === "1" || a === "2") body = tourPatch(appAccounts(body, a === "2"));

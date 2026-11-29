@@ -51,6 +51,19 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
 td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
 .empty{color:var(--muted);font-size:13.5px;padding:8px 0}
 .bar-in{display:block;height:4px;margin-top:5px;background:rgba(241,223,193,.55);border-radius:2px}
+/* live viewers (29 Nov 2026): /api/archive-live, visits active in the last 5 minutes */
+.lv{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 14px}
+.lv-n{display:flex;align-items:center;gap:12px}
+.lv-dot{width:12px;height:12px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(159,216,168,.6);animation:lvp 2s infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(159,216,168,.55)}70%{box-shadow:0 0 0 12px rgba(159,216,168,0)}100%{box-shadow:0 0 0 0 rgba(159,216,168,0)}}
+@media (prefers-reduced-motion:reduce){.lv-dot{animation:none}}
+.lv-v{font:600 40px/1 var(--serif);font-variant-numeric:tabular-nums}
+.lv-l{display:flex;flex-direction:column;gap:2px}
+.lv-l b{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lv-l span{font-size:13px;color:var(--ink-2)}
+.lv-x{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lv-x b{color:var(--ink);font-weight:600}
+@media (max-width:560px){.lv-x{margin-left:0;width:100%}}
 /* sign-ups board (29 Nov 2026): live counts from /api/archive-signups */
 .su{padding:18px 16px 16px;margin:0 0 18px}
 .su-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
@@ -74,6 +87,11 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
     <div><h1>Archive Finds <em>stats</em></h1><div class="upd" id="upd">Loading…</div></div>
     <div class="seg" role="tablist" aria-label="Period"><button type="button" data-p="7" class="on">7 days</button><button type="button" data-p="30">30 days</button></div>
   </div>
+  <section class="lv" id="lv" aria-live="polite" aria-label="Live viewers">
+    <div class="lv-n"><i class="lv-dot" aria-hidden="true"></i><span class="lv-v" id="lv-v">0</span></div>
+    <div class="lv-l"><b>Live now</b><span>On the site in the last 5 minutes</span></div>
+    <div class="lv-x" id="lv-x"></div>
+  </section>
   <section class="panel su" id="su" aria-labelledby="su-t">
     <div class="su-h"><h2 id="su-t">Sign-ups <em>and members</em></h2><span class="live" id="su-upd"><i></i>Loading…</span></div>
     <div class="sk" id="su-k"></div>
@@ -209,6 +227,19 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
   }
   signups();
   setInterval(function () { if (!document.hidden) signups(); }, 60000);
+  /* live viewers: /api/archive-live, again every 20 seconds while the page is open */
+  function live() {
+    fetch("/api/archive-live?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (L) {
+      if (!L.ready) { $("lv-x").textContent = "Live numbers are not available yet."; return; }
+      $("lv-v").textContent = num(L.live);
+      var bits = [];
+      if (L.live) bits.push("<span><b>" + num(L.phone) + "</b> on phones, <b>" + num(L.desktop) + "</b> on computers</span>");
+      if (L.sources && L.sources.length) bits.push("<span>From " + L.sources.slice(0, 3).map(function (s) { return "<b>" + esc(s[0]) + "</b> " + num(s[1]); }).join(", ") + "</span>");
+      $("lv-x").innerHTML = bits.join("");
+    }).catch(function () {});
+  }
+  live();
+  setInterval(function () { if (!document.hidden) live(); }, 20000);
   document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () {
     P = b.getAttribute("data-p"); document.querySelectorAll(".seg button").forEach(function (x) { x.classList.toggle("on", x === b); }); if (D) kpis(); }); });
   fetch("/data/archive_stats.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
