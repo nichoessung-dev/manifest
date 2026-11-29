@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a60";
+export const ARCH_VER = "a61";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -428,7 +428,7 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
   `el.innerHTML=E(w.slice(0,w.length-n).join(" "))+' <em class="afx-em">'+E(w.slice(-n).join(" "))+"</em>"}` +
   `function run(){var a=document.querySelectorAll("h1,h2");for(var i=0;i<a.length;i++){var h=a[i];if(h.closest(".afx-prof,.afx-foot,header,.afx-name"))continue;` +
   `var s=h.querySelector(":scope>span[data-i18n]");if(s){em(s,0);continue}if(h.children.length)continue;em(h,h.tagName==="H1")}}` +
-  `function later(){run()}run();` +
+  `var raf=0;function later(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;run()})}run();` +
   `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
 function footerHtml(acct = { on: false }) {
   const links = (acct.on ? [["Sign in or join free", "/?signin=1"]] : []).concat(CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : [], ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
@@ -838,15 +838,29 @@ export async function archiveRewrite(ctx, res, url) {
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
   // visitors saw Puro Classico's header, the 17 agents line, the video and the chat (owner, 29 Nov 2026)
   if (!(res.status === 200 || (res.status >= 400 && /html/i.test(type))) || !/html|javascript|css|json|xml/i.test(type)) return res;
-  const cacheable = !/html/i.test(type) && url.searchParams.has("v");
-  const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
-  if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
-  setHidden(await reportedIds(ctx.env, url.origin));   // so his counts leave out the hidden finds (archiveCounts)
-  let body = swap(await res.text(), url.origin, url.host);
-  if (/html|json/i.test(type) && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await archQc(); body = qcSwap(body, q.set, q.dir); }
+  const html = /html/i.test(type), cacheable = !html && url.searchParams.has("v");
+  // (29 Nov 2026, owner: "everything on the new site doesnt feel as smooth and fast") his pages and data files were made
+  // again on every visit, each after up to four lookups one after another (0.5 to 2 s on a new server instance), while
+  // Puro Classico's come from the edge cache: now kept 5 minutes at the edge too, and the lookups run side by side
+  // (never the APIs, which pass through here too: the live count, a visitor's own country, sign-in; nor tracked links)
+  const short = !cacheable && res.status === 200 && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie")
+    && !/^\/(api|e|go|r)\//.test(url.pathname) && !/^\/unsubscribe\/?$/.test(url.pathname);
+  const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`)
+    : short ? new Request(`https://ssr-cache.internal/arch-page/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
+  if (key) {
+    const hit = await caches.default.match(key).catch(() => null);
+    if (hit && !short) return hit;
+    if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", hit.headers.get("x-arch-cc") || "no-cache"); r.headers.delete("x-arch-cc"); return r; }
+  }
+  const qcP = /html|json/i.test(type) ? archQc() : null;
+  const [rep, raw, tt, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(),
+    html && url.pathname === "/" ? archiveTikTok() : null, html ? archAccounts(ctx.env, url) : null]);
+  setHidden(rep);   // so his counts leave out the hidden finds (archiveCounts)
+  let body = swap(raw, url.origin, url.host);
+  if (qcP && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await qcP; body = qcSwap(body, q.set, q.dir); }
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
-  if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
+  if (html) body = page(body, url, tt, acct);
   else if (url.pathname === "/track.js") {
     // live viewers on his /stats (/api/archive-live, owner 29 Nov 2026): his visits report a few seconds after a page
     // opens and every minute while the tab is open, not only after 2 minutes of use, so the 5-minute count is current
@@ -862,7 +876,11 @@ export async function archiveRewrite(ctx, res, url) {
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
-  if (key) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
+  if (key && !short) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
+  if (key && short) {   // the edge keeps it 5 minutes; the visitor gets the page's own cache rule back on a hit
+    const keep = new Response(body, out); keep.headers.set("x-arch-cc", out.headers.get("cache-control") || "no-cache"); keep.headers.set("cache-control", "public, max-age=300");
+    ctx.waitUntil(caches.default.put(key, keep).catch(() => {}));
+  }
   return out;
 }
 

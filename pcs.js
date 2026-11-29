@@ -957,7 +957,7 @@ PCS.close=function(){close(true);};
 PCS.popular=function(){return new Promise(function(res){if(POP){res(POP.slice(0,8));return;}popWait.push(res);loadPop();});};
 /* ---- standalone mode (round 6): server pages have no app globals ---- */
 if(G("ALL")===undefined&&G("state")===undefined){
-var B=w.PCS_BOOT||{},TH="/img/r/400/",prod=/(^|\.)puroclassico\.com$/.test(location.hostname);
+var B=w.PCS_BOOT||{},TH="/img/r/400/",prod=/(^|\.)(puroclassico|archive-finds)\.com$/.test(location.hostname);
 SA={ALL:null,failed:false,brandSlug:{},catSlug:{},Q_SYN:SA_SYN,
 isPH:function(c){return!(c>=5&&c<99999);},
 popScore:function(p){return p._pop||0;},
