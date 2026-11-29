@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 1 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T22:57:20Z",
+ "at": "2026-11-29T23:01:57Z",
  "items": {
   "1000299344371": {
    "at": "2026-11-29T22:47:04Z",
@@ -38,11 +38,11 @@
    "why": "no clean single-product photo in the listing"
   },
   "1012170374117": {
-   "at": "2026-11-29T22:43:57Z",
+   "at": "2026-11-29T23:01:53Z",
+   "en": "Maison Margiela Shoes",
    "rule": 2,
-   "status": "error",
-   "tries": 1,
-   "why": "classification failed: {\"photo\": -1, \"title\": \"\", \"brand\": \"\", \"cat\": \"Shoes\", \"item\": \"Sneakers\", \"colour\": \"Beige\", \"g\": \"u\"}"
+   "status": "badphoto",
+   "why": "no clean single-product photo in the listing"
   },
   "1013184152508": {
    "at": "2026-11-29T22:54:46Z",
@@ -3271,5 +3271,5 @@
    "status": "staged"
   }
  },
- "spent_usd": 0.8305
+ "spent_usd": 0.8346
 }
