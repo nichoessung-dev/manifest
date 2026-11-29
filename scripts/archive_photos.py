@@ -122,20 +122,31 @@ def look(im, title):
                 "is a pair or a set of two or more pieces. issue: '' when ok, else a few words. "
                 'Answer only JSON, no code fence: {"ok":true,"several":false,"issue":""}'}]
     body = json.dumps({"model": VISION, "max_tokens": 300, "messages": [{"role": "user", "content": content}]}).encode()
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
-        "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r: d = json.load(r)
-    except Exception as e:  # noqa: BLE001 (the find is then judged without the look)
-        if not _vision_err:
-            body = e.read()[:200].decode("utf-8", "replace") if isinstance(e, urllib.error.HTTPError) else ""
-            print("  vision call failed (only plain studio photos are tried without it): %s %s" % (str(e)[:80], body), flush=True)
+    # 29 Nov 2026: up to 3 tries. A busy (cut-out-able) photo is only tried with a look, and in the Wishifinds run about a
+    # third of the looks came back empty (8 shards in parallel: rate limits and overloads, or an answer without JSON), so
+    # those finds were kept off the site for no reason. A failed or empty try waits and asks again.
+    for attempt in range(3):
+        if attempt: time.sleep(4 * attempt)
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
+            "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r: d = json.load(r)
+        except Exception as e:  # noqa: BLE001 (the find is then judged without the look)
+            if len(_vision_err) < 3:
+                detail = e.read()[:200].decode("utf-8", "replace") if isinstance(e, urllib.error.HTTPError) else ""
+                print("  vision call failed (try %d of 3): %s %s" % (attempt + 1, str(e)[:80], detail), flush=True)
+                _vision_err.append(1)
+            continue
+        u = d.get("usage") or {}; spent[0] += (u.get("input_tokens", 0) * 1.0 + u.get("output_tokens", 0) * 5.0) / 1e6
+        text = "".join(c.get("text", "") for c in d.get("content", []))
+        m = re.search(r"\{.*\}", text, re.S)
+        try:
+            if m: return json.loads(m.group(0))
+        except ValueError: pass
+        if len(_vision_err) < 3:
+            print("  vision answer without JSON (try %d of 3, stop %s): %s" % (attempt + 1, d.get("stop_reason"), text[:120].replace("\n", " ")), flush=True)
             _vision_err.append(1)
-        return {}
-    u = d.get("usage") or {}; spent[0] += (u.get("input_tokens", 0) * 1.0 + u.get("output_tokens", 0) * 5.0) / 1e6
-    m = re.search(r"\{.*\}", "".join(c.get("text", "") for c in d.get("content", [])), re.S)
-    try: return json.loads(m.group(0)) if m else {}
-    except ValueError: return {}
+    return {}
 
 
 BLUR_MODEL = os.environ.get("BLUR_VISION_MODEL", "claude-sonnet-5-5")
