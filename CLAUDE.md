@@ -189,6 +189,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `tourPatch()` in archive.js: KakoBuy in "how ordering works" and no video, his KakoBuy sign-up with his codes in place
   of the agent chooser. His /app.js address carries `&av=ARCH_VER` (Cloudflare keeps /app.js a day by its address), and a
   missing page (404) gets his rewrite too.
+  His link in bio (owner, 29 Nov 2026, in place of beacons.ai/wishifinds): www.archive-finds.com/links (`archLinksPage` in
+  archive.js: photo, TikTok numbers, spreadsheet, Discord and KakoBuy buttons, codes with copy; noindex; counts on his /stats).
   Test link (owner, 29 Nov 2026): www.archive-finds.com/?preview=visitor starts this browser over as a new visitor (onboarding
   marks cleared, not saved finds or the account); the card then opens on the first find opened, even when signed in. Until
   29 Nov 2026 the card never opened on his site: archHead's pattern did not match, so the head marked it as seen.

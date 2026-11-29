@@ -887,6 +887,77 @@ export function archiveRedirect(path) {
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
   return null;
 }
+// ---------------------------------------------------------------- his link in bio
+// /links on his host (owner, 29 Nov 2026: "we need to make something like this", his Beacons page): the page for his TikTok
+// bio in place of beacons.ai/wishifinds. His photo, name, handle and TikTok numbers, then the spreadsheet, his Discord and
+// the KakoBuy sign-up as buttons, and his codes with a copy button. His visits and clicks count on his /stats (track.js,
+// the code and Discord beacons). Not for Google (noindex): it only points at his pages.
+const TRACK_SRC = "/track.js?v=7";   // the same version as the server pages (site.js)
+const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
+export async function archLinksPage(url) {
+  const origin = url.origin, c = archiveCounts();
+  let tt = await archiveTikTok(); if (tt && tt.handle && tt.handle !== TT.handle) tt = null;
+  const name = esc(SITE_NAME), av = esc((tt && tt.avatar) || (CREATOR && (CREATOR.avatarLg || CREATOR.avatar)) || ICONS.i512);
+  const kako = LINKS.find(x => x && x.icon === "kakobuy"), disc = ARCH_DISCORD;
+  const picks = seriesPicks().filter(Boolean).slice(0, 4);
+  const collage = picks.length === 4 ? `<span class="i col">${picks.map(p => `<img src="${esc(thumbSrc(imgSrc(p)).replace(MAIN, ""))}" alt="" width="26" height="26" loading="eager">`).join("")}</span>`
+    : `<span class="i"><img src="${esc(ICONS.i192)}" alt="" width="52" height="52"></span>`;
+  const btn = (cls, href, icon, t, sub, rel) => `<a class="btn${cls}" href="${esc(href)}"${rel ? ` target="_blank" rel="${rel}"` : ""}>${icon}<span class="x"><span class="t">${t}</span><span class="s">${sub}</span></span><span class="arr">${ARROW}</span></a>`;
+  const stats = tt && tt.followers ? ` <span aria-hidden="true">·</span> <b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes` : "";
+  const desc = `The ${SITE_NAME} spreadsheet${disc ? ", the Discord" : ""}, up to $410 in KakoBuy coupons${COUPONS.length ? " and the codes " + COUPONS.map(x => x[0]).join(" and ") : ""}.`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${name} | Links</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}/links">
+<meta property="og:title" content="${name}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${origin}${ICONS.og}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#052419"><link rel="icon" href="${ICONS.fav}"><link rel="apple-touch-icon" href="${ICONS.apple}">
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Playfair Display";font-weight:400 900;font-display:swap;src:url(/fonts/playfair-latin.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:swap;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2")}
+:root{--g:#052419;--g2:#0A2E21;--g3:#0F3628;--tile:#0E3427;--c:#F1DFC1;--c2:#E2D0B0;--m:#B9AB8F;--line:rgba(241,223,193,.16);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--g);color:var(--c)}
+body{font:400 15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(241,223,193,.09),transparent 62%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:url("${GRAIN}");opacity:.06}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:44px 16px calc(28px + env(safe-area-inset-bottom));text-align:center}
+.av{display:block;width:116px;height:116px;margin:0 auto 16px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(241,223,193,.55),0 14px 34px rgba(0,0,0,.35)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+h1{margin:0;font:600 42px/1.05 "Playfair Display",Georgia,serif;letter-spacing:.005em}
+.hd{margin:9px 0 0;color:var(--m);font-size:14px}.hd a{color:var(--c);text-decoration:none;font-weight:600}.hd b{color:var(--c);font-weight:600}
+.bio{margin:10px 0 0;font:italic 500 18px/1.4 "Playfair Display",Georgia,serif;color:var(--c2)}
+.soc{display:flex;justify-content:center;gap:10px;margin:18px 0 28px}
+.soc a{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);color:var(--c);transition:background-color .15s}
+.soc a:hover{background:var(--g3)}.soc svg{width:21px;height:21px}
+.btn{display:flex;align-items:center;gap:14px;min-height:80px;padding:12px 14px;margin:0 0 12px;background:var(--g2);border:1px solid var(--line);color:var(--c);text-decoration:none;text-align:left;transition:background-color .15s,transform .15s}
+.btn:hover{background:var(--g3)}.btn:active{transform:scale(.99)}.btn:focus-visible,.copy:focus-visible,.soc a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.btn.main{background:var(--c);border-color:var(--c);color:var(--g)}.btn.main:hover{background:#E6CFA8}
+.i{flex:none;width:54px;height:54px;display:grid;place-items:center;overflow:hidden;background:var(--tile)}
+.i img{display:block}.i.dc{background:#5865F2}.i.dc svg{width:30px;height:30px}.i.kb{background:#fff}.i.kb img{width:40px;height:40px}
+.col{grid-template-columns:1fr 1fr;gap:2px;padding:0;background:var(--g)}.col img{width:26px;height:26px;object-fit:contain;background:var(--tile)}
+.x{flex:1;min-width:0}.t{display:block;font:600 19px/1.2 "Playfair Display",Georgia,serif}.s{display:block;margin-top:3px;font-size:13px;opacity:.8}
+.arr{flex:none;opacity:.55;display:grid}
+.codes h2{margin:30px 0 12px;font:600 24px/1.2 "Playfair Display",Georgia,serif}.codes h2 em{font-style:italic;font-weight:500}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 12px 10px 16px;margin:0 0 10px;border:1px dashed rgba(241,223,193,.38);text-align:left}
+.cp b{display:block;font:600 17px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em}.cp span{display:block;margin-top:2px;color:var(--c2);font-size:13px}
+.copy{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid rgba(241,223,193,.45);background:transparent;color:var(--c);font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.copy:hover{background:var(--g3)}.copy.on{background:var(--c);color:var(--g)}
+footer{margin:30px 0 0;color:var(--m);font-size:12px;line-height:1.6}footer a{color:var(--c2)}
+@media (prefers-reduced-motion:reduce){.btn,.soc a{transition:none}}
+</style></head><body><main>
+<a class="av" href="${TT.url || "/"}"${TT.url ? ' target="_blank" rel="noopener"' : ""} aria-label="${name}${TT.url ? " on TikTok" : ""}"><img src="${av}" alt="${name}" width="116" height="116"></a>
+<h1>${name}</h1>
+${CREATOR ? `<p class="hd"><a href="${TT.url}" target="_blank" rel="noopener">@${esc(TT.handle)}</a>${stats}</p>` : ""}<p class="bio">${esc(BIO)}</p>
+<nav class="soc" aria-label="${name} elsewhere">${CREATOR ? `<a href="${TT.url}" target="_blank" rel="noopener" aria-label="TikTok">${LINK_ICONS.tiktok}</a>` : ""}${disc ? `<a href="${esc(disc)}" target="_blank" rel="noopener" aria-label="Discord">${LINK_ICONS.discord.replace('fill="#fff"', 'fill="currentColor"')}</a>` : ""}</nav>
+${btn(" main", "/spreadsheet", collage, `The ${name} spreadsheet`, `${esc(c.plus)} finds, my picks first, with QC photos`)}
+${disc ? btn("", disc, `<span class="i dc">${LINK_ICONS.discord}</span>`, CREATOR ? `${esc(WHOSE)} Reps Discord` : "The Discord", "Join the server", "noopener") : ""}
+${kako ? btn("", kako.u, `<span class="i kb">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="40" height="40"')}</span>`, esc(kako.t), esc(kako.s), "sponsored noopener") : ""}
+${COUPONS.length ? `<section class="codes" aria-label="Codes"><h2>My <em>codes</em></h2>${COUPONS.map(([code, d]) => `<div class="cp"><div><b>${esc(code)}</b><span>${esc(d)} your order</span></div><button type="button" class="copy" data-copy="${esc(code)}" aria-label="Copy code ${esc(code)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</section>` : ""}
+<footer><a href="/">${esc(url.host.replace(/^www\./, ""))}</a><br>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${name}</footer>
+</main>${COPY_JS}<script src="${TRACK_SRC}&av=${ARCH_VER}" defer></script></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-robots-tag": "noindex, follow" } });
+}
 // His web app manifest ("Add to Home Screen"): his name, his green, his icons (29 Nov 2026; it was Puro Classico's, swapped
 // only by name, with the white PC icons and a MyCNBox line)
 export const ARCH_MANIFEST = JSON.stringify({
