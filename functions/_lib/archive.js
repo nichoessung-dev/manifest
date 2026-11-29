@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a21";
+export const ARCH_VER = "a22";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -338,8 +338,13 @@ html[data-site] :is(.v9-btn,.btn,.v9-btn-primary,.btn.primary){border-radius:2px
 html[data-site] :is(.v9-nav .v9-nl,.nl-pill){border-radius:999px!important}
 html[data-site] kbd{display:none!important}
 </style>`;
-const ARCH_HEAD = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
-  `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">` +
+// Playfair Display from our own /fonts/ (latin, variable weight; OFL), preloaded and shown only once loaded (font-display
+// block: from the cache on a refresh it is there at once), so his titles never jump from a stand-in font on a reload
+// (owner, 29 Nov 2026: "make it so that when you refresh this search text doesnt lag")
+const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>` +
+  `<link rel="preload" href="/fonts/playfair-italic-latin.woff2" as="font" type="font/woff2" crossorigin>` +
+  `<style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:block;src:url(/fonts/playfair-latin.woff2) format("woff2")}` +
+  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}</style>` +
   // his look is always dark green; no sign-up gate, welcome tour or tutorial (no Puro Classico account behind this site)
   `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
   (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
@@ -378,6 +383,24 @@ function footerHtml() {
     `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
     `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; Archive Finds</p></div></footer>`;
 }
+// The italic last words of titles (AFX_JS's rule) already in the HTML, so the page does not change once its script runs:
+// plain-text h1 and h2, and the app's row titles (their text from ARCH_T, as the app sets it).
+function emWords(t, h1) {
+  const raw = t.trim(), w = raw.split(/\s+/);
+  if (!raw || raw.length > 44 || w.length < 2 || (h1 && w.length > 3)) return null;
+  const n = w.length >= 3 ? 2 : 1;
+  return w.slice(0, w.length - n).join(" ") + ' <em class="afx-em">' + w.slice(-n).join(" ") + "</em>";
+}
+function emTitles(s) {
+  s = s.replace(/<(h[12])((?:\s[^>]*)?)>([^<]{1,120})<\/\1>/g, (m, tag, attrs, text) => {
+    if (/afx-name/.test(attrs)) return m;
+    const e = emWords(text, tag === "h1"); return e ? `<${tag}${attrs}>${e}</${tag}>` : m;
+  });
+  return s.replace(/<span data-i18n="([a-z0-9_]+)">([^<]{1,120})<\/span><\/h2>/g, (m, key, text) => {
+    const t = ARCH_T[key] ? esc(ARCH_T[key]) : text, e = emWords(t, false);
+    return `<span data-i18n="${key}">${e || t}</span></h2>`;
+  });
+}
 function page(s, url, tt) {
   const origin = url.origin, home = url.pathname === "/";
   s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
@@ -402,6 +425,7 @@ function page(s, url, tt) {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
+  s = emTitles(s);
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, footerHtml() + AFX_JS + "</body>") : s + footerHtml() + AFX_JS;
   return s;
 }
