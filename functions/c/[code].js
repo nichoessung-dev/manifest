@@ -41,7 +41,7 @@ td.z{color:var(--mut)}.bar{display:inline-block;height:8px;border-radius:4px;bac
 <h1>${esc(c.name)} on Puro Classico</h1>
 <p class="sub">Everything that came through ${esc(c.name)}'s personal link since ${esc(c.since)}. <span class="live"><i aria-hidden="true"></i><span id="upd">Loading</span></span></p>
 <div class="card"><p class="lab">Personal link</p><div class="lk"><code id="lk">${esc(link)}</code><button type="button" id="cp">Copy</button></div>
-<p class="note">It opens the page that fits the videos (${esc(c.land)}) and counts for 30 days in that browser.</p></div>
+<p class="note">It opens ${c.land === "/" ? "the homepage" : esc(c.land)}. Everything a visitor does on the site for 30 days after tapping it counts here, and a sign-up stays counted for good.</p></div>
 <div class="card"><p class="lab">Today</p><div class="kpis" id="today"></div></div>
 <div class="card"><p class="lab">Last 7 days</p><div class="kpis" id="d7"></div></div>
 <div class="card"><p class="lab">Since the start</p><div class="kpis" id="total"></div></div>
