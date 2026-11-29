@@ -17,7 +17,7 @@ import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
 
-export const ARCH_VER = "a18";
+export const ARCH_VER = "a19";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -327,6 +327,9 @@ html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .thumb{border-radius:3px!
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .body{padding:12px 2px 6px!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .brand-line{font:600 10px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#C9B48E!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{font:500 16px/1.3 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .title{min-height:0!important;margin-top:2px!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .price-row{padding-top:8px!important;align-items:center!important}
+html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .card-acts{margin-top:8px!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .card .price{font:600 19px/1 ${SERIF}!important;color:#F1DFC1!important;letter-spacing:0!important}
 html[data-site] body :is(#afx-x,*) :is(#afx-y,*) .buy-pill{height:32px!important;border-radius:2px!important;background:transparent!important;color:#F1DFC1!important;border:1px solid rgba(241,223,193,.45)!important;
   font:600 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
