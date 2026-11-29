@@ -114,7 +114,7 @@ export async function onRequest(ctx) {
     return new Response(r.body, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
   }
   const ar = arch ? archiveRedirect(u0.pathname) : null;
-  if (ar) return Response.redirect(u0.origin + ar, 302);
+  if (ar) return Response.redirect(/^https?:\/\//.test(ar) ? ar : u0.origin + ar, 302);
   if (arch && u0.pathname === "/robots.txt") return new Response(ARCH_ROBOTS, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
   if (arch && u0.pathname === "/sitemap.xml") return archSitemap();   // his own pages only (archive_seo.js)
   if (arch && u0.pathname === "/llms.txt") return archLlms();

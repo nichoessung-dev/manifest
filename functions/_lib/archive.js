@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a51";
+export const ARCH_VER = "a52";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -140,6 +140,7 @@ export const LINKS = [
   { t: "Get $410 in coupons", s: "Sign up to KakoBuy", u: AGENT_SIGNUP, icon: "kakobuy", main: true },
   { t: "Wishi's Reps", s: "Join the Discord", u: "https://discord.com/invite/baSN9mVhj8", icon: "discord" },
 ];
+const ARCH_DISCORD = (LINKS.find(x => x && x.icon === "discord") || {}).u || "";
 // His coupon codes (Beacons, "Coupons"), each with a copy button.
 export const COUPONS = [["wishi20", "20% off"], ["wishi15", "$15 off"]];
 const LINK_ICONS = {
@@ -666,6 +667,43 @@ var am=$("#acct-menu");if(am&&window.MutationObserver)new MutationObserver(addDe
 // his codes in the tour's KakoBuy step: copy, counted like the codes copied on his homepage (his /stats)
 D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-afx-copy]");if(!b)return;e.preventDefault();var c=b.getAttribute("data-afx-copy"),d=function(){if(b.classList.contains("on"))return;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent="Copy";b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}try{navigator.sendBeacon("/api/click",new Blob([JSON.stringify({a:"code",c:c,pg:location.pathname})],{type:"application/json"}))}catch(x){}});
 })()</script>`;
+// Puro Classico's words about its 17 agents and MyCNBox, left in the pages his site borrows (the platform, KakoBuy, brand,
+// category, "best" and "new" pages, product pages): in their text, titles, descriptions and structured data. His site is
+// KakoBuy only (owner, 29 Nov 2026, after a Puro Classico page showed up on his site: "make sure other stuff like this
+// also doesnt exist"). Lists of agents become KakoBuy; whole blocks about other agents go.
+const AGN = "MyCNBox|KakoBuy|Oopbuy|Litbuy|Boonbuy|Hipobuy|Joyagoo|USFans|GTBuy|LoveGoBuy|iTaoBuy|CSSBuy|Hubbuy|BBDBuy|Sugargoo|Superbuy|Fishgoo|CNFans";
+const AG_ONE = `(?:<a [^>]*>)?(?:${AGN})(?:<\/a>)?`;
+const AG_LIST = new RegExp(`${AG_ONE}(?:(?:,\\s*|\\s+(?:and|or)\\s+)${AG_ONE})+(?:,?\\s+(?:and|or)\\s+(?:\\d+ more agents|more|every other agent|any (?:other )?shopping agent|another shopping agent|your agent|other agents))?`, "g");
+const SIGN_LI = `<li><strong>Sign up to KakoBuy.</strong> Every Buy button here opens on KakoBuy. New accounts made through ` +
+  `<a href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${CREATOR ? esc(WHOSE) + " link" : "this link"}</a> get up to $410 in coupons.</li>`;
+export function deAgent(s) {
+  return s
+    // the KakoBuy page's comparison with MyCNBox (Puro Classico's MyCNBox code in it) and its "all six agents" line
+    .replace(/<h3>KakoBuy and MyCNBox side by side<\/h3>[\s\S]*?<p>All six agents[\s\S]*?<\/p>/, "")
+    // "Pick your agent" in the platform pages' how-to steps, and their video and agent-choice line
+    .replace(/<li><strong>Pick your agent\.<\/strong>[\s\S]*?<\/li>/g, SIGN_LI)
+    .replace(/<p>Prefer video\?[\s\S]*?<\/p>/g, "")
+    .replace(/ through any agent<\/h3>/g, " on KakoBuy</h3>")
+    // "X on other agents" and "can I use another agent?", visible and in the FAQ data
+    .replace(/<div class="hx-group"><h3>[^<]*on other agents<\/h3>[\s\S]*?<\/div>/g, "")
+    .replace(/<details><summary>[^<]*another agent\?<\/summary>[\s\S]*?<\/details>/g, "")
+    .replace(/,\{"@type":"Question","name":"[^"]*another agent\?","acceptedAnswer":\{"@type":"Answer","text":"[^"]*"\}\}/g, "")
+    .replace(/\{"@type":"Question","name":"[^"]*another agent\?","acceptedAnswer":\{"@type":"Answer","text":"[^"]*"\}\},?/g, "")
+    // Puro Classico's Norwegian "grisch" pages (his old money pages take their place)
+    .replace(/(?:<li>)?<a href="[^"]*grisch[^"]*"[^>]*>[^<]*<\/a>(?:<\/li>)?/gi, "")
+    // the sentences, then any list of agents
+    .replace(/The Buy button on (?:each|every) find opens it in MyCNBox(?:, and each find's (?:own )?page has (?:a )?buttons? for [^."]*)?\./g, "Every Buy button opens it on KakoBuy.")
+    .replace(/, so this one ([^."]*?) spreadsheet works with each of those agents\./g, ".")
+    .replace(AG_LIST, "KakoBuy")
+    .replace(/KakoBuy all take /g, "KakoBuy takes ")
+    .replace(/one-tap links for \d+ agents/g, "one-tap KakoBuy links")
+    .replace(/(?:buy )?buttons? for \d+ (?:other )?agents/g, "a KakoBuy button")
+    .split("Every find opens on your agent.").join("Every find opens on KakoBuy.")
+    .split(">Buy through your agent<").join(">Buy on KakoBuy<")
+    .split("Google or Discord sign-in").join("Google sign-in")
+    .split("Email me new drops &amp; deals").join("Email me the weekly edit")
+    .replace(/\bMyCNBox\b/g, "KakoBuy");
+}
 function page(s, url, tt, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/";
   s = s.replace(/<meta charset="utf-8">/i, m => m + archHead(acct.on));
@@ -727,6 +765,7 @@ function page(s, url, tt, acct = { on: false }) {
     .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
     .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "");
   s = dropDeadLinks(emTitles(i18nNow(s)));
+  if (ONLY_AGENT) s = deAgent(s);
   if (acct.on && home) s = s.replace(/(<a class="v9-btn v9-btn-primary" id="v9-browse"[\s\S]*?<\/a>\s*<\/div>)/, '$1<p class="afx-join-l">Free account: <a href="/?signin=1" onclick="try{if(typeof showGate===\'function\'){showGate();return false}}catch(e){}">save finds and get the weekly edit</a></p>');
   const tail = footerHtml(acct) + AFX_JS + (acct.on ? ACCT_JS : "");
   s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
@@ -738,7 +777,7 @@ export async function archiveRewrite(ctx, res, url) {
   const type = res.headers.get("content-type") || "";
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
   // visitors saw Puro Classico's header, the 17 agents line, the video and the chat (owner, 29 Nov 2026)
-  if (!(res.status === 200 || (res.status === 404 && /html/i.test(type))) || !/html|javascript|css|json|xml/i.test(type)) return res;
+  if (!(res.status === 200 || (res.status >= 400 && /html/i.test(type))) || !/html|javascript|css|json|xml/i.test(type)) return res;
   const cacheable = !/html/i.test(type) && url.searchParams.has("v");
   const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
@@ -771,7 +810,11 @@ const square = s => s.replace(/border-radius:([^;}"!]+)/g, (m, v) => "border-rad
 export function archiveRedirect(path) {
   // the owner's own guides, how-to-order video, tools and about page are not part of his site
   if (/^\/(how-to-order|about|guides|tools|edits)(\/|\.html|$)/.test(path)) return "/";   // /edits: removed (owner, 29 Nov 2026)
+  if (/^\/discord\/?$/i.test(path) && ARCH_DISCORD) return ARCH_DISCORD;   // his Discord, not Puro Classico's (his terms and privacy link /discord)
+  if (/^\/(old-money|grisch-spreadsheet)(\/|$)/.test(path)) return "/old-money-outfits";
+  if (/^\/stockholm-spreadsheet(\/|$)/.test(path)) return "/quiet-luxury";
   if (!ONLY_AGENT) return null;
+  if (/^\/kakobuy-spreadsheet\/grisch\/?$/.test(path)) return "/kakobuy-spreadsheet/old-money";
   if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
   return null;
