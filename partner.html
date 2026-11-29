@@ -474,7 +474,8 @@ function render(reset){
     $("more").hidden=all.length<=SHOWN;
     return;
   }
-  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB!=="all"||!HIDE.has(p.id)||mine(p)||LIVE[p.id]));
+  const DUP=(BAKED&&BAKED.dupe_of)||{};   /* the site's photo duplicates (data/dupes.json, owner 29 Nov 2026) */
+  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB!=="all"||!(HIDE.has(p.id)||DUP[p.id])||mine(p)||LIVE[p.id]));
   if(so==="low") LIST.sort((a,b)=>a.price-b.price); else if(so==="high") LIST.sort((a,b)=>b.price-a.price); else if(so==="az") LIST.sort((a,b)=>a.t.localeCompare(b.t)); else if(so==="new") LIST.sort((a,b)=>b.n-a.n); else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
   LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026) */
   $("grid").innerHTML=LIST.slice(0,SHOWN).map(tile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;

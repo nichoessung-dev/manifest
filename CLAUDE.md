@@ -57,6 +57,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
+- Duplicates are hidden (owner, 29 Nov 2026: "remove duplicate finds, finds that are identical / extremely close ... dont
+  touch what my friend store / what he has swapped"): `scripts/find_dupes.py` (CLIP photo match, rules in its header) writes
+  `data/dupes.json`; `scripts/bake_swaps.py` applies it as `dupe_of` with the swaps in force (merged into `hide` and
+  SWAP_HIDE), so they leave every list, count, sitemap, email and /partner's All finds; their pages point at the kept find.
+  Swapped and friend-store finds are never hidden. Run it again after big imports (it needs local CLIP embeddings).
 - Agent order starts: mycnbox, kakobuy, oopbuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
   `functions/_lib/site.js`).
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
@@ -126,7 +131,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Partner portal `/partner`: Priority tab (`data/partner_priority.json`, the niche sheet's finds with an original seller,
   without repeats or finds the site already had), All finds hides repeats of the same item (`data/partner_hide.json`:
   same brand and category, CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest
-  with a clean photo), swapped finds sit at the bottom of every list. The public site keeps every find.
+  with a clean photo), swapped finds sit at the bottom of every list. Site-wide photo duplicates (data/dupes.json) are left out of All finds too.
 - Subcategories (28 Nov 2026): `functions/_lib/subcats.js` maps each category's item types (`weights.js itemTypeOf`) to
   subcategories (12+ finds); chips on the category hubs and in the app (`?sub=`), hubs at `/category/<cat>/<sub>`.
   `index.html` gets a copy through `scripts/sync_weights.py` (run it after editing the table). Nothing is stored per find.
