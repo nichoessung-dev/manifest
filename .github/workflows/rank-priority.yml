@@ -47,7 +47,7 @@ jobs:
         timeout-minutes: 50
         env:
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
-          REPSAPI_PAUSE: '0.3'   # repsapi.pl Pro (owner, 29 Nov 2026)
+          REPSAPI_PAUSE: '0.4'   # repsapi.pl Pro (owner, 29 Nov 2026), room for the queue's lookups next to it
         run: python -u scripts/rank_priority.py qc --max "${{ inputs.qc_max || '0' }}"
       # The ranking, the queue list and what is prepared are made from the newest main each try (other workflows write
       # the prepared finds), so a push never meets a conflict; the facts file is this workflow's own.

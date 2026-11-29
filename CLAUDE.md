@@ -147,7 +147,19 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   cut-out; /partner shows them from data/partner_queue.json), and the Swaps workflow adds each swapped one
   (import_archive.py apply --set queue; a Taobao photo match without an item id, swap id "q" + 11 hex, becomes his item
   itself). Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store and
-  swapped finds.
+  swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Uniqueness also counts
+  his finds of the same brand and item type (weights.js types; owner: "we definitely have the goyard wallet").
+  The queue's photos (rule 3): the listing's whole photo set from repsapi.pl Item Lookup (/v1/lookup, Pro), then clean
+  buyer QC photos (owner OK, 29 Nov 2026) when no listing photo is clean.
+- Priority top 4,000 (owner, 29 Nov 2026: "good photos and titles for the next 2-4k finds on priority ... automatically go
+  live on the site once they are swapped"): `data/store_photos_targets.txt` (rank_priority.py rank) drives the store
+  photo pipeline (store-photos.yml with ids_file=data/store_photos_targets.txt: name, Serper search, pick; then
+  store-photos-audit.yml; budget STORE_PHOTOS_TOTAL_USD); `scripts/priority_titles.py` (priority-titles.yml,
+  claude-sonnet-5-5, cap 40 USD in all) writes checked titles to data/priority_titles.json. Nothing goes live until he
+  swaps a find: the Swaps workflow runs `scripts/apply_on_swap.py` (title via catalog_ai_review.json + apply_catalog_ai.py;
+  photos via `apply_store_photos.py --ids --merge`, additive, only sets picked from 29 Nov 2026 on). Never run
+  apply_store_photos.py without --merge again: the partner's 20-23 Nov sets have later cut-outs (-t1/-e1) it would undo.
+  Serper credits: the Serper balance workflow (serper-balance.yml) prints what is left.
 - Subcategories (28 Nov 2026): `functions/_lib/subcats.js` maps each category's item types (`weights.js itemTypeOf`) to
   subcategories (12+ finds); chips on the category hubs and in the app (`?sub=`), hubs at `/category/<cat>/<sub>`.
   `index.html` gets a copy through `scripts/sync_weights.py` (run it after editing the table). Nothing is stored per find.

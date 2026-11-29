@@ -62,7 +62,12 @@ env:
   # 60 for the first pass (spent ~59.45) + ~27.2 deep pass + ~13.5 deep retries of the finds whose uploads Supabase refused (owner approved +$6, 21 Nov); the audit has its own cap
   # pass 2 (22 Nov 2026): +12 USD. Until then calls were counted at Haiku 4.5's rate, ten times Haiku 5.5's real price,
   # so the 99.6 above is about 10 USD really spent; from pass 2 the scripts count real prices (store_photos_pick.PRICE)
-  STORE_PHOTOS_TOTAL_USD: '111.6'
+  # Priority (owner, 29 Nov 2026: "good photos and titles for the next 2-4k finds on priority"): +25 USD for the top 4,000
+  STORE_PHOTOS_TOTAL_USD: '136.6'
+  # ids_file data/store_photos_targets.txt (written by scripts/rank_priority.py rank) with step all: the store photos are
+  # made for the top of the partner Priority list, best first, instead of the partner's finds (store_photos_shards.targets);
+  # they go live when he swaps a find (scripts/apply_on_swap.py in the Swaps workflow)
+  STORE_PHOTOS_TARGETS: ${{ inputs.ids_file == 'data/store_photos_targets.txt' && inputs.ids_file || '' }}
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -168,7 +173,7 @@ jobs:
           made=$(grep -oP 'summary: \K[0-9]+(?= finds, sets)' out-store-photos.log | tail -1)
           if [ "${made:-0}" -eq 0 ]; then echo "this batch did no finds, stopping (see the log)"; exit 0; fi
           if [ "${left:-0}" -gt 0 ]; then
-            gh workflow run store-photos.yml --ref "$GITHUB_REF_NAME" -f step=all -f limit="${{ inputs.limit }}" -f max_usd="${{ inputs.max_usd }}" -f shard="${{ inputs.shard || '0/1' }}"
+            gh workflow run store-photos.yml --ref "$GITHUB_REF_NAME" -f step=all -f limit="${{ inputs.limit }}" -f max_usd="${{ inputs.max_usd }}" -f shard="${{ inputs.shard || '0/1' }}" -f ids_file="${{ inputs.ids_file }}"
             echo "started the next batch ($left finds left)"
           fi
       - name: Next deep batch

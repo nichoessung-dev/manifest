@@ -49,6 +49,23 @@ def photos(storefront, item_id, limit=12):
     return 200, int(d.get("total_photos") or len(out)), out
 
 
+LOOKUP = "https://repsapi.pl/v1/lookup"
+
+
+def lookup(storefront, item_id):
+    """(status, answer) of repsapi.pl Item Lookup for a listing: title (Chinese), title_en, main_image, images (the
+    listing's gallery, up to 20), price {low, high} in CNY, variants (options with a photo per colour) ...; {} when there
+    is none. Owner, 29 Nov 2026: the full photo set of 1688 and Taobao listings, as Weidian's own API gives for Weidian."""
+    url = LOOKUP + "?" + urllib.parse.urlencode({"platform": storefront, "id": str(item_id)})
+    req = urllib.request.Request(url, headers={**UA, "Authorization": "Bearer " + os.environ["REPSAPI_KEY"]})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r: return 200, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, {}
+    except Exception:
+        return 0, {}
+
+
 if __name__ == "__main__":
     if not ready(): sys.exit("REPSAPI_KEY is not set")
     st, n, ph = photos(sys.argv[1], sys.argv[2])

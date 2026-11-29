@@ -68,6 +68,12 @@ CONF = {"murphy": {"list": LIST, "details": DETAILS, "key": "items", "label": "T
         "queue": {"list": os.path.join(ROOT, "data", "partner_queue_list.json"), "details": os.path.join(ROOT, "data", "partner_queue_list.json"),
                   "key": "details", "label": "The partner Priority queue"}}
 PSEUDO = re.compile(r"q[0-9a-f]{11}")
+# the queue's photo rule 3 (owner, 29 Nov 2026: "full photo sets" and "sure use qc photos"): a 1688 or Taobao listing's
+# whole gallery and colour photos from repsapi.pl Item Lookup go to the vision call with its main photo, and when none of
+# them is a clean single-product photo, the buyer QC photos (repsapi.pl Pro, clean) are tried. A "badphoto" record of rule
+# 2, or a staged one whose photo the cut-out step left out, is staged again under rule 3
+QUEUE_RULE = 3
+QC_PHOTOS = 8
 
 
 def use_set(name):
@@ -175,15 +181,51 @@ def more_photos(x, seen):
     return out
 
 
+def lookup_photos(it, srcs):
+    """--set queue: the listing's other photos from repsapi.pl Item Lookup (gallery, then colour options), new ones only,
+    at most EXTRA + OPTIONS; and its Chinese title ('' when the lookup has none)."""
+    import repsapi_qc as R
+    if SET != "queue" or not R.ready() or not re.fullmatch(r"[0-9]{6,15}", it["id"]): return [], ""
+    st, d = R.lookup(it["platform"], it["id"])
+    if st != 200 or not d: return [], ""
+    keys, out = {photo_key(u) for u in srcs}, []
+    opts = [(str(v), u) for o in ((d.get("variants") or {}).get("options") or []) for v, u in ((o.get("images") or {}).items())]
+    for lab, u in [("gallery photo %d" % (n + 1), u) for n, u in enumerate(d.get("images") or [])] + [("colour option " + v, u) for v, u in opts[:OPTIONS]]:
+        u = IA.https(u) if isinstance(u, str) else ""
+        if not u or photo_key(u) in keys: continue
+        keys.add(photo_key(u)); out.append((lab, u))
+        if len(out) >= EXTRA + OPTIONS: break
+    return out, str(d.get("title") or "")
+
+
 def from_file(it, d, rec):
-    """The same from a details entry (Taobao, 1688): its photo, its title, its price."""
+    """The same from a details entry (Taobao, 1688): its photo, its title, its price; for the queue also the rest of the
+    listing's photos (repsapi.pl Item Lookup)."""
     cny = IA.num(d.get("cny"))
     if cny is None or not price_rule.MIN_REAL <= cny < price_rule.MAX_REAL:
         return dict(rec, status="no price", why="details price %r" % d.get("cny"))
     src = IA.https(d["src"])
     im = AP.fetch(src)
     if im is None: return dict(rec, status="gone", why="the details photo no longer loads")
-    return {"price": IA.price_of(cny), "photos": [("main photo", im)], "srcs": [src], "words": {"en": str(d.get("title_en") or "").strip()}}
+    photos, srcs = [("main photo", im)], [src]
+    more, zh = lookup_photos(it, srcs)
+    for lab, u in more:
+        m2 = AP.fetch(u)
+        if m2 is not None: photos.append((lab, m2)); srcs.append(u)
+    words = {"zh": zh} if zh else {"en": str(d.get("title_en") or "").strip()}
+    return {"price": IA.price_of(cny), "photos": photos, "srcs": srcs, "words": words}
+
+
+def qc_photos(it):
+    """--set queue: the listing's buyer QC photos (repsapi.pl Pro links, no badge), at most QC_PHOTOS, newest run first."""
+    import repsapi_qc as R
+    if SET != "queue" or not R.ready() or not re.fullmatch(r"[0-9]{6,15}", it["id"]): return []
+    st, _, urls = R.photos(it["platform"], it["id"], limit=QC_PHOTOS)
+    out = []
+    for n, u in enumerate(urls if st == 200 else []):
+        im = AP.fetch(u)
+        if im is not None: out.append(("buyer QC photo %d (the real item at a shopping agent's warehouse)" % (n + 1), im, u))
+    return out
 
 
 def stage_one(it, N, keys, d=None):
@@ -199,7 +241,15 @@ def stage_one(it, N, keys, d=None):
     if c.get("cat") not in CATS or not c.get("title"): raise RuntimeError("classification failed: " + json.dumps(c)[:120])
     k = c.get("photo")
     if not isinstance(k, int) or not 0 <= k < len(photos):
-        return dict(rec, status="badphoto", why="no clean single-product photo in the listing", **words)
+        qc = qc_photos(it)   # the queue: a clean buyer QC photo of the same item (owner, 29 Nov 2026)
+        if qc:
+            c2 = IF.classify([(lab, im) for lab, im, _ in qc], words.get("zh", ""), None, about=about(it, **words) +
+                             " These are buyer QC photos of the item, taken at a shopping agent's warehouse.", shop=SHOP[plat])
+            k2 = c2.get("photo")
+            if c2.get("cat") in CATS and c2.get("title") and isinstance(k2, int) and 0 <= k2 < len(qc):
+                c, k, srcs, rec = c2, k2, [u for _, _, u in qc], dict(rec, photo_from="qc")
+        if not isinstance(k, int) or not 0 <= k < len(srcs):
+            return dict(rec, status="badphoto", why="no clean single-product photo in the listing" + (" or its QC photos" if qc else ""), **words)
     raw_b = re.sub(r"\s+", " ", no_dash(str(c.get("brand") or ""))).strip()
     brand = house_brand(raw_b, N)
     title = re.sub(r"\s+", " ", no_dash(str(c["title"]))).strip()
@@ -241,7 +291,12 @@ def stage(a):
     details = load_details()
     _, items, _, _ = load_catalog()
     have = {str(p["id"]) for p in items} | {str(p.get("itemId")) for p in items if p.get("itemId")}
-    done = {x for x, r in IA.staged(SET, every=True).items() if is_done(r, x, details, have)}   # every shard's file
+    # the queue under photo rule 3: a "badphoto" record of an older rule, or a staged one whose photo the cut-out step
+    # left out ("kept", "gone"), is staged again with the listing's whole photo set and its QC photos
+    ph = IA.photo_records(SET) if SET == "queue" else {}
+    redo_q = lambda x, r: SET == "queue" and int((r or {}).get("rule") or 1) < QUEUE_RULE and x not in have and (
+        (r or {}).get("status") == "badphoto" or ((r or {}).get("status") == "staged" and (ph.get(x) or {}).get("status") in ("kept", "gone")))
+    done = {x for x, r in IA.staged(SET, every=True).items() if is_done(r, x, details, have) and not redo_q(x, r)}   # every shard's file
     # another import's staged finds are its own; the queue's are not on the site (an earlier import left their photo out),
     # so the queue stages them again with its own vision look
     other = set() if SET == "queue" else {x for name in IA.SETS if name != SET for x in IA.staged(name)}
@@ -276,7 +331,7 @@ def stage(a):
             rec = stage_one(it, N, keys, details.get(x))
         except Exception as e:  # noqa: BLE001 (recorded, tried again next run)
             rec = {"at": IA.now(), "status": "error", "why": str(e)[:160]}
-        rec["rule"] = RULE
+        rec["rule"] = QUEUE_RULE if SET == "queue" else RULE
         if rec["status"] == "error":
             rec["tries"] = int((recs.get(x) or {}).get("tries") or 0) + 1
             if rec["tries"] >= TRIES: rec["status"] = "failed"

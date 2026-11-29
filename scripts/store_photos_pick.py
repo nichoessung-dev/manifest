@@ -542,7 +542,9 @@ def save_json(path, data):
 
 
 def partner_order(by, shard=(0, 1)):
-    """The partner's finds in this shard, most viewed first."""
+    """The partner's finds in this shard, most viewed first; with STORE_PHOTOS_TARGETS, those finds in their order."""
+    t = shards.targets(by)
+    if t is not None: return [i for i in t if shards.mine(i, shard)]
     swaps = (load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}
     stats = (load_json(os.path.join(ROOT, "data", "stats.json"), {}) or {}).get("p") or {}
     return sorted([i for i in swaps if i in by and shards.mine(i, shard)], key=lambda i: (-(stats.get(i) or [0])[0], i))

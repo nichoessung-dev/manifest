@@ -324,6 +324,7 @@ def apply(a):
         swaps = {str(k): v for k, v in ((load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}).items()
                  if isinstance(v, list) and len(v) > 1}
     targets = {str(v[1]) for v in swaps.values()}   # his items: one staged from his own listing (rank_priority.py queue)
+    ptitles = ((load_json(os.path.join(ROOT, "data", "priority_titles.json"), {}) or {}).get("items") or {}) if S.get("swapped_only") else {}
     for oid, v in st.items():
         if S.get("swapped_only") and oid not in swaps and oid not in targets: why["not swapped yet"] += 1; continue
         mine = PSEUDO.fullmatch(oid) and swaps.get(oid)   # no item id: the find is his item
@@ -337,6 +338,8 @@ def apply(a):
         else:
             why["photo " + (rec.get("status") or "not made yet")] += 1; continue
         row = dict(v["row"]); row["img"] = url; row.update(S["mark"])
+        if S.get("swapped_only") and (ptitles.get(oid) or {}).get("new"):   # the Sonnet title check (priority_titles.py)
+            row["title"] = ptitles[oid]["new"]
         if mine:
             row["id"], row["platform"] = str(mine[1]), str(mine[0])
             row["seller"] = "Weidian" if row["platform"] == "weidian" else SELLER.get(row["platform"], row.get("seller"))

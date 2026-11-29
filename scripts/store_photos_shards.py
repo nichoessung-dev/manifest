@@ -66,3 +66,16 @@ def spent_all():
 
 def spent_shard(shard):
     return float(_load(path("names", shard)).get("spent_usd") or 0) + float(_load(path("log", shard)).get("spent_usd") or 0)
+
+
+def targets(by):
+    """The finds to work on when STORE_PHOTOS_TARGETS names a file of ids (in its order, the best first), else None (the
+    partner's finds). Owner, 29 Nov 2026: store photo sets for the top of the partner Priority list
+    (data/store_photos_targets.txt, written by scripts/rank_priority.py rank), put live when he swaps one."""
+    f = os.environ.get("STORE_PHOTOS_TARGETS") or ""
+    if not f: return None
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(f if os.path.isabs(f) else os.path.join(root, f), encoding="utf-8") as fh:
+        ids = [i for i in re.split(r"[\s,]+", fh.read()) if i]
+    return [i for i in ids if i in by]

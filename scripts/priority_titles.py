@@ -1,0 +1,170 @@
+# -*- coding: utf-8 -*-
+"""Title check for the top of the partner Priority list (owner, 29 Nov 2026: "can you make good photos and titles for the
+next 2-4k finds on priority"; titles with claude-sonnet-5-5, "cap at like 40" USD).
+
+Per find of the top TOP (data/partner_priority_ranked.json, best first): its photo and its current title (a find not on
+the site yet: the queue's prepared title and photo, scripts/import_sheet.py --set queue) go to Sonnet, which writes the
+title in the house style, Brand + model or item + colour, and may replace a wrong or vague item word ("Goyard Pink Bag" on
+a card wallet -> "Goyard Card Wallet Pink"; the old title rules never drop a word, so such titles stayed wrong). The brand
+stays as the catalogue has it. Only a confident answer that passes the rules (no dash, none of the banned words, at most
+80 characters, starts with the brand) is kept.
+
+Nothing on the site changes here: data/priority_titles.json {id: {"old", "new", "why", "conf", "at"}} ("new" only when
+it differs). scripts/apply_on_swap.py puts a find's new title live when the partner swaps it, and the queue's apply step
+uses it for a find not on the site yet.
+
+  python scripts/priority_titles.py [--top 4000] [--max-usd 40] [--workers 6] [--ids 1,2] [--redo]
+"""
+import argparse, base64, io, json, os, re, sys, threading, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_common import ROOT, img_url, load_catalog, load_json, no_dash, save_json  # noqa: E402
+import import_archive as IA  # noqa: E402
+
+OUT = os.path.join(ROOT, "data", "priority_titles.json")
+RANKED = os.path.join(ROOT, "data", "partner_priority_ranked.json")
+MODEL = os.environ.get("PRIORITY_TITLE_MODEL", "claude-sonnet-5-5")
+PRICE = {"claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50), "claude-opus-5-5": (4.0, 20.0)}   # USD per M tokens
+MIN_CONF = 0.7
+UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"}
+lock, spent = threading.Lock(), [0.0]
+
+PROMPT = """You write product titles for a fashion finds catalogue.
+The photo shows one find. Its current title: {old}. Brand: {brand}. Catalogue category: {cat}.
+Write its title in the house style: Brand, then the model or the item, then one or two colour words at the end.
+Examples: "Nike Air Force 1 Low White", "Goyard Card Wallet Pink", "Stone Island Crewneck Sweatshirt Navy",
+"Chrome Hearts Cross Pendant Silver", "Arc'teryx Beta LT Jacket Black".
+Rules:
+- Start with the brand exactly as given{brand_rule}.
+- The item word must be what the photo shows: a card wallet is not a bag, a pouch is not a tote, a vest is not a jacket.
+- Use a model name only when you are sure: written on the item, or a well known design you clearly recognise.
+- Colour words from the photo. Keep the colour of the current title when it is right.
+- Never the words replica, rep, fake, 1:1, batch, quality, best, new, men's, women's, unisex, size; no dashes; no seller
+  codes; at most 60 characters; Title Case.
+- If the current title is already right and specific, give it back unchanged.
+Answer only JSON, no code fence: {{"title": "...", "changed": true, "why": "a few words", "confidence": 0.9}}"""
+
+
+def jpg64(raw, side=512):
+    from PIL import Image
+    im = Image.open(io.BytesIO(raw)).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im)
+    im = bg.convert("RGB"); im.thumbnail((side, side)); b = io.BytesIO(); im.save(b, "JPEG", quality=85)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def think_off(model):
+    m = str(model or "")
+    if "haiku" in m: return {"thinking": {"type": "disabled"}}
+    if m.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {"output_config": {"effort": "low"}}
+
+
+def ask(raw, old, brand, cat):
+    text = PROMPT.format(old=json.dumps(old), brand=json.dumps(brand or ""), cat=cat or "",
+                         brand_rule="" if brand else " (none: start with the item)")
+    body = json.dumps({"model": MODEL, "max_tokens": 400, **think_off(MODEL), "messages": [{"role": "user", "content": [
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg64(raw)}},
+        {"type": "text", "text": text}]}]}).encode()
+    for attempt in range(3):
+        if attempt: time.sleep(4 * attempt)
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
+            "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r: d = json.load(r)
+        except Exception as e:  # noqa: BLE001
+            print("  call failed (try %d of 3): %s" % (attempt + 1, str(e)[:100]), flush=True); continue
+        u = d.get("usage") or {}; pin, pout = PRICE.get(MODEL, (3.0, 15.0))
+        cost = (u.get("input_tokens", 0) * pin + u.get("output_tokens", 0) * pout) / 1e6
+        m = re.search(r"\{.*\}", "".join(c.get("text", "") for c in d.get("content", []) if c.get("type") == "text"), re.S)
+        try: return (json.loads(m.group(0)) if m else {}), cost
+        except ValueError: return {}, cost
+    return {}, 0.0
+
+
+def clean(t, brand):
+    """The answer's title after the house rules, or None when it breaks one."""
+    t = re.sub(r"\s+", " ", no_dash(str(t or ""))).strip(" .,")
+    if not t or len(t) > 80 or len(t.split()) < 2 or IA.BANNED.search(t): return None
+    if brand and not t.lower().startswith(brand.lower()):
+        if brand.lower() in t.lower(): return None   # the brand in the middle: not the house order
+        t = brand + " " + t
+    return t if len(t) <= 80 else None
+
+
+def targets(top):
+    """[(id, old title, brand, cat, photo url)] of the top `top` Priority finds, best first."""
+    ranked = (load_json(RANKED, {}) or {}).get("items") or []
+    by = {str(p["id"]): p for p in load_catalog()[1]}
+    st, ph = IA.staged("queue", every=True), IA.photo_records("queue")
+    out = []
+    for r in ranked[:top]:
+        pid = str(r.get("pid") or "")
+        if r.get("s"):
+            p = by.get(pid)
+            if p: out.append((pid, p.get("title") or "", p.get("brand") or "", p.get("cat") or "", img_url(p)))
+        else:
+            row = (st.get(pid) or {}).get("row") or {}
+            rec = ph.get(pid) or {}
+            photo = rec.get("url") if rec.get("status") == "cut" else (st.get(pid) or {}).get("src") or r.get("img")
+            if photo: out.append((pid, row.get("title") or r.get("n") or "", row.get("brand") or "", row.get("cat") or "", photo))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--top", type=int, default=4000); ap.add_argument("--max-usd", type=float, default=40.0)
+    ap.add_argument("--workers", type=int, default=6); ap.add_argument("--ids", default=""); ap.add_argument("--redo", action="store_true")
+    a = ap.parse_args()
+    if not os.environ.get("ANTHROPIC_API_KEY"): sys.exit("ANTHROPIC_API_KEY is not set")
+    doc = load_json(OUT, {}) or {}
+    items = doc.setdefault("items", {})
+    base = float(doc.get("spent_usd") or 0)
+    want = set(i for i in a.ids.split(",") if i)
+    todo = [t for t in targets(a.top) if (not want or t[0] in want)
+            and (a.redo or (items.get(t[0]) or {}).get("old") != t[1])]   # done, unless its title changed since
+    print("titles to check: %d (model %s, spent before %.2f USD, cap %.2f)" % (len(todo), MODEL, base, a.max_usd), flush=True)
+    stop = [False]
+
+    def one(t):
+        pid, old, brand, cat, photo = t
+        if stop[0]: return pid, None, 0.0
+        u = "https:" + photo if photo.startswith("//") else ("https://www.puroclassico.com" + photo if photo.startswith("/") else photo)
+        try: raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read()
+        except Exception as e:  # noqa: BLE001
+            return pid, {"old": old, "error": "photo: " + str(e)[:80]}, 0.0
+        ans, cost = ask(raw, old, brand, cat)
+        new = clean(ans.get("title"), brand)
+        try: conf = float(ans.get("confidence") or 0)
+        except (TypeError, ValueError): conf = 0.0
+        rec = {"old": old, "why": str(ans.get("why") or "")[:120], "conf": round(conf, 2), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if new and conf >= MIN_CONF and new.lower() != old.lower(): rec["new"] = new
+        elif not new and ans: rec["rejected"] = str(ans.get("title") or "")[:100]
+        return pid, rec, cost
+    n = changed = 0
+    with ThreadPoolExecutor(a.workers) as ex:
+        futs = [ex.submit(one, t) for t in todo]
+        for fu in as_completed(futs):
+            pid, rec, cost = fu.result()
+            with lock:
+                spent[0] += cost
+                if rec is not None:
+                    items[pid] = rec; n += 1; changed += 1 if rec.get("new") else 0
+                    if rec.get("new") and changed <= 40: print("  %s: %s -> %s (%s)" % (pid, rec["old"], rec["new"], rec.get("why")), flush=True)
+                if n and n % 100 == 0:
+                    doc["spent_usd"] = round(base + spent[0], 4); save_json(OUT, doc)
+                    print("  %d / %d, %d new titles, %.2f USD" % (n, len(todo), changed, spent[0]), flush=True)
+                if base + spent[0] >= a.max_usd and not stop[0]:
+                    print("  the cap (%.2f USD in all) is reached; stopping" % a.max_usd, flush=True)
+                    stop[0] = True
+                    for f2 in futs: f2.cancel()
+    doc["about"] = ("Title check for the top of the partner Priority list (scripts/priority_titles.py, %s): id -> old, new (only "
+                    "when it differs), why, conf. Put live when the partner swaps the find (scripts/apply_on_swap.py)." % MODEL)
+    doc["spent_usd"] = round(base + spent[0], 4); doc["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    save_json(OUT, doc)
+    print("done: %d checked, %d new titles, %.2f USD this run, %.2f in all" % (n, changed, spent[0], base + spent[0]))
+
+
+if __name__ == "__main__":
+    main()

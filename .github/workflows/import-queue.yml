@@ -3,9 +3,10 @@ name: Prepare partner queue
 # scripts/rank_priority.py queue), made ready to go on the site the moment the partner swaps one (owner, 29 Nov 2026: "Add
 # each when he swaps it" and "we need good photos and titles and everything for like next 1-2k in que for swapping").
 # One job per shard:
-#   1. scripts/import_sheet.py stage --set queue: the listing's photo and title (the details in the list file), one vision
-#      call per item (ANTHROPIC_API_KEY) for the clean single-product photo, an English title in the house style, brand,
-#      category, gender and colour; the duplicate checks. -> data/partner_queue/<k>-of-<n>.json
+#   1. scripts/import_sheet.py stage --set queue: the listing's whole photo set (main photo from the list file, gallery and
+#      colour photos from repsapi.pl Item Lookup) and title, one vision call per item (ANTHROPIC_API_KEY) for the clean
+#      single-product photo, an English title in the house style, brand, category, gender and colour; when no listing
+#      photo is clean, the buyer QC photos (repsapi.pl Pro) are tried; the duplicate checks. -> data/partner_queue/
 #   2. scripts/archive_photos.py --set queue on the same shard: the vision look, the cut-out with clean_photos.py's
 #      pipeline, Supabase products/pc2/<id>-t1.webp (SUPABASE_SERVICE_KEY), new objects only. -> data/partner_queue_photos/
 # Then scripts/rank_priority.py ready writes data/partner_queue.json (what /partner shows for them: the title, brand and
@@ -104,6 +105,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}   # the listing's whole photo set (Item Lookup) and its QC photos (Pro)
+          REPSAPI_PAUSE: '0.3'
         run: |
           set -o pipefail
           for pass in 1 2; do

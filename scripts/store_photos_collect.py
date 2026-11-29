@@ -652,6 +652,8 @@ def partner_ids(items):
     swaps = (load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}
     stats = (load_json(os.path.join(ROOT, "data", "stats.json"), {}) or {}).get("p") or {}
     by = {p["id"]: p for p in items}
+    t = shards.targets(by)   # STORE_PHOTOS_TARGETS: the top of the partner Priority list, in its order
+    if t is not None: return t, by
     ids = [i for i in swaps if i in by]
     ids.sort(key=lambda i: (-(stats.get(i) or [0])[0], i))
     return ids, by

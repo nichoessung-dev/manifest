@@ -52,6 +52,7 @@ import archive_names as N  # noqa: E402
 
 D = lambda f: os.path.join(ROOT, "data", f)
 FACTS, RANKED, QLIST, QREADY = D("partner_priority_facts.json"), D("partner_priority_ranked.json"), D("partner_queue_list.json"), D("partner_queue.json")
+TARGETS, TOP = D("store_photos_targets.txt"), 4000   # the top of Priority that gets store photos and a title check
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
 VISION = os.environ.get("PRIORITY_VISION_MODEL", "claude-haiku-5-5")
 W = {"unique": 35, "demand": 20, "qc": 20, "materials": 10, "price": 15}
@@ -476,6 +477,9 @@ def stage_rank():
                     "(pid = its swap id).", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "facts": dict(have, items=len(out), on_site=sum(1 for o in out if o["s"])), "items": out}
     json.dump(doc, open(RANKED, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # the top TOP (owner, 29 Nov 2026: "good photos and titles for the next 2-4k finds on priority"): the finds on the site
+    # among them, best first, for the store photo sets (scripts/store_photos_*.py with STORE_PHOTOS_TARGETS)
+    open(TARGETS, "w", encoding="utf-8").write("\n".join(o["pid"] for o in out[:TOP] if o["s"]) + "\n")
     print("ranked %d candidates (%d on the site); facts: %s" % (len(out), doc["facts"]["on_site"], have))
     for r in rows[:10]:
         x = r["x"]; print("  %5.1f  %s %-44s %s" % (r["score"], "site" if x["s"] else "new ", (x.get("n") or "")[:44], ", ".join(r["why"])))

@@ -37,6 +37,17 @@ jobs:
           if grep -qE 'queue apply: [1-9][0-9]* finds to add' apply.log; then
             { pip install -q pillow && python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
           fi
+      # a swapped Priority find's prepared title (Sonnet check) and store photo set go live with the swap (owner, 29 Nov
+      # 2026: "make them automatically go live on the site once they are swapped"): scripts/apply_on_swap.py
+      - name: Put prepared titles and store photos live for swapped finds
+        continue-on-error: true   # never in the way of the swaps themselves
+        run: |
+          set -o pipefail
+          restore() { git checkout -- index.html functions/_lib/catalog.js products.json sitemap.xml functions/_lib/store_gallery.js store-gallery.json data/catalog_ai_review.json data/catalog_ai_applied.json data/store_photos_applied.json 2>/dev/null || true; rm -f onswap.log; echo "::warning::the prepared titles and photos were not put live this run"; exit 1; }
+          python -u scripts/apply_on_swap.py --write | tee onswap.log || restore
+          if grep -qE 'apply on swap: ([1-9][0-9]* titles|[0-9]+ titles, [1-9][0-9]* photo sets)' onswap.log; then
+            { pip install -q pillow && python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
+          fi
       # a swapped one whose own listing has no clean photo: his listing goes in the queue list in its place, and the
       # Prepare partner queue workflow is started for it (scripts/rank_priority.py queue)
       - name: Queue his listing for a swapped find without a clean photo
@@ -54,7 +65,8 @@ jobs:
           if [ "$(cat queue_new.txt)" = "1" ]; then echo "QUEUE_NEW=1" >> "$GITHUB_ENV"; else git checkout -- data/partner_queue_list.json; fi
       - name: Commit if changed
         run: |
-          git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml data/partner_queue_list.json 2>/dev/null || true
+          git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml data/partner_queue_list.json \
+            functions/_lib/store_gallery.js store-gallery.json data/catalog_ai_review.json data/catalog_ai_applied.json data/store_photos_applied.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no change"
           else
