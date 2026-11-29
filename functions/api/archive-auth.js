@@ -82,13 +82,17 @@ export async function onRequestPost(context) {
     return json(429, { error: "Too many codes. Wait a few minutes, then try again." });
   // a new address becomes an unconfirmed user (the code confirms it); an existing one is left as it is (422)
   try { await admin(env, "users", { email, email_confirm: false, user_metadata: { marketing_opt_in: !!(body && body.optin), joined_on: "archive-finds.com" } }); } catch (e) {}
-  let code = "";
+  // (a 502 from a Function is shown as Cloudflare's own "error code: 502" page, so these failures answer 503 with a
+  // short reason: no keys or addresses in it)
+  let code = "", why = "";
   try {
     const r = await admin(env, "generate_link", { type: "magiclink", email });
-    const d = r.ok ? await r.json() : null;
+    const t = await r.text();
+    let d = null; try { d = JSON.parse(t); } catch (e) {}
     code = String((d && ((d.properties && d.properties.email_otp) || d.email_otp)) || "");
-  } catch (e) {}
-  if (!/^\d{6,10}$/.test(code)) return json(502, { error: "We couldn't make a code just now. Try again in a minute." });
+    if (!r.ok) why = `auth ${r.status}: ${String((d && (d.msg || d.message || d.error_description || d.error)) || t).slice(0, 120)}`;
+  } catch (e) { why = "auth: no answer"; }
+  if (!/^\d{6,10}$/.test(code)) return json(503, { error: "We couldn't make a code just now. Try again in a minute.", why: why || "auth: no code in the answer" });
   const link = `${SITE}/#afx-otp=${code}&e=${encodeURIComponent(email)}`;
   const from = (env.ARCHIVE_FROM || "hello@archive-finds.com").trim();
   let sent = false;
@@ -96,9 +100,15 @@ export async function onRequestPost(context) {
     const r = await fetch(PLUNK, { method: "POST", headers: { Authorization: "Bearer " + env.ARCHIVE_PLUNK_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ to: email, subject: `Your Archive Finds code: ${code}`, body: codeEmail(code, link), from: { name: "Archive Finds", email: from } }) });
     sent = r.ok;
-    if (!r.ok) console.error("archive-auth: Plunk answered", r.status);
-  } catch (e) { console.error("archive-auth: Plunk did not answer"); }
-  if (!sent) return json(502, { error: "We couldn't send the email just now. Try again in a minute." });
+    if (!r.ok) {
+      const t = await r.text();
+      let d = null; try { d = JSON.parse(t); } catch (e) {}
+      const e = d && (d.error || d);
+      why = `plunk ${r.status}: ${String((e && (e.message || e.code)) || t).slice(0, 140)}`;
+      console.error("archive-auth:", why);
+    }
+  } catch (e) { why = "plunk: no answer"; }
+  if (!sent) return json(503, { error: "We couldn't send the email just now. Try again in a minute.", why });
   return json(200, { ok: true });
 }
 
