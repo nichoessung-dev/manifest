@@ -44,9 +44,10 @@ jobs:
         run: |
           set -o pipefail
           restore() { git checkout -- index.html functions/_lib/catalog.js products.json sitemap.xml functions/_lib/store_gallery.js store-gallery.json data/catalog_ai_review.json data/catalog_ai_applied.json data/store_photos_applied.json 2>/dev/null || true; rm -f onswap.log; echo "::warning::the prepared titles and photos were not put live this run"; exit 1; }
+          pip install -q pillow   # apply_store_photos.py imports PIL
           python -u scripts/apply_on_swap.py --write | tee onswap.log || restore
           if grep -qE 'apply on swap: ([1-9][0-9]* titles|[0-9]+ titles, [1-9][0-9]* photo sets)' onswap.log; then
-            { pip install -q pillow && python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
+            { python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
           fi
       # a swapped one whose own listing has no clean photo: his listing goes in the queue list in its place, and the
       # Prepare partner queue workflow is started for it (scripts/rank_priority.py queue)
