@@ -196,12 +196,12 @@ export function renderArchEdits(n) {
 // points at www.puroclassico.com (canonical), so it is not listed here.
 export function archSitemap() {
   const day = String(BUILT || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
-  const urls = [["/", "1.0"], ["/edits", "0.8"]].concat(archPages().map(p => ["/" + p.slug, p.group === "style" || p.group === "series" ? "0.8" : "0.7"]));
+  const urls = [["/", "1.0"]].concat(archPages().length ? [["/edits", "0.8"]] : [], archPages().map(p => ["/" + p.slug, p.group === "style" || p.group === "series" ? "0.8" : "0.7"]));
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(([u, pr]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq><priority>${pr}</priority></url>`).join("\n") + `\n</urlset>\n`;
   return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
-export function archSitemapUrls() { return ["/", "/edits"].concat(archPages().map(p => "/" + p.slug)).map(u => ORIGIN + u); }
+export function archSitemapUrls() { return ["/"].concat(archPages().length ? ["/edits"] : [], archPages().map(p => "/" + p.slug)).map(u => ORIGIN + u); }
 
 // ------------------------------------------------------------------ his homepage: the about block and structured data
 // In place of Puro Classico's "agent-neutral rep finds spreadsheet" block (index.html #seo): what the site is, every edit

@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a29";
+export const ARCH_VER = "a30";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -440,7 +440,7 @@ function page(s, url, tt) {
     // SEO (29 Nov 2026): his own about block (what the site is, every edit, his FAQ) and structured data (his TikTok and
     // Discord, KakoBuy), not Puro Classico's "agent-neutral" block and its 17 agents
     s = s.replace(/<section id="seo" aria-label="[^"]*">[\s\S]*?<\/section>/, () => archHomeSection(c.plus));
-    s = s.replace(/<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>/, () => archHomeLd(D));
+    s = s.replace(/<script type="application\/ld\+json">\s*\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>/, () => archHomeLd(D));
     const h = s.indexOf('<section class="hero"'), e = h < 0 ? -1 : s.indexOf("</section>", h);
     if (e > 0 && SHOW_VIDEOS) s = s.slice(0, e + 10) + (CREATOR ? videosHtml(tt) : seriesHtml()) + s.slice(e + 10);
   } else {
