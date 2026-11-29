@@ -323,10 +323,12 @@ def apply(a):
     if S.get("swapped_only"):
         swaps = {str(k): v for k, v in ((load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}).items()
                  if isinstance(v, list) and len(v) > 1}
+    targets = {str(v[1]) for v in swaps.values()}   # his items: one staged from his own listing (rank_priority.py queue)
     for oid, v in st.items():
-        if S.get("swapped_only") and oid not in swaps: why["not swapped yet"] += 1; continue
+        if S.get("swapped_only") and oid not in swaps and oid not in targets: why["not swapped yet"] += 1; continue
         mine = PSEUDO.fullmatch(oid) and swaps.get(oid)   # no item id: the find is his item
-        if oid in have or (mine and str(mine[1]) in have): why["in the catalogue"] += 1; continue
+        tgt = swaps.get(oid)
+        if oid in have or (tgt and str(tgt[1]) in have): why["in the catalogue"] += 1; continue
         rec = recs.get(oid) or {}
         if a.test_src_photos:
             url = "/api/img?u=" + urllib.parse.quote(v.get("src") or "", safe="")   # the live photo proxy (preview only)

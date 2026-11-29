@@ -433,6 +433,14 @@ def stage_queue():
     ranked = {r["key"]: r.get("rank") for r in (jload(RANKED, {}) or {}).get("items") or []}
     cands = sorted((x for x in candidates() if not x["s"]), key=lambda x: ranked.get(x["key"]) or 9e9)
     lst, det = [], {}
+    # a swapped one whose own listing has no clean photo (or no price): his listing is staged in its place (a Weidian
+    # listing: its gallery and description photos too), first in the list, and goes on the site as his item
+    swaps = {str(k): v for k, v in ((jload(D("link_swaps.json"), {}) or {}).get("swaps") or {}).items() if isinstance(v, list) and len(v) > 1}
+    prep = prepared()
+    for x in cands:
+        sw, pq = swaps.get(x["pid"]), prep.get(x["pid"]) or {}
+        if sw and (pq.get("status") in BAD_PHOTO + ("no price", "gone", "failed") or pq.get("photo") in BAD_PHOTO):
+            lst.append({"id": str(sw[1]), "platform": str(sw[0]), "sheet_name": x.get("n") or "", "section": "", "rank": 0, "for": x["pid"]})
     for x in cands:
         pid = x["pid"]
         lst.append({"id": pid, "platform": x.get("pl") or "taobao", "sheet_name": x.get("n") or "", "section": "", "rank": ranked.get(x["key"])})

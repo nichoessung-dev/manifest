@@ -9,6 +9,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: swaps
   cancel-in-progress: false
@@ -36,9 +37,24 @@ jobs:
           if grep -qE 'queue apply: [1-9][0-9]* finds to add' apply.log; then
             { pip install -q pillow && python scripts/gen_catalog.py && python scripts/sync_catalog.py --no-thumbs; } || restore
           fi
+      # a swapped one whose own listing has no clean photo: his listing goes in the queue list in its place, and the
+      # Prepare partner queue workflow is started for it (scripts/rank_priority.py queue)
+      - name: Queue his listing for a swapped find without a clean photo
+        continue-on-error: true
+        run: |
+          python scripts/rank_priority.py queue
+          python - <<'EOF'
+          import json, subprocess
+          old = json.loads(subprocess.run(["git", "show", "HEAD:data/partner_queue_list.json"], capture_output=True, text=True).stdout or "{}")
+          new = json.load(open("data/partner_queue_list.json"))
+          f = lambda d: {(x.get("for"), x["id"]) for x in d.get("items", []) if x.get("for")}
+          print("his listings to prepare: %d new" % len(f(new) - f(old)))
+          open("queue_new.txt", "w").write("1" if f(new) - f(old) else "0")
+          EOF
+          if [ "$(cat queue_new.txt)" = "1" ]; then echo "QUEUE_NEW=1" >> "$GITHUB_ENV"; else git checkout -- data/partner_queue_list.json; fi
       - name: Commit if changed
         run: |
-          git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml 2>/dev/null || true
+          git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml data/partner_queue_list.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no change"
           else
@@ -49,3 +65,8 @@ jobs:
             git commit -m "$msg"
             ok=0; for i in 1 2 3 4 5; do if git pull --rebase && git push; then ok=1; break; fi; echo "push raced, retry $i"; sleep $((i*5)); done; [ "$ok" = 1 ]
           fi
+      - name: Prepare his listings
+        if: env.QUEUE_NEW == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run import-queue.yml --ref "$GITHUB_REF_NAME" -f shards=1 -f limit=0 -f max_usd=1
