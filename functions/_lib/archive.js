@@ -16,9 +16,10 @@
 import { OLD_MONEY } from "./content.js";
 import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
 import { reportedIds } from "./reported.js";
+import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a62";
+export const ARCH_VER = "a63";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -833,11 +834,12 @@ async function archQc() {
 // plain and inside an /api/img?u=... address (URL-encoded)
 const QC_RX = /(\/|%2F)products(\/|%2F)qc(\/|%2F)([a-z0-9]+-\d+-\d+\.webp)/gi;
 export const qcSwap = (s, set, dir = "qc-af") => (set && set.size ? s.replace(QC_RX, (m, a, b, c, n) => (set.has(n) ? `${a}products${b}${dir}${c}${n}` : m)) : s);
-// His pages and data files kept 5 minutes at the edge (29 Nov 2026): looked up in front of the page's own making (the
+// His pages and data files kept 30 minutes at the edge (29 Nov 2026): looked up in front of the page's own making (the
 // middleware asks archCachedPage before route()), so a kept page answers at once; never the APIs (the live count, a
 // visitor's own country, sign-in) or tracked links.
 const shortOk = url => !/^\/(api|e|go|r)\//.test(url.pathname) && !/^\/unsubscribe\/?$/.test(url.pathname);
-const shortKey = url => new Request(`https://ssr-cache.internal/arch-page/${ARCH_VER}/${url.host}${url.pathname}${url.search}`);
+const shortKey = url => new Request(`https://ssr-cache.internal/arch-page/${ARCH_VER}/${PRODUCT_TPL}/${url.host}${url.pathname}${url.search}`);
+const SHORT_TTL = 1800;   // 30 minutes: his category and brand pages take 1 to 2 s to make, the homepage a fraction of that
 export async function archCachedPage(ctx, url) {
   if (ctx.request.method !== "GET" || !shortOk(url)) return null;
   const hit = await caches.default.match(shortKey(url)).catch(() => null);
@@ -885,8 +887,8 @@ export async function archiveRewrite(ctx, res, url) {
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
   if (key && !short) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
-  if (key && short) {   // the edge keeps it 5 minutes; the visitor gets the page's own cache rule back on a hit
-    const keep = new Response(body, out); keep.headers.set("x-arch-cc", out.headers.get("cache-control") || "no-cache"); keep.headers.set("cache-control", "public, max-age=300");
+  if (key && short) {   // the edge keeps it SHORT_TTL; the visitor gets the page's own cache rule back on a hit
+    const keep = new Response(body, out); keep.headers.set("x-arch-cc", out.headers.get("cache-control") || "no-cache"); keep.headers.set("cache-control", "public, max-age=" + SHORT_TTL);
     ctx.waitUntil(caches.default.put(key, keep).catch(() => {}));
   }
   return out;
