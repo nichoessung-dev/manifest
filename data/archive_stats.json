@@ -1,18 +1,35 @@
 {
-"updated": "2026-11-29T07:48:17Z",
+"updated": "2026-11-29T20:47:49Z",
 "ready": true,
+"acct": {
+"members": 2,
+"new7": 2,
+"new30": 2,
+"optin": 2,
+"sent30": 2,
+"clicks30": 1,
+"unsub30": 0,
+"bounce30": 0,
+"complaint30": 0,
+"by_tpl": [
+[
+"Welcome (his codes)",
+2
+]
+]
+},
 "p7": {
-"visits": 18,
-"returning": 6,
-"avg_s": 32,
-"median_s": 4,
-"pages": 1.8,
-"finds": 5,
-"buy": 3,
-"signup": 2,
-"discord": 0,
-"codes": 0,
-"buyers": 3
+"visits": 53,
+"returning": 18,
+"avg_s": 47,
+"median_s": 5,
+"pages": 2.0,
+"finds": 36,
+"buy": 4,
+"signup": 3,
+"discord": 1,
+"codes": 4,
+"buyers": 5
 },
 "p7prev": {
 "visits": 0,
@@ -28,17 +45,17 @@
 "buyers": 0
 },
 "p30": {
-"visits": 18,
-"returning": 6,
-"avg_s": 32,
-"median_s": 4,
-"pages": 1.8,
-"finds": 5,
-"buy": 3,
-"signup": 2,
-"discord": 0,
-"codes": 0,
-"buyers": 3
+"visits": 53,
+"returning": 18,
+"avg_s": 47,
+"median_s": 5,
+"pages": 2.0,
+"finds": 36,
+"buy": 4,
+"signup": 3,
+"discord": 1,
+"codes": 4,
+"buyers": 5
 },
 "p30prev": {
 "visits": 0,
@@ -230,41 +247,58 @@
 ],
 [
 "2026-11-29",
-18,
-3,
-2
+53,
+4,
+3
 ]
 ],
 "sources": [
 [
 "direct",
-18
+51
 ]
 ],
 "entries": [
 [
 "/",
-13
+41
 ],
 [
 "/product/7563973209",
+3
+],
+[
+"/spreadsheet",
+2
+],
+[
+"/old-money-outfits",
+2
+],
+[
+"/links",
 2
 ]
 ],
 "devices": {
-"desktop": 8,
-"phone": 10
+"desktop": 30,
+"phone": 23
 },
 "countries": [
 [
 "NO",
-3
+5
 ],
 [
 "US",
 2
 ]
 ],
-"codes": [],
+"codes": [
+[
+"wishi20",
+3
+]
+],
 "finds": []
 }
