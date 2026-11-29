@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a48";
+export const ARCH_VER = "a49";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -370,9 +370,16 @@ const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="fo
   `<link rel="preload" href="/fonts/playfair-italic-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:block;src:url(/fonts/playfair-latin.woff2) format("woff2")}` +
   `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}</style>` +
-  // his look is always dark green; no sign-up gate, welcome tour or tutorial (no Puro Classico account behind this site)
-  `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
+  // his look is always dark green. Without his accounts: no sign-up card, welcome tour or agent chooser. With them (owner,
+  // 29 Nov 2026: "make the signup process the same as on puroclassico.com"): the sign-up card opens like on Puro Classico
+  // (never over the first page seen: after a find is opened or on the next page), then the tour (tourPatch below); Puro
+  // Classico's old agent chooser (pc.wbpop.seen, pc.welcome) stays off. afx.flow: browsers that had the card and the tour
+  // switched off by the old line get them once.
+  `<script>try{var l=localStorage;l.setItem("manifest.theme","dark");` +
+  `/*ACCT*/["pc.gate","pc.tut.seen","pc.wbpop.seen"].forEach(function(k){l.setItem(k,"1")});l.setItem("pc.welcome","3")}catch(e){}document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-site","archive")` +
   (ONLY_AGENT ? `;document.documentElement.setAttribute("data-one-agent","${ONLY_AGENT}");document.documentElement.classList.add("agent-lock")` : "") + `</script>`;
+const ACCT_FLOW = 'l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");if(l.getItem("afx.flow")!=="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.setItem("afx.flow","1")}}catch(e){}';
+const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[^}]*\}catch\(e\)\{\}/, ACCT_FLOW) : ARCH_HEAD.replace("/*ACCT*/", "");
 // The app's own words on his site (the T table in index.html, every language).
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
@@ -518,6 +525,35 @@ const HIDE_ALL = `#auth-btn,#acct-menu,#gate,#aff-signin,.v9-tp,.v9-trust-sep,#p
 const hideAcct = google => `#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[href*="discord.gg"],#qc-chip,#pp-qc,#gate-discord,#auth-discord,#m-ref` +
   (google ? "" : `,#gate-google,#auth-google,.gis-slot,#gate .ordiv,#auth-modal .ordiv`) + `{display:none!important}`;
 // The app's sign-in calls on his host (the /app.js rewrite, a=1, or a=2 with Google)
+// The welcome tour on his site (owner, 29 Nov 2026: "the same steps just tailored to this store"): the app's own tour
+// (showTutorialPopup in index.html) after the sign-up card, step for step: how ordering works (KakoBuy, his steps in words
+// instead of Puro Classico's video), style, size, his KakoBuy sign-up with his codes in place of the agent chooser,
+// currency, and the picks. Each text is replaced only where index.html still has it exactly.
+const TOUR_HOW = `<ol class="afx-tw-how"><li><b>Tap Buy on any find.</b> It opens on KakoBuy with the item ready${CREATOR ? ", through " + WHOSE + " link" : ""}.</li>` +
+  `<li><b>Pick your size and pay.</b> You pay for the item and the trip to KakoBuy's warehouse in China.</li>` +
+  `<li><b>Check the QC photos, then ship.</b> KakoBuy photographs your item before it ships. Put a few finds in one parcel to save on shipping.</li></ol>`;
+const TOUR_AGENT = `<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Get your KakoBuy account</h2>` +
+  `<p class="tw-lead">Every Buy button opens on KakoBuy. New accounts made through ${CREATOR ? WHOSE + " link" : "this link"} get up to $410 in coupons, mostly for shipping.</p>` +
+  `<a class="afx-tw-reg" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${LINK_ICONS.kakobuy}<span class="afx-tw-reg-x"><b>Create my KakoBuy account</b><small>Up to $410 in coupons. It takes a minute.</small></span>` +
+  `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` +
+  (COUPONS.length ? `<h3 class="tw-lab">${CREATOR ? WHOSE + " codes" : "Codes"}</h3><div class="afx-tw-cps">` + COUPONS.map(([c, d]) =>
+    `<div class="afx-tw-cp"><span><b>${esc(c)}</b>${esc(d)}</span><button type="button" class="afx-tw-copy" data-afx-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">Copy</button></div>`).join("") + `</div>` : "") +
+  `<p class="tw-note">Already on KakoBuy? Tap Next. Use the codes at checkout.</p></section>`;
+const TOUR_R = [
+  ['<p class="tw-lead">An agent buys the find for you in China, sends you photos to check, then ships it home.</p>', '<p class="tw-lead">KakoBuy buys the find for you in China, sends you photos to check, then ships it home.</p>'],
+  ['<div class="tw-vwrap"><button type="button" class="tw-vcard" data-act="video" aria-label="Play the video, 0:56"><img src="${vid.poster}" alt="" loading="lazy" decoding="async"><span class="tw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><span class="tw-vmeta" aria-hidden="true"><span>Watch how it works</span><span class="tw-vdur">0:56</span></span></button></div>', ""],
+  ['["store","Agent buys it"]', '["store","KakoBuy buys it"]'],
+  ['let agent=(_picked&&state&&A[state.agent])?state.agent:(A.mycnbox?"mycnbox":((state&&A[state.agent])?state.agent:ORDER[0]))', 'let agent=A.kakobuy?"kakobuy":ORDER[0]'],
+  ['<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Pick your agent</h2><p class="tw-lead">Your Buy buttons open on this agent. You can change it any time.</p>\n      <div id="tw-ag" role="radiogroup" aria-labelledby="tw-h3"></div></section>', TOUR_AGENT],
+  ['if(n===3) drawAgents();', 'if(n===3&&q("#tw-ag")) drawAgents();'],
+  ['["old","Old money / Grisch","Ralph Lauren, Loro Piana, Moncler"]', '["old","Old money","Ralph Lauren, Loro Piana, Moncler"]'],
+  ['<p class="tw-lead">Your spreadsheet is ready.</p>', '<p class="tw-lead">Your sheet is ready.</p>'],
+];
+export function tourPatch(body) {
+  if (!ONLY_AGENT) return body;
+  for (const [a, b] of TOUR_R) body = body.replace(a, () => b);
+  return body.replace(/<\/ol><\/section>(\s*<section class="tw-step" data-s="1")/, (m, rest) => "</ol>" + TOUR_HOW + "</section>" + rest);
+}
 export function appAccounts(body, google) {
   body = body.split('.from("favorites")').join('.from("archive_saves")').split('.from("profiles")').join('.from("archive_members")');
   body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}}); if(error)throw error; st.textContent=t("check_email");',
@@ -559,6 +595,20 @@ html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1
 #acct-menu #m-del{color:#E9A99A}
 .afx-join-l{display:block;margin:14px auto 0;text-align:center;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#E2D0B0}
 .afx-join-l a{color:#F1DFC1;text-decoration:underline;text-underline-offset:3px}
+.afx-tw-how{margin:16px 0 2px;padding:0 0 0 20px;display:grid;gap:8px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:#E2D0B0}
+.afx-tw-how b{color:#F1DFC1;font-weight:600}
+.afx-tw-reg{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:13px 16px;border-radius:4px;background:#F1DFC1;color:#052419!important;text-decoration:none}
+.afx-tw-reg img{width:38px;height:38px;border-radius:50%;flex:none}
+.afx-tw-reg-x{display:flex;flex-direction:column;flex:1;min-width:0}
+.afx-tw-reg-x b{font:600 16px/1.25 Inter,system-ui,sans-serif}
+.afx-tw-reg-x small{font:400 13px/1.35 Inter,system-ui,sans-serif;color:#2C4A3D}
+.afx-tw-cps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.afx-tw-cp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border:1px dashed rgba(241,223,193,.4);border-radius:3px}
+.afx-tw-cp span{font:400 13px/1.3 Inter,system-ui,sans-serif;color:#E2D0B0;min-width:0}
+.afx-tw-cp b{display:block;font:700 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#F1DFC1;letter-spacing:.03em}
+.afx-tw-copy{flex:none;background:rgba(241,223,193,.08);color:#F1DFC1;border:1px solid rgba(241,223,193,.35);border-radius:3px;padding:7px 10px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.afx-tw-copy.on{background:#F1DFC1;color:#052419}
+@media (max-width:420px){.afx-tw-cps{grid-template-columns:1fr}}
 </style>`;
 // The code form, the link in the code email (#afx-otp=...), his list choice at sign-in, the nudge after a first save
 // and "Delete my data" in the account menu. Uses the app's own supabase client (sb), member (ME) and sign-up card.
@@ -612,10 +662,12 @@ D.addEventListener("click",function(e){var f=e.target&&e.target.closest&&e.targe
 function addDel(){var m=$("#acct-menu");if(!m||m.hidden||$("#m-del",m)||!$("#m-out",m))return;var b=D.createElement("button");b.id="m-del";b.type="button";b.textContent="Delete my data";m.appendChild(b);var armed=0;
  b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your Archive Finds data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
 var am=$("#acct-menu");if(am&&window.MutationObserver)new MutationObserver(addDel).observe(am,{childList:true,attributes:true});
+// his codes in the tour's KakoBuy step: copy, counted like the codes copied on his homepage (his /stats)
+D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-afx-copy]");if(!b)return;e.preventDefault();var c=b.getAttribute("data-afx-copy"),d=function(){if(b.classList.contains("on"))return;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent="Copy";b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}try{navigator.sendBeacon("/api/click",new Blob([JSON.stringify({a:"code",c:c,pg:location.pathname})],{type:"application/json"}))}catch(x){}});
 })()</script>`;
 function page(s, url, tt, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/";
-  s = s.replace(/<meta charset="utf-8">/i, m => m + ARCH_HEAD);
+  s = s.replace(/<meta charset="utf-8">/i, m => m + archHead(acct.on));
   const css = acct.on ? ARCH_CSS.replace(HIDE_ALL, hideAcct(acct.google)) + ACCT_CSS : ARCH_CSS;
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<a class="brand"/, css + '<a class="brand"');
   if (acct.on) {
@@ -696,7 +748,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (/html/i.test(type)) body = page(body, url, url.pathname === "/" ? await archiveTikTok() : null, await archAccounts(ctx.env, url));
   else if (url.pathname === "/app.js") {
     const a = url.searchParams.get("a");   // set by page() when his accounts are on (2: with Google)
-    if (a === "1" || a === "2") body = appAccounts(body, a === "2");
+    if (a === "1" || a === "2") body = tourPatch(appAccounts(body, a === "2"));
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
     if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
   }
