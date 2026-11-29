@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a47";
+export const ARCH_VER = "a48";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -683,7 +683,9 @@ function page(s, url, tt, acct = { on: false }) {
 // The response for his host: pages, scripts, styles and JSON rewritten; the scripts and styles kept in the edge cache.
 export async function archiveRewrite(ctx, res, url) {
   const type = res.headers.get("content-type") || "";
-  if (res.status !== 200 || !/html|javascript|css|json|xml/i.test(type)) return res;
+  // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
+  // visitors saw Puro Classico's header, the 17 agents line, the video and the chat (owner, 29 Nov 2026)
+  if (!(res.status === 200 || (res.status === 404 && /html/i.test(type))) || !/html|javascript|css|json|xml/i.test(type)) return res;
   const cacheable = !/html/i.test(type) && url.searchParams.has("v");
   const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
   if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
