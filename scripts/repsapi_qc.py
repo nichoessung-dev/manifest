@@ -15,7 +15,9 @@ import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "https://repsapi.pl/v1/qc"
 UA = {"User-Agent": "Mozilla/5.0 PuroClassicoQCBank/1.0", "Accept": "application/json"}
-PAUSE = 2.2          # the free plan's 30 a minute
+# the pause between lookups: 2.2 s for the free plan's 30 a minute; Pro (owner, 29 Nov 2026: 240 a minute, 50,000 a day)
+# runs with REPSAPI_PAUSE=0.3 (about 200 a minute) in the workflows
+PAUSE = float(os.environ.get("REPSAPI_PAUSE") or 2.2)
 
 
 def ready():

@@ -259,11 +259,15 @@ def main():
         import repsapi_qc
         if repsapi_qc.ready():
             rmax = arg("--repsapi-max", 1200); asked = found = 0
+            # a time budget (Pro, 29 Nov 2026: thousands of lookups a run): the lookups stop after --repsapi-minutes and the
+            # clean-photo redo below gets 45 more, so the bank is always saved and committed inside the job's time limit
+            rmin, t_rep = arg("--repsapi-minutes", 0), time.time()
             seen = {k for k, x in items.items() if x[1] > 0}
             allf = [t for t in ([("fr:" + k, k, 1) for k in sorted(fkeys)] + catalogue(True))
                     if t[1] not in seen and checked.get("rep:" + t[1], "") < old]
             allf.sort(key=lambda t: (t[0].startswith("fr:"), t[0] not in swapped, t[0] not in ix or t[0] in hid, -v.get(t[0], 0), -t[2]))
             for pid, key, qc in list({t[1]: t for t in allf}.values())[:rmax]:
+                if rmin and time.time() - t_rep > rmin * 60: print("repsapi.pl: the time budget is used (%d min); the next run goes on" % rmin); break
                 sf, sid = key.split("/")
                 rst, total, ph = repsapi_qc.photos(sf, sid); asked += 1
                 if rst == 429:
@@ -296,6 +300,7 @@ def main():
                 if st0 == 200 and ph0 and all(map(repsapi_qc_clean, ph0)):
                     redone = 0
                     for key in old_free[:rfmax]:
+                        if rmin and time.time() - t_rep > (rmin + 45) * 60: print("repsapi.pl: the redo's time is used; the next run goes on"); break
                         sf, sid = key.split("/")
                         rst, total, ph = (st0, tot0, ph0) if key == old_free[0] else repsapi_qc.photos(sf, sid)
                         if rst == 429: print("repsapi.pl: allowance used up during the refresh"); break

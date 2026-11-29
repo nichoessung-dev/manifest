@@ -15,6 +15,15 @@ on:
       reserve:
         description: 'Lookups left untouched for visitors this month'
         default: '150'
+      repsapi_max:
+        description: 'repsapi.pl lookups at most this run (Pro: 50,000 a day)'
+        default: '20000'
+      refresh_max:
+        description: 'finds with the free plan badge stored again clean, at most'
+        default: '20000'
+      repsapi_minutes:
+        description: 'minutes for the repsapi.pl lookups before the clean-photo redo (the job has 170)'
+        default: '80'
 permissions:
   contents: write
   actions: write
@@ -38,10 +47,13 @@ jobs:
           OOPBUY_AES_KEY: ${{ secrets.OOPBUY_AES_KEY }}
           OOPBUY_SIGN_SECRET: ${{ secrets.OOPBUY_SIGN_SECRET }}
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'   # repsapi.pl Pro (owner, 29 Nov 2026): 240 a minute
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -o pipefail
-          python -u scripts/qc_bank.py --max "${{ inputs.max || '1000' }}" --reserve "${{ inputs.reserve || '150' }}" | tee out-bank.log
+          python -u scripts/qc_bank.py --max "${{ inputs.max || '1000' }}" --reserve "${{ inputs.reserve || '150' }}" \
+            --repsapi-max "${{ inputs.repsapi_max || '20000' }}" --repsapi-refresh-max "${{ inputs.refresh_max || '20000' }}" \
+            --repsapi-minutes "${{ inputs.repsapi_minutes || '80' }}" | tee out-bank.log
       - name: Save the bank
         if: always()
         run: |

@@ -39,6 +39,7 @@ jobs:
         continue-on-error: true
         env:
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'   # repsapi.pl Pro (owner, 29 Nov 2026)
         run: python -u scripts/rank_priority.py qc --max "${{ inputs.qc_max || '0' }}"
       - name: Rank
         if: always()
