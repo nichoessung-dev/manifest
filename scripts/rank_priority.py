@@ -249,6 +249,52 @@ def stage_unique(emb_dir):
         print("  unique %d / %d" % (min(a + 1000, len(C)), len(C)), flush=True)
     save(facts)
     print("unique: %d candidates scored against %d of his finds and %d site finds" % (len(C), len(hid), len(sid)))
+    write_like(by, E, row, C, vec)
+
+
+LIKE = 0.88   # CLIP between two finds of the same brand and item type: "an item like that" (pairs checked by eye, 30 Nov 2026)
+
+
+def write_like(by, E, row, C, vec):
+    """data/partner_like.json {pid: [pids of finds like it, closest first]}: every catalogue find and every candidate not on
+    the site, paired with the finds of the same brand and item type (the site's types, from the title and from the Sonnet
+    title check's answer) whose photo is LIKE or closer. Owner, 30 Nov 2026: "its because we already have a item like
+    that from our friends store": a candidate like one of his finds leaves Priority (here and live on /partner the moment
+    he swaps one), and one like a higher candidate drops down, so the top of the list is different items."""
+    import numpy as np
+    pt = (jload(D("priority_titles.json"), {}) or {}).get("items") or {}
+    prep = prepared()
+    nodes, embs, groups = [], [], collections.defaultdict(list)
+    for i, p in by.items():
+        b = N.fold(p.get("brand") or "")
+        if i not in row or not b: continue
+        r = pt.get(i) or {}
+        ts = {item_type(t, p.get("brand"), p.get("cat")) for t in (p.get("title"), r.get("new") or r.get("held")) if t}
+        n = len(nodes); nodes.append(i); embs.append(E[row[i]])
+        for t in ts: groups[(b, t)].append(n)
+    for x in C:
+        if x["s"] or x["key"] not in vec: continue
+        r0 = (prep.get(x["pid"]) or {}).get("row") or {}
+        b0, c0 = brand_cat(x)
+        b = N.fold(r0.get("brand") or "") or b0
+        if not b: continue
+        t = item_type(r0.get("title") or x.get("n"), r0.get("brand") or N.find_brand(x.get("n") or "")[0], r0.get("cat") or c0)
+        n = len(nodes); nodes.append(x["pid"]); embs.append(vec[x["key"]]); groups[(b, t)].append(n)
+    M = np.stack(embs).astype(np.float32)
+    like = collections.defaultdict(dict)
+    for members in groups.values():
+        if len(members) < 2: continue
+        S = M[members] @ M[members].T
+        np.fill_diagonal(S, 0)
+        for a, b2 in zip(*np.where(S >= LIKE)):
+            na, nb = nodes[members[a]], nodes[members[b2]]
+            if na != nb and S[a, b2] > like[na].get(nb, 0): like[na][nb] = float(S[a, b2])
+    out = {k: [n for n, _ in sorted(v.items(), key=lambda kv: -kv[1])[:12]] for k, v in like.items()}
+    json.dump({"about": "Finds like each other: the same brand and item type, photos CLIP %.2f or closer (scripts/rank_priority.py "
+                        "unique). /partner and the ranking leave out a Priority find like one of his, and drop one like a "
+                        "higher one." % LIKE, "min": LIKE, "items": out},
+              open(D("partner_like.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print("like: %d finds have one like them (%d pairs)" % (len(out), sum(map(len, out.values()))))
 
 
 # ---------------------------------------------------------------- stage: qc (repsapi.pl)
@@ -364,6 +410,10 @@ def stage_rank():
     bank = (jload(D("qc_bank.json"), {}) or {}).get("items") or {}
     stats = (jload(D("stats.json"), {}) or {}).get("p") or {}
     prep = prepared()
+    like = (jload(D("partner_like.json"), {}) or {}).get("items") or {}
+    n0 = len(cands)
+    cands = [x for x in cands if not any(n in his or n in swaps for n in (like.get(x["pid"]) or []))]   # he has one like it
+    like_his = n0 - len(cands)
     med, med_cat = collections.defaultdict(list), collections.defaultdict(list)
     for p in show.values():
         pr = float(p.get("price") or 0)
@@ -435,7 +485,6 @@ def stage_rank():
         score = W["unique"] * uniq + W["demand"] * dem + W["qc"] * qcs + W["materials"] * mats + W["price"] * prs
         why = []
         if uh and uniq >= 0.7: why.append("Unique")
-        elif (vis is not None and vis < 0.3) or (nh is not None and nh >= 3): why.append("Like one of yours")
         if not x["s"] and new is not None and new >= 0.7: why.append("New to the site")
         if x["s"] and dem >= 0.6: why.append("Popular")
         if q: why.append("%d QC photo%s" % (q, "" if q == 1 else "s"))
@@ -448,16 +497,18 @@ def stage_rank():
     rows.sort(key=lambda r: -r["score"])
     # the same item twice: the lower one drops far down (a photo twin, or the same brand and name: swapping the higher
     # one hides it as a look-alike, scripts/bake_swaps.py)
-    placed, names = {}, {}
+    placed, names, placed_pid = {}, {}, set()
     for r in rows:
         x = r["x"]
         tw = [t for t in (facts.get(x["key"], {}).get("tw") or []) if t in placed]
         pr_row = (prep.get(x["pid"]) or {}).get("row") if not x["s"] else None   # the queue's title, once prepared
         nm = (N.fold(x.get("b") or ""), re.sub(r"\s+", " ", (x.get("n") or "").lower()).strip()) if x["s"] else \
             (N.fold(pr_row.get("brand") or ""), re.sub(r"\s+", " ", (pr_row.get("title") or "").lower()).strip()) if pr_row else None
+        lk = [n for n in (like.get(x["pid"]) or []) if n in placed_pid]
         if tw: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = placed[tw[0]]
         elif nm and nm in names: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = names[nm]
-        placed[x["key"]] = x["pid"]
+        elif lk: r["score"] *= 0.4; r["why"] = ["Like a higher item"] + r["why"]; r["twin"] = lk[0]
+        placed[x["key"]] = x["pid"]; placed_pid.add(x["pid"])
         if nm: names.setdefault(nm, x["pid"])
     rows.sort(key=lambda r: -r["score"])
     out = []
@@ -475,8 +526,14 @@ def stage_rank():
                     "next (scripts/rank_priority.py, owner 29 Nov 2026): unique 35, demand 20, QC photos 20, materials 10, price "
                     "against the site 15; unknown facts count half. s 1: a find on the site (pid), s 0: not on the site yet "
                     "(pid = its swap id).", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "facts": dict(have, items=len(out), on_site=sum(1 for o in out if o["s"])), "items": out}
+           "facts": dict(have, items=len(out), on_site=sum(1 for o in out if o["s"]), like_his_left_out=like_his), "items": out}
     json.dump(doc, open(RANKED, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # /partner's live copy of the like pairs among the candidates: when he swaps one, the ones like it leave at once
+    pids = {o["pid"] for o in out}
+    live = {k: [n for n in v if n in pids] for k, v in like.items() if k in pids}
+    json.dump({"about": "Priority finds like each other (data/partner_like.json, candidates only): /partner takes a find off "
+                        "Priority the moment one like it is swapped.", "items": {k: v for k, v in live.items() if v}},
+              open(D("partner_like_live.json"), "w", encoding="utf-8"), separators=(",", ":"))
     # the top TOP (owner, 29 Nov 2026: "good photos and titles for the next 2-4k finds on priority"): the finds on the site
     # among them, best first, for the store photo sets (scripts/store_photos_*.py with STORE_PHOTOS_TARGETS)
     open(TARGETS, "w", encoding="utf-8").write("\n".join(o["pid"] for o in out[:TOP] if o["s"]) + "\n")

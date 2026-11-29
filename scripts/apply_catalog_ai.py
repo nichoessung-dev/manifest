@@ -450,7 +450,7 @@ def main():
     store = load_json(a.labels, {})
     labels = store.get("items", {})
     rv = load_json(a.review, {})
-    review = {k: rv.get(k) or {} for k in ("cat", "cat_hold", "title", "title_hold")}
+    review = {k: rv.get(k) or {} for k in ("cat", "cat_hold", "title", "title_hold", "brand")}
     only = set(a.ids.replace(" ", "").split(",")) - {""}
     sel = [p for p in items if not only or p["id"] in only]
     idx = {p["id"]: p for p in items}
@@ -476,6 +476,10 @@ def main():
                 if a.max_changes and n >= a.max_changes: break
                 changes.append((i, "cat", old, new, note))
         if a.titles:
+            # a brand the owner corrected ("brand" in the review file, 30 Nov 2026: the red Supreme wallet filed as Patagonia)
+            for p in sel:
+                nb = review["brand"].get(p["id"])
+                if nb and nb != (p.get("brand") or ""): changes.append((p["id"], "brand", p.get("brand") or "", nb, "review"))
             new, why = compose_titles(sel, labels, a, review)
             ai_ids = set(new)
             if a.reorder_colour:
