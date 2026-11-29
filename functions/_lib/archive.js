@@ -895,7 +895,8 @@ export function archiveRedirect(path) {
 const TRACK_SRC = "/track.js?v=7";   // the same version as the server pages (site.js)
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
-export async function archLinksPage(url) {
+export async function archLinksPage(ctx, url) {
+  setHidden(await reportedIds(ctx.env, url.origin));   // the count leaves out hidden finds, as on his other pages
   const origin = url.origin, c = archiveCounts();
   let tt = await archiveTikTok(); if (tt && tt.handle && tt.handle !== TT.handle) tt = null;
   const name = esc(SITE_NAME), av = esc((tt && tt.avatar) || (CREATOR && (CREATOR.avatarLg || CREATOR.avatar)) || ICONS.i512);

@@ -107,7 +107,7 @@ export async function onRequest(ctx) {
   // sitemaps are not his (every page but his homepage points Google at www.puroclassico.com)
   const u0 = new URL(ctx.request.url), arch = isArchive(u0);
   if (u0.hostname === "archive-finds.com") return Response.redirect("https://www.archive-finds.com" + u0.pathname + u0.search, 301);   // one address for his site
-  if (arch && /^\/links(\.html)?\/?$/.test(u0.pathname)) return archLinksPage(u0);   // his link in bio (owner, 29 Nov 2026), not Puro Classico's /links
+  if (arch && /^\/links(\.html)?\/?$/.test(u0.pathname)) return archLinksPage(ctx, u0);   // his link in bio (owner, 29 Nov 2026), not Puro Classico's /links
   if (arch && ARCH_BLOCK.test(u0.pathname)) return Response.redirect(u0.origin + "/", 302);
   // his own /stats (owner, 28 Nov 2026): archive-stats.html with data/archive_stats.json (scripts/archive_stats.py)
   if (arch && /^\/stats(\.html)?\/?$/.test(u0.pathname)) {
