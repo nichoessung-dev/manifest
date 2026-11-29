@@ -25,6 +25,11 @@ on:
       max_usd:
         description: 'Vision spend per shard and step at most (USD)'
         default: '2'
+      retry_kept:
+        description: 'Photos step: look again at photos kept out before (yes/no)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 permissions:
   contents: write
   actions: write
@@ -114,7 +119,7 @@ jobs:
               2>&1 | tee -a queue-stage.log
             bash /tmp/save.sh
             python -u scripts/archive_photos.py --set queue --shard "$SHARD" --limit "$LIMIT" --max-minutes 60 --max-usd "$USD" \
-              --sheets out/queue-photos 2>&1 | grep -v -i -E 'warning|warn\(' | tee -a queue-photos.log
+              ${{ inputs.retry_kept == 'yes' && '--retry-kept' || '' }} --sheets out/queue-photos 2>&1 | grep -v -i -E 'warning|warn\(' | tee -a queue-photos.log
             bash /tmp/save.sh
             if [ "$LIMIT" != "0" ] || { tail -1 queue-stage.log | grep -q '^left 0' && tail -1 queue-photos.log | grep -q '^left 0'; }; then break; fi
           done

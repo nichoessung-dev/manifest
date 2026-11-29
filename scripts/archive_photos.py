@@ -115,12 +115,23 @@ def think_off(model):
     return {"output_config": {"effort": "low"}}
 
 
-def look(im, title):
-    """One vision call: {"ok": bool, "issue": str, "several": bool}. {} when the call fails."""
+# A buyer QC photo (the partner queue, scripts/import_sheet.py --set queue, owner 29 Nov 2026: "sure use qc photos") is
+# taken on an agent's warehouse table: a ruler, paper, the table or a corner watermark around the item are cut away with
+# the background, so they are fine there; anything ON the item (a tag, a label, a hand) is not.
+QC_RULE = ("This is a buyer QC photo from a shopping agent's warehouse. Things around the item that do not touch it (a "
+           "measuring ruler or tape on the table, paper, the table, a watermark or stamp in a corner of the photo) are fine: "
+           "the cut-out removes them. NOT fine: a tag, label, price tag, sticker or note attached to or lying on the item, a "
+           "hand or person, packaging around the item, several different products, or the item cut off at the edge. ")
+
+
+def look(im, title, qc=False):
+    """One vision call: {"ok": bool, "issue": str, "several": bool}. {} when the call fails. qc: a buyer QC photo
+    (QC_RULE)."""
     sm = im.copy(); sm.thumbnail((512, 512)); b = io.BytesIO(); sm.save(b, "JPEG", quality=85)
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}},
                {"type": "text", "text":
-                "This is the main photo of a shop listing for: " + json.dumps(title) + ". It will be cut out (background "
+                ("This is a photo of: " + json.dumps(title) + ". " + QC_RULE if qc else "This is the main photo of a shop listing for: " + json.dumps(title) + ". ") +
+                "It will be cut out (background "
                 "removed) for a product catalogue. Is it a good photo for that? ok is true only when the photo shows the "
                 "product ALONE and whole: no person or body part wearing or holding it, no hand, not a collage or grid of "
                 "several photos, not several different products, not a box or packaging as the subject, and NO added text, "
@@ -342,7 +353,7 @@ def main(argv=None):
                     r"(?i)\b(sets?|tracksuits?|pairs?|earrings?|studs?|cufflinks?|ear cuffs?|socks)\b", row.get("title") or ""))
                 verdict = {}
                 if vision and spent[0] < a.max_usd:
-                    verdict = look(im, row.get("title") or "")
+                    verdict = look(im, row.get("title") or "", qc=v.get("photo_from") == "qc")
                     rec["vision"] = verdict
                     several = several or bool(verdict.get("several"))
                 if verdict and verdict.get("ok") is False:
