@@ -1,0 +1,20 @@
+name: Serper balance
+# How many Serper (Google search) credits are left: the store photo search (scripts/store_photos_collect.py) uses about 3
+# per find, 6 more in the deep pass. Prints the balance only, never the key.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Balance
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: |
+          [ -n "$SERPER_API_KEY" ] || { echo "SERPER_API_KEY is not set"; exit 0; }
+          code=$(curl -s -o out.json -w "%{http_code}" -H "X-API-KEY: $SERPER_API_KEY" https://google.serper.dev/account)
+          echo "account endpoint: HTTP $code"
+          python3 -c "import json; d=json.load(open('out.json')); print('balance:', d.get('balance'), '| rate limit:', d.get('rateLimit'))" || head -c 300 out.json
