@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a53";
+export const ARCH_VER = "a54";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -385,8 +385,8 @@ const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[^}]*\}catch\(e\)\{\}
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: "Archive Finds", footer: "Archive styled fit inspo.", footer_line: "Archive styled fit inspo. Buy links via your agent." };
-Object.assign(ARCH_T, { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
-  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
+Object.assign(ARCH_T, { gate_h: "Get $410 in coupons", gate_sub: "Sign up free and we email you up to $410 in KakoBuy new-user coupons" + (CREATOR ? " and " + WHOSE + " codes" : "") + ", plus the best new finds.",
+  send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
 const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
@@ -573,8 +573,8 @@ export function appAccounts(body, google) {
   return body;
 }
 // His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
-const ACCT_T = { gate_h: "Join the archive", gate_sub: "Free. Save finds on every device and get the weekly edit: the best new old money and 2000s finds, with " + WHOSE + " codes in your first email.",
-  send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Not now", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
+const ACCT_T = { gate_h: "Get $410 in coupons", gate_sub: "Sign up free and we email you up to $410 in KakoBuy new-user coupons" + (CREATOR ? " and " + WHOSE + " codes" : "") + ", plus the best new finds.",
+  send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." };
 const ACCT_CSS = `<style id="afx-acct-css">
 html[data-site] #auth-btn{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#F1DFC1!important;background:transparent!important;border:1px solid rgba(241,223,193,.42)!important;border-radius:3px!important;padding:0 14px!important;height:34px!important;display:inline-flex!important;align-items:center}
@@ -659,7 +659,7 @@ try{var h=location.hash;if(/^#afx-otp=/.test(h)){var q=new URLSearchParams(h.sli
 ready(function(c){try{c.auth.onAuthStateChange(function(ev,s){if(ev!=="SIGNED_IN"||!s||!s.user)return;var g=$("#gate"),oc=$("#gate-optin");var opt=!!(g&&!g.hidden&&oc&&oc.checked);setTimeout(function(){join(s.user,{where:"signin",optin:opt?true:null})},0)})}catch(e){}});
 // a first save without an account: keep it on every device
 D.addEventListener("click",function(e){var f=e.target&&e.target.closest&&e.target.closest("[data-fav],.d-fav");if(!f||me())return;setTimeout(function(){if(f.getAttribute("aria-pressed")!=="true")return;try{if(sessionStorage.getItem("afx.nudge"))return;sessionStorage.setItem("afx.nudge","1")}catch(e){}
- toast("Saved on this device. Join free to keep your saves everywhere and get the weekly edit.","Join free",function(){try{showGate()}catch(e){}},9000)},60)},true);
+ toast("Saved on this device. Sign up free to keep your saves everywhere and get up to $410 in KakoBuy coupons.","Sign up free",function(){try{showGate()}catch(e){}},9000)},60)},true);
 // "Delete my data" in the account menu: two taps, then his member row and saves go (archive_delete_me)
 function addDel(){var m=$("#acct-menu");if(!m||m.hidden||$("#m-del",m)||!$("#m-out",m))return;var b=D.createElement("button");b.id="m-del";b.type="button";b.textContent="Delete my data";m.appendChild(b);var armed=0;
  b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your Archive Finds data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
@@ -703,7 +703,6 @@ export function deAgent(s) {
     .split(">Buy through your agent<").join(">Buy on KakoBuy<")
     .split("Price, QC &amp; Agent Links").join("Price, QC &amp; KakoBuy Link").split("Price, QC & Agent Links").join("Price, QC & KakoBuy Link")
     .split("Google or Discord sign-in").join("Google sign-in")
-    .split("Email me new drops &amp; deals").join("Email me the weekly edit")
     .replace(/\bMyCNBox\b/g, "KakoBuy");
 }
 function page(s, url, tt, acct = { on: false }) {
