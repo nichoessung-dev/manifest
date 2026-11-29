@@ -1,6 +1,6 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 0 of 4: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-11-29T23:39:32Z",
+ "at": "2026-11-29T23:52:49Z",
  "items": {
   "1002178826719": {
    "at": "2026-11-29T23:17:55Z",
@@ -2253,11 +2253,33 @@
    "why": "no clean single-product photo in the listing"
   },
   "932145613188": {
-   "at": "2026-11-29T23:39:32Z",
+   "at": "2026-11-29T23:52:35Z",
+   "en": "Ami Sweatshirt",
+   "item": "Sweatshirt",
+   "photo_from": "qc",
+   "row": {
+    "brand": "Ami",
+    "cat": "Tops",
+    "g": "m",
+    "id": "932145613188",
+    "platform": "1688",
+    "price": 93,
+    "qc": 0,
+    "rating": 0,
+    "seller": "1688 Marketplace",
+    "title": "Ami Sweatshirt Black",
+    "usd": 13.02,
+    "variants": [
+     [
+      "Black",
+      93
+     ]
+    ],
+    "views": 0
+   },
    "rule": 3,
-   "status": "error",
-   "tries": 2,
-   "why": "photo did not load: HTTP Error 502: Bad Gateway"
+   "src": "https://repsapi.pl/v1/photos/7QxE3kA1N4_8E71hmNKV_wMJ58O6o-l2xvnbOOCSqoJ6af1-WIUd9LqoIwpSPUbf4UE4f93HqeJKFPgA-pBOWTmoPbi6jw1x4H8menmzgCnfBrKZ8F10B3etIuhu-0YHnVO_QGmtKBuMkJZBCnb2FsPTeseV1QrDnO8y7zKcvosAaoSPPc-s3FGn-yZrfqtusJnTz88.webp?c=029Z9NmK&w=1080",
+   "status": "staged"
   },
   "936065068550": {
    "at": "2026-11-29T23:14:00Z",
@@ -3862,5 +3884,5 @@
    "why": "no clean single-product photo in the listing"
   }
  },
- "spent_usd": 1.7565
+ "spent_usd": 1.7655
 }
