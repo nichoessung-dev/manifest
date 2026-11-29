@@ -18,7 +18,7 @@ import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, se
 import { reportedIds } from "./reported.js";
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a61";
+export const ARCH_VER = "a62";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -833,7 +833,21 @@ async function archQc() {
 // plain and inside an /api/img?u=... address (URL-encoded)
 const QC_RX = /(\/|%2F)products(\/|%2F)qc(\/|%2F)([a-z0-9]+-\d+-\d+\.webp)/gi;
 export const qcSwap = (s, set, dir = "qc-af") => (set && set.size ? s.replace(QC_RX, (m, a, b, c, n) => (set.has(n) ? `${a}products${b}${dir}${c}${n}` : m)) : s);
+// His pages and data files kept 5 minutes at the edge (29 Nov 2026): looked up in front of the page's own making (the
+// middleware asks archCachedPage before route()), so a kept page answers at once; never the APIs (the live count, a
+// visitor's own country, sign-in) or tracked links.
+const shortOk = url => !/^\/(api|e|go|r)\//.test(url.pathname) && !/^\/unsubscribe\/?$/.test(url.pathname);
+const shortKey = url => new Request(`https://ssr-cache.internal/arch-page/${ARCH_VER}/${url.host}${url.pathname}${url.search}`);
+export async function archCachedPage(ctx, url) {
+  if (ctx.request.method !== "GET" || !shortOk(url)) return null;
+  const hit = await caches.default.match(shortKey(url)).catch(() => null);
+  if (!hit) return null;
+  const r = new Response(hit.body, hit);
+  r.headers.set("cache-control", hit.headers.get("x-arch-cc") || "no-cache"); r.headers.delete("x-arch-cc"); r.headers.set("x-arch-done", "1");
+  return r;
+}
 export async function archiveRewrite(ctx, res, url) {
+  if (res.headers.get("x-arch-done")) { const r = new Response(res.body, res); r.headers.delete("x-arch-done"); return r; }   // kept, already his
   const type = res.headers.get("content-type") || "";
   // a missing page (404) is the spreadsheet with a notice (missApp in _middleware.js): it gets his look too, or his
   // visitors saw Puro Classico's header, the 17 agents line, the video and the chat (owner, 29 Nov 2026)
@@ -843,15 +857,9 @@ export async function archiveRewrite(ctx, res, url) {
   // again on every visit, each after up to four lookups one after another (0.5 to 2 s on a new server instance), while
   // Puro Classico's come from the edge cache: now kept 5 minutes at the edge too, and the lookups run side by side
   // (never the APIs, which pass through here too: the live count, a visitor's own country, sign-in; nor tracked links)
-  const short = !cacheable && res.status === 200 && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie")
-    && !/^\/(api|e|go|r)\//.test(url.pathname) && !/^\/unsubscribe\/?$/.test(url.pathname);
-  const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`)
-    : short ? new Request(`https://ssr-cache.internal/arch-page/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : null;
-  if (key) {
-    const hit = await caches.default.match(key).catch(() => null);
-    if (hit && !short) return hit;
-    if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", hit.headers.get("x-arch-cc") || "no-cache"); r.headers.delete("x-arch-cc"); return r; }
-  }
+  const short = !cacheable && res.status === 200 && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);
+  const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : short ? shortKey(url) : null;
+  if (key && !short) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
   const qcP = /html|json/i.test(type) ? archQc() : null;
   const [rep, raw, tt, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(),
     html && url.pathname === "/" ? archiveTikTok() : null, html ? archAccounts(ctx.env, url) : null]);
