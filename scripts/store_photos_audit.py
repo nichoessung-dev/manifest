@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import store_photos_pick as sp  # noqa: E402
+import store_photos_shards as shards  # noqa: E402  (every shard's sets, not only data/store_photos.json)
 from catalog_common import ROOT, load_catalog, load_json  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -150,7 +151,7 @@ def main():
     a = ap.parse_args()
     hints = {k: v for k, v in load_json(os.path.join(ROOT, "data", "store_photos_pass2.json"), {}).items() if not k.startswith("_")} if a.pass2 else {}
     if a.pass2:   # the re-picked pass-2 finds (only those of --ids when given, e.g. the "fresh" ones with a stronger model)
-        lg = (load_json(sp.LOG, {}) or {}).get("items") or {}
+        lg = shards.merged("log")["items"]
         only = set(i for i in a.ids.split(",") if i)
         a.ids = ",".join(i for i in hints if (lg.get(i) or {}).get("deep_pass") == 2 and (not only or i in only))
         a.redo = True
@@ -161,7 +162,7 @@ def main():
     owner = load_json(OWNER, {}) or {}
     hide = set((load_json(os.path.join(ROOT, "data", "report_overrides.json"), {}) or {}).get("hide") or [])
     by = {p["id"]: p for p in load_catalog()[1]}
-    items = (load_json(sp.LOG, {}) or {}).get("items") or {}
+    items = shards.merged("log")["items"]
     out = load_json(OUT, {"items": {}, "spent_usd": 0.0})
     stats = (load_json(os.path.join(ROOT, "data", "stats.json"), {}) or {}).get("p") or {}
     todo = [i for i in (a.ids.split(",") if a.ids else items) if i in items and i in by and (a.redo or i not in out["items"])]
