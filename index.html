@@ -6843,6 +6843,8 @@ window.addEventListener("load",()=>setTimeout(()=>{ (window.requestIdleCallback|
     }
     /* photo duplicates (data/dupes.json via the baked file, owner 29 Nov 2026): never a swapped find */
     { const bd=(baked&&baked.dupe_of)||{}; for(const id in bd){ if(!sw.has(String(id))&&!hideOf[String(id)]) hideOf[String(id)]=String(bd[id]); } }
+    /* his own store's extra copies of one item (owner, 30 Nov 2026: "Keep one of each"): the copy that stays is his too */
+    { const hd=(baked&&baked.his_dupe_of)||{}; for(const id in hd){ if(!hideOf[String(id)]) hideOf[String(id)]=String(hd[id]); } }
     SWAPPED=sw; SWAP_HIDE_OF=hideOf;
     const n=ALL.length; ALL=ALL.filter(p=>!hideOf[String(p.id)]);
     try{ if(drawer.__pid!=null&&hideOf[String(drawer.__pid)]) markLookalike(hideOf[String(drawer.__pid)]); }catch(e){}

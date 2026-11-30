@@ -239,6 +239,16 @@ def dupes_of(root, swaps, hide_of):
     return dict(sorted(out.items()))
 
 
+def his_dupes_of(root, hide_of):
+    """His own store's extra copies of one item (data/dupes.json "his_dupe_of", owner 30 Nov 2026: "Keep one of each"):
+    hidden even though they are his; the copy that stays is his too."""
+    try:
+        d = json.load(open(os.path.join(root, DUPES), encoding="utf-8")).get("his_dupe_of") or {}
+    except (OSError, ValueError):
+        return {}
+    return dict(sorted((str(k), str(v)) for k, v in d.items() if str(k) not in hide_of and str(k) != str(v)))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
@@ -262,7 +272,8 @@ def main(argv=None):
     items = catalogue(a.root)
     doc, looked = bake(swaps, items, old, checked_prices(a.root, items))
     doc["dupe_of"] = dupes_of(a.root, swaps, doc["hide_of"])
-    doc["hide"] = sorted(set(doc["hide"]) | set(doc["dupe_of"]))
+    doc["his_dupe_of"] = his_dupes_of(a.root, doc["hide_of"])
+    doc["hide"] = sorted(set(doc["hide"]) | set(doc["dupe_of"]) | set(doc["his_dupe_of"]))
     same = old is not None and all(old.get(k) == doc[k] for k in doc) and os.path.exists(js) and "SWAP_HIDE" in open(js, encoding="utf-8").read()
     print("%d swaps, %d Weidian prices looked up, %d with a partner price, %d look-alikes and %d duplicates hidden" % (len(swaps), looked, len(doc["price"]), len(doc["hide_of"]), len(doc["dupe_of"])))
     for pid, v in doc["price"].items(): print("  price %s -> %s %s: CNY %s (USD %s)" % (pid, swaps[pid][0], v[0], v[1], v[2]))
@@ -280,7 +291,7 @@ def main(argv=None):
         "// item, hidden like reported finds (their pages point at the find that stays).\n"
         "export const SWAPS = " + j(swaps) + ";\n"
         "export const SWAP_PRICE = " + j(doc["price"]) + ";\n"
-        "export const SWAP_HIDE = " + j(dict(sorted({**doc["dupe_of"], **doc["hide_of"]}.items()))) + ";\n")
+        "export const SWAP_HIDE = " + j(dict(sorted({**doc["his_dupe_of"], **doc["dupe_of"], **doc["hide_of"]}.items()))) + ";\n")
     print("wrote %s and %s" % (OUT, JS))
 
 

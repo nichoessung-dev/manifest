@@ -61,7 +61,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   touch what my friend store / what he has swapped"): `scripts/find_dupes.py` (CLIP photo match, rules in its header) writes
   `data/dupes.json`; `scripts/bake_swaps.py` applies it as `dupe_of` with the swaps in force (merged into `hide` and
   SWAP_HIDE), so they leave every list, count, sitemap, email and /partner's All finds; their pages point at the kept find.
-  Swapped and friend-store finds are never hidden. Run it again after big imports (it needs local CLIP embeddings).
+  Swapped and friend-store finds are never hidden, except his own extra copies of one item (owner, 30 Nov 2026, "Keep
+  one of each"): two of his listings with the same photo and prices within 15% keep the most viewed ("his_dupe_of"). Run it again after big imports (it needs local CLIP embeddings).
 - Agent order starts: mycnbox, kakobuy, oopbuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
   `functions/_lib/site.js`).
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.

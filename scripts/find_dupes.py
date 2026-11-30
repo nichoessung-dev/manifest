@@ -32,6 +32,7 @@ SAME_CAT = 0.98      # extremely close photos: the same brand and category
 SAME_TITLE = 0.975   # very close photos: the same brand and category and nearly the same name (TITLE_J)
 TITLE_J = 0.6        # word overlap of the two names, brand and colour words left out
 SAME_ANY = 0.985     # near-identical photos: the same brand, whatever the category says
+HIS_PRICE = 0.15     # his own copies of one item: prices this close (share of the higher) count as the same listing
 OUT = os.path.join(ROOT, "data", "dupes.json")
 # a clean cut-out photo (functions/_lib/photo_tiles.js CUT_RX, by path)
 CUT_RX = re.compile(r"^/(?:storage/v1/object/public/products|img/m)/pc2/[\w-]+-[et]1(?:\.v[\w-]+)?\.webp$|^/img/(?:rl|fr|cut)/[\w-]+-e1\.webp$|"
@@ -137,12 +138,20 @@ def main():
     def qc(p):
         v = bank.get("%s/%s" % (p.get("platform"), str(p.get("itemId") or p["id"]).lstrip("0")))
         return 1 if isinstance(v, list) and len(v) > 1 and v[1] else 0
+    his = swaps | friend
     def rank(i, med):
         p = by[i]; pr = float(p.get("price") or 0)
         believable = 1 if (5 <= pr < 99999 and (not med or pr >= 0.2 * med)) else 0   # a price far under the group's is a deposit or a part
-        return (1 if (i in swaps or i in friend) else 0, 0 if i in dead else 1, qc(p), 1 if CUT_RX.match(path_of(p.get("img"))) else 0,
-                believable, -pr, (stats.get(i) or [0])[0])
-    dupe_of, kept_protected = {}, 0
+        views = (stats.get(i) or [0])[0]
+        return (1 if i in his else 0, 0 if i in dead else 1, qc(p), 1 if CUT_RX.match(path_of(p.get("img"))) else 0,
+                believable, views if i in his else 0, -pr, views)   # his own copies: the most viewed stays
+    # his own store's copies of one item (owner, 30 Nov 2026, "Keep one of each"): the same photo at about the same price
+    # (within HIS_PRICE): the most viewed stays, the others are hidden ("his_dupe_of"); clearly different prices (a better
+    # batch, maybe) both stay
+    def close_price(a, b):
+        pa, pb = float(by[a].get("price") or 0), float(by[b].get("price") or 0)
+        return pa > 0 and pb > 0 and abs(pa - pb) <= HIS_PRICE * max(pa, pb)
+    dupe_of, his_dupe_of, kept_protected = {}, {}, 0
     for g in groups:
         prices = sorted(float(by[i].get("price") or 0) for i in g); med = prices[len(prices) // 2]
         order = sorted(g, key=lambda i: rank(i, med), reverse=True)
@@ -151,17 +160,22 @@ def main():
         while left:
             k = left.pop(0); keepers.append(k)
             for m in list(left):
-                if (k, m) in direct and m not in swaps and m not in friend:
+                if (k, m) not in direct: continue
+                if m not in his:
                     dupe_of[m] = k; left.remove(m)
+                elif k in his and close_price(k, m):
+                    his_dupe_of[m] = k; left.remove(m)
         # (a find that matches none of the keepers directly stays)
     print("pairs by reason:", dict(reasons))
-    print("groups %d (%d with a swapped or friend-store find), finds hidden %d" % (len(groups), kept_protected, len(dupe_of)))
+    print("groups %d (%d with a swapped or friend-store find), finds hidden %d, his own extra copies hidden %d" % (
+        len(groups), kept_protected, len(dupe_of), len(his_dupe_of)))
     if dry: return pairs, groups, dupe_of
     doc = {"about": "Photo duplicates (scripts/find_dupes.py, owner 29 Nov 2026): the same item listed more than once, hidden "
                     "like look-alikes by scripts/bake_swaps.py. Same listing, or CLIP photo similarity >= %.3f with the same brand, "
                     "or >= %.2f with the same brand and category. Swapped and friend-store finds always stay; otherwise a live "
                     "listing, stored QC photos, a clean cut-out photo, the lowest price, then the most views." % (SAME_ANY, SAME_CAT),
-           "made": datetime.date.today().isoformat(), "groups": len(groups), "dupe_of": dict(sorted(dupe_of.items()))}
+           "made": datetime.date.today().isoformat(), "groups": len(groups), "dupe_of": dict(sorted(dupe_of.items())),
+           "his_dupe_of": dict(sorted(his_dupe_of.items()))}
     json.dump(doc, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
     print("wrote", OUT)
     return pairs, groups, dupe_of
