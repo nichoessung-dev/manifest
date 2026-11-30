@@ -53,8 +53,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 ## Owner decisions (do not change unless the owner asks)
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
-- Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected;
-  then a "Make your <agent> account" step for the chosen agent (owner, 30 Nov 2026), skipped on Wishifinds and for an agent
+- Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,
+  with six agents under it (no empty slot); then a "Make your <agent> account" step for the chosen agent (owner, 30 Nov 2026):
+  a gift ticket in the colours of the agent's logo (`SU_TIX` in index.html, dark text on yellow and orange), the invite code
+  with Copy, the sign-up button and three short steps (owner: "make this page look way nicer"); skipped on Wishifinds and for an agent
   without a sign-up offer (buy1.js `pcSignup`). Step numbers: how 0, style 1, size 2, agent 3, signup 4, cur 5, end 6.
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix

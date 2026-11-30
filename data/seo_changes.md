@@ -14,6 +14,8 @@ per page by visit source and country, buy clicks per find, site searches; script
   sign-up page on 30 Nov 2026: ¥3,500 bonus coupon bundle, shipping coupon up to 30% off; it said 15% on 23 Nov), the code,
   a link to the guide and a "Claim your Oopbuy new-user coupons" button (the button now shows on every agent page with a
   sign-up offer: Oopbuy, MyCNBox, KakoBuy). The guides index lists the new guide under Agents and coupons.
+- Later the same day: /cnfans-spreadsheet and the agent comparison tables give Oopbuy's offer as read on 30 Nov 2026
+  ("¥3,500 coupon bundle and up to 30% off shipping"); the notes "Oopbuy's offer was read again on 23 Nov 2026" are gone.
 - Why: the owner's Oopbuy deal pays per active user; people search "oopbuy coupon code" and "oopbuy invite code".
 - Undo: remove "oopbuy-coupon-code" from GUIDES3 in functions/_lib/content3.js and its links (COUPON_GUIDE in pages.js).
 
