@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a68";
+export const ARCH_VER = "a69";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -761,6 +761,7 @@ function page(s, url, tt, acct = { on: false }) {
   s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address
   // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
+    .replace(/<a class="buy-hint"[\s\S]*?<\/a>/g, "")   // Puro's coupon line for its default agent (30 Nov 2026)
     .split("Buy via MyCNBox").join("Buy via KakoBuy")
     // Puro's default agent's button (Oopbuy since 30 Nov 2026) and its coupon line, in the HTML before the script swaps in his link
     .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}<small>${DEFAULT_OFFER}</small>`).join("Buy via KakoBuy")

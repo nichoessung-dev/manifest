@@ -232,6 +232,12 @@ export const AGENT_ORDER = ["oopbuy", "mycnbox", "kakobuy", "litbuy", "boonbuy",
 export const DEFAULT_AGENT = AGENT_ORDER[0];
 // What the default agent gives new members (its buy button's badge), as on its sign-up page
 export const DEFAULT_OFFER = "Up to ¥3,500 coupons";
+// Sign-up links with our codes and each agent's new-user offer (the coupon line under the buy button; the same as buy1.js)
+export const SIGNUP = {
+  oopbuy: { name: "Oopbuy", url: "https://oopbuy.com/register?inviteCode=LHQC0OS8O", offer: "¥3,500" },
+  mycnbox: { name: "MyCNBox", url: "https://mycnbox.com/login/main-login?inviteCode=AACPYA", offer: "$500" },
+  kakobuy: { name: "KakoBuy", url: "https://ikako.vip/r/w5war", offer: "$410" },
+};
 // The app saved its old default (MyCNBox until 30 Nov 2026) for visitors who never picked an agent ("pc.agent.picked" marks a
 // real pick): the scripts below treat that saved value as no pick, so those visitors get the new default.
 const OLD_DEFAULT = "mycnbox";
@@ -852,6 +858,7 @@ ${body}
 </div></main>
 ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
+<script src="/buy1.js?v=1" defer></script>
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/chat.js?v=10" defer></script>
