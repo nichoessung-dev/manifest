@@ -101,7 +101,10 @@ jobs:
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "data: partner queue prepared, shard $SHARD [skip ci]"
           for n in 1 2 3 4 5 6 7 8 9 10; do
-            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            # each shard owns its own two files: on a conflict its own version wins (-X theirs keeps the commit being
+            # replayed during the rebase, this shard's)
+            if git pull --rebase -X theirs --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
             sleep $((n * 5 + RANDOM % 10))
           done
           echo "::error::the records could not be saved"; exit 1

@@ -342,8 +342,9 @@ def stage(a):
         time.sleep(a.pause)
     log["about"] = ("%s (scripts/import_sheet.py --set %s), shard %d of %d: one record per item, a staged one with its "
                     "catalogue row without the photo plus 'src', the chosen photo." % (CONF[SET]["label"], SET, k, n))
-    log["spent_usd"] = round(float(log.get("spent_usd") or 0) + IF.spent, 4); log["at"] = IA.now()
-    save_json(log_path, log)
+    if n_done or not os.path.exists(log_path):   # nothing new: the file stays as it is (no needless commit)
+        log["spent_usd"] = round(float(log.get("spent_usd") or 0) + IF.spent, 4); log["at"] = IA.now()
+        save_json(log_path, log)
     left = sum(1 for it in mine if it["id"] not in done and ready(it, details) and not is_done(recs.get(it["id"]), it["id"], details, have))
     print("done: %s in %.0f s, vision $%.2f; this shard's states %s" % (
         ", ".join("%s %d" % kv for kv in sorted(count.items())) or "nothing", time.time() - t0, IF.spent,
