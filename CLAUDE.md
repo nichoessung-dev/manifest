@@ -130,7 +130,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `scripts/apply_originals.py` (only the row's platform, itemId, price, usd, seller and variants; the find keeps its id,
   photo, title and stars). Sure = near-identical photo, every pair also checked by eye, the original not dearer and at
   least a fifth of the old price. Partner swaps and finds with stored QC photos stay on their listing (the QC bank goes
-  by listing). The shop ids stay out of the repo.
+  by listing). The shop ids stay out of the repo. Second pass (30 Nov 2026, owner: "Search again on Taobao"): the 661 still
+  on a reseller link searched again (Taobao and 1688 tabs), 90 sure matches by the same rules and by eye: 67 on 1688 moved
+  (667 in all); 23 on Taobao wait, because the image search gives Taobao's coded item ids, not the numeric ones a link needs.
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
