@@ -107,6 +107,10 @@
     var u = href; try { u = decodeURIComponent(href); } catch (e) {}
     var m = u.match(/[?&]itemI[dD]=(\d{5,20})/) || u.match(/[?&]id=(\d{5,20})/) || u.match(/\/product\/[a-z0-9]+\/(\d{5,20})/i);
     if (m) return m[1];
+    // a 1688 find (KakoBuy, Sugargoo and others wrap detail.1688.com/offer/<id>.html) and BBDBuy's /goods/<shop>/<id> are items too:
+    // test them before the sign-up words, which these links also carry (money audit, 30 Nov 2026: they were counted as sign-ups)
+    m = u.match(/\/offer\/(\d{6,20})\.html/i) || u.match(/\/goods\/[A-Za-z0-9]+\/(\d{6,20})/);
+    if (m) return m[1];
     if (/[?&](memberId|inviteCode|invite_code|affcode|invite|ref|partnercode)=|\/register\b|\/login\b|ikako\.vip\/r\//i.test(u)) return "";   // a sign-up link: its code is not an item
     m = u.match(/(\d{8,20})/);
     return m ? m[1] : "";

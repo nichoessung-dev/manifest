@@ -130,7 +130,7 @@ export const GUIDES3 = {
 <dt>Volumetric weight</dt><dd>Shipping is charged on size as well as weight, which is why people remove shoe boxes. Try the <a href="/tools/shipping-calculator">shipping calculator</a>.</dd>
 <dt>Rehearsal (rehearsal packaging)</dt><dd>Your agent packs the parcel and shows you its final weight and size before you pay for shipping.</dd>
 <dt>Retail</dt><dd>The authentic product from the brand, used as the reference when comparing QC photos.</dd>
-<dt>1:1 / budget</dt><dd>Seller shorthand for how close a copy aims to be; budget versions are cheaper and less accurate. Always judge from QC photos, not the label.</dd>
+<dt>Top batch / budget</dt><dd>Seller shorthand for how close an item aims to be to retail; budget versions are cheaper and less accurate. Always judge from QC photos, not the label.</dd>
 <dt>LC</dt><dd>"Legit check", asking others to compare an item with retail.</dd>
 <dt>Spreadsheet</dt><dd>A curated list of finds with links. <a href="/guides/what-is-a-rep-spreadsheet">What is a rep spreadsheet?</a></dd>
 </dl>`,
@@ -164,8 +164,9 @@ export const GUIDES3 = {
     faq: [["What is the MyCNBox invite code?", "AACPYA. Signing up with it unlocks MyCNBox's new-member coupon bundle, worth up to $500."], ["Is the $500 a cash discount?", "No, it's a bundle of coupons with minimum spends, mostly for shipping. The exact coupons and expiry dates show in your account after sign-up."], ["Can existing users get the coupons?", "The bundle is for new members; existing accounts may get other promotions inside the app."]],
   },
   "oopbuy-coupon-code": {
-    title: "Oopbuy Coupon Code & Invite Code 2026: ¥3,500 in New-User Coupons",
-    desc: "Use Oopbuy invite code LHQC0OS8O for the ¥3,500 new-user coupon bundle and a shipping coupon of up to 30% off. How to claim them and use them on your first order.",
+    title: "Oopbuy Coupon Code 2026: LHQC0OS8O for ¥3,500 in Coupons",
+    desc: "Oopbuy invite code LHQC0OS8O: a ¥3,500 new-user coupon bundle and up to 30% off shipping, checked 30 Nov 2026. How to claim it in 3 steps and use it well.",
+    updated: "2026-11-30",   // the day this text was revised; change it only when it is revised again
     h1: "Oopbuy coupon code (¥3,500 in coupons)",
     body: `<p class="lead">New Oopbuy members get a <strong>¥3,500 bonus coupon bundle</strong> (about $490) and a <strong>shipping coupon of up to 30% off</strong>, as Oopbuy's sign-up page showed on 30 Nov 2026. Sign up with invite code <strong>LHQC0OS8O</strong>, or through <a href="https://oopbuy.com/register?inviteCode=LHQC0OS8O" rel="sponsored nofollow noopener" target="_blank">this sign-up link</a>, which fills the code in for you.</p>
 <h2>How to claim it</h2><ol class="steps">

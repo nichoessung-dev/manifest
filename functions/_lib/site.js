@@ -56,6 +56,7 @@ export const P_ALL = ROWS.map(r => normBrand({ id: r[0], title: r[1], brand: r[2
 export const SWAP_KEY = {};   // find id -> "item id-price" of a swapped find (functions/product/[id].js cache key)
 for (const p of P_ALL) {
   const s = SWAPS[p.id]; if (!s) continue;
+  p.qcSrc = [p.platform, String(p.itemId || p.id)];   // its own listing: the QC bank goes by listing (as the app's p._qcSrc)
   p.platform = s[0]; p.itemId = s[1];
   const pr = SWAP_PRICE[p.id];
   if (Array.isArray(pr) && String(pr[0]) === String(s[1]) && +pr[1] > 0) { p.cny = +pr[1]; if (+pr[2] > 0) p.usd = +pr[2]; p.swapPrice = true; }
@@ -593,7 +594,7 @@ export function pager(base, page, pages) {
 
 // ------------------------------------------------------------------ layout
 // Styles live in /ds.css (the design system, see DESIGN.md); bump DS_VER when that file changes so browsers fetch it again.
-export const DS_VER = "43";
+export const DS_VER = "44";
 
 export const GUIDE_LINKS = [
   ["How to order (video)", "/how-to-order"],
@@ -610,6 +611,7 @@ export const GUIDE_LINKS = [
   ["Pandabuy alternatives", "/guides/pandabuy-alternatives"],
   ["Rep terms glossary (GL/RL, W2C…)", "/guides/rep-glossary"],
   ["W2C: how to find any rep", "/guides/how-to-find-reps"],
+  ["Oopbuy coupon code (¥3,500)", "/guides/oopbuy-coupon-code"],
   ["MyCNBox coupon code ($500)", "/guides/mycnbox-coupon-code"],
   ["KakoBuy coupon code ($410)", "/guides/kakobuy-coupon-code"],
   ["All agent sign-up bonuses", "/guides/agent-coupons"],
@@ -617,7 +619,7 @@ export const GUIDE_LINKS = [
 // The guides in every footer (28 Oct 2026): the ones with the most Search Console impressions (28 days to 26 Oct: rep
 // spreadsheet 3,689, Pandabuy alternatives 3,611, MyCNBox review 2,317, Weidian 2,086, QC 1,221, best agent 746), not the
 // first 7 of GUIDE_LINKS, which gave site-wide links to Taobao (153) and 1688 and none to the top three.
-export const FOOTER_GUIDES = ["/how-to-order", "/guides/what-is-a-rep-spreadsheet", "/guides/pandabuy-alternatives", "/guides/mycnbox-review",
+export const FOOTER_GUIDES = ["/how-to-order", "/guides/oopbuy-coupon-code", "/guides/what-is-a-rep-spreadsheet", "/guides/pandabuy-alternatives", "/guides/mycnbox-review",
   "/guides/how-to-buy-from-weidian", "/guides/how-to-qc", "/guides/best-shopping-agent"];
 export const TOOL_LINKS = [["QC Photo Checker", "/tools/qc-checker"], ["Link Converter", "/tools/link-converter"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]];
 
@@ -712,7 +714,7 @@ function footer() {
 ${col("Categories", Object.values(CATS).filter(c => c.slug !== "toys").map(c => [c.name, "/category/" + c.slug]))}
 ${col("Brands", topBrands.slice(0, half))}
 ${col("More brands", topBrands.slice(half).concat([["All brands →", "/brands"]]))}
-${col("Spreadsheets", [["Rep spreadsheet", "/"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["LoveGoBuy spreadsheet", "/lovegobuy-spreadsheet"], ["Sugargoo spreadsheet", "/sugargoo-spreadsheet"], ["Hipobuy spreadsheet", "/hipobuy-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"], ["Old money spreadsheet", "/old-money"], ["Stockholm style spreadsheet", "/stockholm-spreadsheet"], ["Grisch spreadsheet", "/grisch-spreadsheet"], ["QC spreadsheet", "/qc-spreadsheet"], ["CNFans spreadsheet", "/cnfans-spreadsheet"]])}
+${col("Spreadsheets", [["Rep spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["Hipobuy spreadsheet", "/hipobuy-spreadsheet"], ["LoveGoBuy spreadsheet", "/lovegobuy-spreadsheet"], ["Sugargoo spreadsheet", "/sugargoo-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"], ["Old money spreadsheet", "/old-money"], ["Stockholm style spreadsheet", "/stockholm-spreadsheet"], ["Grisch spreadsheet", "/grisch-spreadsheet"], ["QC spreadsheet", "/qc-spreadsheet"], ["CNFans spreadsheet", "/cnfans-spreadsheet"]])}
 ${col("Guides", FOOTER_GUIDES.map(u => GUIDE_LINKS.find(g => g[1] === u)).filter(Boolean).concat([["All guides →", "/guides"]]))}
 ${col("Tools & best reps", TOOL_LINKS.concat([["Best reps by model →", "/best"]]))}
 ${col("Puro Classico", [["Browse all finds", "/"], ["About Puro Classico", "/about"], ["How we check", "/guides/how-we-check"], ["Discord community", "/discord"], ["Terms", "/terms"], ["Privacy", "/privacy"]])}
@@ -792,7 +794,7 @@ const SEARCH_SHELL = `<div class="pcs-hd" id="pcs-hd"><form class="pcs-hf" actio
 // hover or touch on #pcs-hd, Cmd/Ctrl+K, "/", the phone button, ?s=1) loads /pcs.css, /search-index.json and /pcs.js once.
 // It also owns those keys and the button (capture phase), falling back to the old focus-or-/?s=1 when pcs.js fails.
 // GENERATED by V/r6/tools/gen_boot.py (hashes of pcs.js / pcs.css); the static pages carry the same <script id="pcs-boot">.
-const SEARCH_BOOT_JS = `<script id="pcs-boot" data-v="${BUILT}">(function(){var w=window,d=document,B=w.PCS_BOOT=w.PCS_BOOT||{},hd=d.getElementById("pcs-hd"),si=d.getElementById("pcs-hi"),hb=d.getElementById("pcs-hb"),me=d.getElementById("pcs-boot"),v=me&&me.getAttribute("data-v"),bt=0;if(!hd||w.PCS)return;function ld(){if(B.go)return;B.go=1;B.css=new Promise(function(r){var l=d.createElement("link");l.rel="stylesheet";l.href="/pcs.css?v=0cc49aee";l.onload=l.onerror=function(){r()};d.head.appendChild(l)});B.idx=w.fetch?fetch("/search-index.json"+(v?"?v="+encodeURIComponent(v):"")).then(function(r){if(!r.ok)throw 0;return r.json()}):Promise.reject(0);B.idx.catch(function(){});var s=d.createElement("script");s.src="/pcs.js?v=0d1e53aa";s.async=true;s.onerror=function(){B.fail=1;un();var x=B.want;B.want=null;if(x)old()};d.head.appendChild(s)}function un(){clearTimeout(bt);bt=0;if(hb)hb.classList.remove("is-busy")}B.onready=un;function vis(){return si&&si.offsetParent&&si.getClientRects().length}function old(){if(vis()){si.focus();try{si.select()}catch(e){}}else location.href="/?s=1"}function want(f){if(w.PCS&&w.PCS.ready){w.PCS.open(f);return}if(vis()){si.focus();ld();return}if(B.fail){old();return}B.want={from:f};ld();if(hb&&!bt)bt=setTimeout(function(){hb.classList.add("is-busy")},200)}w.addEventListener("keydown",function(e){if(e.isComposing)return;var t=e.target,ty=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""));if((e.key==="k"||e.key==="K")&&(e.metaKey||e.ctrlKey)&&!e.altKey||e.key==="/"&&!ty&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();want(d.activeElement)}},true);w.addEventListener("click",function(e){if(hb&&e.target.closest&&e.target.closest("#pcs-hb")){e.preventDefault();e.stopImmediatePropagation();want(hb)}},true);hd.addEventListener("focusin",ld);hd.addEventListener("pointerenter",ld);hd.addEventListener("touchstart",ld,{passive:true});if(/[?&]s=1(&|$)/.test(location.search))ld()})();</script>`;
+const SEARCH_BOOT_JS = `<script id="pcs-boot" data-v="${BUILT}">(function(){var w=window,d=document,B=w.PCS_BOOT=w.PCS_BOOT||{},hd=d.getElementById("pcs-hd"),si=d.getElementById("pcs-hi"),hb=d.getElementById("pcs-hb"),me=d.getElementById("pcs-boot"),v=me&&me.getAttribute("data-v"),bt=0;if(!hd||w.PCS)return;function ld(){if(B.go)return;B.go=1;B.css=new Promise(function(r){var l=d.createElement("link");l.rel="stylesheet";l.href="/pcs.css?v=0cc49aee";l.onload=l.onerror=function(){r()};d.head.appendChild(l)});B.idx=w.fetch?fetch("/search-index.json"+(v?"?v="+encodeURIComponent(v):"")).then(function(r){if(!r.ok)throw 0;return r.json()}):Promise.reject(0);B.idx.catch(function(){});var s=d.createElement("script");s.src="/pcs.js?v=fc28a298";s.async=true;s.onerror=function(){B.fail=1;un();var x=B.want;B.want=null;if(x)old()};d.head.appendChild(s)}function un(){clearTimeout(bt);bt=0;if(hb)hb.classList.remove("is-busy")}B.onready=un;function vis(){return si&&si.offsetParent&&si.getClientRects().length}function old(){if(vis()){si.focus();try{si.select()}catch(e){}}else location.href="/?s=1"}function want(f){if(w.PCS&&w.PCS.ready){w.PCS.open(f);return}if(vis()){si.focus();ld();return}if(B.fail){old();return}B.want={from:f};ld();if(hb&&!bt)bt=setTimeout(function(){hb.classList.add("is-busy")},200)}w.addEventListener("keydown",function(e){if(e.isComposing)return;var t=e.target,ty=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""));if((e.key==="k"||e.key==="K")&&(e.metaKey||e.ctrlKey)&&!e.altKey||e.key==="/"&&!ty&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();want(d.activeElement)}},true);w.addEventListener("click",function(e){if(hb&&e.target.closest&&e.target.closest("#pcs-hb")){e.preventDefault();e.stopImmediatePropagation();want(hb)}},true);hd.addEventListener("focusin",ld);hd.addEventListener("pointerenter",ld);hd.addEventListener("touchstart",ld,{passive:true});if(/[?&]s=1(&|$)/.test(location.search))ld()})();</script>`;
 // The header every server page shares (the static pages carry a copy). `path` marks the current section. It is the app's
 // header (index.html .masthead), item for item and pixel for pixel (5 Nov 2026, "the menu doesn't stay the same"): logo,
 // Finds, Swipe, Brands, Tools (+ chevron), Guides, How to Order, the search shell, then the MyCNBox pill, Sign in and the
@@ -859,7 +861,7 @@ ${body}
 ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
 <script src="/buy1.js?v=4" defer></script>
-<script src="/track.js?v=8" defer></script>
+<script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/chat.js?v=10" defer></script>
 </body>

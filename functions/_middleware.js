@@ -518,7 +518,7 @@ async function route(ctx) {
     if (base.status === 200) {
       await ensureStats(url.origin);
       const T = "The Easiest Spreadsheet to Use for China", TT = T + " | Puro Classico";
-      const D = "Search 10,600+ Weidian, Taobao and 1688 finds with buyer QC photos and one-tap buy links for MyCNBox, KakoBuy and every other agent. Free.";
+      const D = `Search ${FINDS_PLUS} Weidian, Taobao and 1688 finds with buyer QC photos and one-tap buy links for Oopbuy, KakoBuy, MyCNBox and every other agent. Free.`;
       const app = await liveHtml(slimHtml(base, etagOf(base), (await serverCards(ctx, url.origin, null, 0)).cards, ""));
       const brandNames = [...idx().byBrand].sort((a, b) => b[1].length - a[1].length).map(e => e[0]);
       const hero = spHero({ finds: FINDS_PLUS, qc: QC_PLUS, agents: AGENT_ORDER.length, built: BUILT, trend: trendItems(await topSearches(ctx, url.origin), brandNames) });

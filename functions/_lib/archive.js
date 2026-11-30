@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a69";
+export const ARCH_VER = "a70";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -761,6 +761,7 @@ function page(s, url, tt, acct = { on: false }) {
   s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address
   // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
+    .replace(/<div class="buy-hint-w">[\s\S]*?<\/button><\/div>/g, "")   // Puro's coupon line with its code chip (30 Nov 2026)
     .replace(/<a class="buy-hint"[\s\S]*?<\/a>/g, "")   // Puro's coupon line for its default agent (30 Nov 2026)
     .split("Buy via MyCNBox").join("Buy via KakoBuy")
     // Puro's default agent's button (Oopbuy since 30 Nov 2026) and its coupon line, in the HTML before the script swaps in his link
@@ -930,7 +931,7 @@ export function archiveRedirect(path) {
 // bio in place of beacons.ai/wishifinds. His photo, name, handle and TikTok numbers, then the spreadsheet, his Discord and
 // the KakoBuy sign-up as buttons, and his codes with a copy button. His visits and clicks count on his /stats (track.js,
 // the code and Discord beacons). Not for Google (noindex): it only points at his pages.
-const TRACK_SRC = "/track.js?v=8";   // the same version as the server pages (site.js)
+const TRACK_SRC = "/track.js?v=9";   // the same version as the server pages (site.js)
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
 export async function archLinksPage(ctx, url) {
