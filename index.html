@@ -591,6 +591,8 @@ footer a:hover{color:var(--ink)}
 /* gallery favourite overlay */
 .gallery-fav{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 4px 14px rgba(8,14,30,.22)}
 .gallery-fav svg{width:20px;height:20px}
+/* QC photos carry our puroclassico.com pill in their top-right corner: the star moves to the left there (30 Nov 2026) */
+.gmain.is-qc .gallery-fav{right:auto;left:12px}
 /* qc checker thumbnails */
 .qc-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
 .qc-thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#f2f5fa}
@@ -5912,7 +5914,7 @@ function openDetail(p,fromHash){
   if(p.img) storeGal(p.id).then(a=>{ if(!live()||!a||!a.length) return; LST.arr=[p.img].concat(a); if(mode.m==="listing") gal(LST.idx||0);
     _idle(()=>{ if(live()) LST.pre=a.map(u=>{ const i=new Image(); i.decoding="async"; i.src=bigL(u); return i; }); }); }).catch(()=>{});
   const qcArrOf=d=>(d&&Array.isArray(d.thumbnails)&&d.thumbnails.length)?d.thumbnails:((d&&Array.isArray(d.qc_preview)&&d.qc_preview.length)?d.qc_preview:null);
-  const setMode=m=>{ mode.m=m; $$(".gtab",drawer).forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mode===m))); };
+  const setMode=m=>{ mode.m=m; $$(".gtab",drawer).forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mode===m))); const gm=drawer.querySelector(".gmain"); if(gm) gm.classList.toggle("is-qc",m==="qc"); };
   // No usable QC photos: hide the QC tab (and the tab bar if only one mode is left) and show the listing photo instead.
   const noQC=()=>{
     if(!live()) return;
@@ -6043,7 +6045,7 @@ function openDetail(p,fromHash){
     },{passive:true});
     gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(im&&im.src) __pcLB(im.src); });
   })();
-  $$(".gtab",drawer).forEach(tb=>tb.addEventListener("click",()=>{if(tb.dataset.mode==="listing"&&drawer.__listingBroken)return;mode.m=tb.dataset.mode;$$(".gtab",drawer).forEach(x=>x.setAttribute("aria-pressed",String(x===tb)));gal(0);}));
+  $$(".gtab",drawer).forEach(tb=>tb.addEventListener("click",()=>{if(tb.dataset.mode==="listing"&&drawer.__listingBroken)return;mode.m=tb.dataset.mode;$$(".gtab",drawer).forEach(x=>x.setAttribute("aria-pressed",String(x===tb)));{const gm=drawer.querySelector(".gmain");if(gm)gm.classList.toggle("is-qc",mode.m==="qc");}gal(0);}));
   $("#close",drawer).addEventListener("click",()=>closeDetail());
   drawer.querySelector(".d-fav").addEventListener("click",()=>toggleFav(p));
   enhanceDrawer(p);
