@@ -70,6 +70,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   an agent, with its new-user coupon badge (up to 3,500 yuan, read on its sign-up page). A saved "mycnbox" without
   `pc.agent.picked` was the old default, so it counts as no pick (app state load, product page and card scripts, chat.js).
   Wishifinds stays KakoBuy-only: archive.js rewrites the default agent's button too. Oopbuy invite code: LHQC0OS8O.
+  The sign-up card offers Oopbuy's coupons ("Get up to ¥3,500 in coupons", gate_h and gate_sub in 10 languages; owner chose
+  "Switch to Oopbuy"), and the welcome series (mailer.py `agent_key`) gives members who never picked an agent Oopbuy and its
+  code when they joined from `DEFAULT_SINCE` (30 Nov 2026 17:10 UTC); earlier members keep MyCNBox for their series. W2 shows
+  Oopbuy and MyCNBox. The /how-to-order video still shows MyCNBox (W1 says the steps are the same).
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.

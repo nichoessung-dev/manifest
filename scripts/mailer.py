@@ -157,7 +157,7 @@ EXPERIMENTS = {"w0-row": ("a", "b"),          # a: no products, b: ends with one
 AGENTS = {
     "mycnbox":   ("MyCNBox", "", SITE_CODE, "A coupon pack worth up to $500, mostly shipping coupons with a minimum spend, one per parcel.", "", "/guides/mycnbox-coupon-code", True),
     "kakobuy":   ("KakoBuy", "https://ikako.vip/r/w5war", "w5war", "Up to $410 in welcome coupons.", "Split across several coupons with minimum spends, mostly for shipping.", "/guides/kakobuy-coupon-code", True),
-    "oopbuy":    ("Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "", "New-user coupons on your first orders.", "", "/guides/agent-coupons", True),
+    "oopbuy":    ("Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "LHQC0OS8O", "Up to ¥3,500 in new-user coupons, plus a shipping coupon.", "", "/guides/agent-coupons", True),
     "litbuy":    ("Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "", "Up to $165 in shipping coupons.", "", "/guides/agent-coupons", True),
     "boonbuy":   ("Boonbuy", "https://boonbuy.com/register?inviteCode=NA6R4R4EC", "", "40% off shipping plus a coupon pack.", "", "/guides/agent-coupons", True),
     "hipobuy":   ("Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "", "Up to $450 coupon bundle.", "", "/guides/agent-coupons", True),
@@ -1237,7 +1237,19 @@ def mail(ctx, subject, inner, pre, why, items=(), variant=None):
 
 
 # ---------------------------------------------------------------- templates
-def agent_key(m): return m.agent if m.agent and m.agent != "mycnbox" else "mycnbox"
+# The default agent (owner, 30 Nov 2026: Oopbuy pays $35 per active user when it is the site's default agent): members who
+# never picked an agent and joined from DEFAULT_SINCE on get Oopbuy; members who joined earlier keep MyCNBox, the agent their
+# welcome email gave them, for the rest of their series. A picked agent (profiles.agent) always wins.
+DEFAULT_AGENT, OLD_DEFAULT = "oopbuy", "mycnbox"
+DEFAULT_SINCE = datetime(2026, 11, 30, 17, 10, tzinfo=timezone.utc)   # the sign-up card offered Oopbuy from then on
+
+
+def picked(m): return bool(m.agent and m.agent in AGENTS)
+
+
+def agent_key(m):
+    if picked(m): return m.agent
+    return DEFAULT_AGENT if (m.created and m.created >= DEFAULT_SINCE) else OLD_DEFAULT
 
 
 def agent_card(ctx, key):
@@ -1304,7 +1316,7 @@ def how_it_works(name):
 def render_w0(ctx, m, cat, arm="a"):
     key = agent_key(m)
     name, _, _, _, _, guide, coupons = AGENTS[key]
-    intro = ("Thanks for joining Puro Classico. Here is the coupon pack we promised when you signed up." if key == "mycnbox"
+    intro = ("Thanks for joining Puro Classico. Here is the coupon pack we promised when you signed up." if not picked(m)
              else "Thanks for joining Puro Classico. You picked %s as your agent, so here is your sign-up link." % esc(name))
     inner = (h1("Your %s %s" % (esc(name), "coupons" if coupons else "sign-up link"))
              + lead(intro)
@@ -1355,7 +1367,8 @@ def render_w2(ctx, m, cat):
         name, url, code, _, _, _, _ = AGENTS[key]
         code = ctx.code if key == "mycnbox" else code
         href = ctx.invite("agent-" + key) if key == "mycnbox" else ctx.link("agent-" + key, url)
-        text = {"mycnbox": "Up to $500 in coupons, mostly for shipping, one per parcel.",
+        text = {"oopbuy": "Up to ¥3,500 in new-user coupons, plus a shipping coupon.",
+                "mycnbox": "Up to $500 in coupons, mostly for shipping, one per parcel.",
                 "kakobuy": "Up to $410 in coupons, split across several with minimum spends."}[key]
         return ('<td class="pc-col" width="50%%" valign="top" style="width:50%%;padding:%s;vertical-align:top;">'
                 '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr><td class="pc-well pc-ag" align="center" bgcolor="%s" style="padding:20px 14px 22px;background:%s;border-radius:12px;text-align:center;">'
@@ -1364,7 +1377,7 @@ def render_w2(ctx, m, cat):
                 '<div class="pc-mut" style="margin:0 0 14px;font-family:%s;font-size:12px;line-height:17px;color:%s;">%s</div>%s</td></tr></table></td>') % (
             "0 6px 0 0" if k == 0 else "0 0 0 6px", WELL, WELL, logo(agent_logo(key, ctx.upload), name, 40), FONT, INK, esc(name), FONT, INK, esc(code), FONT, MUT, esc(text),
             btn(href, "Sign up", "outline", "sponsored nofollow noopener").replace("padding:13px 26px", "padding:10px 20px"))
-    agents = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + ag("mycnbox", 0) + ag("kakobuy", 1) + '</tr></table>'
+    agents = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + ag(DEFAULT_AGENT, 0) + ag("mycnbox", 1) + '</tr></table>'
     checks = [("Logo", "Shape, size and position. Compare it with the listing photos and other QC photos of the same find."),
               ("Stitching", "Straight, even lines and no loose threads, around the logo and along the seams."),
               ("Colour", "Warehouse light can shift colours a little. Compare with the listing photos under neutral light."),
