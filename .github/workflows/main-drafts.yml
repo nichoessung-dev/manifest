@@ -6,6 +6,11 @@ on:
     - cron: '41 4 * * *'         # backups: a run only sends what today still lacks
     - cron: '23 5 * * *'
     - cron: '53 6 * * *'
+  # GitHub never fired the crons above (27-30 Nov 2026). Like email.yml, also start with the owner's Supabase timer
+  # (it requests Finds carousel every 15 minutes); the job only goes on between 04:00 and 05:59 UTC (05-07 Oslo).
+  workflow_run:
+    workflows: ["Finds carousel"]
+    types: [requested]
   workflow_dispatch:
     inputs:
       count:
@@ -21,7 +26,9 @@ permissions:
 concurrency: main-drafts
 jobs:
   drafts:
-    if: github.event_name == 'workflow_dispatch' || vars.MAIN_DRAFTS_LIVE == 'true'
+    if: >-
+      github.event_name == 'workflow_dispatch' || (vars.MAIN_DRAFTS_LIVE == 'true' && (github.event_name == 'schedule' ||
+      contains(github.event.workflow_run.created_at, 'T04:') || contains(github.event.workflow_run.created_at, 'T05:')))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
