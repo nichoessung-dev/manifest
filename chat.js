@@ -38,7 +38,12 @@
     var s = {}; try { s = JSON.parse(localStorage.getItem("manifest.state") || "{}") || {}; } catch (e) {}
     var m = /^\/product\/([^/?#]+)/.exec(location.pathname), pid = "";
     if (m) try { pid = decodeURIComponent(m[1]); } catch (e) {}
-    return { cur: String(s.cur || "USD"), agent: String(s.agent || "mycnbox").replace(/[^a-z0-9]/gi, "").toLowerCase(), pid: pid };
+    // the old default (MyCNBox until 30 Nov 2026) saved for a visitor who never picked an agent counts as no pick: the
+    // server then uses the site's default agent (DEFAULT_AGENT in functions/_lib/site.js, Oopbuy)
+    var ag = String(s.agent || "").replace(/[^a-z0-9]/gi, "").toLowerCase(), picked = false;
+    try { picked = localStorage.getItem("pc.agent.picked") === "1"; } catch (e) {}
+    if (ag === "mycnbox" && !picked) ag = "";
+    return { cur: String(s.cur || "USD"), agent: ag, pid: pid };
   }
   // Prices in the visitor's currency: the same rates as the app's CUR table and CUR_JS in functions/_lib/site.js.
   var CUR = { USD: ["$", .14], EUR: ["€", .13], NOK: ["kr ", 1.45], SEK: ["kr ", 1.47], DKK: ["kr ", .97], GBP: ["£", .11], CHF: ["CHF ", .125],

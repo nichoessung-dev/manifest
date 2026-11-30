@@ -34,7 +34,7 @@
  * Limits: body <= 20 KB, last 10 messages, 1000 characters each, 20 messages per IP per 10 minutes, same-origin only,
  * obvious bots refused.
  */
-import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE } from "../_lib/site.js";
+import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT } from "../_lib/site.js";
 import { loadKb, pickTips, tipsNote } from "../_lib/reddit_kb.js";
 
 const API = "https://api.anthropic.com/v1/messages";
@@ -251,7 +251,7 @@ function qcPhotos(p, max = 6) {
 }
 const forQc = p => ({ id: String(p.id), title: p.title, url: "/product/" + encodeURIComponent(p.id) + "#qc", photos: qcPhotos(p) });
 const forCard = (p, agent) => {
-  const src = imgSrc(p), ag = AGENTS[agent] || AGENTS.mycnbox;
+  const src = imgSrc(p), ag = AGENTS[agent] || AGENTS[DEFAULT_AGENT];
   return { id: String(p.id), title: p.title, brand: p.brand || "", price: priceUsd(p), cny: isPH(p.cny) ? 0 : +p.cny || 0, qc: p.qc || 0,
     url: "/product/" + encodeURIComponent(p.id), img: src ? thumbSrc(src) : "", buy: ag.build(p), agent: ag.name };
 };
@@ -426,7 +426,7 @@ function contextNote(ctx, tips, size) {
 export function cleanCtx(raw) {
   const c = raw && typeof raw === "object" ? raw : {};
   const cur = typeof c.cur === "string" && CUR[c.cur.toUpperCase()] ? c.cur.toUpperCase() : "USD";
-  const agent = typeof c.agent === "string" && AGENTS[c.agent.toLowerCase()] ? c.agent.toLowerCase() : "mycnbox";
+  const agent = typeof c.agent === "string" && AGENTS[c.agent.toLowerCase()] ? c.agent.toLowerCase() : DEFAULT_AGENT;
   const pid = typeof c.pid === "string" && /^[0-9A-Za-z_-]{1,40}$/.test(c.pid) ? c.pid : "";
   return { cur, agent, pid };
 }

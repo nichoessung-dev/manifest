@@ -14,12 +14,12 @@
 // Hosts: www.archive-finds.com (once bought and added to the Pages project) and archive.manifest-bq9.pages.dev (the
 // preview of the "archive" branch, for testing). Change ARCH_VER after editing anything here (it keys the cached copies).
 import { OLD_MONEY } from "./content.js";
-import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer } from "./site.js";
+import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, AGENTS, DEFAULT_AGENT, DEFAULT_OFFER } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a66";
+export const ARCH_VER = "a67";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -562,7 +562,7 @@ const TOUR_R = [
   ['<p class="tw-lead">An agent buys the find for you in China, sends you photos to check, then ships it home.</p>', '<p class="tw-lead">KakoBuy buys the find for you in China, sends you photos to check, then ships it home.</p>'],
   ['<div class="tw-vwrap"><button type="button" class="tw-vcard" data-act="video" aria-label="Play the video, 0:56"><img src="${vid.poster}" alt="" loading="lazy" decoding="async"><span class="tw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><span class="tw-vmeta" aria-hidden="true"><span>Watch how it works</span><span class="tw-vdur">0:56</span></span></button></div>', ""],
   ['["store","Agent buys it"]', '["store","KakoBuy buys it"]'],
-  ['let agent=(_picked&&state&&A[state.agent])?state.agent:(A.mycnbox?"mycnbox":((state&&A[state.agent])?state.agent:ORDER[0]))', 'let agent=A.kakobuy?"kakobuy":ORDER[0]'],
+  ['let agent=(_picked&&state&&A[state.agent])?state.agent:(A[DEFAULT_AGENT]?DEFAULT_AGENT:((state&&A[state.agent])?state.agent:ORDER[0]))', 'let agent=A.kakobuy?"kakobuy":ORDER[0]'],
   ['<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Pick your agent</h2><p class="tw-lead">Your Buy buttons open on this agent. You can change it any time.</p>\n      <div id="tw-ag" role="radiogroup" aria-labelledby="tw-h3"></div></section>', TOUR_AGENT],
   ['if(n===3) drawAgents();', 'if(n===3&&q("#tw-ag")) drawAgents();'],
   ['["old","Old money / Grisch","Ralph Lauren, Loro Piana, Moncler"]', '["old","Old money","Ralph Lauren, Loro Piana, Moncler"]'],
@@ -761,11 +761,14 @@ function page(s, url, tt, acct = { on: false }) {
   s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address
   // (29 Nov 2026: the "Edits" header link and the /edits page are gone, owner; his own pages stay, linked from his footer)
   if (ONLY_AGENT) s = s.split('String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"")').join(`"${ONLY_AGENT}"`)   // product pages and server cards pick his agent
-    .split("Buy via MyCNBox").join("Buy via KakoBuy");
+    .split("Buy via MyCNBox").join("Buy via KakoBuy")
+    // Puro's default agent's button (Oopbuy since 30 Nov 2026) and its coupon line, in the HTML before the script swaps in his link
+    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}<small>${DEFAULT_OFFER}</small>`).join("Buy via KakoBuy")
+    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}</a></div><script>`).join("Buy via KakoBuy</a></div><script>");
   // The server-rendered cards of the list pages (pages.js grid(), his SEO pages among them) carry a MyCNBox Buy link until
   // their script runs: on his host they carry his KakoBuy link (code wishi) in the HTML itself, as crawlers and visitors
   // without scripts see them (29 Nov 2026)
-  if (ONLY_AGENT === "kakobuy") s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="mycnbox" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via MyCNBox"/g,
+  if (ONLY_AGENT === "kakobuy") s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="(?:mycnbox|oopbuy)" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via (?:MyCNBox|Oopbuy)"/g,
     (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(kakoUrl(pl, iid))}" data-agent="kakobuy" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via KakoBuy"`);
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${ICONS.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${ICONS.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');

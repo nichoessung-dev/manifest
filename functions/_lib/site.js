@@ -224,10 +224,17 @@ export const CAT_BY_SLUG = Object.fromEntries(Object.entries(CATS).map(([k, v]) 
 const REFS = { mycnbox: "LHYDVW", kakobuy: "w5war", lovegobuy: "9WJ54Y", oopbuy: "LHQC0OS8O", sugargoo: "3751749728009774836",
   litbuy: "N3GYNRNL7", usfans: "VKZFJG", joyagoo: "301083138", superbuy: "Expx5X", cssbuy: "R0dfOUY5QkM1RkU=", hipobuy: "6DJ8GVKLE", boonbuy: "NA6R4R4EC",
   fishgoo: "3920775520241738078", hubbuy: "082A1BdE", itaobuy: "6SMA234Z", gtbuy: "KI06I91RM", bbdbuy: "uDi7jz" };
-// The order agents are listed in everywhere (owner, 11 Nov 2026: the ones that earn the most first). MyCNBox stays first
-// and the default. Same list as AGENT_ORDER in index.html and the A list in pages.js AGENT_JS.
+// The order agents are listed in everywhere (owner, 11 Nov 2026: the ones that earn the most first). Same list as
+// AGENT_ORDER in index.html and the A list in pages.js AGENT_JS. 30 Nov 2026 (owner, Oopbuy's offer: more per active user
+// when Oopbuy is the site's default agent): Oopbuy is first and the default (DEFAULT_AGENT), MyCNBox second.
 // 12 Nov 2026 (owner): Sugargoo, Superbuy and Fishgoo last until their item links open the product for signed-out visitors
-export const AGENT_ORDER = ["mycnbox", "kakobuy", "oopbuy", "litbuy", "boonbuy", "hipobuy", "joyagoo", "usfans", "gtbuy", "lovegobuy", "itaobuy", "cssbuy", "hubbuy", "bbdbuy", "sugargoo", "superbuy", "fishgoo"];
+export const AGENT_ORDER = ["oopbuy", "mycnbox", "kakobuy", "litbuy", "boonbuy", "hipobuy", "joyagoo", "usfans", "gtbuy", "lovegobuy", "itaobuy", "cssbuy", "hubbuy", "bbdbuy", "sugargoo", "superbuy", "fishgoo"];
+export const DEFAULT_AGENT = AGENT_ORDER[0];
+// What the default agent gives new members (its buy button's badge), as on its sign-up page
+export const DEFAULT_OFFER = "Up to ¥3,500 coupons";
+// The app saved its old default (MyCNBox until 30 Nov 2026) for visitors who never picked an agent ("pc.agent.picked" marks a
+// real pick): the scripts below treat that saved value as no pick, so those visitors get the new default.
+const OLD_DEFAULT = "mycnbox";
 // CSSBuy reads the owner's invite code only on its sign-up page (item pages drop it), so its buttons open this link.
 const CSSBUY_REG = `https://www.cssbuy.com/register?invite=${REFS.cssbuy}`;
 const plOf = (p, m) => m[p.platform] != null ? m[p.platform] : m.weidian;
@@ -506,13 +513,13 @@ export function gridTitle(p) {
 // (.cl::after), the QC chip and Buy sit above it.
 const CAM_SM = ic("camera", "sm");
 export function card(p, lazy = true) {
-  const src = imgSrc(p), u = productUrl(p), ag = AGENTS.mycnbox;
+  const src = imgSrc(p), u = productUrl(p), ag = AGENTS[DEFAULT_AGENT];
   return `<div class="c rc"><a class="cl" href="${u}">` +
     `<span class="ci${cutCls(p)}">${src ? `<img src="${esc(thumbSrc(src))}" data-o="${esc(src)}" alt="${esc(p.title)}" width="300" height="300"${lazy ? ' loading="lazy"' : ""} decoding="async" ${IMG_FALLBACK}>` : ""}${colourBadge(p)}</span>` +
     `<span class="cb">${p.brand ? `<span class="cbr">${esc(p.brand)}</span>` : ""}<span class="ct">${esc(gridTitle(p))}</span></span></a>` +
     (p.qc >= 1 ? `<a class="cq" href="${u}#qc" aria-label="QC photos: ${esc(p.title)}">${CAM_SM}</a>` : "") +
     `<span class="ca"><span class="cp">${money(p.cny)}</span>` +
-    `<a class="cbuy" href="${esc(ag.build(p))}" data-agent="mycnbox" data-pl="${esc(p.platform)}" data-iid="${esc(p.itemId || p.id)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Buy ${esc(p.title)} via ${ag.name}">Buy</a></span></div>`;
+    `<a class="cbuy" href="${esc(ag.build(p))}" data-agent="${DEFAULT_AGENT}" data-pl="${esc(p.platform)}" data-iid="${esc(p.itemId || p.id)}" target="_blank" rel="sponsored nofollow noopener" aria-label="Buy ${esc(p.title)} via ${ag.name}">Buy</a></span></div>`;
 }
 // The spreadsheet banner (26 Nov 2026, owner: "convert more to the main page"): one calm card at the end of the server
 // pages that sends visitors into /spreadsheet, filtered to what they were looking at. q: a search (a brand), cat: a
@@ -738,11 +745,12 @@ export const PAGE_JS = `<script>(function(){var d=document.documentElement;try{v
   `try{if(!(window.CSS&&CSS.supports&&CSS.supports("selector(::details-content)"))){var DS="details.v9-more,details.v9-step-d,#seo details.seo-q,.hub-seo details,details.more,details.tk-more,.faq details,details.faq-d",DRM=matchMedia("(prefers-reduced-motion: reduce)");document.addEventListener("click",function(e){var s=e.target&&e.target.closest&&e.target.closest("summary"),d=s&&s.parentElement;if(!d||d.tagName!=="DETAILS"||d.firstElementChild!==s||!d.matches(DS)||DRM.matches||!d.animate)return;e.preventDefault();var h0=d.getBoundingClientRect().height,A=d._pcA,want=A?!d._pcW:!d.open;if(A){A.onfinish=null;A.cancel()}d._pcW=want;d.open=false;var hc=d.getBoundingClientRect().height;d.open=true;var ho=d.getBoundingClientRect().height;d.style.overflow="hidden";d.style.boxSizing="border-box";var a=d.animate({height:[h0+"px",(want?ho:hc)+"px"]},{duration:240,easing:"cubic-bezier(.22,1,.36,1)"});d._pcA=a;if(want)[].forEach.call(d.children,function(c){if(c!==s)try{c.animate({opacity:[0,1]},{duration:220,easing:"ease-out"})}catch(x){}});a.onfinish=function(){d.open=want;d.style.overflow="";d.style.boxSizing="";d._pcA=null}})}}catch(e){}` +
   `try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySelector(".aff-pop");if(!p)return;l.classList.remove("up");var r=p.getBoundingClientRect(),t=l.getBoundingClientRect().top;if(r.bottom>innerHeight-8&&t>r.height+16)l.classList.add("up")},afs=function(l,o){var b=l&&l.querySelector(".aff-btn");if(!b)return;if(o){if(AC&&AC!==l)afs(AC,false);AC=l;l.classList.remove("shut");l.classList.add("open");afp(l)}else{l.classList.remove("open");if(AC===l)AC=null}b.setAttribute("aria-expanded",o?"true":"false")};document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");e.preventDefault();afs(l,AH.matches?true:!l.classList.contains("open"));return}if(AC&&!AC.contains(e.target))afs(AC,false)});document.addEventListener("mouseover",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.classList.contains("open")&&!l.classList.contains("shut"))afs(l,true)});document.addEventListener("mouseout",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.contains(e.relatedTarget)){l.classList.remove("shut");if(!l.contains(document.activeElement))afs(l,false)}});document.addEventListener("focusin",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b&&b.matches(":focus-visible"))afs(b.closest(".aff-lb"),true)});document.addEventListener("focusout",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");if(!l.matches(":hover"))afs(l,false)}});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AC){var l=AC;e.stopPropagation();afs(l,false);l.classList.add("shut")}},true)}catch(e){}` +
   `try{[].forEach.call(document.images,function(i){if(i.complete)i.classList.add("is-in")})}catch(e){}})();</script>`;
-// The card "Buy" pills open MyCNBox; a visitor who picked another agent in the app (manifest.state.agent) gets that
-// agent's link instead. The link formats and codes are the same as AGENTS above and the link converter's.
-const AGENT_SWAP_JS = `<script>(function(){try{var a=String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"").replace(/[^a-z0-9]/g,"");if(!a||a==="mycnbox")return;` +
+// The card "Buy" pills open the default agent; a visitor who picked another agent in the app (manifest.state.agent) gets
+// that agent's link instead. The link formats and codes are the same as AGENTS above and the link converter's.
+const AGENT_SWAP_JS = `<script>(function(){try{var a=String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"").replace(/[^a-z0-9]/g,"");` +
+  `if(a==="${OLD_DEFAULT}"&&localStorage.getItem("pc.agent.picked")!=="1")a="";if(!a||a==="${DEFAULT_AGENT}")return;` +
   `var o=function(p,i){return p==="taobao"?"https://item.taobao.com/item.htm?id="+i:p==="1688"?"https://detail.1688.com/offer/"+i+".html":"https://weidian.com/item.html?itemID="+i},` +
-  `B={kakobuy:["KakoBuy",function(p,i){return "https://www.kakobuy.com/item/details?url="+encodeURIComponent(o(p,i))+"&affcode=${REFS.kakobuy}"}],oopbuy:["Oopbuy",function(p,i){return "https://oopbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.oopbuy}"}],` +
+  `B={mycnbox:["MyCNBox",function(p,i){return "https://mycnbox.com/goodsDetail?mallType="+p+"&itemId="+i+"&referId=${REFS.mycnbox}"}],kakobuy:["KakoBuy",function(p,i){return "https://www.kakobuy.com/item/details?url="+encodeURIComponent(o(p,i))+"&affcode=${REFS.kakobuy}"}],oopbuy:["Oopbuy",function(p,i){return "https://oopbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.oopbuy}"}],` +
   `lovegobuy:["LoveGoBuy",function(p,i){return "https://www.lovegobuy.com/product?platform="+p+"&id="+i+"&invite_code=${REFS.lovegobuy}"}],sugargoo:["Sugargoo",function(p,i){return "https://www.sugargoo.com/#/home/productDetail?productLink="+encodeURIComponent(o(p,i))+"&memberId=${REFS.sugargoo}"}],` +
   `litbuy:["Litbuy",function(p,i){return "https://www.litbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.litbuy}"}],joyagoo:["Joyagoo",function(p,i){return "https://joyagoo.com/product?id="+i+"&platform="+({taobao:"TAOBAO","1688":"ALI_1688"}[p]||"WEIDIAN")+"&ref=${REFS.joyagoo}"}],` +
   `hipobuy:["Hipobuy",function(p,i){return "https://hipobuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.hipobuy}"}],boonbuy:["Boonbuy",function(p,i){return "https://boonbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.boonbuy}"}],usfans:["USFans",function(p,i){return "https://www.usfans.com/product/"+({taobao:2,"1688":1}[p]||3)+"/"+i+"?ref=${REFS.usfans}"}],` +
@@ -846,7 +854,7 @@ ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
-<script src="/chat.js?v=9" defer></script>
+<script src="/chat.js?v=10" defer></script>
 </body>
 </html>`;
   return new Response(liveCopy(html), { status, headers: { "content-type": "text/html; charset=utf-8",

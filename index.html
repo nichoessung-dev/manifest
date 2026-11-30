@@ -4123,10 +4123,14 @@ const AGENT_REFS = { mycnbox:"LHYDVW", kakobuy:"w5war", lovegobuy:"9WJ54Y", oopb
   litbuy:"N3GYNRNL7", usfans:"VKZFJG", joyagoo:"301083138", superbuy:"Expx5X", cssbuy:"R0dfOUY5QkM1RkU=", hipobuy:"6DJ8GVKLE", boonbuy:"NA6R4R4EC",
   fishgoo:"3920775520241738078", hubbuy:"082A1BdE", itaobuy:"6SMA234Z", gtbuy:"KI06I91RM", bbdbuy:"uDi7jz" };
 /* AGENT_ORDER (owner, 11 Nov 2026: "the ones who benefit me the most first"): the ONE list that sets the order of agents
-   everywhere in the app (buy menu, header agent menu, settings, welcome flow, welcome-bonus page). MyCNBox stays first and
-   the default; a visitor's own saved agent still goes first for them. Same list in functions/_lib/site.js. */
+   everywhere in the app (buy menu, header agent menu, settings, welcome flow, welcome-bonus page). The first is the default;
+   a visitor's own saved agent still goes first for them. Same list in functions/_lib/site.js.
+   30 Nov 2026 (owner, Oopbuy's offer: more per active user when Oopbuy is the site's default agent): Oopbuy first and the
+   default (DEFAULT_AGENT), MyCNBox second. A visitor who never picked an agent ("pc.agent.picked") had MyCNBox saved as the
+   old default: that saved value counts as no pick (see the state load below). */
 /* 12 Nov 2026 (owner): Sugargoo, Superbuy and Fishgoo go last until their item links open the product for visitors who are not signed in */
-const AGENT_ORDER = ["mycnbox","kakobuy","oopbuy","litbuy","boonbuy","hipobuy","joyagoo","usfans","gtbuy","lovegobuy","itaobuy","cssbuy","hubbuy","bbdbuy","sugargoo","superbuy","fishgoo"];
+const AGENT_ORDER = ["oopbuy","mycnbox","kakobuy","litbuy","boonbuy","hipobuy","joyagoo","usfans","gtbuy","lovegobuy","itaobuy","cssbuy","hubbuy","bbdbuy","sugargoo","superbuy","fishgoo"];
+const DEFAULT_AGENT = AGENT_ORDER[0], DEFAULT_OFFER = "¥3,500";   /* its new-user coupons, shown on its buy button */
 /* sign-up links with the owner's codes (his own referral links); CSSBuy's code only works on its sign-up page */
 const AGENT_REG = { litbuy:"https://litbuy.com/register?inviteCode=N3GYNRNL7", usfans:"https://usfans.com/register?ref=VKZFJG",
   joyagoo:"https://joyagoo.com/register?ref=301083138", superbuy:"https://www.superbuy.com/en/page/login?partnercode=Expx5X&type=register",
@@ -4253,9 +4257,9 @@ const T = {
 };
 
 /* 23 Nov 2026 (owner): the badge on the MyCNBox buy button says what it offers (its new-user coupons) */
-Object.assign(T.en,{mcb_badge:"Up to $500 coupons"}); Object.assign(T.no,{mcb_badge:"Opptil $500 i kuponger"}); Object.assign(T.sv,{mcb_badge:"Upp till $500 i kuponger"}); Object.assign(T.da,{mcb_badge:"Op til $500 i kuponer"});
-Object.assign(T.de,{mcb_badge:"Bis zu $500 Gutscheine"}); Object.assign(T.nl,{mcb_badge:"Tot $500 aan coupons"}); Object.assign(T.fr,{mcb_badge:"Jusqu'à 500 $ de coupons"}); Object.assign(T.it,{mcb_badge:"Fino a $500 di coupon"});
-Object.assign(T.es,{mcb_badge:"Hasta $500 en cupones"}); Object.assign(T.zh,{mcb_badge:"最高 $500 优惠券"});
+Object.assign(T.en,{mcb_badge:"Up to {v} coupons"}); Object.assign(T.no,{mcb_badge:"Opptil {v} i kuponger"}); Object.assign(T.sv,{mcb_badge:"Upp till {v} i kuponger"}); Object.assign(T.da,{mcb_badge:"Op til {v} i kuponer"});
+Object.assign(T.de,{mcb_badge:"Bis zu {v} Gutscheine"}); Object.assign(T.nl,{mcb_badge:"Tot {v} aan coupons"}); Object.assign(T.fr,{mcb_badge:"Jusqu'à {v} de coupons"}); Object.assign(T.it,{mcb_badge:"Fino a {v} di coupon"});
+Object.assign(T.es,{mcb_badge:"Hasta {v} en cupones"}); Object.assign(T.zh,{mcb_badge:"最高 {v} 优惠券"});
 /* 12 Nov 2026: the Recommended pill on partner-swapped finds */
 Object.assign(T.en,{rec:"Recommended"}); Object.assign(T.no,{rec:"Anbefalt"}); Object.assign(T.sv,{rec:"Rekommenderad"}); Object.assign(T.da,{rec:"Anbefalet"});
 Object.assign(T.de,{rec:"Empfohlen"}); Object.assign(T.nl,{rec:"Aanbevolen"}); Object.assign(T.fr,{rec:"Recommandé"}); Object.assign(T.it,{rec:"Consigliato"});
@@ -4358,7 +4362,7 @@ fetch("/data/qc_bank.json").then(r=>r.ok?r.json():null).then(j=>{
   document.querySelectorAll('a.qcb[href*="/product/"],a.qc-pill[href*="/product/"]').forEach(a=>{
     const m=(a.getAttribute("href")||"").match(/\/product\/([^#?]+)/), q=m&&BY_ID[decodeURIComponent(m[1])]; if(q&&!(q.qc>0)) a.remove(); });
 }).catch(()=>{}).then(pcQcReady,pcQcReady);
-let state = { plat:"all", cat:"all", cats:[], brand:"all", color:"all", price:"all", gender:"all", pmin:null, pmax:null, q:"", sort:"pop", lang:"en", cur:"USD", saved:false, username:"", agent:"mycnbox" };
+let state = { plat:"all", cat:"all", cats:[], brand:"all", color:"all", price:"all", gender:"all", pmin:null, pmax:null, q:"", sort:"pop", lang:"en", cur:"USD", saved:false, username:"", agent:DEFAULT_AGENT };
 /* country code -> currency (shared by the locale guess below and geoDetect) */
 const EURO=["AT","BE","CY","DE","EE","ES","FI","FR","GR","HR","IE","IT","LT","LU","LV","MT","NL","PT","SI","SK"];
 const CC_OF=(c)=>{ c=String(c||"").toUpperCase(); const m={NO:"NOK",SE:"SEK",DK:"DKK",GB:"GBP",UK:"GBP",US:"USD",CH:"CHF",PL:"PLN",CA:"CAD",AU:"AUD",JP:"JPY",CN:"CNY"}; return m[c]||(EURO.includes(c)?"EUR":""); };
@@ -4367,7 +4371,9 @@ try{
   const _sv=localStorage.getItem("manifest.state");
   if(_sv){ window.__hadSavedState=true; const _p=JSON.parse(_sv);
     /* only preferences carry over between visits; every visit starts on the full catalogue, most viewed first */
-    ["lang","cur","agent","username"].forEach(k=>{ if(_p[k]!=null) state[k]=_p[k]; }); }
+    ["lang","cur","agent","username"].forEach(k=>{ if(_p[k]!=null) state[k]=_p[k]; });
+    /* the old default (MyCNBox until 30 Nov 2026) saved for a visitor who never picked an agent: the new default instead */
+    if(state.agent==="mycnbox"&&localStorage.getItem("pc.agent.picked")!=="1") state.agent=DEFAULT_AGENT; }
   else {
     const loc=(navigator.language||"en").toLowerCase(), lc=loc.split("-")[0], rg=(loc.split("-")[1]||"").toUpperCase();
     /* language auto-detect disabled: default to English (users can switch via the language picker).
@@ -4513,7 +4519,7 @@ function applyStatic(){
   sortSel.value=state.sort; if(sortSel.selectedIndex<0){ state.sort="pop"; sortSel.value="pop"; }
   $("#lang").innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); $("#lang").value=state.lang;
   $("#cur").innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${CUR[k].sym.trim()} ${k}</option>`).join(""); $("#cur").value=state.cur;
-  { const ag=$("#agent"); if(ag){ ag.innerHTML=Object.entries(AGENTS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join(""); ag.value=(AGENTS[state.agent]?state.agent:"mycnbox"); } }
+  { const ag=$("#agent"); if(ag){ ag.innerHTML=Object.entries(AGENTS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join(""); ag.value=(AGENTS[state.agent]?state.agent:DEFAULT_AGENT); } }
   enhanceMastSelects();
   updateAuthUI();
   updateHero();
@@ -5052,7 +5058,7 @@ var _peek=null;
 function pcPeekClose(now){ const P=_peek; if(!P) return; _peek=null; P.sh.classList.remove("on"); P.ov.classList.remove("on");
   const rm=()=>{ P.sh.remove(); P.ov.remove(); }; if(now||pcRm()) rm(); else setTimeout(rm,330); }
 function pcPeek(p,c){ pcPeekClose(true);
-  const im=c&&c.querySelector("img.pimg"), ak=LOCK_AGENT||(AGENTS[state.agent]?state.agent:"mycnbox"), ag=AGENTS[ak], sub=subprice(p.price), hasQC=(p.qc||0)>=1;
+  const im=c&&c.querySelector("img.pimg"), ak=LOCK_AGENT||(AGENTS[state.agent]?state.agent:DEFAULT_AGENT), ag=AGENTS[ak], sub=subprice(p.price), hasQC=(p.qc||0)>=1;
   const ov=document.createElement("div"); ov.className="pc-peek-ov";
   const sh=document.createElement("div"); sh.className="pc-peek"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-label",p.title||"");
   sh.innerHTML=`<span class="pk-grab" aria-hidden="true"></span><div class="pk-im">${im?`<img src="${esc(im.currentSrc||im.src)}" alt="${esc(altOf(p))}" decoding="async">`:(p.img?`<img src="${esc(thumbOf(p.img))}" alt="${esc(altOf(p))}" decoding="async">`:"")}</div>`
@@ -5398,7 +5404,7 @@ function card(p,i){
   const sub=subprice(p.price);
   /* v9 (29 Oct 2026): the card carries its own buy link, through the visitor's agent (the hub's agent on agent hubs), and a QC
      pill when buyer QC photos are on record. Same markup as appCards() in functions/_lib/pages.js. */
-  const ak=LOCK_AGENT||(AGENTS[state.agent]?state.agent:"mycnbox"), ag=AGENTS[ak], hasQC=(p.qc||0)>=1, top=PCP?i:i+8;   /* top: on the homepage the grid sits below the v9 sections, so its photos never take the eager/high slots */
+  const ak=LOCK_AGENT||(AGENTS[state.agent]?state.agent:DEFAULT_AGENT), ag=AGENTS[ak], hasQC=(p.qc||0)>=1, top=PCP?i:i+8;   /* top: on the homepage the grid sits below the v9 sections, so its photos never take the eager/high slots */
   el.innerHTML=`
     <div class="thumb${pcCut(p)?" pc-cut":""}">
       <canvas aria-hidden="true"></canvas>
@@ -5568,7 +5574,7 @@ function render(boot){
     else { empty.querySelector("b").textContent=t("nothing_t"); empty.querySelector("span").textContent=t("nothing_b");
       /* a pasted listing link that is not on the spreadsheet: open it in the visitor's agent anyway (28 Oct 2026) */
       const ex=state.q&&/[\/.]/.test(state.q)?pcExtract(state.q):null;
-      if(ex&&ex.id){ const k=LOCK_AGENT||(AGENTS[state.agent]?state.agent:"mycnbox"), a=AGENTS[k], pl=ex.platform||(ex.id.length<=10?"weidian":"taobao");
+      if(ex&&ex.id){ const k=LOCK_AGENT||(AGENTS[state.agent]?state.agent:DEFAULT_AGENT), a=AGENTS[k], pl=ex.platform||(ex.id.length<=10?"weidian":"taobao");
         empty.querySelector("span").innerHTML=`<a class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin-top:14px;border-radius:999px;font-size:14px;text-decoration:none" href="${esc(a.build({platform:pl,itemId:ex.id,id:ex.id}))}" target="_blank" rel="sponsored nofollow noopener">${esc(t("buy_via").replace("{a}",a.name))}</a>`; } }
   } else empty.hidden=true;
   { const ec=$("#empty-clear"); if(ec) ec.hidden=!(list.length===0&&hasFilters()); }
@@ -5596,11 +5602,11 @@ const _gridSig=()=>{ normState(); return JSON.stringify([pcStyleSig(),subActive(
 const overlay=$("#overlay"), drawer=$("#drawer"); let lastFocus=null;
 function agentRow(p){
   if(LOCK_AGENT){ const a=AGENTS[LOCK_AGENT]; return `<div class="buy-dd"><a class="agent primary" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span></a></div>${affLabel()}${LOCK_AGENT==="mycnbox"?couponHint():""}`; }
-  const sel=AGENTS[state.agent]?state.agent:"mycnbox";
+  const sel=AGENTS[state.agent]?state.agent:DEFAULT_AGENT;
   const main=AGENTS[sel];
   const others=Object.keys(AGENTS).filter(k=>k!==sel);
-  const pop=`<span class="agent-badge">${t("mcb_badge")}</span>`;   /* 23 Nov 2026 (owner): was "Most popular", but KakoBuy gets more buy clicks */
-  const row=(k,cls,more)=>{ const a=AGENTS[k]; const inner=`${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span>${k==="mycnbox"?pop:""}`;
+  const pop=`<span class="agent-badge">${t("mcb_badge").replace("{v}",DEFAULT_OFFER)}</span>`;   /* 23 Nov 2026 (owner): was "Most popular", but KakoBuy gets more buy clicks */
+  const row=(k,cls,more)=>{ const a=AGENTS[k]; const inner=`${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span>${k===DEFAULT_AGENT?pop:""}`;
     // primary = real buy link; menu items are real buy links too (23 Oct 2026: they used to only swap the main button,
     // so "Buy via X" bought nothing), and picking one also makes X the main button next time
     return cls.indexOf("primary")>=0
@@ -6112,7 +6118,7 @@ function setUCount(){ const i=$("#set-username"), c=$("#set-ucount"); if(i&&c) c
 function setFit(){ const m=$("#settings-modal"); if(!m||m.hidden)return; const sh=m.querySelector(".set-sheet"), bd=m.querySelector(".set-body"); if(sh&&bd) sh.classList.toggle("set-scrolls",bd.scrollHeight>bd.clientHeight+1); }
 function openSettings(){
   const m=$("#settings-modal"); if(!m)return;
-  $("#set-username").value=state.username||""; { const sa=$("#set-agent"); if(sa){ sa.innerHTML=Object.entries(AGENTS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join(""); sa.value=state.agent||"mycnbox"; } }
+  $("#set-username").value=state.username||""; { const sa=$("#set-agent"); if(sa){ sa.innerHTML=Object.entries(AGENTS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join(""); sa.value=state.agent||DEFAULT_AGENT; } }
   const sc=$("#set-cur"); sc.innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${CUR[k].sym.trim()} ${k}</option>`).join(""); sc.value=state.cur;
   const sl=$("#set-lang"); sl.innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); sl.value=state.lang;
   setRadios($("#set-agents"),$("#set-agent"),Object.entries(AGENTS).map(([k,a])=>`<button type="button" role="radio" class="set-ag" data-v="${k}" data-set-ag="${k}"><img src="${a.logo}" alt="" width="36" height="36" decoding="async"><span class="set-ag-t"><span class="set-ag-n">${a.name}</span><span class="set-ag-s">${SET_AG_SUB[k]||a.domain}</span></span><span class="set-ck" aria-hidden="true">${SET_CK}</span></button>`).join(""));
@@ -6317,9 +6323,9 @@ function showTutorialPopup(force,guest){
   const A=(typeof AGENTS!=="undefined"&&AGENTS)||{}, ORDER=((typeof AGENT_ORDER!=="undefined"&&AGENT_ORDER)||Object.keys(A)).filter(k=>A[k]);
   const C=(typeof CUR!=="undefined"&&CUR)||{USD:{sym:"$"}};
   const esc2=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  /* 26 Nov 2026 (owner): MyCNBox is preselected unless the visitor already picked an agent themselves */
+  /* 26 Nov 2026 (owner): the default agent (Oopbuy since 30 Nov 2026, MyCNBox before) is preselected unless the visitor already picked an agent themselves */
   let _picked=false; try{ _picked=localStorage.getItem("pc.agent.picked")==="1"; }catch(e){}
-  let agent=(_picked&&state&&A[state.agent])?state.agent:(A.mycnbox?"mycnbox":((state&&A[state.agent])?state.agent:ORDER[0])), cur=(state&&C[state.cur])?state.cur:"USD", step=0, moreOpen=false;
+  let agent=(_picked&&state&&A[state.agent])?state.agent:(A[DEFAULT_AGENT]?DEFAULT_AGENT:((state&&A[state.agent])?state.agent:ORDER[0])), cur=(state&&C[state.cur])?state.cur:"USD", step=0, moreOpen=false;
   let sty=pcStyles().slice();
   const body0=(typeof pcBody==="function"&&pcBody())||{}; let cl=body0.l||"", eu=+body0.eu||0;
   /* height and weight (always kept in cm and kg), the fit and the units; a picked usual size (cl) overrides them (lo) */
@@ -6441,7 +6447,7 @@ function showTutorialPopup(force,guest){
     q("#tw-sum").innerHTML=
       row("Style","Style",`<span class="ph" aria-hidden="true">${pics}</span><span class="t">${esc2(sty.length?pcStyleNames(sty):"Everything")}</span>`,1)+
       row("Size","Size",`<span class="t">${sizeV}${shoeV}</span>`,2)+
-      row("Agent","Agent",`${a&&a.logo?`<img src="${esc2(a.logo)}" alt="" width="26" height="26">`:""}<span class="t">${esc2(a?a.name:"MyCNBox")}</span>`,3)+
+      row("Agent","Agent",`${a&&a.logo?`<img src="${esc2(a.logo)}" alt="" width="26" height="26">`:""}<span class="t">${esc2(a?a.name:AGENTS[DEFAULT_AGENT].name)}</span>`,3)+
       row("Currency","Currency",`<span class="t">${esc2(sym&&sym!==cur?sym+" "+cur:cur)}</span>`,4);
     /* Recommended finds: the most viewed finds of their style (any find when Everything), one per brand */
     const ok=p=>p&&p.img&&!(typeof SOLD!=="undefined"&&SOLD.has(String(p.id)));
@@ -6536,7 +6542,7 @@ function pcAgentSave(picked){
     if(!sb||!ME||!AGENTS[state.agent]) return;
     const id=ME.id, ag=state.agent, k=id+":"+ag; let last=null, own=false, fail=null;
     try{ last=localStorage.getItem("pc.agent.saved"); own=localStorage.getItem("pc.agent.picked")==="1"; fail=sessionStorage.getItem("pc.agent.fail"); }catch(e){}
-    if((!own&&ag==="mycnbox")||last===k||fail===k||_pcAgentTry===k) return;
+    if((!own&&ag===DEFAULT_AGENT)||last===k||fail===k||_pcAgentTry===k) return;
     _pcAgentTry=k;
     /* after syncProfile(): a brand-new member's row is made by its upsert */
     Promise.resolve(window.__pcProfileP).catch(()=>{}).then(()=>sb.from("profiles").update({agent:ag}).eq("id",id).select("id")).then(r=>{
@@ -7198,9 +7204,9 @@ if(ADMIN) setTimeout(adminBar,1500);
 const PC_PAGES={"link-converter":"pg-link-converter","qc-checker":"pg-qc-checker","weight":"pg-weight","freight":"pg-freight","tutorials":"pg-tutorials","tutorial":"pg-tutorial","affiliate":"pg-affiliate","welcome-bonus":"pg-welcome-bonus"};
 /* Welcome-bonus agent links, fill `url` with your affiliate sign-up link for each agent. Empty url renders a "coming soon" card. */
 const WB_LINKS=[   /* order = AGENT_ORDER; names must match AGENTS (the welcome flow finds sign-up links here by name) */
-  {name:"MyCNBox",  domain:"mycnbox.com",  logo:"/img/agents/mycnbox.webp", bonus:"Our #1 pick, best coupon bundle for new members, cleanest app and fastest QC.", url:"https://mycnbox.com/login/main-login?inviteCode=AACPYA", featured:true},
+  {name:"Oopbuy",   domain:"oopbuy.com",   logo:"/img/agents/oopbuy.webp", bonus:"Our #1 pick: up to ¥3,500 in new-user coupons, plus a shipping coupon.", url:"https://oopbuy.com/register?inviteCode=LHQC0OS8O", featured:true},   /* 30 Nov 2026: the default agent */
+  {name:"MyCNBox",  domain:"mycnbox.com",  logo:"/img/agents/mycnbox.webp", bonus:"Up to $500 in new-user coupons, a clean app and fast QC.", url:"https://mycnbox.com/login/main-login?inviteCode=AACPYA"},
   {name:"KakoBuy",  domain:"kakobuy.com",  logo:"/img/agents/kakobuy.webp?v=2", bonus:"Up to $410 welcome coupon bundle.",     url:"https://ikako.vip/r/w5war"},
-  {name:"Oopbuy",   domain:"oopbuy.com",   logo:"/img/agents/oopbuy.webp", bonus:"New-user coupons on your first orders.",url:"https://oopbuy.com/register?inviteCode=LHQC0OS8O"},
   {name:"Litbuy",   domain:"litbuy.com",   logo:"/img/agents/litbuy.webp", bonus:"Up to $165 in shipping coupons.",       url:AGENT_REG.litbuy},
   {name:"Joyagoo",  domain:"joyagoo.com",  logo:"/img/agents/joyagoo.webp", bonus:"Up to ¥1,200 coupon pack.",            url:AGENT_REG.joyagoo},
   {name:"Sugargoo", domain:"sugargoo.com", logo:"/img/agents/sugargoo.webp?v=2", bonus:"New-member coupon pack.",         url:"https://www.sugargoo.com/register?memberId=3751749728009774836"},
@@ -7228,7 +7234,7 @@ function renderWelcomeBonus(){
       +'<div class="wb-feat-badge">★ Recommended</div>'
       +'<img class="wb-logo" src="'+logoFor(a)+'" alt="" width="52" height="52" loading="lazy"'+fb(a)+'>'
       +'<div class="wb-feat-main"><div class="wb-name">'+a.name+'</div><div class="wb-bonus">'+a.bonus+'</div></div>'
-      +btn(a,"Claim your MyCNBox bonus")+'</div>').join("");
+      +btn(a,"Claim your "+a.name+" bonus")+'</div>').join("");
   const restHtml='<div class="wb-grid-inner">'+rest.map(a=>'<div class="wb-card">'
       +'<img class="wb-logo" src="'+logoFor(a)+'" alt="" width="40" height="40" loading="lazy"'+fb(a)+'>'
       +'<div class="wb-name">'+a.name+'</div><div class="wb-bonus">'+a.bonus+'</div>'+btn(a,"Claim bonus")+'</div>').join("")+'</div>';
@@ -7454,7 +7460,7 @@ async function pcCopy(text){
     const r=pcDetect(inp.value,pcLook);
     if(!r.id){ out.textContent=r.short?"That is a short share link. Open it in your browser first, then paste the full product link it opens.":"Couldn't find an item ID in that link. Paste a full product or agent link."; out.classList.remove("empty"); copy.hidden=true; openb.hidden=true; return; }
     const plat=r.platform, guessed=r.source==="guess";
-    const sel=(typeof AGENTS!=="undefined"&&AGENTS[state.agent])?state.agent:"mycnbox";
+    const sel=(typeof AGENTS!=="undefined"&&AGENTS[state.agent])?state.agent:DEFAULT_AGENT;
     const link=AGENTS[sel].build({platform:plat,itemId:r.id,id:r.id});
     out.innerHTML='<div style="font-family:var(--f-body);font-weight:500;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);margin-bottom:6px">'+(guessed?esc(PC_PL[plat]||plat)+' (guessed from the ID length)':'Detected: '+esc(PC_PL[plat]||plat))+' · '+esc(r.id)+' · via '+esc(AGENTS[sel].name)+'</div><span style="word-break:break-all">'+esc(link)+'</span>'; out.classList.remove("empty");
     copy.hidden=false; openb.hidden=false; openb.href=link;
@@ -9015,7 +9021,7 @@ try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySel
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/also.js?v=2" defer></script>
-<script src="/chat.js?v=9" defer></script>
+<script src="/chat.js?v=10" defer></script>
 <script id="pc-skv">/* 25 Nov 2026: the skeleton band moves only on tiles within 200 px of the screen (see "homepage taps" in the styles) */(function(){try{var d=document,R=d.documentElement,W=window;if(!W.IntersectionObserver||!W.MutationObserver)return;
 var SEL=".card .thumb,.v9-cat-ph,.sk-card .sk-im",io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)es[i].target.classList.toggle("pc-skon",es[i].isIntersecting);if(!R.hasAttribute("data-skv"))R.setAttribute("data-skv","")},{rootMargin:"200px"});
 function scan(n){if(!n||n.nodeType!==1)return;if(n.matches(SEL))io.observe(n);var l=n.querySelectorAll(SEL);for(var i=0;i<l.length;i++)io.observe(l[i])}
