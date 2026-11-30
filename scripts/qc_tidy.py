@@ -11,7 +11,7 @@ scripts/qc_bank.py store() leaves small photos out from now on (MIN_SIDE there t
 
   python scripts/qc_tidy.py [--dry] [--all]     SUPABASE_SERVICE_KEY; default: the finds banked from repsapi.pl
 """
-import io, json, os, sys, time, urllib.error, urllib.request
+import hashlib, io, json, os, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from PIL import Image
@@ -37,6 +37,17 @@ def fetch(name):
     return None, None
 
 
+def retry(fn, *a):
+    """Supabase answers 429 when asked too fast (30 Nov 2026: the first run stopped on it): wait and try again."""
+    for t in range(6):
+        try: return fn(*a)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or t == 5: raise
+        except Exception:
+            if t == 5: raise
+        time.sleep(2 * (t + 1))
+
+
 def remove(names):
     key = os.environ["SUPABASE_SERVICE_KEY"]
     req = urllib.request.Request(Q.SUPA + "/storage/v1/object/products", method="DELETE",
@@ -48,15 +59,24 @@ def remove(names):
 def tidy(key, n, dry):
     base = key.replace("/", "-")
     got = [fetch("%s-%d.webp" % (base, k)) for k in range(n)]
-    keep = [(k, b) for k, (b, s) in enumerate(got) if b and max(s) >= MIN_SIDE]
+    # the same photo twice (a run that stopped half way had moved it down already) is kept once
+    keep, seen = [], set()
+    for k, (b, s) in enumerate(got):
+        if not b or max(s) < MIN_SIDE: continue
+        h = hashlib.sha1(b).hexdigest()
+        if h in seen: continue
+        seen.add(h); keep.append((k, b))
     if len(keep) == n: return key, n, n, 0
-    if not dry:
-        for i, (k, b) in enumerate(keep):
-            if i != k: Q.upload("%s-%d.webp" % (base, i), b)
-        extra = ["%s-%d.webp" % (base, k) for k in range(len(keep), n)]
-        if extra:
-            try: remove(extra)
-            except Exception as e: print("   %s: could not delete the extra files (%s)" % (key, str(e)[:60]))
+    try:
+        if not dry:
+            for i, (k, b) in enumerate(keep):
+                if i != k: retry(Q.upload, "%s-%d.webp" % (base, i), b)
+            extra = ["%s-%d.webp" % (base, k) for k in range(len(keep), n)]
+            if extra:
+                try: retry(remove, extra)
+                except Exception as e: print("   %s: could not delete the extra files (%s)" % (key, str(e)[:60]))
+    except Exception as e:   # this find stays as the bank has it; the next run tries again
+        print("   %s: not stored again (%s)" % (key, str(e)[:80])); return key, n, n, 0
     return key, n, len(keep), sum(1 for b, _ in got if not b)
 
 
@@ -67,7 +87,7 @@ def main():
     print("%d banked finds to read (%s)" % (len(keys), "all sources" if every else "from repsapi.pl"), flush=True)
     now = datetime.now(timezone.utc); today = now.date().isoformat()
     changed = emptied = photos_out = 0
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(4) as ex:
         for key, n, m, missing in ex.map(lambda k: tidy(k, int(items[k][1]), dry), keys):
             if m == n: continue
             changed += 1; photos_out += n - m
