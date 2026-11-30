@@ -24,7 +24,6 @@ export async function onRequestPost({ request, env }) {
   let b = {};
   try { b = (await request.json()) || {}; } catch (e) { /* no body */ }
   const code = String(b.code || "").trim().toUpperCase().slice(0, 64), op = String(b.op || ""), key = String(b.key || "");
-  if (op === "selftest") return selftest(env);   // TEMPORARY (30 Nov 2026): one live check of the storage calls, removed after
   if (!/^[A-Z0-9_-]{3,64}$/.test(code)) return json({ ok: false, why: "code" }, 400);
   if (!["list", "del", "undo"].includes(op)) return json({ ok: false, why: "op" }, 400);
   if (op !== "list" && !KEY.test(key)) return json({ ok: false, why: "key" }, 400);
@@ -76,16 +75,3 @@ async function del(H, key, role) {
   return new Date().toISOString();
 }
 
-// TEMPORARY: delete, list, undo and list again on the fixed key "__selftest" only (no code needed, nothing else touched)
-async function selftest(env) {
-  const H = { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY }, k = "__selftest", out = {};
-  try {
-    out.del = await del(H, k, "owner");
-    out.after_del = (await list(H)).filter(x => x.key === k);
-    const u = await fetch(`${SUPA}/storage/v1/object/${BUCKET}/${DIR}/${k}`, { method: "DELETE", headers: H });
-    out.undo = u.status;
-    out.after_undo = (await list(H)).filter(x => x.key === k);
-    out.total = (await list(H)).length;
-  } catch (e) { out.error = String((e && e.message) || e); }
-  return json(out);
-}

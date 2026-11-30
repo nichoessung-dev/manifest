@@ -83,6 +83,7 @@
     .ibtn{width:44px;height:44px}
   }
   @media (max-width:380px){.hcta{display:none}}
+  @media (max-width:480px){header.h nav{display:none}}   /* the page title says Partner portal; the pill ran under the buttons */
 
   /* page head */
   main{padding:36px 0 80px}
@@ -236,6 +237,10 @@
   .tabs button{appearance:none;border:0;background:transparent;color:var(--muted);font:500 13px/1 var(--font);padding:8px 13px;border-radius:var(--r-pill);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
   .tabs button.on{background:var(--seg-on);color:var(--ink);box-shadow:var(--sh-sm)}
   .tabs .n{font-variant-numeric:tabular-nums;font-size:11.5px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--fill);color:var(--fill-ink);display:inline-grid;place-items:center}
+  .tabs button{white-space:nowrap;flex:none}
+  .pp-top .right .btn{white-space:nowrap;flex:none}
+  /* five tabs (30 Nov 2026): on a phone the row scrolls sideways instead of running off the page */
+  @media (max-width:760px){.pp-top .right{width:100%;min-width:0}.tabs{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:8px}
   .tile{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s var(--ease-out),border-color .15s}
   @media (hover:hover){.tile:hover{border-color:var(--line-2);transform:translateY(-2px)}}
@@ -297,7 +302,23 @@
   @media (max-width:560px){.w{padding:0 16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:6px}.tile .pill{height:32px;font-size:13px}
     .sheet{grid-template-columns:1fr}.sheet .big{min-height:0;padding:16px}.sheet .big img{max-height:200px;width:auto}
     .row{grid-template-columns:48px minmax(0,1fr)}.row img{width:48px;height:48px}.row .acts{grid-column:1/-1;justify-content:flex-end}}
-  @media (prefers-reduced-motion:reduce){.tile,.ov,.sheet,.toast{transition:none}}
+  /* Delete (owner, 30 Nov 2026: "a subtle delete button for every find ... a deleted section ... easy to undo") */
+  .cell{position:relative;display:flex;min-width:0}
+  .cell>.tile{flex:1;min-width:0}
+  .del{position:absolute;top:14px;right:14px;z-index:2;width:30px;height:30px;padding:0;border:0;border-radius:var(--r-pill);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:.6;box-shadow:inset 0 0 0 1px var(--line);transition:opacity .15s,color .15s;-webkit-tap-highlight-color:transparent}
+  .del svg{width:15px;height:15px}
+  @media (hover:hover){.del{opacity:.28}.cell:hover .del{opacity:.85}.del:hover{opacity:1;color:var(--ink)}}
+  .del:focus-visible{opacity:1;outline:2px solid var(--ring);outline-offset:1px}
+  .cell.gone{opacity:0;transform:scale(.96);transition:opacity .16s,transform .16s}
+  .tile.is-del{cursor:default}
+  @media (hover:hover){.tile.is-del:hover{transform:none}}
+  .tile.is-del .ph img{opacity:.55}
+  .tile .pill.rs{width:100%;border:0;cursor:pointer;font:600 14px/1 var(--font);background:var(--surface-2);color:var(--ink)}
+  .tile .pill.rs:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}
+  .toast .tb{appearance:none;border:0;background:transparent;color:inherit;font:600 14px/1 var(--font);text-decoration:underline;text-underline-offset:3px;padding:8px 10px;border-radius:var(--r-pill);cursor:pointer}
+  .toast .tb:focus-visible{outline:2px solid var(--ring)}
+  @media (prefers-reduced-motion:reduce){.tile,.ov,.sheet,.toast,.cell.gone,.del{transition:none}}
 </style>
 </head>
 <body>
@@ -306,7 +327,7 @@
 <div class="hr"><button class="hcta" type="button" id="lang" aria-label="Language">EN</button><button class="ibtn tbtn" type="button" data-theme-toggle aria-label="Change theme"><svg class="i-sys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button><a class="hcta" href="/"><span><span class="t-long">Back to </span>Site</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div></div></header>
 <main class="w" id="main">
   <div class="pp-top"><div class="ttl"><h1>Partner portal</h1><div class="sub" id="who"></div></div>
-    <div class="right"><div class="tabs" role="tablist" id="tabs" hidden><button type="button" data-tab="all" role="tab"><span>All finds</span></button><button type="button" class="on" data-tab="store" role="tab"><span>Your store</span> <span class="n" id="n-st">0</span></button><button type="button" data-tab="priority" role="tab"><span>Priority</span> <span class="n" id="n-pr">0</span></button><button type="button" data-tab="swapped" role="tab"><span>Swapped</span> <span class="n" id="n-sw">0</span></button></div><button class="btn" type="button" id="out" hidden>Log out</button></div></div>
+    <div class="right"><div class="tabs" role="tablist" id="tabs" hidden><button type="button" data-tab="all" role="tab"><span>All finds</span></button><button type="button" class="on" data-tab="store" role="tab"><span>Your store</span> <span class="n" id="n-st">0</span></button><button type="button" data-tab="priority" role="tab"><span>Priority</span> <span class="n" id="n-pr">0</span></button><button type="button" data-tab="swapped" role="tab"><span>Swapped</span> <span class="n" id="n-sw">0</span></button><button type="button" data-tab="deleted" role="tab"><span>Deleted</span> <span class="n" id="n-dl">0</span></button></div><button class="btn" type="button" id="out" hidden>Log out</button></div></div>
   <div class="alert" id="err" hidden></div>
 
   <section class="card login" id="signin" hidden>
@@ -327,7 +348,7 @@
         <span class="grow"></span><span class="count" id="count"></span>
       </div>
     </div>
-    <div id="pane-all"><p class="prnote" id="prnote" hidden>Every find that is not in your store yet, the best to add first: unique, popular, with QC photos, good materials and a good price. Swap any of them to your own listing.</p><div class="grid" id="grid"></div><div class="more"><button class="btn" type="button" id="more" hidden>Show more</button></div></div>
+    <div id="pane-all"><p class="prnote" id="prnote" hidden>Every find that is not in your store yet, the best to add first: unique, popular, with QC photos, good materials and a good price. Swap any of them to your own listing.</p><p class="prnote" id="dlnote" hidden>Finds you deleted, newest first. They are off All finds and Priority but stay on the site. Restore puts a find back.</p><div class="grid" id="grid"></div><div class="more"><button class="btn" type="button" id="more" hidden>Show more</button></div></div>
     <div id="pane-swapped" hidden><div class="list" id="swlist"></div></div>
   </div>
 </main>
@@ -352,6 +373,10 @@ Object.assign(Z,{"Priority":"优先","Priority 2":"优先 2","Not on the site ye
   "Original listing":"原始商品链接","On the site":"网站上","Added when you swap it":"你替换后上架",
   "Swapped. It goes on the site with your link soon.":"已替换。它很快会带着你的链接上架到网站。","Swapped. It goes on the site with your link in a few minutes.":"已替换。几分钟后，它会带着你的链接上架到网站。","Going on the site":"正在上架网站","Taobao photo":"淘宝图片",
   "The Priority list is being made. Try again in a few minutes.":"优先列表正在生成。请过几分钟再试。"});
+/* 30 Nov 2026: Delete, the Deleted tab and Undo */
+Object.assign(Z,{"Deleted":"已删除","Delete":"删除","Restore":"恢复","Restored":"已恢复","just now":"刚刚","No deleted finds":"没有已删除的商品",
+  "Couldn't delete: ":"删除失败：","Couldn't restore: ":"恢复失败：",
+  "Finds you deleted, newest first. They are off All finds and Priority but stay on the site. Restore puts a find back.":"你删除的商品，最新的在前面。它们不会出现在全部商品和优先列表里，但仍保留在网站上。点击恢复即可放回。"});
 const tr=s=>LANG==="zh"&&Z[s]!=null?Z[s]:s;
 function applyLang(root){
   if(LANG!=="zh"||!root) return;
@@ -365,9 +390,13 @@ const orig=(p,id)=>p==="taobao"?"https://item.taobao.com/item.htm?id="+id:p==="1
 /* the Swaps workflow's file (scripts/bake_swaps.py every 15 minutes): the price the site shows for a swapped find (12 Nov 2026) */
 let BAKED=null;
 const sitePrice=(p,s)=>{ const pr=BAKED&&BAKED.price&&BAKED.price[p.id]; return s&&Array.isArray(pr)&&String(pr[0])===String(s.item_id)&&+pr[1]>0?+pr[1]:0; };
-let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set(), TARGET=new Set(), QBY={}, QUEUE={}, DROP=new Set(), LIKE={};
+let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set(), TARGET=new Set(), QBY={}, QUEUE={}, DROP=new Set(), LIKE={}, DELETED=new Map();
 const err=m=>{ $("err").hidden=!m; $("err").textContent=m||""; };
-let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); }
+/* a toast; with act {label, fn} it carries a button (Undo) and stays a little longer */
+let tt; function toast(m,act){ const t=$("toast"); clearTimeout(tt); t.textContent=""; t.classList.toggle("act",!!act);
+  const s=document.createElement("span"); s.textContent=m; t.appendChild(s);
+  if(act){ const b=document.createElement("button"); b.type="button"; b.className="tb"; b.textContent=act.label; b.onclick=()=>{ clearTimeout(tt); t.classList.remove("on","act"); act.fn(); }; t.appendChild(b); }
+  t.classList.add("on"); tt=setTimeout(()=>t.classList.remove("on","act"),act?6000:2600); }
 
 /* every call goes through the partner_* database functions with the code; the tables themselves are closed */
 async function rpc(fn,args){
@@ -468,8 +497,44 @@ async function loadSwaps(){
 function mine(p){ return FRIEND.has(p.id)||FRIEND.has(p.i)||!!LIVE[p.id]||TARGET.has(p.i)||TARGET.has(p.id); }
 /* the Priority list as it stands: every ranked find that is not his (a swap takes it off at once), best first */
 const hasLike=e=>(LIKE[e.pid]||[]).some(n=>LIVE[n]||(BYID[n]&&mine(BYID[n])));
-function prioAll(){ return PRIO.filter(e=>(e.s?(BYID[e.pid]&&!mine(BYID[e.pid])&&!BROKEN.has(e.pid)):!LIVE[e.pid])&&!hasLike(e)); }
-function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US"); $("n-pr").textContent=prioAll().length.toLocaleString("en-US"); }
+function prioAll(){ return PRIO.filter(e=>(e.s?(BYID[e.pid]&&!mine(BYID[e.pid])&&!BROKEN.has(e.pid)):!LIVE[e.pid])&&!hasLike(e)&&!DELETED.has(e.pid)); }
+function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US"); $("n-pr").textContent=prioAll().length.toLocaleString("en-US"); $("n-dl").textContent=delRows().length.toLocaleString("en-US"); }
+/* Delete (owner, 30 Nov 2026): one list for the portal (functions/api/partner-deleted.js); a deleted find leaves All finds and
+   Priority here only, the site keeps it. His own finds and swapped finds have no Delete. The Deleted tab: newest first. */
+async function dapi(op,key){
+  let r,d=null; try{ r=await fetch("/api/partner-deleted",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE,op,key})}); d=await r.json(); }
+  catch(e){ throw new Error(tr("The partner database isn't answering right now. Try again in a few minutes.")); }
+  if(!r.ok||!d||!d.ok) throw new Error((d&&d.why)||("error "+r.status)); return d;
+}
+async function loadDeleted(){ try{ const d=await dapi("list"); DELETED=new Map(((d&&d.items)||[]).map(x=>[String(x.key),x.at||""])); }catch(e){ DELETED=new Map(); } }
+const canDel=p=>!!p&&!mine(p)&&!LIVE[p.id];
+function delRows(){ const out=[]; for(const [k,at] of DELETED){ const p=BYID[k]||(QBY[k]&&qfind(QBY[k])); if(p&&canDel(p)) out.push({k,at,p}); } return out.sort((a,b)=>(b.at||"").localeCompare(a.at||"")); }
+function ago(at){ const t=Date.parse(at); if(!t) return ""; const s=Math.max(0,(Date.now()-t)/1000);
+  if(s<60) return tr("just now"); if(s<3600) return LANG==="zh"?Math.floor(s/60)+" 分钟前":Math.floor(s/60)+" min ago";
+  if(s<86400) return LANG==="zh"?Math.floor(s/3600)+" 小时前":Math.floor(s/3600)+" h ago";
+  return new Date(t).toLocaleDateString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short"}); }
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+/* a tile in a cell, with the Delete button beside it (a button can not sit inside the tile's own button) */
+const cell=(html,p)=>`<div class="cell" data-cell="${esc(p.id)}">${html}${canDel(p)?`<button type="button" class="del" data-del="${esc(p.id)}" aria-label="${esc(tr("Delete"))}" title="${esc(tr("Delete"))}">${TRASH}</button>`:""}</div>`;
+function dtile(x){ const p=x.p;
+  return `<div class="tile is-del" data-k="${esc(x.k)}"><span class="ph">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span><span class="why">${esc(LANG==="zh"?ago(x.at)+"删除":tr("Deleted")+" "+ago(x.at))}</span><button type="button" class="pill rs" data-restore="${esc(x.k)}">${esc(tr("Restore"))}</button></span></div>`; }
+/* calls for one find go out in order, so an Undo never overtakes its Delete */
+const PEND={};
+const queue=(key,op)=>(PEND[key]=(PEND[key]||Promise.resolve()).catch(()=>{}).then(()=>dapi(op,key)));
+function delFind(key){
+  if(DELETED.has(key)) return;
+  const at=new Date().toISOString(), c=document.querySelector('.cell[data-cell="'+(window.CSS&&CSS.escape?CSS.escape(key):key)+'"]');
+  DELETED.set(key,at);
+  const show=()=>{ counts(); render(false); };
+  if(c&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){ c.classList.add("gone"); setTimeout(show,160); } else show();
+  toast(tr("Deleted"),{label:tr("Undo"),fn:()=>restore(key)});
+  queue(key,"del").catch(e=>{ if(DELETED.get(key)===at){ DELETED.delete(key); counts(); render(false); } toast(tr("Couldn't delete: ")+e.message); });
+}
+function restore(key){
+  if(!DELETED.has(key)) return;
+  const at=DELETED.get(key); DELETED.delete(key); counts(); render(false); toast(tr("Restored"));
+  queue(key,"undo").catch(e=>{ if(!DELETED.has(key)){ DELETED.set(key,at); counts(); render(false); } toast(tr("Couldn't restore: ")+e.message); });
+}
 const yuan=n=>n?"¥"+n.toLocaleString("en-US"):"";
 /* "Most popular" (owner, 29 Nov 2026: "have the most popular and unique finds be the highest"): the lists keep their
    popularity order, but each item comes first only once: the other listings of the same item (the same brand and name
@@ -493,7 +558,14 @@ function render(reset){
     $("swlist").innerHTML=rows.map(({r,p})=>`<div class="row"><img src="${esc(p.img)}" alt="" loading="lazy"><div style="min-width:0"><b>${esc(p.t)}</b><div class="sw"><a class="old" href="${esc(p.i?orig(p.pl,p.i):p.img)}" target="_blank" rel="noopener">${esc(p.i?plName(p.pl)+" "+p.i:tr("Taobao photo"))}</a><span class="arrow">→</span><a href="${esc(orig(r.platform,r.item_id))}" target="_blank" rel="noopener">${esc(plName(r.platform)+" "+r.item_id)}</a>${r.by_name?`<span>· ${esc(r.by_name)}</span>`:""}${(r.decided_at||r.created_at)?`<span>· ${esc(new Date(r.decided_at||r.created_at).toLocaleString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>`:""}${r.note?`<span>· ${esc(r.note)}</span>`:""}</div></div><div class="acts">${p.q?`<span class="hint">${esc(tr("Going on the site"))}</span>`:`<a class="btn" href="/product/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(tr("View"))}</a>`}${r.id?`<button class="btn" type="button" data-undo="${r.id}">${esc(tr("Undo"))}</button>`:""}</div></div>`).join("")||`<div class="empty">${esc(tr("Nothing swapped yet"))}</div>`;
     return;
   }
-  $("prnote").hidden=TAB!=="priority";
+  $("prnote").hidden=TAB!=="priority"; $("dlnote").hidden=TAB!=="deleted";
+  if(TAB==="deleted"){   /* the finds deleted here, newest first, each with Restore */
+    const rows=delRows().filter(x=>ok(x.p));
+    $("grid").innerHTML=rows.slice(0,SHOWN).map(dtile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(DELETED.size?"No finds match these filters":"No deleted finds"))}</div>`;
+    $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个已删除，最新的在前面":"<b>"+rows.length.toLocaleString("en-US")+"</b> deleted, newest first";
+    $("more").hidden=rows.length<=SHOWN;
+    return;
+  }
   if(TAB==="priority"){   /* every find that is not his yet, best first (scripts/rank_priority.py); a swap takes it off */
     const pok=e=>(!pl||e.pl===pl)&&(!cat||e.qc===cat)&&(isNaN(mn)||(e.cny||0)>=mn)&&(isNaN(mx)||(e.cny||0)<=mx)&&q.every(w=>e.k2.includes(w));
     const rows=[];
@@ -501,16 +573,16 @@ function render(reset){
       if(e.s){ const p=BYID[e.pid]; p._why=e.why||null; p._rank=e.rank||0; if(ok(p)) rows.push({p}); }
       else if(pok(e)) rows.push({e});
     }
-    $("grid").innerHTML=rows.slice(0,SHOWN).map(x=>x.p?tile(x.p):qtile(x.e)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(PRIO.length?"No finds match these filters":"The Priority list is being made. Try again in a few minutes."))}</div>`;
+    $("grid").innerHTML=rows.slice(0,SHOWN).map(x=>x.p?cell(tile(x.p),x.p):cell(qtile(x.e),qfind(x.e))).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(PRIO.length?"No finds match these filters":"The Priority list is being made. Try again in a few minutes."))}</div>`;
     $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个商品，最好的在前面":"<b>"+rows.length.toLocaleString("en-US")+"</b> finds, best first";
     $("more").hidden=rows.length<=SHOWN;
     return;
   }
   const DUP=(BAKED&&BAKED.dupe_of)||{};   /* the site's photo duplicates (data/dupes.json, owner 29 Nov 2026) */
-  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB==="store"||!DROP.has(p.pl+":"+p.i))&&(TAB!=="all"||!(HIDE.has(p.id)||DUP[p.id])||mine(p)||LIVE[p.id])&&(!BROKEN.has(p.id)||mine(p)||LIVE[p.id]));
+  LIST=CAT.filter(p=>ok(p)&&(TAB!=="store"||mine(p))&&(TAB==="store"||!DROP.has(p.pl+":"+p.i))&&(TAB==="store"||!DELETED.has(p.id)||!canDel(p))&&(TAB!=="all"||!(HIDE.has(p.id)||DUP[p.id])||mine(p)||LIVE[p.id])&&(!BROKEN.has(p.id)||mine(p)||LIVE[p.id]));
   if(so==="low") LIST.sort((a,b)=>a.price-b.price); else if(so==="high") LIST.sort((a,b)=>b.price-a.price); else if(so==="az") LIST.sort((a,b)=>a.t.localeCompare(b.t)); else if(so==="new") LIST.sort((a,b)=>b.n-a.n); else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
   LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026) */
-  $("grid").innerHTML=LIST.slice(0,SHOWN).map(tile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
+  $("grid").innerHTML=LIST.slice(0,SHOWN).map(p=>TAB==="store"?tile(p):cell(tile(p),p)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
   $("count").innerHTML=LANG==="zh"?"<b>"+LIST.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+LIST.length.toLocaleString("en-US")+"</b> finds";
   $("more").hidden=LIST.length<=SHOWN;
 }
@@ -569,7 +641,7 @@ async function start(code){
   try{ localStorage.setItem("pc.partner.code",CODE); }catch(e){}
   $("signin").hidden=true; $("out").hidden=false; $("tool").hidden=false; $("tabs").hidden=false;
   $("who").innerHTML=`<span class="role">${esc(tr(ROLE==="owner"?"Owner":"Partner"))}</span><span>${esc(ROLE==="owner"?tr("You see every swap and can undo any of them."):ME.name)}</span>`;
-  try{ await Promise.all([loadCatalog(),loadSwaps(),loadPriority()]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
+  try{ await Promise.all([loadCatalog(),loadSwaps(),loadPriority(),loadDeleted()]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
   counts();
   render(true);
 }
@@ -578,7 +650,11 @@ $("out").onclick=()=>{ try{ localStorage.removeItem("pc.partner.code"); }catch(e
 let ft; ["f-q","f-min","f-max"].forEach(id=>$(id).addEventListener("input",()=>{ clearTimeout(ft); ft=setTimeout(()=>render(true),150); }));
 ["f-pl","f-cat","f-sort"].forEach(id=>$(id).addEventListener("change",()=>render(true)));
 $("more").onclick=()=>{ SHOWN+=120; render(false); };
-$("grid").addEventListener("click",e=>{ const t=e.target.closest(".tile"); if(!t) return; if(t.dataset.q) openSheet(t.dataset.q,true); else openSheet(t.dataset.id); });
+$("grid").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]"); if(d){ e.preventDefault(); delFind(d.dataset.del); return; }
+  const r=e.target.closest("[data-restore]"); if(r){ restore(r.dataset.restore); return; }
+  if(TAB==="deleted") return;
+  const t=e.target.closest(".tile"); if(!t) return; if(t.dataset.q) openSheet(t.dataset.q,true); else openSheet(t.dataset.id); });
 document.addEventListener("click",e=>{ const u=e.target.closest("[data-undo]"); if(u) undo(+u.dataset.undo); });
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ TAB=b.dataset.tab; window.scrollTo({top:0});
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
