@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "Haul Helper: QC Photos and Agent Links",
+  "short_name": "Haul Helper",
+  "version": "1.1.0",
+  "description": "See buyer QC photos and open Taobao, Weidian, 1688 and Tmall items on your shopping agent in one click. Prices in your currency.",
+  "homepage_url": "https://www.puroclassico.com/extension",
+  "minimum_chrome_version": "110",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Haul Helper",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.puroclassico.com/*",
+    "https://open.er-api.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.weidian.com/*",
+        "*://*.taobao.com/*",
+        "*://*.tmall.com/*",
+        "*://*.tmall.hk/*",
+        "*://*.1688.com/*",
+        "*://*.oopbuy.com/*",
+        "*://*.mycnbox.com/*",
+        "*://*.kakobuy.com/*",
+        "*://*.litbuy.com/*",
+        "*://*.boonbuy.com/*",
+        "*://*.hipobuy.com/*",
+        "*://*.joyagoo.com/*",
+        "*://*.usfans.com/*",
+        "*://*.gtbuy.com/*",
+        "*://*.lovegobuy.com/*",
+        "*://*.itaobuy.com/*",
+        "*://*.cssbuy.com/*",
+        "*://*.hubbuy.com/*",
+        "*://*.bbdbuyeu.com/*",
+        "*://*.sugargoo.com/*",
+        "*://*.superbuy.com/*",
+        "*://*.fishgoo.com/*"
+      ],
+      "js": [
+        "config/sites.js",
+        "config/agents.js",
+        "config/popups.js",
+        "lib/core.js",
+        "content/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

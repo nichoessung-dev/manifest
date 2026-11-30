@@ -55,10 +55,14 @@
 /also.js
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-/data/also.json
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# linked with ?v=N, which goes up on every change (30 Nov 2026)
+/buy1.js
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
-/data/subcats.json
+/chat.js
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/data/also.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 # web app manifest (round 5): a day, so a changed name or icon reaches installs soon

@@ -1,0 +1,73 @@
+/* Haul Helper: tokens and controls shared by the popup and the settings page. Light and dark follow the system.
+   The look follows the connected site's design system: soft grey ground, white cards with hairline borders, near-black
+   ink, pill buttons; in dark mode a near-black ground with dark cards. */
+:root {
+  color-scheme: light dark;
+  --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #F0F0F2; --ink: #1D1D1F; --ink-2: #3A3A3C; --muted: #6E6E73;
+  --line: #E3E3E8; --line-2: #D2D2D7; --field: #86868B; --fill: #111214; --fill-ink: #FFFFFF; --ok: #15803D; --warn: #B42318;
+  --focus: #0066CC; --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 1px 1px rgba(0, 0, 0, .03);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0D10; --surface: #131619; --surface-2: #1A1E23; --ink: #ECEFF2; --ink-2: #CBD1D7; --muted: #99A2AB;
+    --line: #23272E; --line-2: #323840; --field: #6B737C; --fill: #ECEFF2; --fill-ink: #0B0D10; --ok: #4ADE80; --warn: #FCA5A5;
+    --focus: #8EA6DC; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { -webkit-tap-highlight-color: transparent; }
+.mark { display: block; flex: none; border-radius: 8px; }
+.mark .sq { fill: #0E0F12; }
+@media (prefers-color-scheme: dark) { .mark .sq { stroke: rgba(255, 255, 255, .18); stroke-width: 1; } }
+.label { display: block; font: 600 12px/1.2 var(--font); letter-spacing: 0; color: var(--muted); }
+.note { color: var(--muted); font-size: 12.5px; }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  font: 600 13.5px/1 var(--font); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color .1s linear, border-color .1s linear, opacity .1s linear, transform .12s ease;
+}
+.btn svg { flex: none; }
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--fill); color: var(--fill-ink); border-color: var(--fill); }
+.btn.primary:hover { opacity: .9; }
+.btn.small { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+.switch { position: relative; display: inline-block; flex: none; width: 40px; height: 24px; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--line-2); transition: background .15s; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.switch input:checked + span { background: var(--ok); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.switch input:disabled { cursor: default; }
+.switch input:disabled + span { opacity: .45; }
+select, input[type="text"] {
+  font: 500 14px/1.2 var(--font); color: var(--ink); background: var(--surface); border: 1px solid var(--field);
+  border-radius: 12px; padding: 10px 12px;
+}
+select { cursor: pointer; }
+input[type="text"]:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+
+/* the agent's new-user offer: a ticket in the colours of its logo (as the site's sign-up step) */
+.tix { --c1: #2a2a2a; --c2: #0a0a0a; --fg: #fff; --soft: rgba(255, 255, 255, .78); --cut: rgba(255, 255, 255, .5); --pill-bg: #fff; --pill-fg: var(--c2);
+  position: relative; overflow: hidden; isolation: isolate; color: var(--fg); border-radius: 18px;
+  background: radial-gradient(120% 130% at 100% 0%, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 55%), linear-gradient(150deg, var(--c1), var(--c2)); }
+.tix.dk { --fg: #141414; --soft: rgba(20, 20, 20, .74); --cut: rgba(20, 20, 20, .3); --pill-bg: #141414; --pill-fg: #fff; }
+.tix-tag { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--pill-fg); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.tix-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--pill-bg); color: var(--pill-fg); font: 700 13px/1 var(--font); text-decoration: none; cursor: pointer; white-space: nowrap; transition: transform .12s ease, opacity .1s linear; }
+.tix-btn:hover { opacity: .92; }
+.tix-btn:active { transform: scale(.96); }
+.tix-btn:focus-visible, .tix a:focus-visible, .tix button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.tix-btn svg { width: 15px; height: 15px; flex: none; }
+.tix-btn.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--cut); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

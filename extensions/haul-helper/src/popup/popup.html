@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haul Helper</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">
+    <svg class="mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Haul Helper</b>
+  </span>
+  <button id="opts" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="site" class="site-row" hidden>
+    <span class="site-t"><b id="site-name">Close pop-ups</b><span id="site-note" class="note"></span></span>
+    <label class="switch" title="Close sign-up and promo pop-ups on this site"><input id="site-toggle" type="checkbox" aria-labelledby="site-name"><span></span></label>
+  </section>
+
+  <label class="label" id="q-label" for="q">Item link or ID</label>
+  <div class="field">
+    <svg class="field-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a Taobao, Weidian, 1688 or Tmall link" aria-describedby="hint">
+    <button id="clear" class="clear" type="button" aria-label="Clear" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <p id="hint" class="hint" aria-live="polite">Works with item links, agent links and item IDs.</p>
+
+  <!-- no item yet: what Haul Helper does, in three lines -->
+  <section id="intro" class="intro" aria-label="How Haul Helper works">
+    <div class="tip">
+      <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.5L8 5.5h8L17.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M12 16.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/></svg></span>
+      <span class="tt"><b>QC photos on item pages</b><span>Open an item on Taobao, Weidian, 1688 or Tmall. Buyer photos show in the corner.</span></span>
+    </div>
+    <div class="tip">
+      <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
+      <span class="tt"><b id="tip-agent">Open it on your agent</b><span id="tip-agent-t">One click from the item page, or paste a link above.</span></span>
+    </div>
+    <div class="tip">
+      <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M15.4 9.6a5.5 5.5 0 1 1-5.8 5.8"/></svg></span>
+      <span class="tt"><b id="tip-cur">Prices in your currency</b><span>Shown next to CNY prices on item and agent pages.</span></span>
+    </div>
+    <div id="offer-intro" class="offer-slot"></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="item-row">
+      <div class="chips" role="radiogroup" aria-label="Marketplace">
+        <button type="button" role="radio" data-pl="weidian">Weidian</button>
+        <button type="button" role="radio" data-pl="taobao">Taobao</button>
+        <button type="button" role="radio" data-pl="1688">1688</button>
+      </div>
+      <span id="iid" class="iid num"></span>
+    </div>
+    <div class="primary-row">
+      <a id="primary" class="btn primary" target="_blank" rel="noopener noreferrer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span id="primary-t">Open</span>
+      </a>
+      <button id="copy" class="btn" type="button" title="Copy this agent link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+        <span id="copy-t">Copy</span>
+      </button>
+    </div>
+    <div id="offer-item" class="offer-slot"></div>
+
+    <div id="qc" class="qc">
+      <div class="qc-top">
+        <span class="qc-t"><b>QC photos</b><span id="qc-sub" class="note" aria-live="polite">Looking for photos</span></span>
+        <a id="qc-link" class="qc-link" target="_blank" rel="noopener" hidden></a>
+      </div>
+      <div id="qc-row" class="qc-row"></div>
+    </div>
+
+    <span class="label more-label">Other agents</span>
+    <div id="agents" class="agents"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Agent links include our invite codes. We may earn a commission at no cost to you.</p>
+</footer>
+
+<script src="../config/sites.js"></script>
+<script src="../config/agents.js"></script>
+<script src="../lib/core.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

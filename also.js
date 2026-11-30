@@ -77,23 +77,7 @@
   api._use = use;                                                 // tests only
   window.pcAlso = api;
 
-  // Lazy (22 Nov 2026, SEO speed check): the file is about 500 KB over the wire and nothing on the first screen needs it,
-  // so it no longer loads on every page view once the page is idle. It starts on the visitor's first tap, click, key
-  // press or scroll after the page has loaded (they are browsing, so a find is about to open), or when a page asks for
-  // it (get(), load()). With Data Saver on, only when a page asks for it.
-  var save = false;
-  try { save = !!(navigator.connection && navigator.connection.saveData); } catch (e) {}
-  if (save) return;
-  var EV = ["pointerdown", "keydown", "scroll", "touchstart"], armed = false;
-  var go = function () {
-    EV.forEach(function (n) { window.removeEventListener(n, go, true); });
-    if (state) return;
-    if (window.requestIdleCallback) requestIdleCallback(function () { api.load(); }, { timeout: 2000 });
-    else setTimeout(api.load, 300);
-  };
-  var arm = function () {
-    if (armed) return; armed = true;
-    try { EV.forEach(function (n) { window.addEventListener(n, go, { capture: true, passive: true }); }); } catch (e) {}
-  };
-  try { if (document.readyState === "complete") arm(); else window.addEventListener("load", arm, { once: true }); } catch (e) {}
+  // On demand only (30 Nov 2026, speed audit): about 556 KB over the wire, parsed on the main thread. The product view and the
+  // For you sort call load(); it no longer starts on the first tap or scroll of every visit.
+
 })();

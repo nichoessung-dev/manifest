@@ -60,6 +60,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   without a sign-up offer (buy1.js `pcSignup`). The style and agent steps show every option without scrolling (owner,
   30 Nov 2026): the `#tw-sty` and `#tw-ag` rules in index.html (the style photo strip follows the window height; an ID is
   needed to outrank the `:is(#sty-pop,...)` picker rules). Step numbers: how 0, style 1, size 2, agent 3, signup 4, cur 5, end 6.
+  On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
+  keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
@@ -83,7 +85,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js)
   holds `window.pcSignup`, the sign-up links and offers. Its first-Buy sign-up sheet was removed the same day (owner: "this
   can be a bit annoying ... i dont like this", chose "Remove it"): Buy opens the find straight away. The coupon line under
-  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done). W1 of the welcome
+  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done), with the invite
+  code and a Copy chip beside it (.buy-hint-w / .buy-hint-code; Wishifinds strips both, archive.js). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
   (ONBOARD_DAYS 2/4/7). Every TikTok caption carries "New to Oopbuy? Use code LHQC0OS8O ..." (post_short.py TIKTOK_PROMO).
   /guides/oopbuy-coupon-code and /oopbuy-spreadsheet name the offer as read on Oopbuy's sign-up page (30 Nov 2026: ¥3,500
@@ -91,6 +94,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.
+- "Recommended finds" (the first homepage row, data-row "store"): only the partner store's finds, led by those closest to what
+  the visitor starred (owner, 30 Nov 2026: "highly influenced on what they have saved / stared", the title stays): `favPicks()`
+  in index.html scores brand 3, item type 2, category 1 per starred find, plus 4 for a related find (also.json when loaded).
 - Favicon and app icons: the real logo (`logo-mark.png`, the script name in a ring), navy on a white disc.
 - "Your style" picker: photo tiles (two per row, three finds fanned); Streetwear's middle photo is the Air Jordan 4 Black.
 - Email: saved-find alerts only for partner finds (`ALERTS_PARTNER_ONLY` stays 1). Members who signed up while email
@@ -273,6 +279,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
+- Haul Helper, the browser extension (v1.1, 30 Nov 2026): source in `extensions/haul-helper/` (README there), install page
+  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.1.zip, all
+  in STATIC_HTML. Its agents, codes and offers copy the site's (AGENTS, AGENT_REFS, buy1.js). The owner publishes it in the
+  Chrome Web Store (publisher name and email are public: keep them non-personal); then the store button goes back.
+- Audit of 30 Nov 2026 (speed, SEO, design, money; reports were given in chat): product pages ask /api/qc by the find's own
+  listing (`p.qcSrc`, set in site.js for swapped finds) with &cached=1; chat.js loads only on desktop through the
+  `pc-chat-boot` loader (index.html, site.js, static pages; archive.js strips it); also.json loads only on demand; first-time
+  visitors get USD at once (head script); Oopbuy first in copy, footers and agent lists (AGENT_ORDER, `byAgentOrder`).
 - Claude API calls: Claude Haiku 5.5 and Sonnet 5.5 think by default and the thinking counts toward max_tokens, so a
   short answer can come back empty (stop_reason max_tokens). For short JSON answers use `think_off()` (Haiku: thinking
   disabled; Sonnet 5.5: `between_tools`, it rejects disabled), as in `scripts/archive_photos.py` (29 Nov 2026).

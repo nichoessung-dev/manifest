@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://www.puroclassico.com/og.png">
 <meta name="twitter:image:alt" content="Puro Classico catalog">
 <meta name="theme-color" content="#FFFFFF">
-<script>(function(){var t,h=document.documentElement;try{t=localStorage.getItem("manifest.theme");}catch(e){}if(t!=="dark"&&t!=="system")t="light";if(t!=="system")h.setAttribute("data-theme",t);h.classList.add("js-fade");/* calm loading (24 Nov 2026): pc-cover shows the server's cards as skeleton cards when the address asks for another view (?q=, ?cat=, ?saved=), which the app draws once its data is in; pc-fmt hides their prices and Buy labels until the app writes them in the visitor's currency and language. Both go on any script error, at once when the app did not start, and 3.5 s after the page was parsed at the latest. A photo is marked .is-in (it fades in over its skeleton tile) when it has loaded or failed: straight from the load event, since a decode() round trip waited behind the app's start-up work, up to 200 ms per photo. */var _u=function(){h.classList.remove("pc-cover","pc-fmt");};if(!/^\/product\//.test(location.pathname)){if(/[?&](q|cat|saved)=/.test(location.search))h.classList.add("pc-cover");try{var _sy=localStorage.getItem("pc.style");if(_sy&&_sy!=="all")h.classList.add("pc-cover");}catch(e){}/* a style from the welcome tour reorders the finds: the server's cards wait as skeletons too */if(/[?&](q|cat)=[^&]|[?&]saved=1/.test(location.search))h.classList.add("af-pre");try{var _s=JSON.parse(localStorage.getItem("manifest.state")||"null"),_c=_s?_s.cur:(/^(NO|SE|DK|GB|UK|CH|PL|CA|AU|JP|CN|AT|BE|CY|DE|EE|ES|FI|FR|GR|HR|IE|IT|LT|LU|LV|MT|NL|PT|SI|SK)$/.test(((navigator.language||"").split("-")[1]||"").toUpperCase())?"":"USD");if(_c!=="USD"||(_s&&_s.lang&&_s.lang!=="en"))h.classList.add("pc-fmt");}catch(e){}addEventListener("error",_u);document.addEventListener("DOMContentLoaded",function(){if(!window.__pcBoot)_u();setTimeout(_u,3500);});}var _f=function(e){var i=e.target;if(i&&i.tagName==="IMG")i.classList.add("is-in");};document.addEventListener("load",_f,true);document.addEventListener("error",_f,true);h.setAttribute("data-tp",(t==="light"||t==="dark")?t:"system");function dk(){var a=h.getAttribute("data-theme");return a?a==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}window.setThemeColor=function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dk()?"#0A0A0A":"#FFFFFF");};setThemeColor();})();</script>
+<script>(function(){var t,h=document.documentElement;try{t=localStorage.getItem("manifest.theme");}catch(e){}if(t!=="dark"&&t!=="system")t="light";if(t!=="system")h.setAttribute("data-theme",t);h.classList.add("js-fade");/* calm loading (24 Nov 2026): pc-cover shows the server's cards as skeleton cards when the address asks for another view (?q=, ?cat=, ?saved=), which the app draws once its data is in; pc-fmt hides their prices and Buy labels until the app writes them in the visitor's currency and language. Both go on any script error, at once when the app did not start, and 3.5 s after the page was parsed at the latest. A photo is marked .is-in (it fades in over its skeleton tile) when it has loaded or failed: straight from the load event, since a decode() round trip waited behind the app's start-up work, up to 200 ms per photo. */var _u=function(){h.classList.remove("pc-cover","pc-fmt");};if(!/^\/product\//.test(location.pathname)){if(/[?&](q|cat|saved)=/.test(location.search))h.classList.add("pc-cover");try{var _sy=localStorage.getItem("pc.style");if(_sy&&_sy!=="all")h.classList.add("pc-cover");}catch(e){}/* a style from the welcome tour reorders the finds: the server's cards wait as skeletons too */if(/[?&](q|cat)=[^&]|[?&]saved=1/.test(location.search))h.classList.add("af-pre");try{var _s=JSON.parse(localStorage.getItem("manifest.state")||"null"),_c=_s?_s.cur:"USD";if(_c!=="USD"||(_s&&_s.lang&&_s.lang!=="en"))h.classList.add("pc-fmt");}catch(e){}addEventListener("error",_u);document.addEventListener("DOMContentLoaded",function(){if(!window.__pcBoot)_u();setTimeout(_u,3500);});}var _f=function(e){var i=e.target;if(i&&i.tagName==="IMG")i.classList.add("is-in");};document.addEventListener("load",_f,true);document.addEventListener("error",_f,true);h.setAttribute("data-tp",(t==="light"||t==="dark")?t:"system");function dk(){var a=h.getAttribute("data-theme");return a?a==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}window.setThemeColor=function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dk()?"#0A0A0A":"#FFFFFF");};setThemeColor();})();</script>
 <!-- calm loading: the first frame waits until the grid and its skeleton row are parsed (no half-drawn first row of cards) -->
 <link rel="expect" href="#grid-sk" blocking="render">
 <link rel="preload" href="/img/wordmark.webp?v=1" as="image" type="image/webp" fetchpriority="high" crossorigin>
@@ -8299,6 +8299,26 @@ function wirePPFilters(){
     return Math.log(1 + ps) + 0.6 * Math.log(1 + (p.favs || 0)) + 0.5 * Math.log(1 + Math.min(railQc(p), 30)) + ((p.qcN || 0) > 0 ? 0.3 : 0) + (p._rnd || 0) * 0.01;
   }
   function byRail(a, b) { return (b._rs || 0) - (a._rs || 0); }
+  /* Recommended finds follows what the visitor starred (owner, 30 Nov 2026: "highly influenced on what they have saved /
+     stared"): each of his finds scores 3 per starred find of its brand, 2 of its item type and 1 of its category (each
+     counted up to 3), plus 4 when the related-finds file lists it next to a starred find. Finds scoring 2 or more lead the
+     row, best quality first; the starred finds themselves stay out, and their brands may show 5 times instead of 3. */
+  function favPicks(best1, loose1) {
+    var F = (typeof FAVES !== "undefined" && FAVES && FAVES.size) ? FAVES : null; if (!F) return null;
+    var B = {}, T = {}, C = {}, rel = {}, n = 0, ty = function (p) { try { return typeof itemTypeOf === "function" ? itemTypeOf(p) || "" : ""; } catch (e) { return ""; } };
+    F.forEach(function (id) { var p = typeof BY_ID !== "undefined" ? BY_ID[id] : null; if (!p) return; n++;
+      if (p.brand) B[p.brand] = (B[p.brand] || 0) + 1; var t = ty(p); if (t) T[t] = (T[t] || 0) + 1; if (p.cat) C[p.cat] = (C[p.cat] || 0) + 1;
+      try { if (w.pcAlso && pcAlso.ok) pcAlso.get(id, 12).forEach(function (e) { rel[e[0]] = 1; }); } catch (e) {} });
+    if (!n) return null;
+    var sc = function (p) { var t = ty(p); return 3 * Math.min(B[p.brand] || 0, 3) + 2 * Math.min((t && T[t]) || 0, 3) + Math.min(C[p.cat] || 0, 3) + (rel[p.id] ? 4 : 0); };
+    var rank = function (l) { return l.filter(function (p) { return !F.has(p.id); }).map(function (p) { return [sc(p), p]; })
+      .filter(function (x) { return x[0] >= 2; }).sort(function (x, y) { return y[0] - x[0] || byRail(x[1], y[1]); }).map(function (x) { return x[1]; }); };
+    var inBest = {}; best1.forEach(function (p) { inBest[p.id] = 1; });
+    var list = rank(best1).concat(rank(loose1.filter(function (p) { return !inBest[p.id]; })));
+    if (!list.length) return null;
+    var caps = {}; Object.keys(B).forEach(function (k) { caps[k] = 5; });
+    return { list: list, caps: caps };
+  }
   var RAIL_COLOURS = /^(black|white|grey|gray|navy|blue|red|green|brown|tan|beige|cream|ivory|pink|purple|yellow|orange|olive|khaki|silver|gold|camel|burgundy|charcoal|light|dark|multi|multicolor|multicolour|off|and|with|the)$/;
   function railModel(p) {
     if (p._rm && p._rmT === p.title) return p._rm;
@@ -8452,7 +8472,8 @@ function wirePPFilters(){
       if (store) {
         /* Recommended finds (owner, 29 Nov 2026: "promote my friends shop more"): only the partner store's finds (SWAPPED),
            those that pass the rows' bar first, then the rest of them with a photo and price; one per model, brands spread */
-        items = railMix([best.filter(isSw), loose.filter(isSw)], null);
+        var sw1 = best.filter(isSw), sw2 = loose.filter(isSw), fav = favPicks(sw1, sw2);
+        items = fav ? railMix([fav.list, sw1, sw2], fav.caps) : railMix([sw1, sw2], null);
       } else {
         /* best of the best (26 Nov 2026): partner finds that pass, the owner's picks, the other finds that pass (railFor);
            Popular Now leaves out what Recommended finds shows, the category rows what both show (29 Nov 2026) */
@@ -9146,8 +9167,8 @@ try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySel
 <script src="/buy1.js?v=4" defer></script>
 <script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=2" defer></script>
-<script src="/also.js?v=2" defer></script>
-<script src="/chat.js?v=10" defer></script>
+<script src="/also.js?v=3" defer></script>
+<script id="pc-chat-boot">/* the chat runs on desktop only (owner): phones never download it (speed audit, 30 Nov 2026) */try{if(!matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches){var _cs=document.createElement("script");_cs.src="/chat.js?v=11";_cs.defer=true;document.body.appendChild(_cs);}}catch(e){}</script>
 <script id="pc-skv">/* 25 Nov 2026: the skeleton band moves only on tiles within 200 px of the screen (see "homepage taps" in the styles) */(function(){try{var d=document,R=d.documentElement,W=window;if(!W.IntersectionObserver||!W.MutationObserver)return;
 var SEL=".card .thumb,.v9-cat-ph,.sk-card .sk-im",io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)es[i].target.classList.toggle("pc-skon",es[i].isIntersecting);if(!R.hasAttribute("data-skv"))R.setAttribute("data-skv","")},{rootMargin:"200px"});
 function scan(n){if(!n||n.nodeType!==1)return;if(n.matches(SEL))io.observe(n);var l=n.querySelectorAll(SEL);for(var i=0;i<l.length;i++)io.observe(l[i])}

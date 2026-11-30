@@ -65,7 +65,7 @@
   var ICON_DOWN = SVG.replace(/20/g, "18") + '<path d="M12 5v14M5 12l7 7 7-7"/></svg>';
   var ICON_CAM = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
-  var LOGO = /(^|\.)puroclassico\.com$/.test(location.hostname) ? "/cdn-cgi/image/width=120,format=auto/logo-mark.png" : "/logo-mark.png";
+  var LOGO = "/logo-mark-120.webp";   // a 120 px copy (30 Nov 2026: no Cloudflare image resizing, owner rule)
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var CSS =
     ".pcc{--pc-bg:var(--surface,var(--bg,#fff));--pc-ink:var(--ink,#0a0a0a);--pc-mut:var(--muted,#6b6b6b);--pc-line:var(--line,#e5e5e5);--pc-s2:var(--surface-2,var(--well,#f5f5f5));--pc-fill:var(--fill,#171717);--pc-fink:var(--fill-ink,#fafafa);" +
