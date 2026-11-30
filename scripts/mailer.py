@@ -115,7 +115,7 @@ SEND_HOUR = 16                          # 16:00 UTC, early evening in Europe: se
 W0_WINDOW = timedelta(hours=48)         # run mode welcomes members of the last 48 hours (older ones: backfill)
 W0_LATE = timedelta(hours=12)           # a member who waited longer than this gets the honest late version
 BACKFILL_DAYS = 14
-ONBOARD_DAYS = {1: 1, 2: 3, 3: 6}       # W1 the day after W0, W2 on day 3, W3 on day 6 (16:00 UTC)
+ONBOARD_DAYS = {1: 2, 2: 4, 3: 7}       # W1 on day 2 (owner, 30 Nov 2026: the Oopbuy coupon reminder "2 days after joining"), W2 on day 4, W3 on day 7 (16:00 UTC)
 ONBOARD_WINDOW = timedelta(days=21)     # the welcome series is for new members only
 PICKS_WEEKDAY = 3                       # Thursday
 WINBACK = (60, 90)                      # WB1 and WB2 after this many days without a visit or sign-in
@@ -1344,9 +1344,27 @@ def render_w0_late(ctx, m, cat):
     return mail(ctx, w0_subject(ctx, key, late=True), inner, "Your coupons plus your first order in 5 steps.", WHY_NEW.replace("just created", "created"))
 
 
+# The coupon reminder (owner, 30 Nov 2026: "Reminder + first-order email"; Oopbuy pays per ACTIVE user, so the first order
+# matters): for members on Oopbuy, W1 leads with "Your coupons are waiting" (code and button), then the first order in 5 steps.
+REMIND = {"oopbuy": "¥3,500"}
+
+
 def render_w1(ctx, m, cat):
     key = agent_key(m)
-    name, url, code, _, _, _, coupons = AGENTS[key]
+    name, url, code, bonus, _, _, coupons = AGENTS[key]
+    if key in REMIND:
+        inner = (h1("Your %s coupons are waiting" % esc(name))
+                 + lead("Make your free %s account with our link and up to %s in new-user coupons go straight into it. "
+                        "Then your first order takes 5 steps." % (esc(name), esc(REMIND[key])))
+                 + agent_card(ctx, key)
+                 + hr("40px 0 32px") + h2("Your first order, start to finish", "left")
+                 + lead("Watch the 56-second video, then follow the same 5 steps. You pay for the item first, and for shipping later, once for one parcel.", 15, 18)
+                 + video_block(ctx) + sp(20)
+                 + step_rows(five_steps(cat, name))
+                 + small("The video shows MyCNBox. With %s the steps are the same." % esc(name), 0) + sp(16)
+                 + small("Stuck on anything? Ask in our %s. Members share QC tips and haul reviews daily." % tlink(ctx.page("discord", "/discord"), "Discord"), 24))
+        return mail(ctx, "Your %s %s coupons are waiting" % (REMIND[key], name), inner,
+                    "Sign up with code %s, then 5 steps to your first order." % code, WHY_ALL)
     code = ctx.code if key == "mycnbox" else code
     signup = ctx.invite("coupon") if key == "mycnbox" else ctx.link("coupon", url)
     ask = ("No %s account yet? Sign up with code %s for the new-user coupons." % (esc(name), esc(code))) if code else ("No %s account yet? Sign up with our link." % esc(name))
