@@ -76,6 +76,22 @@ def campaign(meta):
     return "short-" + f
 
 
+# The Oopbuy deal (owner, 30 Nov 2026: "add it in the caption of the TikTok videos"): every TikTok caption, drafts too,
+# carries the Oopbuy code line, above the hashtags. TIKTOK_PROMO="" in the job's env leaves it out.
+TIKTOK_PROMO = os.environ.get("TIKTOK_PROMO", "New to Oopbuy? Use code LHQC0OS8O for up to ¥3,500 in coupons").strip()
+
+
+def promo(text):
+    """The caption with TIKTOK_PROMO: above the hashtag line when the caption ends with one, else at the end."""
+    t = (text or "").rstrip()
+    if not TIKTOK_PROMO or TIKTOK_PROMO in t: return text
+    i = t.rfind("\n"); last = t[i + 1:] if i >= 0 else t
+    if last.lstrip().startswith("#"):
+        head = t[:i].rstrip() if i >= 0 else ""
+        return (head + "\n\n" if head else "") + TIKTOK_PROMO + "\n\n" + last.strip()
+    return (t + "\n\n" if t else "") + TIKTOK_PROMO
+
+
 def ref_link(url, prov, meta=None):
     """The site link tagged with the channel it is posted on (?ref=yt and so on; the site stores it on sign-up), plus
     utm_source/utm_medium/utm_campaign, which /admin counts per page view and buy click (track.js, functions/_lib/views.js)."""
@@ -132,7 +148,8 @@ def main():
     def files(prov): return photos if photos and prov != "youtube" else [media]                 # YouTube has no carousels: it gets the video
     # YouTube descriptions can carry a clickable link; other platforms only get the caption
     def content(prov):
-        if photos and prov.startswith("tiktok"): return meta["caption"].split("\n", 1)[-1].strip()      # TikTok shows the title line itself: do not repeat it
+        if photos and prov.startswith("tiktok"): return promo(meta["caption"].split("\n", 1)[-1].strip())      # TikTok shows the title line itself: do not repeat it
+        if prov.startswith("tiktok"): return promo(meta["caption"])
         return meta["caption"] + ("\n\n" + ref_link(meta.get("product_url") or "", prov, meta) if prov in ("youtube", "threads") else "")
     at = os.environ.get("SCHEDULE_AT", "").strip()               # hand the post to Postiz to publish at this time (UTC, ISO)
     if at:
