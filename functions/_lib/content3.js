@@ -163,6 +163,23 @@ export const GUIDES3 = {
 <p style="font-size:13px">Offer details are set by MyCNBox and can change; this link is an affiliate link.</p>`,
     faq: [["What is the MyCNBox invite code?", "AACPYA. Signing up with it unlocks MyCNBox's new-member coupon bundle, worth up to $500."], ["Is the $500 a cash discount?", "No, it's a bundle of coupons with minimum spends, mostly for shipping. The exact coupons and expiry dates show in your account after sign-up."], ["Can existing users get the coupons?", "The bundle is for new members; existing accounts may get other promotions inside the app."]],
   },
+  "oopbuy-coupon-code": {
+    title: "Oopbuy Coupon Code & Invite Code 2026: ¥3,500 in New-User Coupons",
+    desc: "Use Oopbuy invite code LHQC0OS8O for the ¥3,500 new-user coupon bundle and a shipping coupon of up to 30% off. How to claim them and use them on your first order.",
+    h1: "Oopbuy coupon code (¥3,500 in coupons)",
+    body: `<p class="lead">New Oopbuy members get a <strong>¥3,500 bonus coupon bundle</strong> (about $490) and a <strong>shipping coupon of up to 30% off</strong>, as Oopbuy's sign-up page showed on 30 Nov 2026. Sign up with invite code <strong>LHQC0OS8O</strong>, or through <a href="https://oopbuy.com/register?inviteCode=LHQC0OS8O" rel="sponsored nofollow noopener" target="_blank">this sign-up link</a>, which fills the code in for you.</p>
+<h2>How to claim it</h2><ol class="steps">
+<li>Open the <a href="https://oopbuy.com/register?inviteCode=LHQC0OS8O" rel="sponsored nofollow noopener" target="_blank">Oopbuy sign-up page</a>. The invitation code field already says <strong>LHQC0OS8O</strong>.</li>
+<li>Make your free account with your email, or with Google or Discord.</li>
+<li>Find the coupons in your account's coupon section. They apply at checkout on your first orders.</li></ol>
+<h2>What the coupons cover</h2><p>The ¥3,500 is a bundle of several coupons with different minimum spends, not cash. The shipping coupon takes a share off your first international parcel. The exact coupons, minimum spends and expiry dates show in your account, so check them before your first order and use the biggest ones on your first parcel.</p>
+<h2>Using them well</h2><ul><li>Put several items in one parcel, so the shipping coupon covers more.</li><li>Leave out shoe boxes to cut the volumetric weight (try it in the <a href="/tools/shipping-calculator">shipping calculator</a>).</li><li>Check the real QC photos of a find before you order (<a href="/guides/how-to-qc">how to check QC photos</a>).</li></ul>
+<h2>Ordering on Oopbuy</h2><p>Every find on the <a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a> opens straight on Oopbuy with the item already set, so you can claim the coupons and place your first order in the same visit. Oopbuy keeps your items free for 90 days and ships them together. New to agents? Watch the <a href="/how-to-order">how-to-order video</a>; the steps are the same on Oopbuy.</p>
+<p style="font-size:13px">Offer details are set by Oopbuy and can change. This link is an affiliate link.</p>`,
+    faq: [["What is the Oopbuy invite code?", "LHQC0OS8O. Signing up with it unlocks Oopbuy's new-user coupons: a ¥3,500 bonus coupon bundle and a shipping coupon of up to 30% off."],
+      ["How much is the Oopbuy sign-up bonus?", "A ¥3,500 bonus coupon bundle, about $490, plus a shipping coupon of up to 30% off, as Oopbuy's sign-up page showed on 30 Nov 2026. The coupons have minimum spends."],
+      ["Is the ¥3,500 a cash discount?", "No. It's a bundle of coupons, each with a minimum spend. The exact coupons and their expiry dates show in your Oopbuy account after you sign up."]],
+  },
   "kakobuy-coupon-code": {
     title: "KakoBuy Coupon Code 2026: Up to $410 in Welcome Coupons",
     desc: "Get up to $410 in KakoBuy welcome coupons with invite code w5war. How to claim them and how to use them on your first haul.",
@@ -170,25 +187,25 @@ export const GUIDES3 = {
     body: `<p class="lead">New KakoBuy members get a <strong>welcome coupon bundle worth up to $410</strong>. Sign up through <a href="https://ikako.vip/r/w5war" rel="sponsored nofollow noopener" target="_blank">this invite link</a> (code <strong>w5war</strong>) and the coupons are added to your account.</p>
 <h2>How to claim it</h2><ol class="steps"><li>Open the <a href="https://ikako.vip/r/w5war" rel="sponsored nofollow noopener" target="_blank">KakoBuy invite link</a>.</li><li>Register a free account.</li><li>Use the coupons at checkout, they're split into several coupons with minimum spends, mostly for shipping.</li></ol>
 <h2>Tips</h2><ul><li>Plan one bigger parcel rather than several small ones to use the larger shipping coupons.</li><li>Check coupon expiry dates in your account.</li></ul>
-<p>Browse the <a href="/kakobuy-spreadsheet">KakoBuy spreadsheet</a>, or compare agents in <a href="/guides/kakobuy-vs-mycnbox">KakoBuy vs MyCNBox</a>: MyCNBox currently has the bigger bundle (<a href="/guides/mycnbox-coupon-code">up to $500</a>).</p>
+<p>Browse the <a href="/kakobuy-spreadsheet">KakoBuy spreadsheet</a>, or compare agents in <a href="/guides/kakobuy-vs-mycnbox">KakoBuy vs MyCNBox</a>. Oopbuy (<a href="/guides/oopbuy-coupon-code">¥3,500 bundle</a>) and MyCNBox (<a href="/guides/mycnbox-coupon-code">up to $500</a>) have bigger bundles.</p>
 <p style="font-size:13px">Offer details are set by KakoBuy and can change; this link is an affiliate link.</p>`,
     faq: [["What is the KakoBuy invite code?", "w5war. Signing up through the invite link applies it automatically and unlocks the welcome coupons."], ["How much is the KakoBuy welcome bonus?", "Up to $410 in coupons, split across several coupons with minimum spends."]],
   },
   "agent-coupons": {
-    title: "Shopping Agent Coupons & Sign-Up Bonuses 2026 (MyCNBox, KakoBuy, Oopbuy…)",
-    desc: "Every current new-member coupon for rep shopping agents in one place: MyCNBox up to $500, KakoBuy up to $410, plus Oopbuy, LoveGoBuy and Sugargoo.",
+    title: "Shopping Agent Coupons & Sign-Up Bonuses 2026 (Oopbuy, MyCNBox, KakoBuy…)",
+    desc: "Every current new-member coupon for rep shopping agents in one place: Oopbuy ¥3,500, MyCNBox up to $500, KakoBuy up to $410, plus LoveGoBuy and Sugargoo.",
     h1: "Shopping agent coupons & sign-up bonuses",
     body: `<p class="lead">Every major agent gives new members coupons, mostly for international shipping. Here's what each offers, sign up with the one you'll actually use, since coupons can't be moved between agents.</p>
 <table style="width:100%;border-collapse:collapse;margin:10px 0 18px"><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">Agent</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">New-member bonus</th><th style="padding:8px;border-bottom:1px solid var(--line)"></th></tr>
-<tr><td style="padding:8px"><strong>MyCNBox</strong> (our #1 pick)</td><td style="padding:8px">Up to $500 coupon bundle · code AACPYA</td><td style="padding:8px"><a href="https://mycnbox.com/login/main-login?inviteCode=AACPYA" rel="sponsored nofollow noopener" target="_blank">Claim</a> · <a href="/guides/mycnbox-coupon-code">details</a></td></tr>
+<tr><td style="padding:8px"><strong>Oopbuy</strong> (our #1 pick)</td><td style="padding:8px">¥3,500 bonus coupon bundle and up to 30% off shipping · code LHQC0OS8O</td><td style="padding:8px"><a href="https://oopbuy.com/register?inviteCode=LHQC0OS8O" rel="sponsored nofollow noopener" target="_blank">Claim</a> · <a href="/guides/oopbuy-coupon-code">details</a></td></tr>
+<tr><td style="padding:8px"><strong>MyCNBox</strong></td><td style="padding:8px">Up to $500 coupon bundle · code AACPYA</td><td style="padding:8px"><a href="https://mycnbox.com/login/main-login?inviteCode=AACPYA" rel="sponsored nofollow noopener" target="_blank">Claim</a> · <a href="/guides/mycnbox-coupon-code">details</a></td></tr>
 <tr><td style="padding:8px"><strong>KakoBuy</strong></td><td style="padding:8px">Up to $410 welcome coupons · code w5war</td><td style="padding:8px"><a href="https://ikako.vip/r/w5war" rel="sponsored nofollow noopener" target="_blank">Claim</a> · <a href="/guides/kakobuy-coupon-code">details</a></td></tr>
-<tr><td style="padding:8px"><strong>Oopbuy</strong></td><td style="padding:8px">New-user coupons on your first orders</td><td style="padding:8px"><a href="https://oopbuy.com/register?inviteCode=LHQC0OS8O" rel="sponsored nofollow noopener" target="_blank">Claim</a></td></tr>
 <tr><td style="padding:8px"><strong>LoveGoBuy</strong></td><td style="padding:8px">Welcome coupons for new members</td><td style="padding:8px"><a href="https://www.lovegobuy.com/?invite_code=9WJ54Y" rel="sponsored nofollow noopener" target="_blank">Claim</a></td></tr>
 <tr><td style="padding:8px"><strong>Sugargoo</strong></td><td style="padding:8px">New-member coupon pack</td><td style="padding:8px"><a href="https://www.sugargoo.com/register?memberId=3751749728009774836" rel="sponsored nofollow noopener" target="_blank">Claim</a></td></tr></table>
 <h2>How agent coupons work</h2><ul><li>They're a <strong>bundle of smaller coupons</strong>, each with a minimum spend, not cash.</li><li>Most apply to <strong>international shipping</strong>, so they're worth most on your first bigger parcel.</li><li>They <strong>expire</strong>; check the dates in your account.</li></ul>
 <p>Not sure which agent to pick? Read <a href="/guides/best-shopping-agent">best shopping agent</a>, then browse <a href="/">9,000+ finds</a>.</p>
 <p style="font-size:13px">Offers are set by each agent and can change. Links on this page are affiliate links.</p>`,
-    faq: [["Which shopping agent has the biggest sign-up bonus?", "MyCNBox currently offers the largest bundle, up to $500 in new-member coupons, followed by KakoBuy at up to $410."], ["Can I use coupons from one agent on another?", "No. Coupons only work on the agent that issued them."]],
+    faq: [["Which shopping agent has the biggest sign-up bonus?", "Oopbuy and MyCNBox have the largest bundles: Oopbuy a ¥3,500 bonus coupon bundle (about $490) plus up to 30% off shipping, MyCNBox up to $500. KakoBuy follows at up to $410."], ["Can I use coupons from one agent on another?", "No. Coupons only work on the agent that issued them."]],
   },
 };
 
