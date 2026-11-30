@@ -26,6 +26,51 @@
    "store": "shopnewrepublic.com",
    "v": 2
   },
+  "1006552103915": {
+   "at": "2026-11-30T04:58:19+00:00",
+   "colour": "Black with white graphic and yellow/black patch",
+   "colour_match": true,
+   "conf": 0.5,
+   "cost": 0.00142,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Denim Tears x Offset Hooded Sweatshirt",
+   "note": "No store has a clean studio set of this exact back-scribble version. Store A has a back shot with a similar scribble but an OFFSETTEARS patch, on a hanger against a busy comic backdrop, so it was rejected. Store A's front is a different flame-wreath design. Store B and C/D/E are flame-wreath prints, store F is tonal/white wreath with different back prints, and store G shows reseller photos. Current image 0 is a clean white-background studio back shot of the exact design, so it stays as the main. Front and patch details are not verified.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
+  "1011438796989": {
+   "at": "2026-11-30T05:10:04+00:00",
+   "colour": "Black (washed)",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00135,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/1011438796989-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/1011438796989-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/1011438796989-m1.webp"
+   ],
+   "model_name": "Martine Rose Styled For Comfort Zip-Up Sweatshirt Jacket",
+   "note": "Store A has the exact black washed zip-up with matching logo, patches and raised seams. Photo 1 is a clean studio front on white, used as main over the current image 0. Photo 4 is the only back view (on a model, since no product-only back exists), kept as fallback. Photo 6 is the full-length model shot. Rejected: photo 2 (duplicate front angle), photo 3 (near-duplicate model pose), photo 5 (tight arm crop with hand). Store A has four or more good photos, so no second store.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.brownthomas.com/men/clothing/knitwear/zip-up-logo-sweatshirt/2001138901.html"
+   ],
+   "store": "brownthomas.com/men/clothing/knitwear/zip-up-logo-sweatshirt/2001138901.html",
+   "v": 2
+  },
   "1013275516014": {
    "at": "2026-11-30T01:32:29+00:00",
    "colour": "White/Varsity Red",
@@ -393,6 +438,28 @@
    "store": "peace-in-war.com/product/peaceinwar-sweden-hoodie/",
    "v": 2
   },
+  "1604645527": {
+   "at": "2026-11-30T04:59:55+00:00",
+   "colour": "Black/Gold (Barocco print)",
+   "colour_match": true,
+   "conf": 0.7,
+   "cost": 0.00133,
+   "current_bad": true,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/1604645527-0.webp",
+   "model": [],
+   "model_name": "Versace Barocco Print Puffer Jacket",
+   "note": "Store C has the closest match: black and gold Barocco print, hood and front zip, on a clean studio background. Its second photo (15) is an exact duplicate, so it was dropped. Store C has no back shot. Store A is a different version (white panels and a large back logo), Store D uses a different motif, and Stores B, E and F are plain glossy black. No second store was added because none carries the same print. Current photo 0 is bad: a hanger hook and tag are visible.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.pinterest.com/pin/versace-baroccoprint-quilted-down-jacket--404479610277994320/"
+   ],
+   "store": "pinterest.com/pin/versace-baroccoprint-quilted-down-jacket--404479610277994320/",
+   "v": 2
+  },
   "2946239685": {
    "at": "2026-11-30T00:04:46+00:00",
    "colour": "pale cream/grey suede with off-white sole (Whisper White); B photos are sage-green/nude suede",
@@ -423,8 +490,33 @@
    "store2": "tonnesen1937.no/products/9975122-puma-indoor-soft-sneakers-calming-green-desert-dust-w",
    "v": 2
   },
+  "3086464681": {
+   "at": "2026-11-30T05:03:18+00:00",
+   "colour": "navy / light blue denim / white",
+   "colour_match": false,
+   "conf": 0.35,
+   "cost": 0.00139,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/3086464681-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Nike Air More Uptempo 96 Denim White Obsidian (CJ6125-100)",
+   "note": "Store D (Nike official) has the closest colourway (navy upper, light blue detailing, white midsole) but only one product-only back shot, so it is a weak main and not a true front. Store E has the exact denim colourway but its photos are box shots, a text collage, worn pairs on carpet or a couch, and a grey/navy colourway. Store A and B are black/white, and Store C is navy/white (Olympic), so they are different colourways. The current photo is an angled cut-out, not a straight-on front, so it stays as is. A better front from the exact Denim colourway is needed.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.nike.com/jp/en/t/air-more-uptempo-big-kids-shoes-txmKR7"
+   ],
+   "store": "nike.com/jp/en/t/air-more-uptempo-big-kids-shoes-txmKR7",
+   "v": 2
+  },
   "3160998840": {
-   "at": "2026-11-30T03:56:24+00:00",
+   "at": "2026-11-30T04:55:53+00:00",
    "error": "no usable candidates",
    "set": "none",
    "v": 2
@@ -960,6 +1052,26 @@
    ],
    "store": "bgfdesignsnyc.com/products/kanye-west-ye-i-feel-like-pablo-the-life-of-pablo-long-sleeve-streetwear-t-shirt",
    "store2": "ebay.com",
+   "v": 2
+  },
+  "6039444832": {
+   "at": "2026-11-30T05:07:19+00:00",
+   "colour": "multicolour black collage print (no matching store photos)",
+   "colour_match": false,
+   "conf": 0.0,
+   "cost": 0.00144,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Palm Angels x Moncler Printed Down Jacket",
+   "note": "No store has this collage-print jacket. A (Maya 70 in bright white, reflective fibre-optic), B (blue quilted), C (green smiley-print hooded jacket, same Palm Angels/Moncler build but a different print and a hood), D (cream cable knit), E (fibre-optic campaign), F (metallic purple), G (colour-block) and H (campaign) are all different products or prints, so none is an exact or very similar match. Image 0 is a clean, sharp, straight-on product front on a plain background, so it stays as the main.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
    "v": 2
   },
   "6071420860": {
@@ -2470,6 +2582,32 @@
    "store2": "mrporter.com",
    "v": 2
   },
+  "7504960076": {
+   "at": "2026-11-30T05:06:48+00:00",
+   "colour": "Orange Goyardine Chevron",
+   "colour_match": true,
+   "conf": 0.5,
+   "cost": 0.00221,
+   "current_bad": true,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7504960076-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7504960076-2.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7504960076-3.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7504960076-0.webp",
+   "model": [],
+   "model_name": "Goyard Ambassade Pouch",
+   "note": "Store A has the only consistent orange zip-top pouch set (Goyard Senat pouch, very close in shape and leather trim, not confirmed as the exact Ambassade Pouch). Its straight front [2] is the main, followed by the 3/4 and back-angle views and one flat view. Rejected duplicate front and 3/4 shots at other sizes, the flat-lay angles, and the edge and lining close-ups showing wear or unclear detail. Current photo is an angled seller shot on a busy background, not a clean studio front.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://aretrotale.com/en/product/goyard-senat-mm-pouch-889-22738?srsltid=AY6E960QPoDu7uZRfKrBGNgucnSM01WwuGOXDdpmt8x7Utodlwk4VcaU"
+   ],
+   "store": "aretrotale.com/en/product/goyard-senat-mm-pouch-889-22738",
+   "v": 2
+  },
   "7512677169": {
    "at": "2026-11-30T01:53:35+00:00",
    "colour": "Light bleached blue wash with red logo and dark indigo hems",
@@ -3727,6 +3865,26 @@
    "store2": "clothbase.com/items/1b270e2a_balenciaga-gray-political-campaign-hoodie_balenciaga",
    "v": 2
   },
+  "7573543534": {
+   "at": "2026-11-30T05:11:05+00:00",
+   "colour": "none chosen",
+   "colour_match": false,
+   "conf": 0.1,
+   "cost": 0.00165,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Aelfric Eden Super Baggy 3D Printed Denim",
+   "note": "No store has the exact 3D-printed grey-blue distressed barrel jean. Store A's barrel jeans are plain light-blue with a rope belt, a different design. Store C's distressed barrels lack the same print, and Store D's closest barrel is charcoal-black, a different colour. Store G's patchwork print is a different pattern. Image 0 is already a clean, straight-on studio front on a plain background, so it stays the main.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
   "7573549356": {
    "at": "2026-11-30T00:28:31+00:00",
    "colour": "none chosen (no store has the grey/white camo colourway)",
@@ -3776,6 +3934,31 @@
    ],
    "store": "streetgarms.com/products/palace-x-oakley-tech-jersey-t-shirt-medium-mens-black-like-new",
    "store2": "senikersku.com/product/palace-x-oakley-tech-jersey-black-fw24/",
+   "v": 2
+  },
+  "7573557472": {
+   "at": "2026-11-30T05:08:49+00:00",
+   "colour": "black with pink dripping print",
+   "colour_match": true,
+   "conf": 0.35,
+   "cost": 0.00149,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7573557472-m0.webp"
+   ],
+   "model_name": "Balenciaga Dripping Speedhunter Logo Oversized T-Shirt",
+   "note": "Store B has the closest design: a black oversized tee with a wing mark over a dripping Balenciaga wordmark. Its print is pink rather than the grey of image 0, so it is only a similar item. Kept one clean product front (6) and one full-length model shot (7). Rejected the near-duplicate front (10), the near-duplicate model shot (9) and the seated side-pose shot (8). Stores A, C, D, E, F, G and H use different graphics, so they were rejected. No second store has the exact design, so store2 is null.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://eltcollective.com.au/products/balenciaga-wet-brush-oversized-t-shirt-black-with-glossy-pink-logo"
+   ],
+   "store": "eltcollective.com.au/products/balenciaga-wet-brush-oversized-t-shirt-black-with-glossy-pink-logo",
    "v": 2
   },
   "7573579190": {
@@ -3940,6 +4123,37 @@
    "store2": "zalando.co.uk",
    "v": 2
   },
+  "7573648096": {
+   "at": "2026-11-30T04:59:08+00:00",
+   "colour": "washed blue (light indigo wash)",
+   "colour_match": true,
+   "conf": 0.8,
+   "cost": 0.00235,
+   "current_bad": false,
+   "dropped": [
+    "8 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7573648096-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7573648096-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7573648096-m0.webp"
+   ],
+   "model_name": "Louis Vuitton Monogram Denim Carpenter Shorts",
+   "note": "Store D has a consistent studio set of the exact embossed monogram carpenter short with silver rivets and matching button; I kept one front and one back and dropped the near-duplicate front and back shots, plus the tie-dye and rainbow variants. Store D has only two good photos, so store A supplies the extra shots: a clean front on a plain wall, a pocket rivet close-up, and a full-body model shot. Rejected store A's tag shots, the black pair, and the mirror selfie.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://savonches.com/products/louis-vuitton-blue-monogram-carpenter-denim-shorts-13?srsltid=AY6E962fIwWlY2ajsntIC4ZOvmjnV3uZYsF7KOp8aIVGumPNuiJeyR_G",
+    "https://savonches.com/products/louis-vuitton-blue-monogram-carpenter-denim-shorts-22?srsltid=AY6E961k0WX5AvqAXMpTjXA7Uwzlh-jNcp6GE2wROqpmVpS-aEZfNbiz",
+    "https://holloshoe.com/products/louis-vuitton-monogram-denim-carpenter-shorts-vintage-blue-wash?srsltid=AY6E963zMDOVSGaJMYADz_LydSFMmplGWtaGyvVhYPFOgkWq4hylJTYw"
+   ],
+   "store": "savonches.com",
+   "store2": "holloshoe.com/products/louis-vuitton-monogram-denim-carpenter-shorts-vintage-blue-wash",
+   "v": 2
+  },
   "7573650182": {
    "at": "2026-11-30T02:34:12+00:00",
    "colour": "none (no hot pink tee found in any store)",
@@ -4093,6 +4307,36 @@
    "store": "originsnyc.com/products/project-gr-god-versus-prayers-hooded-sweatshirt-grey",
    "v": 2
   },
+  "7584387011": {
+   "at": "2026-11-30T05:04:54+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.45,
+   "cost": 0.00236,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7584387011-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7584387011-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7584387011-m1.webp"
+   ],
+   "model_name": "Kith Swim Shorts",
+   "note": "Store H's black front (42) shows the same white side-seam piping and hem logo placement as image 0, so it is the main, but its hem logo is a script Kith rather than the boxed wordmark, so it is treated as similar. Store H has fewer than 4 clean product shots, so store C's black shorts (same silhouette, script logo at hem) add back and model views. Rejected: hem logo close-ups (43, 24), fabric swatches, hanger shots of other colours, On, PARA, Palm Angels and Rhude items, and the store B/D/E/F blacks that lack piping.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://kith.com/products/khma060088-001?srsltid=AY6E960U-J7ADUgJib_VFKt3od5rINKtHsMJek9Drg0PQHzVLnS0pfgL",
+    "https://kith.com/products/khm060628-001?srsltid=AY6E963DxXRtYzzsx6BzcW98_Zkl_6gV5FPmREVNPR4BfdT8VsESBtNI"
+   ],
+   "store": "kith.com",
+   "store2": "kith.com/products/khm060628-001",
+   "v": 2
+  },
   "7587411209": {
    "at": "2026-11-30T03:16:20+00:00",
    "colour": "Orange",
@@ -4207,6 +4451,26 @@
     "https://ubierzsie.com/en-en/products/yeezy-gap-engineered-by-balenciaga-t-shirt-dove-719614-tmvq2-2?srsltid=AY6E962m5CbIfugDzx4gV6thFtEZhwxYGpbJn-nrTPvlafHFmxEa37x8"
    ],
    "store": "ubierzsie.com",
+   "v": 2
+  },
+  "7612259031": {
+   "at": "2026-11-30T05:01:59+00:00",
+   "colour": "navy",
+   "colour_match": false,
+   "conf": 0.1,
+   "cost": 0.00156,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "FC Barcelona 2-in-1 Trackpants",
+   "note": "No store has this convertible zip-off navy version. Store A is the closest silhouette (wide leg, side piping) but its Golf Wang collab is brown leopard print, a different pattern. Store B, C, D, G and H are navy or black but tapered joggers or track pants with different cut, stripes or crests, so they fail the similar-item rule. Image 0 is already a clean, straight-on studio front on a plain background, so it stays the main.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
    "v": 2
   },
   "7612852523": {
@@ -4645,6 +4909,26 @@
    "store": "xtremesocceronline.com/products/adidas-f50-messi-freestyle-indoor-court-low-top-soccer-shoes-jh8830",
    "v": 2
   },
+  "7619080127": {
+   "at": "2026-11-30T05:11:32+00:00",
+   "colour": "Grey with black print (current photo only)",
+   "colour_match": true,
+   "conf": 0.8,
+   "cost": 0.00175,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Unbranded monogram-print plush mule slipper (Louis Vuitton-style)",
+   "note": "No store has the grey monogram-print mule. Store A's embroidered slipper is cream, store D's felt clog has appliqué roses, store E's is plain suede with fur trim, and store C's is an open-toe corduroy slide, so each differs in colour, pattern or shape. The current photo is already a clean, sharp studio side profile on white, so it stays as the main.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
   "7619598841": {
    "at": "2026-11-30T04:08:03+00:00",
    "colour": "Purple/violet suede with black laces and white sole",
@@ -4729,6 +5013,33 @@
    "store2": "hypebae.com/2023/10/mschf-big-black-boot-mschf010-b-release-date",
    "v": 2
   },
+  "7620601717": {
+   "at": "2026-11-30T04:56:11+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.2,
+   "cost": 0.00204,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7620601717-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7620601717-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7620601717-m2.webp"
+   ],
+   "model_name": "Waffle T-Shirt Jet Black",
+   "note": "No store carries this back-printed waffle tee, so this is a very similar plain black waffle tee. Store D has a consistent white-studio set in black with a clean product front (34). No product-only back exists, so the back is shown on the model (37, the fallback). Full-length model shots (38, 39) are kept and near-duplicate poses (35, 36, 40) rejected. The small chest logo on D's tee is not in image 0, so this is a similar item, not the exact version.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://representclo.com/products/waffle-t-shirt-jet-black-1?srsltid=AY6E960ATaYBaF6WUnCodMGZSEjmZMz4XjQ3aGF7U7cLWbp45QupqfEO"
+   ],
+   "store": "representclo.com/products/waffle-t-shirt-jet-black-1",
+   "v": 2
+  },
   "7620980689": {
    "at": "2026-11-30T01:19:31+00:00",
    "colour": "Black",
@@ -4752,6 +5063,37 @@
     "https://kingspider.co/products/black-web-beanie-archive?srsltid=AY6E962BQmwolqKE34f0TT7o1l7v9_K-EfwLBVQCtmD6SRWb58ZAY852"
    ],
    "store": "kingspider.co/products/black-web-beanie-archive",
+   "v": 2
+  },
+  "7621992732": {
+   "at": "2026-11-30T05:08:25+00:00",
+   "colour": "Wheat (tan/golden brown) with yellow-gold logos and brown lining",
+   "colour_match": true,
+   "conf": 0.9,
+   "cost": 0.00176,
+   "current_bad": false,
+   "dropped": [
+    "9 closeup: item cut off by the frame",
+    "10 closeup: item cut off by the frame",
+    "12 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7621992732-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7621992732-2.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7621992732-3.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7621992732-4.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7621992732-0.webp",
+   "model": [],
+   "model_name": "adidas Forum Low ATMOS Wheat",
+   "note": "Store B (deadstock.de) has the same atmos Wheat Forum Low with a consistent white-background studio set of about 10 shots, so it is the chosen store with no second store needed. Store B image 2 was rejected because it shows a white/red Forum on a model. Store D's autumn-leaf and lifestyle shots were rejected as campaign photos. Store G has only one photo. Image 11 was skipped as a near-duplicate of image 10. Store B's side profile is a cleaner main than the current cut-out.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.deadstock.de/en/sneaker-releases/atmos-x-adidas-forum-low-wheat"
+   ],
+   "store": "deadstock.de/en/sneaker-releases/atmos-x-adidas-forum-low-wheat",
    "v": 2
   },
   "7622022194": {
@@ -4941,6 +5283,34 @@
    "store": "dior.com/en_us/fashion/products/3SH118YJP_H069",
    "v": 2
   },
+  "7633808903": {
+   "at": "2026-11-30T05:01:44+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.6,
+   "cost": 0.00152,
+   "current_bad": true,
+   "dropped": [
+    "1 front: item cut off by the frame"
+   ],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633808903-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633808903-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633808903-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633808903-m2.webp"
+   ],
+   "model_name": "CP Company Lens Logo Joggers (Cuffed Jogger, black)",
+   "note": "Store A is the only store with a consistent studio set of the matching black jogger (drawstring waist, ribbed cuffs, zipped thigh pocket with circular lens badge). Its page sells the joggers only, so the matching lens-logo tee is missing, hence similar: true. Rejected: duplicate near-identical shots (7, 8, 9), the half-zip top model shot (6), which is a different garment. Current photo is a flat-lay of the two-piece set, so it is marked bad.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.cruisefashion.com/mens-lens-pocket-joggers-482298"
+   ],
+   "store": "cruisefashion.com/mens-lens-pocket-joggers-482298",
+   "v": 2
+  },
   "7633906297": {
    "at": "2026-11-30T03:09:30+00:00",
    "colour": "Blue",
@@ -4967,6 +5337,35 @@
     "https://coveti.com/product/larche-de-nuit-silk-shorts/?srsltid=AY6E9614zMuVqQmzE9-E3wg5hwmIZ4Uz4h-V03ZCP9-GxV9dmjqtQNOd"
    ],
    "store": "coveti.com/product/larche-de-nuit-silk-shorts/",
+   "v": 2
+  },
+  "7633953931": {
+   "at": "2026-11-30T05:00:12+00:00",
+   "colour": "Alabaster pink (powder pink, tonal monochrome)",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00172,
+   "current_bad": false,
+   "dropped": [
+    "13 back: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633953931-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633953931-2.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7633953931-0.webp",
+   "model": [],
+   "model_name": "Prada Cloudbust Thunder Sneaker",
+   "note": "Store B has the exact tonal pink model in clean, large, consistent studio shots (side, pair 3/4, back), but only 3 unique good photos, so store A's straight front shot is added as a second store. Duplicates (store B's repeated side, store A's repeated front and back) and the price-tagged sole, size tag and inside-logo photos were rejected.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.sneakinpeace.com/products/prada-womens-cloudbust-thunder-alabaster-pink-low-top-sneakers?srsltid=AY6E962QRn5uEF3AJAI7lYF5xAJ-qcRXmPYBrWNJMgDbrFbYbf3rOTwG",
+    "https://theclosetonlineshop.com/en-us/products/prada-light-pink-cloudbust-thunder-chunky-sneakers-36-5-for-ladies"
+   ],
+   "store": "sneakinpeace.com/products/prada-womens-cloudbust-thunder-alabaster-pink-low-top-sneakers",
+   "store2": "theclosetonlineshop.com/en-us/products/prada-light-pink-cloudbust-thunder-chunky-sneakers-36-5-for-ladies",
    "v": 2
   },
   "7634009649": {
@@ -5059,6 +5458,31 @@
    "store": "deporvillage.net",
    "v": 2
   },
+  "7635827512": {
+   "at": "2026-11-30T05:09:51+00:00",
+   "colour": "Light grey melange",
+   "colour_match": true,
+   "conf": 0.35,
+   "cost": 0.00165,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7635827512-m0.webp"
+   ],
+   "model_name": "Moncler Logo Hooded Sweatshirt (pullover with front MONCLER lettering)",
+   "note": "Store C is the only store with a grey melange pullover carrying the front MONCLER lettering. Its version has black text instead of white flocked and an added chest crest, so it is a similar item. Store A, B, E and F sell zip hoodies with a chest patch, so they don't match the pullover silhouette. Store D and G have mountain graphics instead of the wordmark. Only two usable Store C shots exist (the kids-style front and a logo/pocket crop); the duplicate front (28) and repeat crops were dropped. No second store offers this exact design, so store2 is null.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.moncler.com/en-us/children/boy/sweatshirts-and-knitwear/logo-cotton-hoodie-grey-K29548G00017899PS98010A.html"
+   ],
+   "store": "moncler.com",
+   "v": 2
+  },
   "7635918400": {
    "at": "2026-11-30T00:10:31+00:00",
    "colour": "Black with white puff web and logo",
@@ -5113,6 +5537,60 @@
     "https://www.careofcarl.no/no/carhartt-wipessentials-shoulder-baghamilton-brown"
    ],
    "store": "careofcarl.no/no/carhartt-wipessentials-shoulder-baghamilton-brown",
+   "v": 2
+  },
+  "7636088823": {
+   "at": "2026-11-30T05:04:33+00:00",
+   "colour": "Orange (safety orange)",
+   "colour_match": true,
+   "conf": 0.35,
+   "cost": 0.00158,
+   "current_bad": true,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636088823-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636088823-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636088823-m2.webp"
+   ],
+   "model_name": "Nike Club Woven Flow Shorts (Club Flow Woven Shorts, orange)",
+   "note": "Store C is the only orange set with a consistent studio shoot of a similar woven short. Image 0 is a hanger photo, so it is bad. Store C's Club Flow has a small chest-free Futura mark, not the large thigh wordmark, so it is a similar item, not the exact version. No product-only front exists in store C; the main is a model front, the lowest-risk option. Rejected: store C's logo splash (14), store E (orange but more model crops with overlapping shots), B/G/D/A (wrong colour or cut-outs), and kids' store F. The main is a model shot because no product-only front in any store was clean and orange.",
+   "photo_score": 1,
+   "set": "model only",
+   "similar": true,
+   "src": [
+    "https://www.nike.com/no/t/club-flow-vevd-shorts-til-herre-QQNZ21/FN3307-819"
+   ],
+   "store": "nike.com/no/t/club-flow-vevd-shorts-til-herre-QQNZ21/FN3307-819",
+   "v": 2
+  },
+  "7636883576": {
+   "at": "2026-11-30T05:05:44+00:00",
+   "colour": "Enflame Orange (brown, tan, navy and grey upper with orange sole)",
+   "colour_match": true,
+   "conf": 0.9,
+   "cost": 0.0015,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636883576-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636883576-2.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636883576-3.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636883576-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7636883576-m0.webp"
+   ],
+   "model_name": "Adidas Yeezy 500 Enflame Orange (GZ5541)",
+   "note": "Store B has a consistent white-background studio set of the exact Enflame Orange shoe with a clean side profile, 3/4 views, back and sole, plus one on-feet shot. Duplicate on-feet shots (22-24) and the store A/D/E/F lifestyle, homemade and box photos were rejected.",
+   "photo_score": 3,
+   "set": "full",
+   "similar": false,
+   "src": [
+    "https://www.kickgame.co.uk/products/adidas-yeezy-500-enflame-gz5541"
+   ],
+   "store": "kickgame.co.uk/products/adidas-yeezy-500-enflame-gz5541",
    "v": 2
   },
   "7636918090": {
@@ -5457,6 +5935,35 @@
    "store": "ericemanuel.com/products/ee-basic-short-20230817-8",
    "v": 2
   },
+  "7641689044": {
+   "at": "2026-11-30T05:10:20+00:00",
+   "colour": "faded black with cream tape-style logo",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00174,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7641689044-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7641689044-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7641689044-m0.webp"
+   ],
+   "model_name": "Balenciaga Tape Type Oversized T-Shirt",
+   "note": "Store G (balenciaga.com) has the exact faded-black Tape Type tee with the cream logo on a clean studio front (21) and a product-only back (22), so it is the main store. It has only two good exact photos, so store B is added as second store for its clean front product shot (8) and a back view on a model (9). Rejected: store G's chest-logo and long-sleeve variants, store B's back logo close-ups (10, 11) and duplicate (12), store A's Fenomeno Lamborghini tee, store D's palm print tee, store F's purple tee, and store C's homemade floor photos.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.balenciaga.com/en-us/tape-type-medium-fit-t-shirt-black-faded-739784TOVA91055.html?srsltid=AY6E960ik7ZxgIH86IuK-lSJsXIVTN_7KaOKIOSdtylxhi0qm9yxuKLC",
+    "https://www.balenciaga.com/en-us/tape-type-medium-fit-t-shirt-black-faded-739784TOVA91055.html?srsltid=AY6E963XN0HAKx0-LzVWIZoStFFcj9hkfW4VVifwr9SyDFpG6iuk0Vb4",
+    "https://maisondefashion.com/en-us/products/balenciaga-tape-type-t-shirt-medium-fit-black"
+   ],
+   "store": "balenciaga.com",
+   "store2": "maisondefashion.com/en-us/products/balenciaga-tape-type-t-shirt-medium-fit-black",
+   "v": 2
+  },
   "7643114491": {
    "at": "2026-11-30T01:29:01+00:00",
    "colour": "Brown Monogram",
@@ -5621,6 +6128,32 @@
    "store": "wrongweather.net/cs/shop/product/sb2wg0010-p1511-t8013-shoulder-bag",
    "v": 2
   },
+  "7646954921": {
+   "at": "2026-11-30T05:01:07+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.2,
+   "cost": 0.00241,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7646954921-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7646954921-m1.webp"
+   ],
+   "model_name": "Barbour International lightweight quilted hooded puffer jacket (closest match; exact model not found)",
+   "note": "No store carries this exact funnel-collar snap-placket puffer. Store E has black horizontal-baffle quilted puffers in a studio set, but they have a hood and chest pocket. Image 0 is already a clean studio front, so it stays the main. Store E's 38 duplicates 37, and its inside (43) and detail (42) shots are rejected. Store B's Bolingbroke has a fur-trimmed hood and four pockets, store A's puffers have fur hoods, and the waxed and other store photos are different garments or lifestyle shots. No second store has a matching set, so store2 is null.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.careofcarl.no/no/barbour-international-ouston-hooded-quilt-jacket-black"
+   ],
+   "store": "careofcarl.no/no/barbour-international-ouston-hooded-quilt-jacket-black",
+   "v": 2
+  },
   "7647971228": {
    "at": "2026-11-30T04:09:01+00:00",
    "colour": "Blue (koi print)",
@@ -5712,6 +6245,33 @@
    ],
    "store": "therealreal.com/products/jewelry/bracelets/link/christian-dior-dior-revolution-bracelet-m0aug",
    "store2": "pinterest.com/ideas/dior-revolution-bracelet/916708986428/",
+   "v": 2
+  },
+  "7651718432": {
+   "at": "2026-11-30T05:10:37+00:00",
+   "colour": "black",
+   "colour_match": false,
+   "conf": 0.5,
+   "cost": 0.00155,
+   "current_bad": false,
+   "dropped": [
+    "2 closeup: cut-out broke (item mostly removed)"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7651718432-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Cherry Blossom Embroidered Sweatpants",
+   "note": "Store A is the only store with the same pocket cherry blossom embroidery, but only in black; no store had this design in heather grey. Back shot is the main, plain front follows, then the pocket close-up. Store B, D and F grey sweatpants carry blossoms on the legs or an Arizona/Flower logo, not the back pocket, so they were rejected. Only 3 good photos, but no other store carries this exact design, so no second store. Shein and Zara photos were rejected as a different print or a plain item.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://inprintwetrust.co/en-us/products/cherry-blossom-black-sweatpants?srsltid=AY6E962-fYuq0imT2Mt1T4TXRISTRLc-n9jeTGZWaSqiy80do2GJTXdR"
+   ],
+   "store": "inprintwetrust.co/en-us/products/cherry-blossom-black-sweatpants",
    "v": 2
   },
   "7653797459": {
@@ -14839,6 +15399,32 @@
    "store2": "dyson.com/outlet/refurbished-hair-dryers/supersonic/red-hd07",
    "v": 2
   },
+  "7686554991": {
+   "at": "2026-11-30T05:07:07+00:00",
+   "colour": "black (pigment-dyed)",
+   "colour_match": true,
+   "conf": 0.4,
+   "cost": 0.00135,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7686554991-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Stussy 8 Ball Crewneck",
+   "note": "Store B has a black pigment-dyed crewneck with a matching ribbed build, but its large 8-ball is on the back and the front has only a small logo, so it is a very similar item, not the exact front print. Store D (pigment-dyed black crew, back 8-ball) is the second store because store B has fewer than 4 good photos; only its best back shot is used. Store A and C are t-shirts, E and F are grey, G is a campaign shot. Image 0 is a clean, sharp studio front on white, so it stays the main.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://shop-sg.doverstreetmarket.com/products/stussy-mens-8-ball-pig-dyed-crew-blac-ss24-1915022?srsltid=AY6E962Oh4W0naUUT6rioTB6CoIzfyWs2yPuPMr5mY9Kcnam-HWQcDln"
+   ],
+   "store": "shop-sg.doverstreetmarket.com/products/stussy-mens-8-ball-pig-dyed-crew-blac-ss24-1915022",
+   "store2": "originalgrail.com/products/stussy-8-ball-crewneck-pigment-dyed-black-size-s-cid28-sku34678",
+   "v": 2
+  },
   "7688497531": {
    "at": "2026-11-30T04:11:49+00:00",
    "colour": "Black",
@@ -14891,6 +15477,26 @@
    ],
    "store": "truwear.com/products/uvu-scuba-heather-grey-hoodie",
    "store2": "pinterest.com/ideas/uvu-gym-clothes/896347248901/",
+   "v": 2
+  },
+  "7692227165": {
+   "at": "2026-11-30T04:58:49+00:00",
+   "colour": null,
+   "colour_match": false,
+   "conf": 0.1,
+   "cost": 0.00169,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Represent Graphic T-Shirt (cherub print)",
+   "note": "No store has the exact black cherub-and-triangle back print. Store E's angel-with-R tee (39) is washed charcoal with a different single-angel design, and its black tee (33) has a front chest graphic. Both fail the colour and print rules, and the other stores show different graphics (Owners Club, Crest, Cavalier horse). Keeping the current photo.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
    "v": 2
   },
   "7694339365": {
@@ -15549,6 +16155,33 @@
    "store": "ssense.com/en-us/women/product/stone-island/black-3100003-stretch-organic-cotton-twill-cargo-pants/19370531",
    "v": 2
   },
+  "7709294112": {
+   "at": "2026-11-30T05:04:16+00:00",
+   "colour": "White",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00192,
+   "current_bad": false,
+   "dropped": [
+    "9 back: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7709294112-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7709294112-2.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7709294112-0.webp",
+   "model": [],
+   "model_name": "Jimmy Choo Diamond Maxi Mule Sneaker",
+   "note": "Store A has the open-back crystal-strap mule in white with the diamond sole, with a clean side profile as main plus a pair 3/4, top and back shot. Rejected the slingback version (image 3, a different back), the back-view pair with the sling strap (image 9 is kept only for the crystal-strap mule), the store B duplicates, the pearl and quilted models, and the sneaker-only and sandal styles. Store A has four good photos, so no second store is needed.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://us.jimmychoo.com/en/sale/women-sale/shoes/diamond-sling/white-nappa-leather-slipper-trainers-with-crystal-strap-DIAMONDMAXICRYSTALNDL0C9039.html"
+   ],
+   "store": "us.jimmychoo.com",
+   "v": 2
+  },
   "7709296396": {
    "at": "2026-11-30T04:26:38+00:00",
    "colour": "Black patent",
@@ -15654,6 +16287,31 @@
     "https://savannahs.com/products/shark-lock-leather-pant-boots-hg26500s"
    ],
    "store": "savannahs.com/products/shark-lock-leather-pant-boots-hg26500s",
+   "v": 2
+  },
+  "7709653077": {
+   "at": "2026-11-30T05:03:05+00:00",
+   "colour": "White with white Medusa medallion (store B); the wanted black medallion is not seen in any store photo",
+   "colour_match": false,
+   "conf": 0.3,
+   "cost": 0.00167,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7709653077-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Versace Medusa Head Platform Pool Slides",
+   "note": "Store B is the closest match: white slide with a Greca-embossed strap and a Medusa medallion, studio shots on plain background. It differs from image 0: the medallion is white, not black, and the sole is flat, not platform. Store A's Barocco Medusa slides have an all-over baroque pattern, so they are a different design. Store C, D, F and G are black, grey or printed; store E is terry cloth with a gold medallion. Image 0 is already a clean, straight-on studio shot of the exact version, so it stays the main. Photo 16 is a duplicate of 14 and was dropped. No second store was added because no store has the exact item.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.onudesignerwear.com/products/versace-pool-sliders-white"
+   ],
+   "store": "onudesignerwear.com/products/versace-pool-sliders-white",
    "v": 2
   },
   "7709749169": {
@@ -15825,6 +16483,36 @@
    "store": "a-ma-maniere.com/products/maison-mihara-yasuhiro-blakey-low",
    "v": 2
   },
+  "7710770967": {
+   "at": "2026-11-30T05:02:30+00:00",
+   "colour": "black",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00165,
+   "current_bad": false,
+   "dropped": [
+    "25 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7710770967-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7710770967-m0.webp"
+   ],
+   "model_name": "Gucci Jordaan GG velvet loafer",
+   "note": "Current photo (0) is already a clean, sharp, product-only side profile on white, matching the exact black GG velvet Jordaan with tan lining, so it stays the main. Store F has only three usable shots (side shot 22 duplicates the main angle, so it is skipped), so store G is added for its vamp close-up and top pair shot. Store G's suede pair (24) has no GG pattern and is rejected. Store A and E are rejected for boxes, props and hands, store D for homemade photos, and store B for a navy colourway.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.net-a-porter.com/en-no/shop/product/gucci/shoes/loafers/jordaan-horsebit-embellished-logo-debossed-suede-loafers/46376663163221894"
+   ],
+   "store": "net-a-porter.com",
+   "store2": "levelshoes.com",
+   "v": 2
+  },
   "7712624664": {
    "at": "2026-11-30T04:23:19+00:00",
    "colour": "navy/blue/grey camo with white",
@@ -15849,6 +16537,34 @@
     "https://www.onudesignerwear.com/products/valentino-bounce-camouflage-mesh-trainers-dark-blue-camo"
    ],
    "store": "onudesignerwear.com/products/valentino-bounce-camouflage-mesh-trainers-dark-blue-camo",
+   "v": 2
+  },
+  "7712660402": {
+   "at": "2026-11-30T05:08:04+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.3,
+   "cost": 0.00211,
+   "current_bad": false,
+   "dropped": [
+    "10 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7712660402-0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7712660402-1.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Prada Monolith Brushed Leather and Re-Nylon Derby Shoes",
+   "note": "Image 0 is already a clean, official side-profile studio shot of the exact design with the re-nylon vamp panel, so it stays the main. Store A is the closest set: black Monolith-sole derby with the same lug sole, but its photos show a plain apron-toe leather upper with no nylon panel, so it is a very similar item. Rejected: photo 1 (white toe panel, another colourway), photo 2 (inside print), photos 7, 8, 9, 11 and 13 (logo, label and size-tag close-ups), and duplicates 12 and 13 of photos 1 and 2. Store B is patent leather and Store D is a flat-soled smooth derby, so neither matches; Store C and E are boots.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.fashionphile.com/products/prada-spazzolato-rois-monolith-55mm-derby-loafers-365-black-1971052"
+   ],
+   "store": "fashionphile.com/products/prada-spazzolato-rois-monolith-55mm-derby-loafers-365-black-1971052",
    "v": 2
   },
   "7712670288": {
@@ -16925,6 +17641,26 @@
    "store2": "whentocop.com/drops/supreme-timberland-6-inch-premium-boot-diamond-plate-black",
    "v": 2
   },
+  "7717262825": {
+   "at": "2026-11-30T05:11:44+00:00",
+   "colour": "red",
+   "colour_match": false,
+   "conf": 0.0,
+   "cost": 0.00158,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Adidas Spain Euro 2024 Graphic Windbreaker",
+   "note": "No store shows the printed windbreaker. Store A's and Store G's red jackets are plain (no all-over player and trophy print), and a plain red jacket is a different print, so they are not used. Store B's jacket is red with blue sleeves, and the other stores sell shirts, balls or other items. Image 0 stays as the main because no alternative is a clean match.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
   "7717262867": {
    "at": "2026-11-22T21:09:34+00:00",
    "colour": "black",
@@ -17198,6 +17934,30 @@
     "https://dripwear.no/products/trapstar-its-a-secret-sort-bla-rod-hvit"
    ],
    "store": "dripwear.no/products/trapstar-its-a-secret-sort-bla-rod-hvit",
+   "v": 2
+  },
+  "7717290493": {
+   "at": "2026-11-30T05:00:32+00:00",
+   "colour": "White/Black with Hot Punch coral air unit",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00156,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7717290493-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7717290493-0.webp",
+   "model": [],
+   "model_name": "Nike Air Max 270 White/Black Hot Punch",
+   "note": "Store B is the only store showing the exact White/Black Hot Punch colourway. Its side profile (single shoe, toe right) is the main. The 3/4 pair shot is kept; photo 4 is a near-duplicate angle at lower resolution and was dropped. Store B has only 3 usable shots. No other store has the Hot Punch version (A shows black, D/E/F/G show grey, teal or light-blue air units), so no second store is named. Store A's only photo is a model crop in a different black colourway.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://hypebeast.com/2018/1/nike-air-max-270-light-bone-hot-punch"
+   ],
+   "store": "hypebeast.com/2018/1/nike-air-max-270-light-bone-hot-punch",
    "v": 2
   },
   "7717290643": {
@@ -17550,6 +18310,26 @@
     "set": "none",
     "store": null
    },
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
+  "7717329839": {
+   "at": "2026-11-30T05:06:09+00:00",
+   "colour": "Grey heather with lavender graphic",
+   "colour_match": true,
+   "conf": 0.3,
+   "cost": 0.0017,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Vlone Skeleton Hand Crewneck Sweatshirt",
+   "note": "No store carries this exact Vlone sweatshirt. Store A's grey skeleton-hand sweatshirts have a small black embroidered hand, not the lavender puff-print middle-finger graphic, so they are not similar enough. Store B, C and E are other Vlone garments, Store D is a kids peace-sign design, and the rest are unrelated. Image 0 is already a clean, sharp studio front on a plain background in the wanted colour, so it stays the main and no other photos are added.",
+   "photo_score": 0,
    "set": "none",
    "similar": false,
    "src": [],
@@ -18972,6 +19752,32 @@
     "https://www.dior.com/en_vn/fashion/products/6SBM21HATM_Y028"
    ],
    "store": "dior.com/en_vn/fashion/products/6SBM21HATM_Y028",
+   "v": 2
+  },
+  "7720266646": {
+   "at": "2026-11-30T05:05:06+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.9,
+   "cost": 0.00138,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7720266646-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7720266646-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7720266646-m0.webp"
+   ],
+   "model_name": "Maison Margiela Glam Slam Micro Hobo Bag",
+   "note": "Store A is the only store showing the chain-strap micro hobo with black leather shoulder strap, matching image 0; stores B, C, D and F show the leather-strap versions. Picked one front (1), one three-quarter (10) and one model shot (7). Rejected the duplicate front shots (2, 3, 4), the repeated 3/4 angles (8, 9), and the duplicate model shots (5, 6). No back shot is available from store A.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.shopbop.com/glam-slam-hobo-micro-maison/vp/v=1/1583233708.htm"
+   ],
+   "store": "shopbop.com/glam-slam-hobo-micro-maison/vp/v=1/1583233708.htm",
    "v": 2
   },
   "7720268556": {
@@ -23744,6 +24550,33 @@
    "store2": "zalando.no",
    "v": 2
   },
+  "7738380602": {
+   "at": "2026-11-30T05:11:59+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.4,
+   "cost": 0.00172,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7738380602-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7738380602-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7738380602-m2.webp"
+   ],
+   "model_name": "Nike NOCTA Tech Fleece Shorts",
+   "note": "Store A is Nike's official black Tech Fleece shorts, the closest match in colour and silhouette. It lacks the NOCTA yellow swoosh and wordmark, so it is a similar item, not the exact version. Store A has no product-only shots, and its only front is on a model, so the current image 0 (a clean straight-on product front on a plain background) stays the main. Store B is the NOCTA design but in mineral slate, Store C is black NOCTA with white piping and a different swoosh, and Store D is a blue Cardinal fleece, so none of them fit better. Rejected: the near-duplicate front (4), the chest-to-knee crops (5, 7), and the homemade-looking pocket crop (8) that is too similar to 2. Store A has enough photos that no second store is needed.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.nike.com/t/tech-mens-fleece-shorts-JClRtMbV"
+   ],
+   "store": "nike.com/t/tech-mens-fleece-shorts-JClRtMbV",
+   "v": 2
+  },
   "7738446060": {
    "at": "2026-11-20T23:01:46+00:00",
    "colour": "heather grey (light oatmeal heather)",
@@ -24296,6 +25129,26 @@
     "set": "none",
     "store": null
    },
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
+  "7740052070": {
+   "at": "2026-11-30T05:12:30+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.9,
+   "cost": 0.00155,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Graphic Tee Black",
+   "note": "No store shows this exact tribal-mask chest graphic. Store A's faces, stars and text prints, Store B's coloured tribal leopard, Store C's Thriller face and the Weekday and H&M prints are all different designs, so none qualify. Image 0 is a clean, straight-on studio front on a plain background with the item alone, so it stays as the main. Its resolution is low, but no better source exists.",
+   "photo_score": 0,
    "set": "none",
    "similar": false,
    "src": [],
@@ -25277,6 +26130,35 @@
    "store2": "brands-hub.ru/product/dior-men-hit-the-road-backpack-black-cd-diamond-canvas/",
    "v": 2
   },
+  "7757888846": {
+   "at": "2026-11-30T05:06:22+00:00",
+   "colour": "Cacao brown nylon with white leather Swoosh and cream laces",
+   "colour_match": true,
+   "conf": 0.8,
+   "cost": 0.00165,
+   "current_bad": false,
+   "dropped": [
+    "6 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7757888846-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7757888846-2.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7757888846-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7757888846-m0.webp"
+   ],
+   "model_name": "Jacquemus x Nike Moon Shoe Low-Top Sneaker",
+   "note": "Store A has the brown colourway in clean studio product shots (side profile, pair 3/4, top view, lace close-up) plus one full-body model shot. Its other photos are white or blue colourways or campaign scenes, which were rejected. Store A has four or more good brown photos, so no second store is needed. No back-only product shot exists in this store. Current image 0 is a top-down view, not a straight front, so it is not kept as main.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://about.nike.com/en/newsroom/releases/nike-jacquemus-moon-shoe-official-images"
+   ],
+   "store": "about.nike.com/en/newsroom/releases/nike-jacquemus-moon-shoe-official-images",
+   "v": 2
+  },
   "7759345797": {
    "at": "2026-11-30T00:14:43+00:00",
    "colour": "Black",
@@ -25759,6 +26641,33 @@
    ],
    "store": "kingspider.co/products/black-og-web-tee-archive",
    "store2": "jawnsonfire.com/products/sp5der-worldwide-og-web-v2-baby-t-shirt-black",
+   "v": 2
+  },
+  "7774073760": {
+   "at": "2026-11-30T05:12:45+00:00",
+   "colour": "beige/tan",
+   "colour_match": true,
+   "conf": 0.6,
+   "cost": 0.00215,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7774073760-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7774073760-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7774073760-m2.webp"
+   ],
+   "model_name": "Nike Sportswear Club Fleece Men's Shorts (Club Flow French Terry)",
+   "note": "Store A has 7 photos of a Club Flow French Terry short in beige with a clean studio front (image 1) that matches the drawstring, side pockets and hip logo. Its logo is white, while image 0 shows a black logo, so it is a close match rather than the exact version. Store B's shorts carry a large Swoosh, Store C's are cargo shorts, Store D's are knit shorts, and Store H's have black/neon swooshes, so none of them match. Store A's model shots are kept only where they show the full garment and are not near-duplicates; tight waist crops and the near-identical side-pocket detail were skipped. No back product-only shot exists in Store A, so the back-side model view is the fallback. Store2 is not needed because Store A has at least 4 good photos.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.snipes.com/en-eu/p/nike-club-flow-french-terry-shorts-beige-46596"
+   ],
+   "store": "snipes.com/en-eu/p/nike-club-flow-french-terry-shorts-beige-46596",
    "v": 2
   },
   "7775089385": {
@@ -27320,6 +28229,28 @@
    "store": "sands-uae.com/en-na/products/loro-piana-kids-baby-unita-scarf-cashmere",
    "v": 2
   },
+  "7779151270": {
+   "at": "2026-11-30T05:00:46+00:00",
+   "colour": "dark grey with black trim",
+   "colour_match": false,
+   "conf": 0.3,
+   "cost": 0.00153,
+   "current_bad": true,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7779151270-0.webp",
+   "model": [],
+   "model_name": "Gucci GG Jacquard Wool Cardigan",
+   "note": "Store A's listing is a Gucci GG jacquard cardigan, but it is a V-neck button cardigan with black trim, not the full-zip stand-collar cardigan in image 0, so it is only similar. Its photos 2-6 repeat the same front shot, so only photo 1 is kept. No back or detail shots exist. The current photo is a messy hanging shot with pins and magazine props, so it is marked bad. Store B and C show scarves, store D's cardigan is a children's piece with a different monogram colour, and store E's cardigan uses an oversized GG pattern, so none is a better second store.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.kickscrew.com/products/gucci-gg-wool-jacquard-cardigan-grey-black-761550-xkdk5-1230"
+   ],
+   "store": "kickscrew.com/products/gucci-gg-wool-jacquard-cardigan-grey-black-761550-xkdk5-1230",
+   "v": 2
+  },
   "7779175324": {
    "at": "2026-11-22T19:36:10+00:00",
    "colour": "white",
@@ -27468,6 +28399,33 @@
    "similar": false,
    "src": [],
    "store": null,
+   "v": 2
+  },
+  "7779228416": {
+   "at": "2026-11-30T04:58:33+00:00",
+   "colour": "White with pale pink laces and sole edge",
+   "colour_match": true,
+   "conf": 0.45,
+   "cost": 0.00215,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7779228416-0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7779228416-1.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Chanel Low-Top Sneakers (white leather, pink laces)",
+   "note": "Store G has the most consistent clean studio set of a white low-top Chanel sneaker with pale pink laces and a CHANEL heel tab. It is only similar: its sole is thinner with a pink-tinted rubber edge, not the thick platform of the current photo. Rejected the inside-print shot (49) under the label rule, and the campaign and lifestyle shots in other stores. Store G has 4 good shots, so no second store is needed. No single-shoe side profile is available in this store.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://madisonavenuecouture.com/products/chanel-cc-low-top-sneakers-white-and-pink-37-5-eu?srsltid=AY6E961DBBfYdqoFKz4uiY2sf4t-jN1yjkCHqmbAp6ehtyCBrV-kKLdc",
+    "https://madisonavenuecouture.com/products/chanel-cc-low-top-sneakers-white-and-pink-37-5-eu?srsltid=AY6E961ACV6JICrO_ZI3Xi4G8hCj5ZVPbDOx_ng2ZYIxh2tafytTPk5J"
+   ],
+   "store": "madisonavenuecouture.com",
    "v": 2
   },
   "7779233128": {
@@ -27635,6 +28593,32 @@
    ],
    "store": "ysl.com",
    "store2": "net-a-porter.com",
+   "v": 2
+  },
+  "7780774966": {
+   "at": "2026-11-30T05:03:57+00:00",
+   "colour": "Black with white collar and cuffs",
+   "colour_match": true,
+   "conf": 0.25,
+   "cost": 0.00202,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7780774966-0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7780774966-1.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Oakley Rugby Long Sleeve Polo Shirt (vintage, black with white collar)",
+   "note": "Store C has the wanted black with white collar and cuffs, a clean studio front, a back, and a collar close-up, but it is a plain shirt with none of the Oakley logo, crest or sponsor patches, so it is a similar item only. Photo 22 duplicates 19. Store A's black version has a large Baenbofu script logo, which image 0 lacks, so it was rejected. Store E has a white chest band and Store D is colour-blocked, both different patterns. Store B is navy and Store F and G are different garments. No second store matches the style without a clear pattern or colour difference, so store2 is null. Current photo 0 is small and low-res, so it is not kept as main.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://kingsofny.com/products/solid-black-with-white-collar-mens-long-sleeve-polo-rugby-shirt?srsltid=AY6E962KwRgCCVahfhwyq0lpA4KXNyiWSROPzaeYqFf0kjjtIckqsda-"
+   ],
+   "store": "kingsofny.com/products/solid-black-with-white-collar-mens-long-sleeve-polo-rugby-shirt",
    "v": 2
   },
   "7780792314": {
@@ -28658,6 +29642,30 @@
    "store": "hbx.com/men/brands/acne-studios/ribbed-logo-socks-6-blk",
    "v": 2
   },
+  "7796652977": {
+   "at": "2026-11-30T05:05:26+00:00",
+   "colour": "White and green (gold stripes)",
+   "colour_match": true,
+   "conf": 0.75,
+   "cost": 0.00231,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7796652977-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7796652977-m0.webp"
+   ],
+   "model_name": "Adidas Italy 2026 Training Tracksuit (Adults, FIGC, white/green half-zip set)",
+   "note": "Store E is the adult version of the exact tracksuit (white top with green sleeves and shoulder yokes, gold stripes, green pants with white lower legs). Main is the clean studio front of the top (43), followed by the trousers (44), the two-piece set shot (42), and a back view on a model (46) as the fallback since there is no product-only back. Rejected: 45 (chest crop), 47 (near-duplicate of 46). Store C has the same design but is the kids' version, so it was not used. Store E has four usable photos, so no second store is needed.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://italiansportswearcollection.com/products/italy-2026-training-tracksuit-adults?srsltid=AY6E961S8PV5dPWFPejTtGKfd7GKE-4C9LxqE70aiTo7TDxg3eqWGBlK"
+   ],
+   "store": "italiansportswearcollection.com/products/italy-2026-training-tracksuit-adults",
+   "v": 2
+  },
   "7796656663": {
    "at": "2026-11-30T02:48:21+00:00",
    "colour": "black",
@@ -29000,6 +30008,59 @@
     "https://www.lamodern.com/auctions/2024/08/21st-century-art/101"
    ],
    "store": "lamodern.com/auctions/2024/08/21st-century-art/101",
+   "v": 2
+  },
+  "7798317533": {
+   "at": "2026-11-30T05:02:15+00:00",
+   "colour": "light sky blue",
+   "colour_match": true,
+   "conf": 0.35,
+   "cost": 0.00184,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7798317533-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7798317533-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7798317533-m2.webp"
+   ],
+   "model_name": "Polo Shirt",
+   "note": "Store C (Les Deux) has the only consistent light-blue pique polo set with a small chest embroidery and a clean product front (12). Its logo is a simple 'II' mark, not the calligraphic script in image 0, so this is a very similar item. No product-only back exists, so model back shots are used. Rejected: chest crop (7), bag prop shot (11), duplicate model shots (13-15), and the flat-lay-style store A/B/D/F/G photos (other colours, logos, or school-wear shots). No other store has the same logo, so no second store.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.getinspired.no/herre/klaer/t-skjorter/piqueskjorter/les-deux-pique-polo-dx-1001299-435"
+   ],
+   "store": "getinspired.no/herre/klaer/t-skjorter/piqueskjorter/les-deux-pique-polo-dx-1001299-435",
+   "v": 2
+  },
+  "7799460516": {
+   "at": "2026-11-30T05:02:47+00:00",
+   "colour": "White/Black/Purple",
+   "colour_match": true,
+   "conf": 0.8,
+   "cost": 0.0019,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799460516-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799460516-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799460516-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799460516-m2.webp"
+   ],
+   "model_name": "Adidas Manchester United Training Tracksuit 2024/25",
+   "note": "Store G (Zalando) is the only white/black/purple set of this exact top with a clean studio front (32) plus model shots. Its tracksuit bottoms are only partly visible. Rejected kids' photos (35), the store H/F shots of other colourways, and the store C/D shots that are a different colourway or too few. Current photo 0 is a seller shot with a hanger-style cut-out, so it is not kept as main.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.zalando.co.uk/adidas-performance-mufc-top-long-sleeved-top-whiteaurora-plumblack-ad542d5ut-a11.html"
+   ],
+   "store": "zalando.co.uk",
    "v": 2
   },
   "7799581538": {
@@ -29833,6 +30894,33 @@
    "store2": "brands-hub.ru/product/dior-men-oblique-polo-shirt-beige-blue-and-black-cotton-jacquard/",
    "v": 2
   },
+  "7804323577": {
+   "at": "2026-11-30T05:09:23+00:00",
+   "colour": "military grey (no black waistband or hip logo in store D)",
+   "colour_match": false,
+   "conf": 0.3,
+   "cost": 0.00192,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7804323577-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7804323577-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7804323577-m2.webp"
+   ],
+   "model_name": "Split Hem Shorts",
+   "note": "No store matches the exact light grey shorts with black waistband and hip logo. Store D has a consistent studio set of a similar grey split-hem running short, but it lacks the logo and black waistband, and every photo shows a person's legs, so image 0 stays the main. Store A has no grey colourway (black, white, slate, teal only). Store B's grey shorts have white piping and no split hem. Store C is black only. Store E and F are lifestyle or ad shots. Duplicate front 41 skipped.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.boausa.com/products/mens-printed-1-elite-split-shorts-military"
+   ],
+   "store": "boausa.com/products/mens-printed-1-elite-split-shorts-military",
+   "v": 2
+  },
   "7804643178": {
    "at": "2026-11-30T03:58:14+00:00",
    "colour": "White",
@@ -30060,6 +31148,31 @@
     "https://dripwear.no/products/corteiz-alcatraz-shorts-sort-rod-copy"
    ],
    "store": "dripwear.no/products/corteiz-alcatraz-shorts-sort-rod-copy",
+   "v": 2
+  },
+  "7811892436": {
+   "at": "2026-11-30T04:59:24+00:00",
+   "colour": "Pale Pink",
+   "colour_match": true,
+   "conf": 0.7,
+   "cost": 0.00129,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7811892436-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7811892436-0.webp",
+   "model": [],
+   "model_name": "Supreme Small Box Sweatpant",
+   "note": "Store B has the only clean product-only front (small red box logo at left hip) and a matching back shot. Rejected: store A and store C/D/G (camo, graphic, Nike or nylon versions), store B image 4 (White Sox graphic), store E (homemade couch photos), store F (maroon, different colour). Only two good photos, so store2 would be needed, but no other store has matching pale pink photos. Image 5 reads a little deeper than the pale pink in image 0 and 3.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://www.goat.com/en-nl/apparel/supreme-small-box-sweatpant-bright-pink-ss22p62-bright-pink",
+    "https://www.goat.com/apparel/supreme-x-chicago-white-sox-sweatpant-light-pink-fw25p71-light-pink"
+   ],
+   "store": "goat.com",
    "v": 2
   },
   "7811979468": {
@@ -30303,6 +31416,32 @@
     "https://www.fashionphile.com/products/hermes-sport-goatskin-suede-goatskin-womens-bouncing-sneakers-385-beige-galet-1799013"
    ],
    "store": "fashionphile.com/products/hermes-sport-goatskin-suede-goatskin-womens-bouncing-sneakers-385-beige-galet-1799013",
+   "v": 2
+  },
+  "7820645073": {
+   "at": "2026-11-30T04:57:35+00:00",
+   "colour": "Chambray blue (light sky blue)",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00174,
+   "current_bad": true,
+   "dropped": [],
+   "gallery": [],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7820645073-0.webp",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7820645073-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7820645073-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7820645073-m2.webp"
+   ],
+   "model_name": "Cotton Oxford Oversized Long Shirt",
+   "note": "Store D (toa.st) is the only store with a clean, straight-on studio front of this oversized oxford with the chest pocket and curved hem, plus three model shots. The current photo is a crumpled cut-out, so it is a bad main. Store A (Everlane) has only model shots, with no product-only front. Store C's product front is a regular fit, not oversized. No product-only back exists, so the back model shot is the fallback. Rejected: duplicates (27, 28), the fabric close-up (5 for Everlane, not used), and the tight crops and hand shots from Store C.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://us.toa.st/products/cotton-oxford-oversized-long-shirt-chambray-blue"
+   ],
+   "store": "us.toa.st/products/cotton-oxford-oversized-long-shirt-chambray-blue",
    "v": 2
   },
   "7820893672": {
@@ -30628,6 +31767,62 @@
    "store": "careofcarl.no/no/moncler-logo-baseball-cap-black-2",
    "v": 2
   },
+  "7837963071": {
+   "at": "2026-11-30T05:08:57+00:00",
+   "colour": "Navy/grey/tan multi-colour (Cactus Jack)",
+   "colour_match": true,
+   "conf": 0.9,
+   "cost": 0.00139,
+   "current_bad": false,
+   "dropped": [
+    "7 closeup: item cut off by the frame",
+    "8 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7837963071-1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7837963071-2.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7837963071-3.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7837963071-4.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7837963071-0.webp",
+   "model": [],
+   "model_name": "Nike Air Force 1 Low x Travis Scott 'Cactus Jack'",
+   "note": "Store A has a complete, consistent product-only studio shoot of the exact Cactus Jack version (zipper, gaiter, tongue and heel branding match image 0). Side profile chosen as main per the shoe rule, then back, 3/4 views, top, sole and heel and lace/zip close-ups. Rejected the box shot (packaging). Store C's shots are a shared lifestyle/campaign set, so Store A is the better choice. Current photo is a top-down view, not a straight front, so it is not kept as main.",
+   "photo_score": 3,
+   "set": "full",
+   "similar": false,
+   "src": [
+    "https://sneakerlanestore.com/products/nike-air-force-1-low-travis-scott-cactus-jack"
+   ],
+   "store": "sneakerlanestore.com/products/nike-air-force-1-low-travis-scott-cactus-jack",
+   "v": 2
+  },
+  "7841064981": {
+   "at": "2026-11-30T04:58:05+00:00",
+   "colour": "Slate grey with green logo (store H front); black back shot",
+   "colour_match": false,
+   "conf": 0.6,
+   "cost": 0.00226,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7841064981-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Sp5der Worldwide Hoodie (green arched logo)",
+   "note": "Store H has the exact arched green sp5der logo and web design as image 0 in clean studio shots, but only the grey front (45) and a black back (43). No black front exists in any store. Store E (34) has the same design in grey, so it is added as a second store because H has fewer than 4 good photos. Stores A, B, C, D, F and G use different graphics ('pink!', 'Atlanta', yellow or green-only prints) or are off-colour, so they were rejected. Store H's black zip (46) is a different garment and was skipped, and the dip-dye (44) and fog-look shots were rejected for colour.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://kingspider.co/products/black-grn-heavy-web-hoodie-archive?srsltid=AY6E960Ti-Zh-hIc2-F0mdjM-vL3kMQCf4nSvlTSQ1Xak-o55A2tjAK3"
+   ],
+   "store": "kingspider.co",
+   "store2": "restockar.com/collections/sp5der-hoodies/products/sp5der-worldwide-hoodie-slate-grey",
+   "v": 2
+  },
   "7841328111": {
    "at": "2026-11-30T04:06:28+00:00",
    "colour": "Heather grey",
@@ -30655,6 +31850,80 @@
     "https://sweatscollective.net/products/cozy-sweatpant-grey"
    ],
    "store": "sweatscollective.net/products/cozy-sweatpant-grey",
+   "v": 2
+  },
+  "7842711654": {
+   "at": "2026-11-30T05:12:16+00:00",
+   "colour": "Woodland camo (olive, cream, brown, black)",
+   "colour_match": true,
+   "conf": 0.6,
+   "cost": 0.00168,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7842711654-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7842711654-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7842711654-m2.webp"
+   ],
+   "model_name": "mnml Hooded Sprayed Ripstop Jacket (M2025-Z729 Camo)",
+   "note": "Store A (mnml) has the closest woodland camo hooded zip jacket with matching hood, drawcord and pocket layout. Its photos are all on a model, so the current white-background product front (image 0) stays the main. Store A has 5 usable model shots, so no second store is needed. Rejected: duplicate front shots (2 and 9), the chest crop (8) and the pocket crop (7) where the item is cut off. Store B, C, D and E use different prints or garments, and the store G and H images are homemade, a different camo, or a duplicate of store A.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://mnml.la/products/mnml-outerwear-hooded-sprayed-ripstop-jacket-m2025-z729-cam?srsltid=AY6E961_1aA0i5lCj6qRqY2twfhNSAxln81Q7pu1Sx1eH3PE1N0ZGQBr"
+   ],
+   "store": "mnml.la/products/mnml-outerwear-hooded-sprayed-ripstop-jacket-m2025-z729-cam",
+   "v": 2
+  },
+  "7844668113": {
+   "at": "2026-11-30T05:09:37+00:00",
+   "colour": "Black with silver hardware",
+   "colour_match": true,
+   "conf": 0.5,
+   "cost": 0.00159,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Chrome Hearts black acetate optical frame with silver cross hardware",
+   "note": "Store F is the only store with silver hardware on a clean white studio 3/4 shot (21). Store A's studio set has gold hardware, so it doesn't match the wanted silver version. Store E (19) is a clean studio shot of a black frame with silver cross hardware, but its temple design differs, so it is marked similar. Rejected store F's photos on fabric, with boxes or cards, or in homemade settings, and the sunglasses and browline models.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [],
+   "store": "ebay.com",
+   "store2": "theplugoficial.com/products/glasses-chrome-hearts-cross-black-silver",
+   "v": 2
+  },
+  "7850516436": {
+   "at": "2026-11-30T05:10:49+00:00",
+   "colour": "washed black",
+   "colour_match": true,
+   "conf": 0.85,
+   "cost": 0.00117,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7850516436-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7850516436-0.webp",
+   "model": [],
+   "model_name": "Vale Carver Zip Hoodie Black",
+   "note": "Store B is the official Vale site with a clean studio front and a product-only back shot in washed black, so it is the main source. Its size chart (7) is rejected. Store B has fewer than 4 good photos, so Store E adds one more black product front (12). Its near-duplicate (13) is skipped. Store C, G and others are plain hoodies without the embroidery, Store D is pink and Store F/G are different designs, so all are rejected.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://jc-valeforever.com/products/carver-zip-up-black"
+   ],
+   "store": "jc-valeforever.com/products/carver-zip-up-black",
+   "store2": "sneakerzone.dk/products/vale-forever-carver-zip-up-hoodie-black",
    "v": 2
   },
   "7850668048": {
@@ -30987,6 +32256,38 @@
    "store2": "corteiz.com/collections/sweatshirts",
    "v": 2
   },
+  "7857308803": {
+   "at": "2026-11-30T05:11:17+00:00",
+   "colour": "light blue wash denim with white stripes",
+   "colour_match": true,
+   "conf": 0.45,
+   "cost": 0.00155,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7857308803-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7857308803-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7857308803-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7857308803-m2.webp"
+   ],
+   "model_name": "Adidas Originals 3-Stripes Flared Denim Jeans",
+   "note": "Store F has the closest light wash denim with stripes and a clean product front (19), but it is straight-leg, not flared, and has only 3 usable photos, so store E is added for more shots (its product side view 16 and model shots 14 and 15). Store A is navy/black jersey tights, store B has snap-down popper seams, store C is a cargo baggy style and store D shows mid-blue denim or non-denim leggings, so all were rejected. The close-up 18 was skipped because the person's legs are visible. The items are similar, not the exact flared version.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.next.us/en/style/su981542/v39222",
+    "https://www.nordstrom.com/s/straight-leg-jeans-light/9093211?srsltid=AY6E960huphBkF9bli9rroUVjEwqJxjDfnoUrSe2gHqyBkTHRB5GBe2v",
+    "https://www.next.us/en/style/su903805/y30311"
+   ],
+   "store": "nordstrom.com",
+   "store2": "next.us",
+   "v": 2
+  },
   "7857327429": {
    "at": "2026-11-30T04:32:09+00:00",
    "colour": "White",
@@ -31078,6 +32379,38 @@
     "https://dragonunionclo.com/products/crest-zip-hoodie-japan-exclusive?srsltid=AY6E962t7MDH8f1WZBQiDOfXxXrMW7zwIT7u7uhm13GuTc06g4QaFdUO"
    ],
    "store": "dragonunionclo.com/products/crest-zip-hoodie-japan-exclusive",
+   "v": 2
+  },
+  "7862319312": {
+   "at": "2026-11-30T05:07:41+00:00",
+   "colour": "ivory/cream",
+   "colour_match": true,
+   "conf": 0.45,
+   "cost": 0.00199,
+   "current_bad": false,
+   "dropped": [
+    "35 closeup: cut-out broke (item mostly removed)"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7862319312-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7862319312-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7862319312-m1.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7862319312-m2.webp"
+   ],
+   "model_name": "Blossom Hooded Jacket White",
+   "note": "No exact match. Store F has the closest style (cream zip hoodie with blossoms on the chest and sleeves), but it has only two usable shots, so store B's cream blossom hoodie is added as store2 for more photos. Both are hoodies with a small Arizona chest logo that image 0 lacks, and neither has the toggle closures or quilted hood lining. Rejected the duplicate front (36), the tight chest crop (12) and hood crop (14), and the duplicate hood shot (16). Image 0 is low resolution, so store F's sharper front is used as the main.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://drinkarizona.com/products/arizona-heritage-blossom-hoodie-ivory?srsltid=AY6E961mv0K6llpclHEX3Tzwub6KkVGK2tg0PsXGq5aJ735XL9QxJzHB"
+   ],
+   "store": "drinkarizona.com/products/ivory-zip-up-blossom-hoodie",
+   "store2": "drinkarizona.com/products/arizona-heritage-blossom-hoodie-ivory",
    "v": 2
   },
   "7866783185": {
@@ -31309,6 +32642,36 @@
    "store2": "polyt.shop/products/valley-dreams-zip-up-hoodie-white",
    "v": 2
   },
+  "7878729353": {
+   "at": "2026-11-30T04:59:42+00:00",
+   "colour": "Black",
+   "colour_match": true,
+   "conf": 0.55,
+   "cost": 0.00208,
+   "current_bad": false,
+   "dropped": [
+    "38 closeup: item cut off by the frame",
+    "39 closeup: item cut off by the frame"
+   ],
+   "gallery": [],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7878729353-m0.webp",
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7878729353-m1.webp"
+   ],
+   "model_name": "Wacks Double-Hood Hoodie",
+   "note": "Store E is the Wacks brand itself, with the same black double hood and patterned lining, but only 3 unique good photos (40 duplicates 36), so store A is added as store2. Store A's Shaka Wear double hood has the same bandana-lined silhouette but no WACKS chest logo, so it is only a similar item. Rejected duplicate 40 and flat or off-angle shots such as the Store E hood close-up crops that were redundant.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.shakawear.com/products/double-hooded-hoodie?srsltid=AY6E960WKbtsFXdHkTI5ALgfRuuyYYMS0MWTNis1SbOx0keOUQUYroJF"
+   ],
+   "store": "wacks.xyz/products/essential-double-hood",
+   "store2": "shakawear.com/products/double-hooded-hoodie",
+   "v": 2
+  },
   "7878805307": {
    "at": "2026-11-30T01:18:13+00:00",
    "colour": "heather grey",
@@ -31507,6 +32870,26 @@
    "store2": "therealreal.com/products/men/clothing/sweatshirts-and-hoodies/miu-miu-2025-striped-hoodie-vne7z",
    "v": 2
   },
+  "7886337044": {
+   "at": "2026-11-30T04:57:51+00:00",
+   "colour": "black",
+   "colour_match": false,
+   "conf": 0.0,
+   "cost": 0.00143,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [],
+   "main": null,
+   "model": [],
+   "model_name": "Kroen Crewneck Sweatshirt",
+   "note": "No acceptable set found. Store C has the exact Kroen crewneck but only in charcoal grey, and the black tee there is a different item. Store B is black with the same logo, but it is a zip hoodie, a different garment type. Store A, D, E, H and G show different knits or brands. Current photo 0 is a cut-out, not a clean studio front, so it stays as is.",
+   "photo_score": 0,
+   "set": "none",
+   "similar": false,
+   "src": [],
+   "store": null,
+   "v": 2
+  },
   "7886454310": {
    "at": "2026-11-30T04:09:34+00:00",
    "colour": "Black with grey contrast stitching",
@@ -31661,6 +33044,30 @@
    "store": "stockx.com",
    "v": 2
   },
+  "805659423200": {
+   "at": "2026-11-30T04:56:22+00:00",
+   "colour": "Black (washed) with red logo",
+   "colour_match": true,
+   "conf": 0.8,
+   "cost": 0.00135,
+   "current_bad": false,
+   "dropped": [],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/805659423200-1.webp"
+   ],
+   "main": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/805659423200-0.webp",
+   "model": [],
+   "model_name": "Hellstar Sports Logo Gel Tee",
+   "note": "Store H has the exact washed-black tee with the red X-star HELLSTAR front logo, on a clean studio background. Its front is cleaner than the current photo, so it becomes the main. Photo 28 is the product-only back shot, which the owner always wants. Photo 29 is a duplicate of 28, so it was dropped. Stores A, B, C, D, E and F carry different prints (streak X, big text, tribal, pink, white or blue designs), so they were rejected. No other store carries this exact print, so there is no usable store2, and the set has only 2 photos.",
+   "photo_score": 2,
+   "set": "picked",
+   "similar": false,
+   "src": [
+    "https://restockar.com/products/hellstar-sports-logo-gel-te-black-red?srsltid=AY6E961kXXII25gPKKB4SjxrKk5MdrzQScRiKPW4fG98MEWo78YPNR0Z"
+   ],
+   "store": "restockar.com/products/hellstar-sports-logo-gel-te-black-red",
+   "v": 2
+  },
   "818056683932": {
    "at": "2026-11-30T00:19:40+00:00",
    "colour": "Black with cream webbing",
@@ -31813,6 +33220,34 @@
     "https://olyxfashion.com/products/syna-world-logo-tracksuit?srsltid=AY6E961GGYI0ZJyGGwsUYQQ1dFDW3GYLm_xG4lgIw8qQA8XyzVzRV8Oz"
    ],
    "store": "olyxfashion.com/products/syna-world-logo-tracksuit",
+   "v": 2
+  },
+  "860989936953": {
+   "at": "2026-11-30T05:03:36+00:00",
+   "colour": "Black/Pink",
+   "colour_match": true,
+   "conf": 0.5,
+   "cost": 0.00193,
+   "current_bad": false,
+   "dropped": [
+    "25 closeup: item cut off by the frame"
+   ],
+   "gallery": [
+    "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/860989936953-0.webp"
+   ],
+   "keep_current_main": true,
+   "main": "current",
+   "model": [],
+   "model_name": "Paris Saint-Germain 2021/22 Jordan Training Tracksuit (Drill Top and Pants Set)",
+   "note": "Store E has the closest black/pink stand-collar tracksuit with pink raglan stripes and Accor text, but only two good black photos, so store D is added for its black/pink top back and pants shot. Rejected: store A's black/pink set (hooded jacket, different garment), store D's kids' Jordan shots (different sponsor), grey colourways, the logo-only crest and text crop, and the pocket crop with a person. Image 0 is low resolution (360px), so the store photos replace it as main.",
+   "photo_score": 1,
+   "set": "picked",
+   "similar": true,
+   "src": [
+    "https://www.unisportstore.no/treningsgenser/psg-mnk-df-strke-trksuit-w-aw-blackblackarctic-puncharctic-punch/226202/"
+   ],
+   "store": "soccertracksuits.com",
+   "store2": "unisportstore.no",
    "v": 2
   },
   "861153381741": {
@@ -32484,5 +33919,5 @@
    "v": 2
   }
  },
- "spent_usd": 15.7908
+ "spent_usd": 15.8874
 }
