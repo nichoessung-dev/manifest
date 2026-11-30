@@ -2947,6 +2947,33 @@ html .v9-num dt{font-size:13px;color:var(--_mutfg)}
 .tw-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 .tw-cur{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tw-cur .tw-t{min-height:74px}
+/* the agent step (owner, 30 Nov 2026: "sizing and spacing looks a bit odd here fix it"): Oopbuy keeps one 3px border in both
+   states (the extra ring made it 5px and ate the gap), its tick sits centred on the right, the badge lines up with the logo,
+   10px between every tile, and taller tiles with bigger logos fill the card; on phones they are shorter, so the six agents
+   and Show all fit without scrolling */
+#tw-ag .tw-t{min-height:116px;gap:11px;padding:16px 8px 14px;font-size:14.5px}
+#tw-ag .tw-t img{width:42px;height:42px;border-radius:12px}
+#tw-ag .tw-t.tw-feat{min-height:96px;gap:16px;padding:16px 56px 16px 18px}
+#tw-ag .tw-t.tw-feat img{width:54px;height:54px;border-radius:15px}
+#tw-ag .tw-t.tw-feat .tw-ft{gap:4px}
+#tw-ag .tw-t.tw-feat .tw-ft b{font-size:17px;letter-spacing:-.01em}
+#tw-ag .tw-t.tw-feat .tw-ft small{font-size:13.5px}
+#tw-ag .tw-t.tw-feat .tw-badge{left:18px}
+#tw-ag .tw-t.tw-feat.on{box-shadow:none}
+#tw-ag .tw-t.tw-feat.on::before,#tw-ag .tw-t.tw-feat.on::after{top:50%;right:18px;width:22px;height:22px;margin-top:-11px}
+#tw-ag .tw-t.tw-feat.on::before{-webkit-mask-size:13px 13px;mask-size:13px 13px}
+@media (min-width:561px) and (max-height:670px){#tw-ag .tw-t{min-height:96px;padding:12px 8px 10px}#tw-ag .tw-t img{width:36px;height:36px}#tw-ag .tw-t.tw-feat{min-height:84px;padding-top:12px;padding-bottom:12px}#tw-ag .tw-t.tw-feat img{width:48px;height:48px}}
+@media (max-width:560px){
+  #tw-ag .tw-t{min-height:84px;gap:8px;padding:12px 8px 10px;font-size:14px}
+  #tw-ag .tw-t img{width:36px;height:36px;border-radius:10px}
+  #tw-ag .tw-t.tw-feat{min-height:80px;gap:14px;padding:14px 50px 14px 16px}
+  #tw-ag .tw-t.tw-feat img{width:46px;height:46px;border-radius:13px}
+  #tw-ag .tw-t.tw-feat .tw-ft b{font-size:16px}
+  #tw-ag .tw-t.tw-feat .tw-ft small{font-size:12.5px}
+  #tw-ag .tw-t.tw-feat .tw-badge{left:16px}
+  #tw-ag .tw-t.tw-feat.on::before,#tw-ag .tw-t.tw-feat.on::after{right:14px}
+  #tw-ag .tw-toggle{margin-top:12px}
+}
 .tw-cur .tw-t b{font-size:18px}
 .tw-cur .tw-t span{font-size:12px;color:var(--muted);font-weight:500}
 /* style options (the tour's style step and the "Your style" picker): big tappable rows with three small photos of real finds */
@@ -3542,12 +3569,16 @@ html #drawer .pp-filters{position:sticky;top:-28px;z-index:6;margin-left:-22px!i
 html #drawer .dbody{overflow-x:hidden}
 .similar-row{scrollbar-width:none;-ms-overflow-style:none;max-width:100%;min-width:0}   /* it was pushing the whole view sideways by about 80px */
 .similar-row::-webkit-scrollbar{display:none}
-/* the welcome tour's style step: the same tiles, a little shorter so the step fits its card */
-.tw-step[data-name="style"] .tw-sty{gap:10px!important}
-.tw-step[data-name="style"] .tw-ph{height:112px!important}
-.tw-step[data-name="style"] .tw-ph img{width:64px!important;height:78px!important;margin:0 -12px!important}
-.tw-step[data-name="style"] .tw-so[data-style="all"] .tw-ph{height:72px!important}
-.tw-step[data-name="style"] .tw-so-t{padding:10px 12px 12px!important}
+/* the welcome tour's style step: the same tiles, shorter, so all five options show without scrolling (owner, 30 Nov 2026:
+   "see all of the options without having to scroll down"). The photo strip follows the window's height (60 to 104px) and
+   the photos are a share of it. #tw-sty outranks the :is(#sty-pop,...) rules above; the old overrides here never applied */
+.tw-step #tw-sty{gap:10px!important}
+.tw-step #tw-sty .tw-ph{height:clamp(60px,calc(50vh - 240px),104px)!important;height:clamp(60px,calc(50dvh - 240px),104px)!important}
+.tw-step #tw-sty .tw-ph img{width:auto!important;height:70%!important;aspect-ratio:5/6;margin:0 -11px!important}
+.tw-step #tw-sty .tw-so[data-style="all"] .tw-ph{height:64px!important}
+.tw-step #tw-sty .tw-so[data-style="all"] .tw-ph img{width:46px!important;height:54px!important;margin:0 -5px!important}
+.tw-step #tw-sty .tw-so-t{padding:9px 12px 11px!important}
+.tw-step #tw-sty .tw-so-t small{line-height:1.35}
 /* the rows' skeleton cards take the same shape, so nothing moves when the cards come in */
 html .v9-home .v9-rail>.sk-card{padding:8px;border:1px solid var(--line);border-radius:16px}
 html .v9-home .v9-rail>.sk-card .sk-im{border-radius:9px}
@@ -9094,7 +9125,7 @@ function wirePPFilters(){
 try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySelector(".aff-pop");if(!p)return;l.classList.remove("up");var r=p.getBoundingClientRect(),t=l.getBoundingClientRect().top;if(r.bottom>innerHeight-8&&t>r.height+16)l.classList.add("up")},afs=function(l,o){var b=l&&l.querySelector(".aff-btn");if(!b)return;if(o){if(AC&&AC!==l)afs(AC,false);AC=l;l.classList.remove("shut");l.classList.add("open");afp(l)}else{l.classList.remove("open");if(AC===l)AC=null}b.setAttribute("aria-expanded",o?"true":"false")};document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");e.preventDefault();afs(l,AH.matches?true:!l.classList.contains("open"));return}if(AC&&!AC.contains(e.target))afs(AC,false)});document.addEventListener("mouseover",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.classList.contains("open")&&!l.classList.contains("shut"))afs(l,true)});document.addEventListener("mouseout",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.contains(e.relatedTarget)){l.classList.remove("shut");if(!l.contains(document.activeElement))afs(l,false)}});document.addEventListener("focusin",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b&&b.matches(":focus-visible"))afs(b.closest(".aff-lb"),true)});document.addEventListener("focusout",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");if(!l.matches(":hover"))afs(l,false)}});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AC){var l=AC;e.stopPropagation();afs(l,false);l.classList.add("shut")}},true)}catch(e){}})();
 </script>
 <script id="pc-search" src="/pcs.js?v=0d1e53aa"></script>
-<script src="/buy1.js?v=3" defer></script>
+<script src="/buy1.js?v=4" defer></script>
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/also.js?v=2" defer></script>

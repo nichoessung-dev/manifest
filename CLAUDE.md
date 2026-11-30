@@ -57,7 +57,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   with six agents under it (no empty slot); then a "Make your <agent> account" step for the chosen agent (owner, 30 Nov 2026):
   a gift ticket in the colours of the agent's logo (`SU_TIX` in index.html, dark text on yellow and orange), the invite code
   with Copy, the sign-up button and three short steps (owner: "make this page look way nicer"); skipped on Wishifinds and for an agent
-  without a sign-up offer (buy1.js `pcSignup`). Step numbers: how 0, style 1, size 2, agent 3, signup 4, cur 5, end 6.
+  without a sign-up offer (buy1.js `pcSignup`). The style and agent steps show every option without scrolling (owner,
+  30 Nov 2026): the `#tw-sty` and `#tw-ag` rules in index.html (the style photo strip follows the window height; an ID is
+  needed to outrank the `:is(#sty-pop,...)` picker rules). Step numbers: how 0, style 1, size 2, agent 3, signup 4, cur 5, end 6.
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
@@ -78,9 +80,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Switch to Oopbuy"), and the welcome series (mailer.py `agent_key`) gives members who never picked an agent Oopbuy and its
   code when they joined from `DEFAULT_SINCE` (30 Nov 2026 17:10 UTC); earlier members keep MyCNBox for their series. W2 shows
   Oopbuy and MyCNBox. The /how-to-order video still shows MyCNBox (W1 says the steps are the same).
-  Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js):
-  the first tap on any Buy button shows that agent's sign-up sheet with our code and coupons, once per visitor (pc.buy1),
-  never over another popup, not on Wishifinds; `window.pcSignup` holds the sign-up links and offers. The coupon line under
+  Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js)
+  holds `window.pcSignup`, the sign-up links and offers. Its first-Buy sign-up sheet was removed the same day (owner: "this
+  can be a bit annoying ... i dont like this", chose "Remove it"): Buy opens the find straight away. The coupon line under
   Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
   (ONBOARD_DAYS 2/4/7). Every TikTok caption carries "New to Oopbuy? Use code LHQC0OS8O ..." (post_short.py TIKTOK_PROMO).
