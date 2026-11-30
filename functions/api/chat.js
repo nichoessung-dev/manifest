@@ -228,7 +228,7 @@ const forModel = (p, cur, partial) => {
   return o;
 };
 // QC photos from the photo bank (owner, 28 Nov 2026: "show the QC photos in the chat if the find has them"): the same file
-// and photo addresses as functions/api/qc.js (data/qc_bank.json, products/qc/<platform>-<item id>-<k>.webp?b=2 through the
+// and photo addresses as functions/api/qc.js (data/qc_bank.json, products/qc/<platform>-<item id>-<k>.webp?b=3 through the
 // image proxy), read once per isolate for 10 minutes. Only banked photos: nothing here spends a QC lookup.
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
 let BANK = null, bankAt = 0;
@@ -246,7 +246,7 @@ function qcPhotos(p, max = 6) {
   const key = keys.find(k => BANK[k] && BANK[k][1] > 0);
   if (!key) return [];
   const e = BANK[key], name = key.replace("/", "-"), out = [];
-  for (let k = 0; k < Math.min(e[1], max); k++) out.push("/api/img?u=" + encodeURIComponent(BANK_PHOTO + name + "-" + k + ".webp?b=2"));
+  for (let k = 0; k < Math.min(e[1], max); k++) out.push("/api/img?u=" + encodeURIComponent(BANK_PHOTO + name + "-" + k + ".webp?b=3"));
   return out;
 }
 const forQc = p => ({ id: String(p.id), title: p.title, url: "/product/" + encodeURIComponent(p.id) + "#qc", photos: qcPhotos(p) });

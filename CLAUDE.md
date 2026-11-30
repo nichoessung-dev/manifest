@@ -95,7 +95,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). The corner
-  badge on QC photos is swapped for our QR code by `scripts/qc_badge.py`. Photo links carry `?b=2`. Sources:
+  badge on QC photos is swapped for our QR code by `scripts/qc_badge.py`. Photo links carry `?b=3` (b=2 until 30 Nov 2026,
+  when the bank was tidied). Small photos never show (owner, 30 Nov 2026: "the quality here is terrible"): repsapi.pl has some
+  finds only at 256x144, so `qc_bank.py` skips photos with a long side under `MIN_SIDE` (480) and `scripts/qc_tidy.py`
+  (QC photo tidy workflow) dropped the 1,502 stored before (427 finds; 274 left with none wait for qualit.ly or Oopbuy).
+  Wishifinds shows the bank's photos with the puroclassico.com pill too (owner: "puroclassico.com on both spreadsheets";
+  `QC_OWN_BADGE = false` in archive.js, his badge copies in products/qc-wishifinds stay unused). Sources:
   the Oopbuy QC API (`scripts/oopbuy_qc.py`, keys `OOPBUY_APP_ID`, `OOPBUY_AES_KEY`, `OOPBUY_SIGN_SECRET`, waiting for
   Oopbuy), then repsapi.pl (`scripts/repsapi_qc.py`, key `REPSAPI_KEY`, 2,000 a day free; owner's choice 28 Nov 2026;
   its free-plan photos keep their repsapi.pl badge: never painted over, the clean photo is what their Pro plan sells;

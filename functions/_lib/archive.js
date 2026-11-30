@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a67";
+export const ARCH_VER = "a68";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -827,6 +827,7 @@ function page(s, url, tt, acct = { on: false }) {
 // whenever the badge's words change (qc-af for "Archive Finds", qc-wishifinds for "Wishifinds" since 29 Nov 2026), as the
 // copies are kept a year by browsers; the index moves to the new folder only once every copy is in it.
 const QC_AF_INDEX = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc-af/index.json";
+const QC_OWN_BADGE = false;
 let QC_AF = { at: 0, set: null, dir: "qc-af" };
 async function archQc() {
   if (QC_AF.at && Date.now() - QC_AF.at < 600000) return QC_AF;
@@ -868,12 +869,14 @@ export async function archiveRewrite(ctx, res, url) {
   const short = !cacheable && (res.status === 200 || (res.status === 404 && html)) && /html|json/i.test(type) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);   // a missing page (the spreadsheet with a notice) too
   const key = cacheable ? new Request(`https://ssr-cache.internal/arch/${ARCH_VER}/${url.host}${url.pathname}${url.search}`) : short ? shortKey(url) : null;
   if (key && !short) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
-  const qcP = /html|json/i.test(type) ? archQc() : null;
+  const qcP = QC_OWN_BADGE && /html|json/i.test(type) ? archQc() : null;
   const [rep, raw, tt, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(),
     html && url.pathname === "/" ? archiveTikTok() : null, html ? archAccounts(ctx.env, url) : null]);
   setHidden(rep);   // so his counts leave out the hidden finds (archiveCounts)
   let body = swap(raw, url.origin, url.host);
-  if (qcP && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await qcP; body = qcSwap(body, q.set, q.dir); }
+  // owner, 30 Nov 2026 ("make it say puroclassico.com on both spreadsheets"): his site shows the bank's photos as they are,
+  // with the puroclassico.com pill, not the copies with his own badge (QC_OWN_BADGE brings those back)
+  if (QC_OWN_BADGE && qcP && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await qcP; body = qcSwap(body, q.set, q.dir); }
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (html) body = page(body, url, tt, acct);

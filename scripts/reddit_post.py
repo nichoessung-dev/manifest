@@ -161,7 +161,7 @@ def tile(im, d, p, x, y, w, h, label=True):
 
 def qc_links(p):
     pl, i = p["_qkey"].split("/", 1)
-    return ["%s/storage/v1/object/public/products/qc/%s-%s-%d.webp?b=2" % (SUPA, pl, i, k) for k in range(min(p["_qc"], 3))]
+    return ["%s/storage/v1/object/public/products/qc/%s-%s-%d.webp?b=3" % (SUPA, pl, i, k) for k in range(min(p["_qc"], 3))]
 
 
 def build(kind, day, pool, used):
