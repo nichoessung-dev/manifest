@@ -84,13 +84,21 @@
     setTimeout(function () { try { ov.querySelector('[data-b1="join"]').focus(); } catch (e) {} }, 60);
   }
 
+  // another popup over the page (the sign-up card, a QC photo): the click goes on as it is (the product view itself and its
+  // own drawer are where Buy sits, so they do not count)
+  function otherModal(a) {
+    return [].some.call(document.querySelectorAll('[aria-modal="true"]:not([hidden])'), function (m) {
+      return !m.contains(a) && !m.closest(".b1-ov") && !m.inert && m.getClientRects().length > 0 && getComputedStyle(m).visibility !== "hidden";
+    });
+  }
+
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     if (document.documentElement.classList.contains("agent-lock") || seen()) return;
     var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
     if (!a || a.closest(".b1-ov")) return;
     var k = agentOf(a);
-    if (!k || !A[k] || !isFind(a.href)) return;
+    if (!k || !A[k] || !isFind(a.href) || otherModal(a)) return;
     ev.preventDefault(); mark(); show(a.href, k);
   });
 })();
