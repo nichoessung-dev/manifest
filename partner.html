@@ -455,7 +455,7 @@ async function loadPriority(){
     BROKEN=new Set([...((lh&&lh.dead)||[]),...((rp&&rp.hidden)||[])].map(String)); }catch(e){ BROKEN=new Set(); }
 }
 /* the Priority rank and its reasons (scripts/rank_priority.py): "#3 · Unique · 12 QC photos · Good price" */
-const WHY_ZH={"Like a higher item":"与排名更高的商品相似","Unique":"独特","Popular":"受欢迎","New to the site":"网站上还没有","Like one of yours":"和你的商品相似","Same as a higher item":"与排名更高的商品相同","No clean photo":"没有干净的图片","Good price":"价格好","Dear":"偏贵","Good materials":"材质好"};
+const WHY_ZH={"Sells well":"你店里卖得好","Like a higher item":"与排名更高的商品相似","Unique":"独特","Popular":"受欢迎","New to the site":"网站上还没有","Like one of yours":"和你的商品相似","Same as a higher item":"与排名更高的商品相同","No clean photo":"没有干净的图片","Good price":"价格好","Dear":"偏贵","Good materials":"材质好"};
 const whyTr=w=>{ if(LANG!=="zh") return w; let m=/^(\d+) QC photos?$/.exec(w); if(m) return m[1]+" 张QC照片"; if(/^Good materials/.test(w)) return WHY_ZH["Good materials"]; return WHY_ZH[w]||w; };
 function whyLine(rank,why){ if(!rank&&!(why&&why.length)) return ""; return `<span class="why">${rank?"#"+rank.toLocaleString("en-US"):""}${why&&why.length?(rank?" · ":"")+esc(why.slice(0,3).map(whyTr).join(" · ")):""}</span>`; }
 /* a Priority find that is not on the site yet, as a find: its prepared title, brand and clean photo once ready */

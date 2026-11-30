@@ -55,7 +55,9 @@ FACTS, RANKED, QLIST, QREADY = D("partner_priority_facts.json"), D("partner_prio
 TARGETS, TOP = D("store_photos_targets.txt"), 4000   # the top of Priority that gets store photos and a title check
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
 VISION = os.environ.get("PRIORITY_VISION_MODEL", "claude-haiku-5-5")
-W = {"unique": 35, "demand": 20, "qc": 20, "materials": 10, "price": 15}
+# sells (owner, 30 Nov 2026, "Yes, add it"): how well the find's brand and item type sell in his store (data/partner_sells.json,
+# scripts/partner_sells.py from his shop's export); unique stays the biggest
+W = {"unique": 30, "sells": 15, "demand": 20, "qc": 15, "materials": 10, "price": 10}
 TWIN = 0.95              # CLIP: the same item
 BAD_PHOTO = ("badphoto", "kept", "gone")   # prepared, but no clean photo: it cannot go on the site
 
@@ -411,6 +413,8 @@ def stage_rank():
     stats = (jload(D("stats.json"), {}) or {}).get("p") or {}
     prep = prepared()
     like = (jload(D("partner_like.json"), {}) or {}).get("items") or {}
+    sells = jload(D("partner_sells.json"), {}) or {}
+    s_brand, s_type = sells.get("brand") or {}, sells.get("type") or {}
     n0 = len(cands)
     cands = [x for x in cands if not any(n in his or n in swaps for n in (like.get(x["pid"]) or []))]   # he has one like it
     like_his = n0 - len(cands)
@@ -482,9 +486,13 @@ def stage_rank():
             r = pr / ref
             prs = 0.3 if r < 0.2 else 1.0 if r <= 0.5 else 1.0 - (r - 0.5) if r <= 1.0 else max(0.0, 0.5 - (r - 1.0) / 2)
         else: r, prs = None, 0.5
-        score = W["unique"] * uniq + W["demand"] * dem + W["qc"] * qcs + W["materials"] * mats + W["price"] * prs
+        # sells: its brand's and item type's lift in his store (1 = his average; unknown = 1), 2 or more = full marks
+        sl = math.sqrt(((s_brand.get(tb[0]) or [1.0])[0] if tb[0] else 1.0) * (s_type.get(tb[1]) or [1.0])[0]) if sells else 1.0
+        sls = min(1.0, sl / 2)
+        score = W["unique"] * uniq + W["sells"] * sls + W["demand"] * dem + W["qc"] * qcs + W["materials"] * mats + W["price"] * prs
         why = []
         if uh and uniq >= 0.7: why.append("Unique")
+        if sells and sl >= 1.5: why.append("Sells well")
         if not x["s"] and new is not None and new >= 0.7: why.append("New to the site")
         if x["s"] and dem >= 0.6: why.append("Popular")
         if q: why.append("%d QC photo%s" % (q, "" if q == 1 else "s"))
@@ -493,7 +501,7 @@ def stage_rank():
         elif r is not None and r > 1.2: why.append("Dear")
         if pq and (pq.get("status") in BAD_PHOTO or pq.get("photo") in BAD_PHOTO):
             score *= 0.3; why.insert(0, "No clean photo")
-        rows.append({"x": x, "score": score, "why": why, "f": {"u": round(uniq, 2), "d": round(dem, 2), "q": q, "m": m[0] if m else None, "r": round(r, 2) if r else None}})
+        rows.append({"x": x, "score": score, "why": why, "f": {"u": round(uniq, 2), "s": round(sls, 2), "d": round(dem, 2), "q": q, "m": m[0] if m else None, "r": round(r, 2) if r else None}})
     rows.sort(key=lambda r: -r["score"])
     # the same item twice: the lower one drops far down (a photo twin, or the same brand and name: swapping the higher
     # one hides it as a look-alike, scripts/bake_swaps.py)
@@ -523,8 +531,8 @@ def stage_rank():
     have = {"unique": sum(1 for r in rows if facts.get(r["x"]["key"], {}).get("uh")), "qc": sum(1 for r in rows if r["f"]["q"] is not None),
             "materials": sum(1 for r in rows if r["f"]["m"] is not None), "demand": sum(1 for r in rows if r["x"]["s"] and r["f"]["d"] > 0)}
     doc = {"about": "The partner portal's Priority list: every find that is not his yet, ranked from the best to the worst to add "
-                    "next (scripts/rank_priority.py, owner 29 Nov 2026): unique 35, demand 20, QC photos 20, materials 10, price "
-                    "against the site 15; unknown facts count half. s 1: a find on the site (pid), s 0: not on the site yet "
+                    "next (scripts/rank_priority.py, owner 29 Nov 2026): unique 30, sells in his store 15 (30 Nov 2026), demand 20, "
+                    "QC photos 15, materials 10, price against the site 10; unknown facts count half. s 1: a find on the site (pid), s 0: not on the site yet "
                     "(pid = its swap id).", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "facts": dict(have, items=len(out), on_site=sum(1 for o in out if o["s"]), like_his_left_out=like_his), "items": out}
     json.dump(doc, open(RANKED, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

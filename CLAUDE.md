@@ -153,10 +153,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   items (data/friend_finds.json) plus every swapped find (owner, 29 Nov 2026: "what he swapped is also his store").
   Priority (owner, 29 Nov 2026: "make all finds that are not his store go into priority ... ranked from best to worst to
   add next"): every find the site shows that is not his, plus the niche sheets' finds not on the site
-  (data/partner_priority.json and partner_priority2.json), about 9,500. `scripts/rank_priority.py` scores unique 35 (CLIP
+  (data/partner_priority.json and partner_priority2.json), about 9,500. `scripts/rank_priority.py` scores unique 30 (CLIP
   against his finds; for one not on the site also against the site; made locally with find_dupes.py's embeddings),
-  demand 20 (data/stats.json), QC photos 20 (data/qc_bank.json, else repsapi.pl), materials 10 (a Haiku vision call),
-  price against the site's going price 15; the same item twice drops down. Facts in data/partner_priority_facts.json, the
+  sells 15 (owner, 30 Nov 2026, "Yes, add it": how well the find's brand and item type sell in HIS store, from his shop's
+  sales export: `python scripts/partner_sells.py <export.xls>` writes data/partner_sells.json, totals only, the export stays
+  out of this public repo; run it again when he sends a new export; tiles say "Sells well" at 1.5x his average), demand 20
+  (data/stats.json), QC photos 15 (data/qc_bank.json, else repsapi.pl), materials 10 (a Haiku vision call), price against
+  the site's going price 10; the same item twice drops down. His sales (30 Nov 2026): our site's views predict them (items
+  with 200+ views sold 53% of the time, items with none 0.5%). Facts in data/partner_priority_facts.json, the
   list in data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` (nightly 06:41 UTC) fills the missing
   QC and material facts and ranks again. A swap takes a find off Priority at once. Every tile says Swap; a find not on the
   site goes on it only when he swaps it (owner: "Add each when he swaps it"): `.github/workflows/import-queue.yml`

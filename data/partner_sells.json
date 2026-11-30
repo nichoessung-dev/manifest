@@ -1,0 +1,1491 @@
+{
+ "about": "How well each brand and item type sells in his store (scripts/partner_sells.py from his shop's export, owner 30 Nov 2026): [lift, items listed, units sold]; lift 1 = his average, pulled toward it by 25 items. Used by scripts/rank_priority.py (the sells score).",
+ "updated": "2026-11-30",
+ "items": 2782,
+ "units": 240,
+ "base": 0.0863,
+ "brand": {
+  "abercrombie fitch": [
+   0.96,
+   1,
+   0
+  ],
+  "acne studios": [
+   9.66,
+   4,
+   22
+  ],
+  "adidas": [
+   0.09,
+   379,
+   1
+  ],
+  "air jordan": [
+   0.89,
+   3,
+   0
+  ],
+  "alenciaga": [
+   0.96,
+   1,
+   0
+  ],
+  "alexander mcqueen": [
+   0.83,
+   5,
+   0
+  ],
+  "alo": [
+   1.85,
+   1,
+   2
+  ],
+  "alo yoga": [
+   0.96,
+   1,
+   0
+  ],
+  "always": [
+   0.96,
+   1,
+   0
+  ],
+  "alyx": [
+   0.93,
+   2,
+   0
+  ],
+  "ami": [
+   0.87,
+   17,
+   1
+  ],
+  "amiri": [
+   0.58,
+   38,
+   1
+  ],
+  "ap": [
+   1.78,
+   2,
+   2
+  ],
+  "apple": [
+   0.68,
+   12,
+   0
+  ],
+  "arcteryx": [
+   6.81,
+   11,
+   19
+  ],
+  "argentina": [
+   0.64,
+   14,
+   0
+  ],
+  "armani": [
+   0.89,
+   3,
+   0
+  ],
+  "arsenal": [
+   0.96,
+   1,
+   0
+  ],
+  "asics": [
+   0.83,
+   5,
+   0
+  ],
+  "atletico madrid": [
+   0.96,
+   1,
+   0
+  ],
+  "audemars piguet": [
+   0.93,
+   2,
+   0
+  ],
+  "audi": [
+   0.96,
+   1,
+   0
+  ],
+  "australia": [
+   0.93,
+   2,
+   0
+  ],
+  "austria": [
+   0.93,
+   2,
+   0
+  ],
+  "autry": [
+   0.93,
+   2,
+   0
+  ],
+  "babylisspro": [
+   0.96,
+   1,
+   0
+  ],
+  "balenciaga": [
+   0.33,
+   50,
+   0
+  ],
+  "bally": [
+   0.93,
+   2,
+   0
+  ],
+  "balmain": [
+   0.93,
+   2,
+   0
+  ],
+  "bape": [
+   0.74,
+   40,
+   2
+  ],
+  "barbour": [
+   0.96,
+   1,
+   0
+  ],
+  "barcelona": [
+   0.93,
+   2,
+   0
+  ],
+  "beats": [
+   0.96,
+   1,
+   0
+  ],
+  "birkenstock": [
+   1.41,
+   1,
+   1
+  ],
+  "bose": [
+   0.96,
+   1,
+   0
+  ],
+  "boss": [
+   0.74,
+   9,
+   0
+  ],
+  "bottega veneta": [
+   0.89,
+   3,
+   0
+  ],
+  "brazil": [
+   0.64,
+   50,
+   2
+  ],
+  "break silence": [
+   0.96,
+   1,
+   0
+  ],
+  "broken planet": [
+   0.96,
+   1,
+   0
+  ],
+  "brunello cucinelli": [
+   0.86,
+   4,
+   0
+  ],
+  "burberry": [
+   2.68,
+   45,
+   14
+  ],
+  "c p company": [
+   0.76,
+   8,
+   0
+  ],
+  "cactus jack": [
+   0.89,
+   3,
+   0
+  ],
+  "calvin klein": [
+   1.36,
+   2,
+   1
+  ],
+  "canada": [
+   0.93,
+   2,
+   0
+  ],
+  "canada goose": [
+   0.76,
+   8,
+   0
+  ],
+  "carhartt": [
+   1.27,
+   13,
+   2
+  ],
+  "cartier": [
+   1.22,
+   5,
+   1
+  ],
+  "casablanca": [
+   0.62,
+   15,
+   0
+  ],
+  "castore": [
+   0.96,
+   1,
+   0
+  ],
+  "celine": [
+   0.86,
+   4,
+   0
+  ],
+  "chanel": [
+   0.6,
+   17,
+   0
+  ],
+  "chelsea": [
+   0.89,
+   3,
+   0
+  ],
+  "christian dior": [
+   0.93,
+   2,
+   0
+  ],
+  "christian louboutin": [
+   1.31,
+   3,
+   1
+  ],
+  "chrome hearts": [
+   2.09,
+   37,
+   9
+  ],
+  "coach": [
+   0.89,
+   3,
+   0
+  ],
+  "cole buxton": [
+   0.96,
+   1,
+   0
+  ],
+  "colombia": [
+   0.81,
+   6,
+   0
+  ],
+  "comme des garcons": [
+   1.26,
+   4,
+   1
+  ],
+  "converse": [
+   0.89,
+   3,
+   0
+  ],
+  "corteiz": [
+   1.09,
+   51,
+   5
+  ],
+  "cp company": [
+   1.18,
+   6,
+   1
+  ],
+  "croatia": [
+   0.86,
+   4,
+   0
+  ],
+  "crocs": [
+   1.72,
+   3,
+   2
+  ],
+  "crtz": [
+   0.96,
+   1,
+   0
+  ],
+  "denim tears": [
+   0.62,
+   15,
+   0
+  ],
+  "denmark": [
+   0.96,
+   1,
+   0
+  ],
+  "derschutze": [
+   0.93,
+   2,
+   0
+  ],
+  "descente": [
+   0.96,
+   1,
+   0
+  ],
+  "diadora": [
+   0.93,
+   2,
+   0
+  ],
+  "diesel": [
+   0.96,
+   1,
+   0
+  ],
+  "dior": [
+   0.73,
+   57,
+   3
+  ],
+  "dita": [
+   0.96,
+   1,
+   0
+  ],
+  "dolce gabbana": [
+   0.76,
+   8,
+   0
+  ],
+  "dragon ball": [
+   0.93,
+   2,
+   0
+  ],
+  "dsquared2": [
+   0.68,
+   12,
+   0
+  ],
+  "dyson": [
+   0.76,
+   8,
+   0
+  ],
+  "ea7": [
+   0.96,
+   1,
+   0
+  ],
+  "ecuador": [
+   0.93,
+   2,
+   0
+  ],
+  "egypt": [
+   0.96,
+   1,
+   0
+  ],
+  "emporio armani": [
+   0.96,
+   1,
+   0
+  ],
+  "enfants riches deprimes": [
+   0.93,
+   2,
+   0
+  ],
+  "england": [
+   0.39,
+   39,
+   0
+  ],
+  "eric emanuel": [
+   0.93,
+   2,
+   0
+  ],
+  "essentials": [
+   1.78,
+   15,
+   4
+  ],
+  "evisu": [
+   0.93,
+   2,
+   0
+  ],
+  "fc barcelona": [
+   0.93,
+   2,
+   0
+  ],
+  "fc koln": [
+   0.96,
+   1,
+   0
+  ],
+  "fear of god": [
+   0.89,
+   3,
+   0
+  ],
+  "fendi": [
+   0.76,
+   23,
+   1
+  ],
+  "ferragamo": [
+   0.93,
+   2,
+   0
+  ],
+  "france": [
+   0.53,
+   22,
+   0
+  ],
+  "g shock": [
+   0.96,
+   1,
+   0
+  ],
+  "gallery dept": [
+   0.8,
+   21,
+   1
+  ],
+  "gap": [
+   0.96,
+   1,
+   0
+  ],
+  "germany": [
+   0.78,
+   7,
+   0
+  ],
+  "ghd": [
+   0.93,
+   2,
+   0
+  ],
+  "giorgio armani": [
+   0.96,
+   1,
+   0
+  ],
+  "givenchy": [
+   0.71,
+   10,
+   0
+  ],
+  "glogo": [
+   0.96,
+   1,
+   0
+  ],
+  "godspeed": [
+   0.96,
+   1,
+   0
+  ],
+  "golden goose": [
+   1.61,
+   5,
+   2
+  ],
+  "goyard": [
+   1.53,
+   14,
+   3
+  ],
+  "gucci": [
+   0.37,
+   74,
+   1
+  ],
+  "gucci x balenciaga": [
+   0.96,
+   1,
+   0
+  ],
+  "guess": [
+   0.89,
+   3,
+   0
+  ],
+  "hellstar": [
+   0.78,
+   7,
+   0
+  ],
+  "hermes": [
+   1.59,
+   20,
+   4
+  ],
+  "hoka": [
+   0.96,
+   1,
+   0
+  ],
+  "hot wheels": [
+   0.96,
+   1,
+   0
+  ],
+  "hugo boss": [
+   0.96,
+   1,
+   0
+  ],
+  "hummel": [
+   0.93,
+   2,
+   0
+  ],
+  "i am gia": [
+   0.96,
+   1,
+   0
+  ],
+  "ih nom uh nit": [
+   0.96,
+   1,
+   0
+  ],
+  "italy": [
+   0.52,
+   23,
+   0
+  ],
+  "ivory coast": [
+   0.96,
+   1,
+   0
+  ],
+  "jack wolfskin": [
+   0.96,
+   1,
+   0
+  ],
+  "jacob cohen": [
+   0.89,
+   3,
+   0
+  ],
+  "jacquemus": [
+   0.93,
+   2,
+   0
+  ],
+  "japan": [
+   0.61,
+   16,
+   0
+  ],
+  "jbl": [
+   0.86,
+   4,
+   0
+  ],
+  "jordan": [
+   1.36,
+   19,
+   3
+  ],
+  "kappa": [
+   0.96,
+   1,
+   0
+  ],
+  "karl lagerfeld": [
+   0.96,
+   1,
+   0
+  ],
+  "kelme": [
+   0.93,
+   2,
+   0
+  ],
+  "kenzo": [
+   0.93,
+   2,
+   0
+  ],
+  "kids see ghosts": [
+   0.96,
+   1,
+   0
+  ],
+  "korea": [
+   0.86,
+   4,
+   0
+  ],
+  "lacoste": [
+   1.15,
+   27,
+   3
+  ],
+  "lancome": [
+   0.96,
+   1,
+   0
+  ],
+  "lanvin": [
+   0.83,
+   5,
+   0
+  ],
+  "levis": [
+   0.96,
+   1,
+   0
+  ],
+  "loewe": [
+   0.62,
+   15,
+   0
+  ],
+  "longines": [
+   0.89,
+   3,
+   0
+  ],
+  "loro piana": [
+   0.71,
+   10,
+   0
+  ],
+  "lotto": [
+   0.89,
+   3,
+   0
+  ],
+  "louis vuitton": [
+   0.5,
+   140,
+   5
+  ],
+  "lululemon": [
+   0.69,
+   11,
+   0
+  ],
+  "maison margiela": [
+   3.11,
+   24,
+   11
+  ],
+  "maison mihara yasuhiro": [
+   0.96,
+   1,
+   0
+  ],
+  "mammut": [
+   0.93,
+   2,
+   0
+  ],
+  "manchester city": [
+   0.96,
+   1,
+   0
+  ],
+  "marathon": [
+   0.93,
+   2,
+   0
+  ],
+  "marcelo burlon": [
+   0.96,
+   1,
+   0
+  ],
+  "mardi mercredi": [
+   0.96,
+   1,
+   0
+  ],
+  "marshall": [
+   0.86,
+   4,
+   0
+  ],
+  "mastermind": [
+   0.96,
+   1,
+   0
+  ],
+  "mercedes benz": [
+   0.93,
+   2,
+   0
+  ],
+  "mertra": [
+   0.96,
+   1,
+   0
+  ],
+  "message of ames": [
+   0.96,
+   1,
+   0
+  ],
+  "mexico": [
+   0.66,
+   13,
+   0
+  ],
+  "michael kors": [
+   0.96,
+   1,
+   0
+  ],
+  "minus two": [
+   0.96,
+   1,
+   0
+  ],
+  "miu miu": [
+   0.89,
+   3,
+   0
+  ],
+  "mizuno": [
+   0.96,
+   1,
+   0
+  ],
+  "mlb": [
+   0.83,
+   5,
+   0
+  ],
+  "mm6 maison margiela": [
+   1.22,
+   5,
+   1
+  ],
+  "mmy": [
+   0.96,
+   1,
+   0
+  ],
+  "moncler": [
+   1.24,
+   79,
+   9
+  ],
+  "montblanc": [
+   0.93,
+   2,
+   0
+  ],
+  "moose knuckles": [
+   0.93,
+   2,
+   0
+  ],
+  "morocco": [
+   0.89,
+   3,
+   0
+  ],
+  "n meris": [
+   0.96,
+   1,
+   0
+  ],
+  "nba": [
+   0.89,
+   3,
+   0
+  ],
+  "netherlands": [
+   0.69,
+   11,
+   0
+  ],
+  "new balance": [
+   0.61,
+   16,
+   0
+  ],
+  "new era": [
+   0.93,
+   2,
+   0
+  ],
+  "new york yankees": [
+   0.96,
+   1,
+   0
+  ],
+  "nike": [
+   0.92,
+   167,
+   13
+  ],
+  "nofs": [
+   0.96,
+   1,
+   0
+  ],
+  "norway": [
+   0.96,
+   1,
+   0
+  ],
+  "off white": [
+   0.62,
+   15,
+   0
+  ],
+  "omega": [
+   0.93,
+   2,
+   0
+  ],
+  "on": [
+   0.81,
+   6,
+   0
+  ],
+  "onitsuka tiger": [
+   0.96,
+   1,
+   0
+  ],
+  "orlando magic": [
+   0.96,
+   1,
+   0
+  ],
+  "palm angels": [
+   1.46,
+   16,
+   3
+  ],
+  "pampeano": [
+   2.3,
+   1,
+   3
+  ],
+  "parajumpers": [
+   0.96,
+   1,
+   0
+  ],
+  "paris fc": [
+   0.96,
+   1,
+   0
+  ],
+  "paris saint germain": [
+   0.86,
+   4,
+   0
+  ],
+  "patagonia": [
+   2.3,
+   11,
+   5
+  ],
+  "patek philippe": [
+   1.41,
+   1,
+   1
+  ],
+  "philipp plein": [
+   0.66,
+   13,
+   0
+  ],
+  "philippe model": [
+   0.96,
+   1,
+   0
+  ],
+  "porsche design": [
+   0.96,
+   1,
+   0
+  ],
+  "portugal": [
+   0.36,
+   45,
+   0
+  ],
+  "prada": [
+   1.34,
+   37,
+   5
+  ],
+  "puma": [
+   0.46,
+   29,
+   0
+  ],
+  "purple": [
+   0.89,
+   3,
+   0
+  ],
+  "purple brand": [
+   0.96,
+   1,
+   0
+  ],
+  "ralph lauren": [
+   3.76,
+   68,
+   28
+  ],
+  "ray ban": [
+   0.81,
+   6,
+   0
+  ],
+  "red bull": [
+   0.96,
+   1,
+   0
+  ],
+  "reebok": [
+   0.96,
+   1,
+   0
+  ],
+  "replay": [
+   1.36,
+   2,
+   1
+  ],
+  "represent": [
+   0.78,
+   7,
+   0
+  ],
+  "rhude": [
+   0.83,
+   5,
+   0
+  ],
+  "richard mille": [
+   1.41,
+   1,
+   1
+  ],
+  "rick owens": [
+   0.96,
+   1,
+   0
+  ],
+  "rimowa": [
+   1.72,
+   3,
+   2
+  ],
+  "rolex": [
+   1.98,
+   11,
+   4
+  ],
+  "rules of the world": [
+   0.96,
+   1,
+   0
+  ],
+  "sacai": [
+   0.96,
+   1,
+   0
+  ],
+  "saint laurent": [
+   2.42,
+   14,
+   6
+  ],
+  "saint michael": [
+   0.96,
+   1,
+   0
+  ],
+  "salomon": [
+   0.96,
+   1,
+   0
+  ],
+  "salvatore ferragamo": [
+   0.96,
+   1,
+   0
+  ],
+  "samsung": [
+   0.89,
+   3,
+   0
+  ],
+  "score draw": [
+   0.96,
+   1,
+   0
+  ],
+  "seiko": [
+   0.96,
+   1,
+   0
+  ],
+  "senegal": [
+   0.83,
+   5,
+   0
+  ],
+  "shure": [
+   0.96,
+   1,
+   0
+  ],
+  "south korea": [
+   0.89,
+   3,
+   0
+  ],
+  "sp5der": [
+   0.74,
+   9,
+   0
+  ],
+  "spain": [
+   0.74,
+   9,
+   0
+  ],
+  "stanley": [
+   0.96,
+   1,
+   0
+  ],
+  "stone island": [
+   1.49,
+   62,
+   9
+  ],
+  "stussy": [
+   1.02,
+   68,
+   6
+  ],
+  "supreme": [
+   1.15,
+   37,
+   4
+  ],
+  "swarovski": [
+   0.96,
+   1,
+   0
+  ],
+  "switzerland": [
+   0.83,
+   5,
+   0
+  ],
+  "syna world": [
+   0.81,
+   6,
+   0
+  ],
+  "takashi murakami": [
+   0.96,
+   1,
+   0
+  ],
+  "teenage mutant ninja turtles": [
+   0.96,
+   1,
+   0
+  ],
+  "the north face": [
+   1.15,
+   27,
+   3
+  ],
+  "the north face x gucci": [
+   0.96,
+   1,
+   0
+  ],
+  "thom browne": [
+   0.89,
+   3,
+   0
+  ],
+  "timberland": [
+   1.78,
+   2,
+   2
+  ],
+  "tissot": [
+   0.89,
+   3,
+   0
+  ],
+  "tom ford": [
+   1.22,
+   5,
+   1
+  ],
+  "tommy hilfiger": [
+   0.74,
+   9,
+   0
+  ],
+  "toronto raptors": [
+   0.96,
+   1,
+   0
+  ],
+  "trapstar": [
+   0.64,
+   14,
+   0
+  ],
+  "travis scott": [
+   0.96,
+   1,
+   0
+  ],
+  "true religion": [
+   0.96,
+   1,
+   0
+  ],
+  "tunisia": [
+   0.93,
+   2,
+   0
+  ],
+  "ugg": [
+   0.83,
+   5,
+   0
+  ],
+  "umbro": [
+   0.57,
+   19,
+   0
+  ],
+  "under armour": [
+   1.0,
+   23,
+   2
+  ],
+  "undercover": [
+   0.96,
+   1,
+   0
+  ],
+  "uruguay": [
+   0.96,
+   1,
+   0
+  ],
+  "usa": [
+   0.89,
+   3,
+   0
+  ],
+  "vacheron constantin": [
+   0.96,
+   1,
+   0
+  ],
+  "valentino": [
+   0.74,
+   9,
+   0
+  ],
+  "van cleef arpels": [
+   0.86,
+   4,
+   0
+  ],
+  "vans": [
+   0.93,
+   2,
+   0
+  ],
+  "veja": [
+   0.96,
+   1,
+   0
+  ],
+  "versace": [
+   0.76,
+   8,
+   0
+  ],
+  "vetements": [
+   0.96,
+   1,
+   0
+  ],
+  "vivienne westwood": [
+   0.89,
+   3,
+   0
+  ],
+  "vlone": [
+   0.86,
+   4,
+   0
+  ],
+  "vogue": [
+   0.96,
+   1,
+   0
+  ],
+  "y 3": [
+   0.93,
+   2,
+   0
+  ],
+  "yeezy": [
+   0.74,
+   9,
+   0
+  ],
+  "yves saint laurent": [
+   0.93,
+   2,
+   0
+  ],
+  "zegna": [
+   0.89,
+   3,
+   0
+  ]
+ },
+ "type": {
+  "T-shirts and tops": [
+   1.46,
+   326,
+   42
+  ],
+  "bags": [
+   0.74,
+   102,
+   6
+  ],
+  "belts": [
+   1.52,
+   45,
+   7
+  ],
+  "boots": [
+   1.46,
+   8,
+   2
+  ],
+  "building sets and toys": [
+   0.86,
+   4,
+   0
+  ],
+  "caps and beanies": [
+   2.88,
+   48,
+   16
+  ],
+  "dresses and skirts": [
+   0.89,
+   3,
+   0
+  ],
+  "fleeces": [
+   0.93,
+   2,
+   0
+  ],
+  "heels": [
+   0.96,
+   1,
+   0
+  ],
+  "hoodies": [
+   1.22,
+   166,
+   18
+  ],
+  "jackets and coats": [
+   1.89,
+   135,
+   24
+  ],
+  "jeans": [
+   1.05,
+   43,
+   4
+  ],
+  "jerseys": [
+   0.14,
+   559,
+   5
+  ],
+  "jewellery": [
+   1.97,
+   23,
+   6
+  ],
+  "loafers": [
+   0.71,
+   10,
+   0
+  ],
+  "other accessories": [
+   0.93,
+   64,
+   5
+  ],
+  "other tops": [
+   0.21,
+   95,
+   0
+  ],
+  "pants and joggers": [
+   1.72,
+   50,
+   9
+  ],
+  "perfumes": [
+   0.66,
+   13,
+   0
+  ],
+  "polo shirts": [
+   0.75,
+   39,
+   2
+  ],
+  "puffer jackets": [
+   0.7,
+   126,
+   7
+  ],
+  "quarter-zips": [
+   2.23,
+   7,
+   4
+  ],
+  "sandals and slides": [
+   0.96,
+   37,
+   3
+  ],
+  "scarves": [
+   4.09,
+   18,
+   13
+  ],
+  "shirts": [
+   0.78,
+   22,
+   1
+  ],
+  "short sets": [
+   0.93,
+   2,
+   0
+  ],
+  "shorts": [
+   0.91,
+   130,
+   10
+  ],
+  "sneakers and shoes": [
+   0.79,
+   272,
+   18
+  ],
+  "socks and underwear": [
+   2.23,
+   7,
+   4
+  ],
+  "suitcases": [
+   0.96,
+   1,
+   0
+  ],
+  "sunglasses": [
+   1.08,
+   41,
+   4
+  ],
+  "sweaters and cardigans": [
+   1.02,
+   56,
+   5
+  ],
+  "sweatshirts and crewnecks": [
+   0.79,
+   154,
+   10
+  ],
+  "tracksuits and sets": [
+   0.3,
+   97,
+   1
+  ],
+  "vests and gilets": [
+   0.75,
+   39,
+   2
+  ],
+  "wallets and cardholders": [
+   2.3,
+   11,
+   5
+  ],
+  "watches": [
+   2.08,
+   26,
+   7
+  ]
+ }
+}
