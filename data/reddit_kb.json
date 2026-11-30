@@ -1,46 +1,46 @@
 {
-"updated": "2026-11-23T18:12:50Z",
+"updated": "2026-11-30T19:13:43Z",
 "note": "Short tips in our own words from public posts on rep subreddits (scripts/reddit_kb.py). No usernames or quotes. Read by functions/_lib/reddit_kb.js for the chat assistant.",
 "sources": {
 "FashionReps": {
 "posts": 12,
 "via": "archive",
-"facts": 12
+"facts": 14
 },
 "QualityReps": {
 "posts": 12,
 "via": "archive",
-"facts": 20
+"facts": 14
 },
 "Repsneakers": {
 "posts": 12,
 "via": "archive",
-"facts": 19
+"facts": 5
 },
 "DesignerReps": {
 "posts": 12,
 "via": "archive",
-"facts": 18
+"facts": 6
 },
 "CloseToRetail": {
 "posts": 12,
 "via": "archive",
-"facts": 18
+"facts": 16
 },
 "WeidianWarriors": {
 "posts": 12,
 "via": "archive",
-"facts": 21
+"facts": 20
 },
 "Kakobuy": {
 "posts": 12,
 "via": "archive",
-"facts": 20
+"facts": 18
 },
 "MyCNBox": {
-"posts": 8,
+"posts": 7,
 "via": "archive",
-"facts": 20
+"facts": 13
 }
 },
 "runs": [
@@ -79,6 +79,15 @@
 "tokens_in": 40935,
 "tokens_out": 12371,
 "usd": 0.0103
+},
+{
+"date": "2026-11-30T19:13:43Z",
+"model": "claude-haiku-5-5",
+"new": 106,
+"kept": 150,
+"tokens_in": 39393,
+"tokens_out": 9121,
+"usd": 0.0085
 }
 ],
 "facts": [
@@ -198,6 +207,738 @@
 "sup": 3,
 "in": [
 "2026-W45:CloseToRetail"
+]
+},
+{
+"t": "Several posts say Supreme box logo and spitfire-style jackets from certain sellers fit true to size, with some noting a slim cut that calls for sizing up.",
+"topic": "sizing",
+"keys": [
+"supreme",
+"hoodie",
+"jacket",
+"box logo"
+],
+"sub": "FashionReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:FashionReps"
+]
+},
+{
+"t": "Check that cotton and material weight feel solid; several posts compare hoodie weight in grams as a QC signal.",
+"topic": "qc",
+"keys": [
+"hoodie",
+"burberry",
+"weight"
+],
+"sub": "FashionReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:FashionReps"
+]
+},
+{
+"t": "When asking for QC help, post clear front, back, and tag photos and the item weight, since commenters look for these details.",
+"topic": "qc",
+"keys": [
+"qc",
+"hoodie",
+"rimowa",
+"luggage"
+],
+"sub": "FashionReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:FashionReps"
+]
+},
+{
+"t": "Several commenters say Sterling is a well-known jeweller who takes orders directly via WeChat, and warn that proxies may scam people. Verify before paying anyone.",
+"topic": "sellers",
+"keys": [
+"sterling",
+"wechat",
+"proxy"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Some commenters warn that fake middlemen claiming to proxy for a seller have taken payments and banned people who complained. Be wary of DMs asking for money.",
+"topic": "scams",
+"keys": [
+"discord",
+"whatsapp",
+"proxy"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Reviewers say Swagmade tees can have thin, washed-out prints, messy embroidery and a stiff fabric that fits poorly. Commenters describe this as a general quality concern.",
+"topic": "qc",
+"keys": [
+"swagmade",
+"silk road",
+"tee"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Commenters say that for budget batches, many details such as print cracking effect, neckline shape and sizing are often off compared to originals.",
+"topic": "batches",
+"keys": [
+"budget",
+"hoodie",
+"xianyu"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Commenters say Xianyu listings can be expensive compared with established batches, so compare prices before buying there.",
+"topic": "sellers",
+"keys": [
+"xianyu"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Several commenters say the sub has many repeated posts about the same few brands, so check the community for less common options.",
+"topic": "other",
+"keys": [
+"gats",
+"wwtop"
+],
+"sub": "QualityReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:QualityReps"
+]
+},
+{
+"t": "Some posts in this thread push links from unfamiliar accounts and social media handles. Treat unsolicited links and messages asking you to move off-platform as a warning sign.",
+"topic": "scams",
+"keys": [
+"instagram",
+"links"
+],
+"sub": "Repsneakers",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Repsneakers"
+]
+},
+{
+"t": "Several posters ask for second opinions before buying; commenters suggest checking the back and interior of items, since outside looks can hide weaker interiors.",
+"topic": "qc",
+"keys": [
+"handbag",
+"shoes"
+],
+"sub": "DesignerReps",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:DesignerReps"
+]
+},
+{
+"t": "Several people say a seller's pre-order items may be delayed or lost if the seller is arrested; check your order status and ask your agent about refunds quickly.",
+"topic": "scams",
+"keys": [
+"villian",
+"pone",
+"aike",
+"heat",
+"jiang"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Many commenters say final payments for pre-sales must be made through the seller's WeChat announcements, not elsewhere, so missed final payments can cost you the item.",
+"topic": "ordering",
+"keys": [
+"heat",
+"wechat"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Commenters note that agents often keep compensation or consolation funds from pre-order problems, so buying through your own payment setup can make refunds easier.",
+"topic": "agents",
+"keys": [
+"weidian",
+"alipay",
+"pre-order"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Some shoppers say God pre-sale prices rose sharply and waits got longer; the community warns of recurring delays with this seller.",
+"topic": "sellers",
+"keys": [
+"god",
+"gl"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Several people say a warehouse may refuse purchase protection or insurance for items forwarded from external platforms, so check the policy before forwarding.",
+"topic": "shipping",
+"keys": [
+"oopbuy",
+"weidian",
+"superbuy"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Some commenters say a jacket's size in a certain seller's batch runs smaller than others, so compare measurements to a size chart before ordering.",
+"topic": "sizing",
+"keys": [
+"painter",
+"soap and water",
+"lp",
+"loro piana"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Several people say leather from some sellers is stiff and not comparable to retail; genuine soft hides scuff more easily than stiff market leather.",
+"topic": "materials",
+"keys": [
+"leather",
+"ornn",
+"blcg",
+"le city"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Some shoppers say the community considers God a top seller in China, but several people note it sometimes lists tags it does not include.",
+"topic": "sellers",
+"keys": [
+"god",
+"gucci",
+"ch"
+],
+"sub": "CloseToRetail",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:CloseToRetail"
+]
+},
+{
+"t": "Several posters say a fake QC photo can hide a weak item; compare QC shots against known good photos before trusting a seller's showcase.",
+"topic": "qc",
+"keys": [
+"qc",
+"puffer"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several shoppers say that Golden Goose-style shoes often fit small, so sizing up is commonly suggested.",
+"topic": "sizing",
+"keys": [
+"golden goose",
+"shoes"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Reviewers commonly say Air Max and similar sneakers fit true to size, with the wide toe box noted as an issue for some.",
+"topic": "sizing",
+"keys": [
+"air max",
+"nike",
+"sneakers"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several posters recommend sizing up once on basic waffle longsleeves and blank layering tees for a looser, boxy fit.",
+"topic": "sizing",
+"keys": [
+"longsleeve",
+"tshirt",
+"basic"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Reviewers say Chrome Hearts crewnecks and zip hoodies fit true to size, and puff prints feel more textured than flat printing.",
+"topic": "sizing",
+"keys": [
+"chrome hearts",
+"crewneck",
+"hoodie"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several shoppers say Arc'teryx style jackets from one shop fit well with room for base layers, and the embroidery and hardware were praised.",
+"topic": "qc",
+"keys": [
+"arcteryx",
+"jacket",
+"windbreaker"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Some posters say shipping rates from China to Australia commonly land around $5 AUD per item via EMS, while one slow line was not recommended.",
+"topic": "shipping",
+"keys": [
+"superbuy",
+"ems",
+"australia"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several shoppers report paying roughly $16 USD per kg for shipping, and warn that heavy hauls can get expensive quickly.",
+"topic": "shipping",
+"keys": [
+"shipping",
+"kg",
+"australia"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Some shoppers say that items marked as Gore-Tex or genuine leather are often synthetic, so treat material claims in reviews with caution.",
+"topic": "materials",
+"keys": [
+"gore-tex",
+"leather",
+"jacket"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several posters say Tiger-Reps and similar sellers' cotton hoodies feel heavy and well made, while basic tees often feel stretchy and good for filler.",
+"topic": "materials",
+"keys": [
+"hoodie",
+"tshirt",
+"cotton"
+],
+"sub": "WeidianWarriors",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:WeidianWarriors"
+]
+},
+{
+"t": "Several people say doing a rehearsal before paying can noticeably lower the estimated shipping cost, so check it before committing to a shipping line.",
+"topic": "shipping",
+"keys": [
+"rehearsal",
+"shipping"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Commenters say the shipping cost difference between lines can be large, so comparing quotes on the same parcel is worth doing.",
+"topic": "shipping",
+"keys": [
+"shipping",
+"rehearsal"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Some shoppers report that volumetric weight from box dimensions can push the charge well above actual weight on some lines; check the dimensions before shipping.",
+"topic": "shipping",
+"keys": [
+"volumetric",
+"shipping"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Community members say shipping costs rose during the holiday period, so people expect higher prices around late November and December.",
+"topic": "seasonal",
+"keys": [
+"shipping",
+"holiday"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Several people say insurance can add a large fee to a haul; weigh whether the added cost is worth it for your parcel.",
+"topic": "shipping",
+"keys": [
+"insurance",
+"shipping"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Many shoppers say that a flight tracking status that does not update for several days is common and often resolves within about a week.",
+"topic": "shipping",
+"keys": [
+"tracking",
+"flight"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Some people say a tracking number showing registered but no scans can be normal for a few days until the carrier picks up the parcel.",
+"topic": "shipping",
+"keys": [
+"tracking",
+"registered"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Commenters say that for a large haul on a sensitive route, splitting it into two parcels can be safer, and the agent may auto-split if needed.",
+"topic": "shipping",
+"keys": [
+"split",
+"customs"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Some people say shipping lines that accept batteries are needed for battery items, and sending them with clothes in one parcel can be an option.",
+"topic": "shipping",
+"keys": [
+"battery",
+"shipping"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Several users report that a login error message on the agent site was affecting many accounts at once and that support replies were slow; opening a ticket on the official Discord is suggested.",
+"topic": "agents",
+"keys": [
+"kakobuy",
+"login",
+"discord"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "People say support response times can be long, so expect delays when contacting an agent about account or order problems.",
+"topic": "agents",
+"keys": [
+"support",
+"kakobuy"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Some commenters say a seller who has not shipped after several days may warrant a refund request or asking the agent to contact the seller.",
+"topic": "sellers",
+"keys": [
+"seller",
+"refund"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "A few shoppers say agent experiences vary widely, and some report long delays or disputes; read recent community feedback before choosing an agent.",
+"topic": "agents",
+"keys": [
+"agents",
+"delay"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Commenters report that Switzerland and some European routes are treated as higher risk for customs, so splitting parcels is commonly suggested.",
+"topic": "shipping",
+"keys": [
+"switzerland",
+"customs",
+"split"
+],
+"sub": "Kakobuy",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:Kakobuy"
+]
+},
+{
+"t": "Commenters on a Whydham thread suggested checking seller advertisements carefully and taking reviews with some caution.",
+"topic": "sellers",
+"keys": [
+"whydham",
+"reviews"
+],
+"sub": "MyCNBox",
+"date": "2026-11-30",
+"first": "2026-11-30",
+"seen": 1,
+"sup": 2,
+"in": [
+"2026-W49:MyCNBox"
 ]
 },
 {
@@ -1844,749 +2585,6 @@
 "sup": 2,
 "in": [
 "2026-W46:FashionReps"
-]
-},
-{
-"t": "Several buyers report the Arc'teryx Atom is good value and easy to layer, but it is a thinner piece than a shell and works best under a waterproof jacket.",
-"topic": "materials",
-"keys": [
-"arcteryx",
-"atom"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Commenters say the Gore-Tex label on some sneakers mostly reflects looks, and water beading may fade after a few rains.",
-"topic": "materials",
-"keys": [
-"salomon",
-"xt-6",
-"goretex"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Buyers of the Salomon XT-6 X/GX batch report it is generally comfortable and the batch is well regarded, though some find the fit firm.",
-"topic": "batches",
-"keys": [
-"salomon",
-"xt-6",
-"yolo66"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Some commenters say On Cloudtilt replicas feel stiffer in the midsole than retail, so comfort reviews vary.",
-"topic": "qc",
-"keys": [
-"on",
-"cloudtilt",
-"loewe"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Several buyers say Birkenstock Boston replicas run true to size, and going up one size is suggested for wider feet.",
-"topic": "sizing",
-"keys": [
-"birkenstock",
-"boston"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Commenters note that new cork-footbed sandals can feel hard at first, so expect a break-in period.",
-"topic": "materials",
-"keys": [
-"birkenstock",
-"boston",
-"cork"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Some buyers say House of Errors knits are generally well made, with a relaxed or boxy fit, and recommend checking the yupoo for close-up photos.",
-"topic": "qc",
-"keys": [
-"house of errors",
-"knit",
-"hoodie"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Some buyers report receiving damaged items such as torn or feather-leaking jackets, and a few say the seller replaced them after contact, but others did not get a reply.",
-"topic": "qc",
-"keys": [
-"arcteryx",
-"dreamremake",
-"returns"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Some buyers say sellers using a Yupoo gallery is common, and asking for a yupoo or sizing chart is a standard way to check details.",
-"topic": "qc",
-"keys": [
-"yupoo",
-"sellers"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Some buyers say the Cerium jacket is a warm mid layer, but it may not be enough alone at very low temperatures, so wear layers underneath in winter.",
-"topic": "seasonal",
-"keys": [
-"arcteryx",
-"cerium"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Several commenters report the Travis Scott PK 4.0 batch is viewed as close to retail with clean stitching, though small details are worth checking against reference photos.",
-"topic": "batches",
-"keys": [
-"travis scott",
-"pk 40",
-"sneakers"
-],
-"sub": "FashionReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:FashionReps"
-]
-},
-{
-"t": "Several people warn that a seller named xing was reported to have had bad orders; treat that seller with caution.",
-"topic": "sellers",
-"keys": [
-"xing"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "Commenters say an embroidered sleeve patch on a dini jacket looks sloppy compared to retail, so check embroidery quality against retail photos.",
-"topic": "qc",
-"keys": [
-"dini",
-"prd",
-"jacket",
-"embroidery"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "A poster noted that drop-crotch shorts feel like wearing a skirt and walking can be uncomfortable, especially for shorter wearers; sizing by height matters.",
-"topic": "sizing",
-"keys": [
-"atomu",
-"ro",
-"shorts",
-"drop crotch",
-"pod"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "The community says the BLCG Runner shoe has had a poor reception; several commenters compare it unfavourably to another batch and say the hype is low, so weigh that before buying.",
-"topic": "batches",
-"keys": [
-"blcg",
-"runner",
-"xa"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "Commenters mention a reputation for XA batch shoes with many reported problems, and some say it is the batch they check forums for.",
-"topic": "batches",
-"keys": [
-"xa",
-"blcg",
-"runner"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "Some posters warn about links that shorten or look suspicious; open links from unknown sellers with care and avoid paying outside the official checkout.",
-"topic": "scams",
-"keys": [
-"links",
-"resell"
-],
-"sub": "QualityReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:QualityReps"
-]
-},
-{
-"t": "Off-white midsoles and mesh often yellow over time, and several commenters say even legit pairs do this. Storing shoes cool, dry and dark slows it, but yellowing is hard to stop.",
-"topic": "materials",
-"keys": [
-"jordan 1",
-"off white",
-"midsole",
-"yellowing"
-],
-"sub": "Repsneakers",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Repsneakers"
-]
-},
-{
-"t": "For light yellowing on white mesh, people suggest gentle circular rubbing with a magic eraser at light pressure. Avoid peroxide-based cleaners, which some warn can damage the mesh.",
-"topic": "qc",
-"keys": [
-"mesh",
-"magic eraser",
-"peroxide",
-"white sneakers"
-],
-"sub": "Repsneakers",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Repsneakers"
-]
-},
-{
-"t": "Several people warn that sellers posting many similar listings with contact links and no clear history can be risky. Check reviews before messaging anyone.",
-"topic": "scams",
-"keys": [
-"travis scott",
-"jordan 1",
-"seller links"
-],
-"sub": "Repsneakers",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Repsneakers"
-]
-},
-{
-"t": "Damaged parcels: community says agents often want unboxing video before a claim is accepted, and photos taken after opening may be refused. Keep the box, label and video.",
-"topic": "shipping",
-"keys": [
-"agents",
-"luggage",
-"gtbuy"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Several people say agent damage claims often end in a small store credit instead of a full refund, so expect a limited payout.",
-"topic": "agents",
-"keys": [
-"agents",
-"shipping"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Mixed reports on 99Team: some say QC arrives fast, others say order updates and QC photos can take weeks. Some call them responsive on WhatsApp.",
-"topic": "sellers",
-"keys": [
-"99team"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Burberry-style cashmere scarves sold cheaply are doubted by several commenters; check the price and the fabric feel before buying.",
-"topic": "materials",
-"keys": [
-"burberry",
-"scarf",
-"cashmere"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Brunello Cucinelli boot sizing: commenters say 45 is about 30 cm and 46 is about 30.4 cm, so ask the seller for measurements before ordering large sizes.",
-"topic": "sizing",
-"keys": [
-"brunello cucinelli",
-"boots"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Some commenters say Polene and MM6 replicas look poor and suggest other batches instead.",
-"topic": "batches",
-"keys": [
-"polene",
-"mm6"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Several commenters say a seller posts fake positive reviews and ads; treat sudden glowing reviews with caution.",
-"topic": "scams",
-"keys": [
-"sellers",
-"reviews"
-],
-"sub": "DesignerReps",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:DesignerReps"
-]
-},
-{
-"t": "Several commenters say the inside tags on God Family pieces are sloppy, though the outer look can still appear crisp. Check tags closely in QC photos.",
-"topic": "qc",
-"keys": [
-"god family",
-"tags"
-],
-"sub": "CloseToRetail",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:CloseToRetail"
-]
-},
-{
-"t": "Community members say GL usually means good look and RL means rep look. Ask the sub if the shorthand is unfamiliar.",
-"topic": "other",
-"keys": [
-"gl",
-"rl"
-],
-"sub": "CloseToRetail",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:CloseToRetail"
-]
-},
-{
-"t": "Some posts warn that seller links and handles shared in comments should be verified independently before ordering to avoid fake accounts.",
-"topic": "scams",
-"keys": [
-"sellers",
-"links"
-],
-"sub": "CloseToRetail",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:CloseToRetail"
-]
-},
-{
-"t": "Community members say the MM6 and Supreme tracksuits from a GTBUY haul have a comfortable fit and good material, and some say the joggers run oversized.",
-"topic": "sizing",
-"keys": [
-"mm6",
-"supreme",
-"tracksuit",
-"joggers"
-],
-"sub": "WeidianWarriors",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:WeidianWarriors"
-]
-},
-{
-"t": "Several users say a Margiela GAT batch from WWTOP has the leather feeling premium, and some advised sizing up for a comfortable fit.",
-"topic": "batches",
-"keys": [
-"margiela",
-"gat",
-"wwtop",
-"sneakers"
-],
-"sub": "WeidianWarriors",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:WeidianWarriors"
-]
-},
-{
-"t": "Several posters say GTBUY handled larger hauls with quick service, good QC photos and no issues, and that its YY Express line reached the UK quickly with no restrictions.",
-"topic": "agents",
-"keys": [
-"gtbuy",
-"yy express",
-"uk",
-"qc photos"
-],
-"sub": "WeidianWarriors",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:WeidianWarriors"
-]
-},
-{
-"t": "Commenters repeatedly ask for size charts and measurements, and say weidian listings sometimes omit them, so check the yupoo or seller photos for a chart before ordering.",
-"topic": "sizing",
-"keys": [
-"size chart",
-"yupoo",
-"weidian"
-],
-"sub": "WeidianWarriors",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:WeidianWarriors"
-]
-},
-{
-"t": "Hauls of Stone Island, Chrome Hearts and Carhartt WIP pieces show up often in winter rotation posts, so people looking for cold-weather layers will find many options discussed.",
-"topic": "seasonal",
-"keys": [
-"stone island",
-"chrome hearts",
-"carhartt wip",
-"winter"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Winter posts often mix down puffers, fleece and knitwear. Shoppers mention fleece and sherpa as a warm, lightweight layering option for colder months.",
-"topic": "materials",
-"keys": [
-"fleece",
-"sherpa",
-"down jacket",
-"knitwear"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Several posts list heavy-duty items like leather biker jackets and mohair knits. Check leather and mohair photos closely for stitching and pilling, as those are common flaws to look for.",
-"topic": "qc",
-"keys": [
-"leather jacket",
-"mohair",
-"sweater"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Posts featuring Patagonia, Arc'teryx and The North Face fleece and shell jackets are common in winter hauls, and people discuss them as warm, weather-resistant options.",
-"topic": "seasonal",
-"keys": [
-"patagonia",
-"arc'teryx",
-"the north face",
-"jacket"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Hooded zip-ups from Fear of God Essentials, Lacoste and Supreme appear in many rotation posts; people compare the fit of these hoodies when choosing sizes.",
-"topic": "sizing",
-"keys": [
-"fear of god essentials",
-"lacoste",
-"supreme",
-"hoodie"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Commenters ask for size comparisons on hauls, so matching your usual retail size against the listing measurements is a practical way to avoid returns.",
-"topic": "sizing",
-"keys": [
-"size guide",
-"measurements"
-],
-"sub": "Kakobuy",
-"date": "2026-11-09",
-"first": "2026-11-09",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W46:Kakobuy"
-]
-},
-{
-"t": "Several commenters say Arc'teryx-style jackets from TZ-type batches hold up well for the price, but many say the Gore-Tex or waterproofing claims are overstated; check the membrane feel.",
-"topic": "qc",
-"keys": [
-"arcteryx",
-"beta",
-"tz",
-"gore-tex"
-],
-"sub": "FashionReps",
-"date": "2026-11-07",
-"first": "2026-11-07",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W45:FashionReps"
-]
-},
-{
-"t": "Some shoppers say Acne long sleeves and hoodies often run large, so sizing down may suit those who dislike oversized fits.",
-"topic": "sizing",
-"keys": [
-"acne",
-"hoodie",
-"longsleeve"
-],
-"sub": "FashionReps",
-"date": "2026-11-07",
-"first": "2026-11-07",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W45:FashionReps"
-]
-},
-{
-"t": "Several people report Mertra tracksuits fit roughly true to size, though some reviewers ask whether to size up for a relaxed look.",
-"topic": "sizing",
-"keys": [
-"mertra",
-"tracksuit"
-],
-"sub": "FashionReps",
-"date": "2026-11-07",
-"first": "2026-11-07",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W45:FashionReps"
-]
-},
-{
-"t": "Some reviewers report the Arc'teryx Beta fits true to size, while those planning to layer underneath suggest sizing up.",
-"topic": "sizing",
-"keys": [
-"arcteryx",
-"beta",
-"layering"
-],
-"sub": "FashionReps",
-"date": "2026-11-07",
-"first": "2026-11-07",
-"seen": 1,
-"sup": 2,
-"in": [
-"2026-W45:FashionReps"
 ]
 }
 ]
