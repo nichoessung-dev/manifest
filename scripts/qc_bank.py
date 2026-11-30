@@ -36,6 +36,10 @@ SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co"
 SITE = "https://www.puroclassico.com"
 UA = {"User-Agent": "Mozilla/5.0 PuroClassicoQCBank/1.0"}
 MAX_THUMBS = 5
+# a photo whose long side is under this is left out (owner, 30 Nov 2026: "the quality here is terrible"; repsapi.pl has
+# some finds' QC photos only at 256x144, and the product view blew them up into a blur). scripts/qc_tidy.py did the same
+# to the photos stored before.
+MIN_SIDE = 480
 RECHECK_DAYS = 90
 
 
@@ -148,7 +152,9 @@ def store(key, thumbs, badge=True, pill=False):
     for u in thumbs:
         if n >= MAX_THUMBS: break
         try:
-            im = Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB"); im.thumbnail((900, 900))
+            im = Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB")
+            if max(im.size) < MIN_SIDE: print("   left out a small photo (%dx%d)" % im.size); continue
+            im.thumbnail((900, 900))
             if badge: im = rebadge(im)
             if pill and clean_link(u): im = mark(im)
             buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
@@ -179,8 +185,9 @@ def ingest_live(items, checked, now):
             for f in meta.get("files") or []:
                 if n >= MAX_THUMBS: break
                 try:
-                    im = Image.open(io.BytesIO(get(SUPA + "/storage/v1/object/public/products/qc-live/" + f, timeout=30))).convert("RGB"); im.thumbnail((900, 900))
-                    im = rebadge(im)
+                    im = Image.open(io.BytesIO(get(SUPA + "/storage/v1/object/public/products/qc-live/" + f, timeout=30))).convert("RGB")
+                    if max(im.size) < MIN_SIDE: continue   # too small to show (MIN_SIDE)
+                    im.thumbnail((900, 900)); im = rebadge(im)
                     buf = io.BytesIO(); im.save(buf, "WEBP", quality=80); upload("%s-%d.webp" % (name, n), buf.getvalue()); n += 1
                 except Exception as e: print("   live photo skipped: %s" % str(e)[:80])
             if n:

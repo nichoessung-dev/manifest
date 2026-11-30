@@ -1,0 +1,45 @@
+name: QC photo tidy
+# Drops the QC photos too small to show from the bank (scripts/qc_tidy.py, owner 30 Nov 2026: "the quality here is
+# terrible fix it"): the rest are stored again in order, finds left with none wait for a better source. Then the site's
+# list of banked finds (QC_BANKED in functions/_lib/signals.js) is made again. Same group as the QC bank: never both at once.
+on:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Every banked find, not only those from repsapi.pl (yes/no)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
+permissions:
+  contents: write
+concurrency: qc-bank
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - name: Tidy the bank
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/qc_tidy.py ${{ inputs.all == 'yes' && '--all' || '' }}
+      - name: Save the bank and the banked list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/qc_bank.json /tmp/qc_bank.json
+          for n in 1 2 3 4 5 6; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            cp /tmp/qc_bank.json data/qc_bank.json
+            python scripts/gen_signals.py || true
+            git add data/qc_bank.json functions/_lib/signals.js
+            git diff --cached --quiet && exit 0
+            git commit -q -m "QC photo tidy: small photos out of the bank"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::could not save"; exit 1
