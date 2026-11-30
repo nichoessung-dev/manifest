@@ -53,7 +53,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 ## Owner decisions (do not change unless the owner asks)
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
-- Welcome tour: no agent sign-up step; the default agent (Oopbuy since 30 Nov 2026) is preselected in the agent step.
+- Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected;
+  then a "Make your <agent> account" step for the chosen agent (owner, 30 Nov 2026), skipped on Wishifinds and for an agent
+  without a sign-up offer (buy1.js `pcSignup`). Step numbers: how 0, style 1, size 2, agent 3, signup 4, cur 5, end 6.
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
@@ -74,6 +76,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Switch to Oopbuy"), and the welcome series (mailer.py `agent_key`) gives members who never picked an agent Oopbuy and its
   code when they joined from `DEFAULT_SINCE` (30 Nov 2026 17:10 UTC); earlier members keep MyCNBox for their series. W2 shows
   Oopbuy and MyCNBox. The /how-to-order video still shows MyCNBox (W1 says the steps are the same).
+  Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js):
+  the first tap on any Buy button shows that agent's sign-up sheet with our code and coupons, once per visitor (pc.buy1),
+  never over another popup, not on Wishifinds; `window.pcSignup` holds the sign-up links and offers. The coupon line under
+  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done). W1 of the welcome
+  series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
+  (ONBOARD_DAYS 2/4/7). Every TikTok caption carries "New to Oopbuy? Use code LHQC0OS8O ..." (post_short.py TIKTOK_PROMO).
+  /guides/oopbuy-coupon-code and /oopbuy-spreadsheet name the offer as read on Oopbuy's sign-up page (30 Nov 2026: ¥3,500
+  bonus coupon bundle, shipping coupon up to 30% off); read it again when Oopbuy changes its banner.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.
