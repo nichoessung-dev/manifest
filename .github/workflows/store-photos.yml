@@ -180,6 +180,8 @@ jobs:
           if grep -q "global budget reached" out-store-photos.log; then echo "global budget reached, stopping"; audit; exit 0; fi
           made=$(grep -oP 'summary: \K[0-9]+(?= finds, sets)' out-store-photos.log | tail -1)
           if [ "${made:-0}" -eq 0 ]; then echo "this batch did no finds, stopping (see the log)"; audit; exit 0; fi
+          progress=$(grep -oP 'done this run \K[0-9]+' out-store-photos.log | tail -1)
+          if [ "${progress:-1}" -eq 0 ]; then echo "no find of this batch is done (empty searches?), stopping"; audit; exit 0; fi
           if [ "${left:-0}" -gt 0 ]; then
             gh workflow run store-photos.yml --ref "$GITHUB_REF_NAME" -f step=all -f limit="${{ inputs.limit }}" -f max_usd="${{ inputs.max_usd }}" -f shard="${{ inputs.shard || '0/1' }}" -f ids_file="$IDS_FILE"
             echo "started the next batch ($left finds left)"

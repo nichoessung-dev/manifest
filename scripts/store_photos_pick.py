@@ -709,6 +709,9 @@ def main():
     else:
         left = [i for i in partner_order(by, a.shard_t) if not done(i)]
         print(f"remaining {len(left)} partner finds without v2 store photos (shard {a.shard})")
+        # finds of this run that are done now; 0 means the batch only met finds it cannot finish (searches came back
+        # empty), so the chain stops instead of starting the same batch again (30 Nov 2026)
+        print(f"done this run {sum(1 for i in todo if done(i))}")
     print(f"summary: {len(finished)} finds, sets {sets}, {spent:.4f} USD this run ({spent / max(1, len(finished)):.4f} per find), "
           f"{base + spent:.2f} USD in total (cap {a.max_total_usd})")
 

@@ -85,6 +85,15 @@ def brave(kind, q, country=""):
     return []
 
 
+def out_of_credits(e):
+    """Serper answers HTTP 400 "Not enough credits" once the balance is used up (30 Nov 2026: 231 finds were searched
+    with no results and the chain retried them for hours), so a 400 that names credits stops the run like a 402."""
+    if e.code != 400: return False
+    try: body = e.read().decode("utf-8", "replace")
+    except Exception: body = ""
+    return "credit" in body.lower()
+
+
 def serper(kind, q, country=""):
     """Google results through serper.dev (SERPER_API_KEY): kind "images" -> /images, "web" -> /search."""
     body = json.dumps({"q": q, "gl": (country or "us").lower(), "num": 30 if kind == "images" else 20}).encode()
@@ -96,7 +105,7 @@ def serper(kind, q, country=""):
             with urllib.request.urlopen(req, timeout=30) as r: d = json.load(r)
             return d.get("images") or [] if kind == "images" else d.get("organic") or []
         except urllib.error.HTTPError as e:
-            if e.code in (401, 402, 403):  # no key or no credit: stop rather than record finds with no candidates
+            if e.code in (401, 402, 403) or out_of_credits(e):  # no key or no credit: stop rather than record finds with no candidates
                 raise SystemExit(f"Serper refused the request (HTTP {e.code}): stopping")
             if e.code != 429: print("  serper", e.code, q, flush=True); return []
         except Exception as e:
@@ -597,7 +606,7 @@ def serper_n(kind, q, num):
             with urllib.request.urlopen(req, timeout=30) as r: d = json.load(r)
             return d.get("images") or [] if kind == "images" else d.get("organic") or []
         except urllib.error.HTTPError as e:
-            if e.code in (401, 402, 403): raise SystemExit(f"Serper refused the request (HTTP {e.code}): stopping")
+            if e.code in (401, 402, 403) or out_of_credits(e): raise SystemExit(f"Serper refused the request (HTTP {e.code}): stopping")
             if e.code != 429: print("  serper", e.code, q[:80], flush=True); return []
         except Exception as e:
             print("  serper", e, flush=True)
