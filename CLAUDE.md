@@ -53,7 +53,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 ## Owner decisions (do not change unless the owner asks)
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
-- Welcome tour: no agent sign-up step; MyCNBox is preselected in the agent step.
+- Welcome tour: no agent sign-up step; the default agent (Oopbuy since 30 Nov 2026) is preselected in the agent step.
 - The chat assistant shows on desktop only.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
@@ -63,8 +63,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   SWAP_HIDE), so they leave every list, count, sitemap, email and /partner's All finds; their pages point at the kept find.
   Swapped and friend-store finds are never hidden, except his own extra copies of one item (owner, 30 Nov 2026, "Keep
   one of each"): two of his listings with the same photo and prices within 15% keep the most viewed ("his_dupe_of"). Run it again after big imports (it needs local CLIP embeddings).
-- Agent order starts: mycnbox, kakobuy, oopbuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
-  `functions/_lib/site.js`).
+- Agent order starts: oopbuy, mycnbox, kakobuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
+  `functions/_lib/site.js`). Oopbuy is the default agent (owner, 30 Nov 2026, "lets do this": Oopbuy offered $35 per active
+  user, plus $200 over 30 active users, if it is the site's default and promoted on TikTok @qualityfinds13; $25 otherwise).
+  `DEFAULT_AGENT` (= AGENT_ORDER[0]) and `DEFAULT_OFFER` in both files: every Buy button opens it unless the visitor picked
+  an agent, with its new-user coupon badge (up to 3,500 yuan, read on its sign-up page). A saved "mycnbox" without
+  `pc.agent.picked` was the old default, so it counts as no pick (app state load, product page and card scripts, chat.js).
+  Wishifinds stays KakoBuy-only: archive.js rewrites the default agent's button too. Oopbuy invite code: LHQC0OS8O.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.
