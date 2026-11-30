@@ -1,0 +1,27 @@
+name: repsapi probe
+# One lookup at repsapi.pl and the sizes its QC photo links give (scripts/repsapi_probe.py). Prints no links.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: 'storefront/item id'
+        default: 'weidian/7573626244'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - name: Probe
+        env:
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          KEY: ${{ inputs.key }}
+        run: |
+          [[ "$KEY" =~ ^(weidian|taobao|1688)/[0-9]{5,20}$ ]] || { echo "::error::bad key"; exit 1; }
+          python -u scripts/repsapi_probe.py "$KEY"
