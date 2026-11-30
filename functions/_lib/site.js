@@ -858,7 +858,7 @@ ${body}
 </div></main>
 ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
-<script src="/buy1.js?v=2" defer></script>
+<script src="/buy1.js?v=3" defer></script>
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/chat.js?v=10" defer></script>

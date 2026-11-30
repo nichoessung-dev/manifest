@@ -9,10 +9,11 @@
   "use strict";
   var H = location.hostname;
   if (/archive-finds\.com$|^archive\./.test(H)) return;
-  // [name, sign-up link with our code, coupon line, short offer, invite code]: the offers as each agent's sign-up page
-  // states them (Oopbuy read on 30 Nov 2026: "¥3500 bonus coupon"); the same codes as AGENT_REFS / AGENT_REG in index.html
+  // [name, sign-up link with our code, coupon line, short offer, invite code, more]: the offers as each agent's sign-up page
+  // states them (Oopbuy read on 30 Nov 2026: "¥3500 bonus coupon", shipping coupon up to 30% off); the same codes as
+  // AGENT_REFS / AGENT_REG in index.html
   var A = {
-    oopbuy: ["Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "Up to ¥3,500 in new-user coupons", "¥3,500", "LHQC0OS8O"],
+    oopbuy: ["Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "Up to ¥3,500 in new-user coupons", "¥3,500", "LHQC0OS8O", "Plus a shipping coupon, up to 30% off"],
     mycnbox: ["MyCNBox", "https://mycnbox.com/login/main-login?inviteCode=AACPYA", "Up to $500 in new-user coupons", "$500", "AACPYA"],
     kakobuy: ["KakoBuy", "https://ikako.vip/r/w5war", "Up to $410 in new-user coupons", "$410", "w5war"],
     litbuy: ["Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to $165 in shipping coupons", "$165", "N3GYNRNL7"],
@@ -22,7 +23,7 @@
   };
   var DOM = { "oopbuy.com": "oopbuy", "mycnbox.com": "mycnbox", "kakobuy.com": "kakobuy", "litbuy.com": "litbuy",
     "hipobuy.com": "hipobuy", "joyagoo.com": "joyagoo", "gtbuy.com": "gtbuy" };
-  window.pcSignup = function (k) { var a = A[k]; return a ? { name: a[0], url: a[1], line: a[2], offer: a[3], code: a[4] } : null; };
+  window.pcSignup = function (k) { var a = A[k]; return a ? { name: a[0], url: a[1], line: a[2], offer: a[3], code: a[4], more: a[5] || "" } : null; };
 
   var KEY = "pc.buy1";
   function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return true; } }

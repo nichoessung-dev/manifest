@@ -2897,11 +2897,40 @@ html .v9-num dt{font-size:13px;color:var(--_mutfg)}
 .tw-t.tw-feat .tw-ft{display:flex;flex-direction:column;gap:3px;min-width:0}.tw-t.tw-feat .tw-ft b{font-size:16px}.tw-t.tw-feat .tw-ft small{font-size:12.5px;font-weight:600;color:var(--ink)}
 .tw-t.tw-feat .tw-badge{position:absolute;top:-11px;left:14px;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--fill-ink);font-size:11px;font-weight:700;letter-spacing:.02em}
 .tw-t.tw-feat.on{box-shadow:0 0 0 2px var(--ink)}
-.tw-su-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px 16px;border-radius:18px;border:3px solid var(--ink);background:var(--surface);text-align:center}
-.tw-su-card img{width:56px;height:56px;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.12)}.tw-su-card>b{font-size:17px;line-height:1.3}
-.tw-su-code{font-size:13px;color:var(--muted)}.tw-su-code b{color:var(--ink);letter-spacing:.06em}
-.tw-su-go{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:320px;text-decoration:none;margin-top:4px}
-.tw-su-card .tw-note{margin:2px 0 0}
+/* the sign-up step (owner, 30 Nov 2026: "make this page look way nicer"): the agent's coupons as a gift ticket in the colours of
+   its logo (SU_TIX), the invite code with Copy, the sign-up button and three short steps */
+.tw-tix{--c1:#2a2a2a;--c2:#0a0a0a;--fg:#fff;--cut:rgba(255,255,255,.55);--pill-bg:#fff;--pill-fg:var(--c2);position:relative;overflow:hidden;isolation:isolate;margin:0 0 16px;padding:16px 18px 14px;border-radius:22px;color:var(--fg);background:radial-gradient(120% 130% at 100% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 18px 34px -20px var(--c2),inset 0 0 0 1px rgba(255,255,255,.1)}
+.tw-tix.dk{--fg:#141414;--cut:rgba(20,20,20,.32);--pill-bg:#141414;--pill-fg:#fff}
+.tw-tix::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-110%);animation:tw-shine 1.4s .45s cubic-bezier(.3,.6,.3,1) both;pointer-events:none}
+@keyframes tw-shine{to{transform:translateX(110%)}}
+.tw-tix-top{display:flex;align-items:center;gap:10px}
+.tw-tix-logo{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.tw-tix-logo img{width:28px;height:28px;border-radius:7px;object-fit:contain}
+.tw-tix-name{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.tw-tix-tag{margin-left:auto;padding:5px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tw-tix-amt{display:flex;align-items:baseline;gap:8px;margin:12px 0 0;font-size:48px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tw-tix-amt small{font-size:15px;font-weight:600;letter-spacing:0}
+.tw-tix-sub{margin:6px 0 0;font-size:14.5px;font-weight:600;line-height:1.35}
+.tw-tix-sub span{display:block;font-weight:500}
+.tw-tix-cut{position:relative;height:2px;margin:12px -18px 11px;background:repeating-linear-gradient(90deg,var(--cut) 0 7px,transparent 7px 13px) 22px 0/calc(100% - 44px) 2px no-repeat}
+.tw-tix-cut::before,.tw-tix-cut::after{content:"";position:absolute;top:-10px;width:22px;height:22px;border-radius:50%;background:var(--surface)}
+.tw-tix-cut::before{left:-11px}.tw-tix-cut::after{right:-11px}
+.tw-tix-code{display:flex;align-items:center;gap:12px}
+.tw-tix-code>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tw-tix-code small{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tw-tix-code b{font-size:19px;font-weight:700;letter-spacing:.1em;font-feature-settings:"zero" 1,"tnum" 1;-webkit-user-select:all;user-select:all}
+.tw-tix-copy{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font:700 14px/1 var(--f-body,Inter,system-ui,sans-serif);cursor:pointer;transition:transform .15s ease}
+.tw-tix-copy svg{width:16px;height:16px}.tw-tix-copy:active{transform:scale(.96)}.tw-tix-copy:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tw-su-go{display:flex;width:100%;min-height:52px;margin:0 0 14px;font-size:15.5px;text-decoration:none}
+.tw-su-go svg{width:17px;height:17px;flex:none}
+.tw-su-steps{display:grid;gap:7px;margin:0;padding:0;list-style:none;counter-reset:su}
+.tw-su-steps li{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;color:var(--ink)}
+.tw-su-steps li::before{counter-increment:su;content:counter(su);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tw-su-steps li.done::before{content:"\2713";background:var(--fill);color:var(--fill-ink)}
+.tw-su-steps b{font-weight:700;letter-spacing:.04em}
+.tw-su .tw-note{margin:12px 0 0}
+@media (max-width:560px){.tw-tix{padding:15px 16px 13px}.tw-tix-cut{margin-left:-16px;margin-right:-16px}.tw-tix-amt{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.tw-tix::after{animation:none;opacity:0}}
 .tw-t.on{border-color:var(--ink);background:var(--surface);box-shadow:0 0 0 1px var(--ink)}
 .tw-t.on::after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:999px;background:var(--fill)}
 .tw-t.on::before{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;background:var(--fill-ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat;z-index:1}   /* a centred check icon (owner, 26 Nov 2026: "the checkmark looks slightly off") */
@@ -6395,12 +6424,25 @@ function showTutorialPopup(force,guest){
   /* the sign-up step: the chosen agent's sign-up with our code and its new-user coupons (opens in a new tab; Next goes on).
      Skipped for an agent without a sign-up offer (buy1.js pcSignup) and on Wishifinds (LOCK_AGENT: his own KakoBuy step). */
   const suOf=()=>(typeof LOCK_AGENT!=="undefined"&&LOCK_AGENT)?null:(typeof window.pcSignup==="function"?window.pcSignup(agent):null);
+  /* the ticket in the colours of the agent's logo ([from, to, dark text]); white text where it reads well (4.5:1 or more) */
+  const SU_TIX={oopbuy:["#e30e68","#a30a4b"],mycnbox:["#ea0305","#a80204"],kakobuy:["#ea011c","#a80114"],hipobuy:["#215885","#183f60"],
+    litbuy:["#fad501","#f4b400",1],gtbuy:["#fba026","#f68a0a",1],joyagoo:["#2a2a2a","#0a0a0a"]};
+  const SU_I={copy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>`,
+    ok:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+    out:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`};
   function drawSignup(){ const g=suOf(), a=A[agent]; if(!g||!a) return;
+    const c=SU_TIX[agent]||["#2a2a2a","#0a0a0a"], sub=String(g.line||"").replace(/^up to\s+\S+\s+/i,"")||"in new-user coupons";
     q("#tw-h4").textContent=`Make your ${g.name} account`;
-    q("#tw-su-lead").textContent=`Sign up free with our link and the new-user coupons go straight into your ${g.name} account. It takes a minute.`;
-    q("#tw-su").innerHTML=`<div class="tw-su-card"><img src="${esc2(a.logo||"")}" alt="" width="56" height="56"><b>${esc2(g.line)}</b><span class="tw-su-code">Invite code <b>${esc2(g.code)}</b></span>
-      <a class="tw-btn tw-su-go" href="${esc2(g.url)}" target="_blank" rel="sponsored noopener" data-su="1">Create my ${esc2(g.name)} account</a>
-      <p class="tw-note" id="tw-su-note">Already have one? Tap Next.</p></div>`; }
+    q("#tw-su-lead").textContent="Join free with our link to get the coupons.";
+    q("#tw-su").innerHTML=`<div class="tw-tix${c[2]?" dk":""}" style="--c1:${c[0]};--c2:${c[1]}">
+      <div class="tw-tix-top"><span class="tw-tix-logo"><img src="${esc2(a.logo||"")}" alt="" width="28" height="28"></span><span class="tw-tix-name">${esc2(g.name)}</span><span class="tw-tix-tag">New-user gift</span></div>
+      <div class="tw-tix-amt"><small>Up to</small>${esc2(g.offer)}</div>
+      <p class="tw-tix-sub">${esc2(sub)}${g.more?`<span>${esc2(g.more)}</span>`:""}</p>
+      <div class="tw-tix-cut" aria-hidden="true"></div>
+      <div class="tw-tix-code"><span><small>Invite code</small><b>${esc2(g.code)}</b></span><button type="button" class="tw-tix-copy" data-sucopy="${esc2(g.code)}">${SU_I.copy}Copy</button></div></div>
+    <a class="tw-btn tw-su-go" href="${esc2(g.url)}" target="_blank" rel="sponsored noopener" data-su="1">Create my ${esc2(g.name)} account${SU_I.out}</a>
+    <ol class="tw-su-steps"><li>Sign up free. It takes a minute.</li><li><span>Asked for an invite code? Paste <b>${esc2(g.code)}</b>.</span></li><li>Done, or have an account already? Tap Next.</li></ol>
+    <p class="tw-note" id="tw-su-note" hidden></p>`; }
   function drawAgents(){ const host=q("#tw-ag"); if(host.dataset.built){ markAgents(); return; } host.dataset.built="1";
     /* the default agent's tile takes a whole row (owner, 30 Nov 2026), so one more agent fills the grid's last row: 6 under it */
     const nf=ORDER.indexOf(DEFAULT_AGENT)>=0&&ORDER.indexOf(DEFAULT_AGENT)<6&&typeof window.pcSignup==="function"&&window.pcSignup(DEFAULT_AGENT)?7:6;
@@ -6505,7 +6547,9 @@ function showTutorialPopup(force,guest){
   el.addEventListener("input",e=>{ if(!e.target.closest("#tw-hw")) return; const was=sizeNow(); readHW(); if(okHW(hh,ww)) lo=false; if(lo===false&&cl&&okHW(hh,ww)) cl=""; const now=sizeNow(); drawRes(!!now&&(!was||was.size!==now.size)); });
   el.addEventListener("click",e=>{
     if(e.target===el||e.target.closest(".tw-x")) return close();
-    if(e.target.closest("[data-su]")){ setTimeout(()=>{ const nt=q("#tw-su-note"); if(nt) nt.textContent="Opened in a new tab. Finish signing up there, then tap Next."; },300); return; }
+    const cp=e.target.closest("[data-sucopy]");
+    if(cp){ (typeof pcCopy==="function"?pcCopy(cp.dataset.sucopy):Promise.resolve(false)).then(ok=>{ if(!ok) return; cp.innerHTML=SU_I.ok+"Copied"; clearTimeout(cp._t); cp._t=setTimeout(()=>{ cp.innerHTML=SU_I.copy+"Copy"; },1800); }); return; }
+    if(e.target.closest("[data-su]")){ setTimeout(()=>{ const nt=q("#tw-su-note"), s1=q(".tw-su-steps li"); if(s1) s1.classList.add("done"); if(nt){ nt.hidden=false; nt.textContent="Opened in a new tab. Finish signing up there, then tap Next."; } },300); return; }
     const t=e.target.closest("[data-act],[data-k],[data-c],[data-style],[data-cl],[data-eu],[data-go],[data-pid],[data-fit]"); if(!t) return;
     const act=t.dataset.act;
     if(act==="video"){ const w=q(".tw-vwrap"); w.innerHTML=`<video playsinline controls preload="auto" poster="${vid.poster}"><source src="${vid.src}" type="video/mp4"></video>`; const v=w.querySelector("video"); try{ v.focus({preventScroll:true}); const pp=v.play(); pp&&pp.catch&&pp.catch(()=>{}); }catch(e){} return; }
@@ -9050,7 +9094,7 @@ function wirePPFilters(){
 try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySelector(".aff-pop");if(!p)return;l.classList.remove("up");var r=p.getBoundingClientRect(),t=l.getBoundingClientRect().top;if(r.bottom>innerHeight-8&&t>r.height+16)l.classList.add("up")},afs=function(l,o){var b=l&&l.querySelector(".aff-btn");if(!b)return;if(o){if(AC&&AC!==l)afs(AC,false);AC=l;l.classList.remove("shut");l.classList.add("open");afp(l)}else{l.classList.remove("open");if(AC===l)AC=null}b.setAttribute("aria-expanded",o?"true":"false")};document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");e.preventDefault();afs(l,AH.matches?true:!l.classList.contains("open"));return}if(AC&&!AC.contains(e.target))afs(AC,false)});document.addEventListener("mouseover",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.classList.contains("open")&&!l.classList.contains("shut"))afs(l,true)});document.addEventListener("mouseout",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.contains(e.relatedTarget)){l.classList.remove("shut");if(!l.contains(document.activeElement))afs(l,false)}});document.addEventListener("focusin",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b&&b.matches(":focus-visible"))afs(b.closest(".aff-lb"),true)});document.addEventListener("focusout",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");if(!l.matches(":hover"))afs(l,false)}});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AC){var l=AC;e.stopPropagation();afs(l,false);l.classList.add("shut")}},true)}catch(e){}})();
 </script>
 <script id="pc-search" src="/pcs.js?v=0d1e53aa"></script>
-<script src="/buy1.js?v=2" defer></script>
+<script src="/buy1.js?v=3" defer></script>
 <script src="/track.js?v=8" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/also.js?v=2" defer></script>
