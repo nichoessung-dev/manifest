@@ -6402,7 +6402,9 @@ function showTutorialPopup(force,guest){
       <a class="tw-btn tw-su-go" href="${esc2(g.url)}" target="_blank" rel="sponsored noopener" data-su="1">Create my ${esc2(g.name)} account</a>
       <p class="tw-note" id="tw-su-note">Already have one? Tap Next.</p></div>`; }
   function drawAgents(){ const host=q("#tw-ag"); if(host.dataset.built){ markAgents(); return; } host.dataset.built="1";
-    const first=ORDER.slice(0,6), rest=ORDER.slice(6); if(rest.includes(agent)) moreOpen=true;
+    /* the default agent's tile takes a whole row (owner, 30 Nov 2026), so one more agent fills the grid's last row: 6 under it */
+    const nf=ORDER.indexOf(DEFAULT_AGENT)>=0&&ORDER.indexOf(DEFAULT_AGENT)<6&&typeof window.pcSignup==="function"&&window.pcSignup(DEFAULT_AGENT)?7:6;
+    const first=ORDER.slice(0,nf), rest=ORDER.slice(nf); if(rest.includes(agent)) moreOpen=true;
     host.innerHTML=`<div class="tw-grid">${first.map(tile).join("")}</div>`+(rest.length?`<div class="tw-extra${moreOpen?" open":""}" id="tw-extra"><div class="tw-extra-in"><div class="tw-grid">${rest.map((k,i)=>tile(k).replace('class="tw-t','style="--i:'+i+'" class="tw-t')).join("")}</div></div></div>
       <button type="button" class="tw-toggle" data-act="more" aria-expanded="${moreOpen}" aria-controls="tw-extra"><span>${moreOpen?"Show less":"Show all "+ORDER.length+" agents"}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:"");
     if(!moreOpen) q("#tw-extra")&&q("#tw-extra").setAttribute("inert",""); }
