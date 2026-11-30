@@ -162,7 +162,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   swaps a find: the Swaps workflow runs `scripts/apply_on_swap.py` (title via catalog_ai_review.json + apply_catalog_ai.py;
   photos via `apply_store_photos.py --ids --merge`, additive, only sets picked from 29 Nov 2026 on). Never run
   apply_store_photos.py without --merge again: the partner's 20-23 Nov sets have later cut-outs (-t1/-e1) it would undo.
-  Serper credits: the Serper balance workflow (serper-balance.yml) prints what is left.
+  Serper credits: the Serper balance workflow (serper-balance.yml) prints what is left. They ran out on 30 Nov 2026
+  (231 targets searched empty, marked "no usable candidates"; they are searched again after a top-up): Serper then answers
+  HTTP 400 "Not enough credits", which stops the collector, and a batch that finishes no find stops the chain. Each shard's
+  sets are in data/store_photos/<k>-of-6/ (the audit and apply_on_swap read every shard); the chain starts the audit itself.
 - Subcategories (28 Nov 2026): `functions/_lib/subcats.js` maps each category's item types (`weights.js itemTypeOf`) to
   subcategories (12+ finds); chips on the category hubs and in the app (`?sub=`), hubs at `/category/<cat>/<sub>`.
   `index.html` gets a copy through `scripts/sync_weights.py` (run it after editing the table). Nothing is stored per find.
