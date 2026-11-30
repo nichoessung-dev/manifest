@@ -59,7 +59,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/qc_bank.json
+          python scripts/slim_data.py qc   # the app's slim copy, data/qc_counts.json (30 Nov 2026)
+          git add data/qc_bank.json data/qc_counts.json
           git diff --cached --quiet && exit 0
           git commit -q -m "chore: QC photo bank [skip ci]"
           for n in 1 2 3 4 5; do

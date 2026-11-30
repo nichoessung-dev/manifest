@@ -36,7 +36,8 @@ jobs:
             git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
             cp /tmp/qc_bank.json data/qc_bank.json
             python scripts/gen_signals.py || true
-            git add data/qc_bank.json functions/_lib/signals.js
+            python scripts/slim_data.py qc
+            git add data/qc_bank.json data/qc_counts.json functions/_lib/signals.js
             git diff --cached --quiet && exit 0
             git commit -q -m "QC photo tidy: small photos out of the bank"
             if git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi

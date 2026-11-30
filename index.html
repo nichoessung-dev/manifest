@@ -59,7 +59,7 @@
 <link rel="preconnect" href="https://uptpghuduqjqmrxwatbm.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://uptpghuduqjqmrxwatbm.supabase.co">
 <script>/* perf (5 Nov 2026): the view stats, the dead-link check and the reported list start loading here, alongside the catalogue parts, instead of after them; the app takes these promises (window.PC_PRE) and never fetches the files twice. Each resolves to the parsed file, or null when it failed. Calm loading (24 Nov 2026): the partner swaps too, at low priority so they come after the catalogue parts instead of slowing them down on a slow line. */
-(function(){var P=window.PC_PRE={};["stats","link_health","reported","photo_quality","link_swaps"].forEach(function(k){try{P[k]=fetch("/data/"+k+".json",k==="link_swaps"?{cache:"no-cache",priority:"low"}:{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}catch(e){}});})();</script>
+(function(){var P=window.PC_PRE={};["stats","link_health","reported","photo_quality","link_swaps"].forEach(function(k){try{P[k]=fetch("/data/"+(k==="reported"?"reported_ids":k)+".json",k==="link_swaps"?{cache:"no-cache",priority:"low"}:{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}catch(e){}});})();</script>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter Fallback";src:local("Arial"),local("Helvetica Neue"),local("Helvetica");size-adjust:107%;ascent-override:90.5%;descent-override:22.5%;line-gap-override:0%}</style>
 <style data-split="css">
 :root{--maxw:1280px;--danger:#C0392B}
@@ -4427,7 +4427,7 @@ const BY_ID = Object.fromEntries(ALL.map(p=>[p.id,p]));
    must keep its QC photos */
 function pcQcKey(p){ const s=p._qcSrc; return (s?s[0]:p.platform)+"/"+String(s?s[1]:(p.itemId||p.id)).replace(/^0+/,""); }
 function pcQcReady(){ document.documentElement.classList.add("qcb-ready"); }
-fetch("/data/qc_bank.json").then(r=>r.ok?r.json():null).then(j=>{
+fetch("/data/qc_counts.json").then(r=>r.ok?r.json():null).then(j=>{   /* the slim copy (scripts/slim_data.py, 30 Nov 2026) */
   if(!j||!j.items) return;
   const B=new Map(Object.entries(j.items).filter(([k,v])=>Array.isArray(v)&&+v[1]>0).map(([k,v])=>[k,+v[1]]));
   /* qcN: how many photos are stored, what the product view shows (calm loading: its QC tab and skeleton strip are drawn
@@ -6570,7 +6570,8 @@ function showTutorialPopup(force,guest){
       row("Currency","Currency",`<span class="t">${esc2(sym&&sym!==cur?sym+" "+cur:cur)}</span>`,5);
     /* Recommended finds: the most viewed finds of their style (any find when Everything), one per brand */
     const ok=p=>p&&p.img&&!(typeof SOLD!=="undefined"&&SOLD.has(String(p.id)));
-    const pool=ALL.filter(p=>ok(p)&&(!sty.length||pcStyleScore(p)===2)).sort((x,y)=>popScore(y)-popScore(x)||(y.qc||0)-(x.qc||0));
+    const isSw=p=>typeof SWAPPED!=="undefined"&&SWAPPED.has(String(p.id));   /* his finds first (30 Nov 2026: owner, "my friend gets more sales") */
+    const pool=ALL.filter(p=>ok(p)&&(!sty.length||pcStyleScore(p)===2)).sort((x,y)=>(isSw(y)-isSw(x))||popScore(y)-popScore(x)||(y.qc||0)-(x.qc||0));
     const picks=[], seen=new Set(); for(const p of pool){ if(seen.has(p.brand)) continue; seen.add(p.brand); picks.push(p); if(picks.length===6) break; }
     q("#tw-strip").innerHTML=picks.map(p=>`<button type="button" class="tw-pf" role="listitem" data-pid="${esc2(p.id)}" aria-label="${esc2(p.title)}"><img src="${esc2(cdnOf(p.img,240,75))}" alt="" loading="lazy" decoding="async"><span>${esc2(p.brand||"")}</span><b>${pprice(p.price)}</b></button>`).join("");
     const end=q(".tw-end"); end.classList.remove("play"); void end.offsetWidth; end.classList.add("play");
@@ -7008,7 +7009,7 @@ var REMOVED=new Set();
 let _bgLeft=2, _bgDirty=false; const _bgDone=()=>{ if(--_bgLeft===0){ if(_bgDirty) setTimeout(()=>{ try{ softRender(); }catch(e){} },0); _calmStep("bg"); } };   /* own task (perf, 5 Nov 2026) */
 const _gj=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
 const _pre=window.PC_PRE||{};   /* started in the head (perf, 5 Nov 2026) */
-Promise.all([_pre.link_health||_gj("/data/link_health.json"),_pre.reported||_gj("/data/reported.json"),_pre.photo_quality||_gj("/data/photo_quality.json")]).then(([h,rp,pq])=>{
+Promise.all([_pre.link_health||_gj("/data/link_health.json"),_pre.reported||_gj("/data/reported_ids.json"),_pre.photo_quality||_gj("/data/photo_quality.json")]).then(([h,rp,pq])=>{
   if(pq&&pq.bad){ ALL.forEach(p=>{ const q=pq.bad[p.id]; if(q) p.pq=q; }); try{ RK_MEMO.k=""; }catch(_){} _bgDirty=true; }
   if(h&&Array.isArray(h.sold_out)) SOLD=new Set(h.sold_out.map(String));
   if(rp&&Array.isArray(rp.hidden)) REPORTED=new Set(rp.hidden.map(String));
@@ -7853,7 +7854,10 @@ function renderSimilar(p){
   const alS=al.filter(x=>x.cat===p.cat), alO=al.filter(x=>x.cat!==p.cat);
   const seen={}, seenT={}; let pool=[];
   const add=(arr,max)=>{ for(const x of arr){ if(pool.length>=max) break; if(seen[x.id]||seenT[tk(x)]) continue; seen[x.id]=seenT[tk(x)]=1; pool.push(x); } };
-  const swS=[...SWAPPED].map(id=>BY_ID[id]).filter(x=>x&&x.cat===p.cat&&ok(x));   /* partner swaps first (12 Nov 2026) */
+  /* partner swaps first (12 Nov 2026), the ones most like this find first (30 Nov 2026: they came in the order they were
+     swapped, so every find of a category showed the same 8 of his; 84% of his finds had under 10 views in 30 days, and his
+     sales follow views): same brand, then garment type, colour, price and popularity (near) */
+  const swS=[...SWAPPED].map(id=>BY_ID[id]).filter(x=>x&&x.cat===p.cat&&ok(x)).map(x=>[x,(p.brand&&x.brand===p.brand?3:0)+near(x)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
   add(swS.concat(alS,t1.slice(0,6),t2),8); add(alO,10); add(t2.concat(t3),10);
   if(!pool.length){ wrap.innerHTML=""; return; }
   wrap.innerHTML=simHead()+'<div class="similar-row">'+pool.map(x=>
