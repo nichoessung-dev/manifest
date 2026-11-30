@@ -150,7 +150,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   cut-out; /partner shows them from data/partner_queue.json), and the Swaps workflow adds each swapped one
   (import_archive.py apply --set queue; a Taobao photo match without an item id, swap id "q" + 11 hex, becomes his item
   itself). Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store and
-  swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Uniqueness also counts
+  swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Delete (owner, 30 Nov 2026): a trash button on
+  every find in All finds and Priority (not his own or swapped finds) takes it off /partner only (the site keeps it); Undo in the
+  toast, and the Deleted tab (newest first) has Restore. One shared list: Supabase storage, private bucket `partner`, an object
+  `deleted/<find id>` per find (its updated_at = when), through `functions/api/partner-deleted.js` (code checked by partner_whoami). Uniqueness also counts
   his finds of the same brand and item type (weights.js types; owner: "we definitely have the goyard wallet").
   The queue's photos (rule 3): the listing's whole photo set from repsapi.pl Item Lookup (/v1/lookup, Pro), then clean
   buyer QC photos (owner OK, 29 Nov 2026) when no listing photo is clean.
