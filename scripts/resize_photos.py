@@ -4,6 +4,7 @@ it counts every photo in every size once per calendar month (15,000+ finds in up
 The site now asks for these files instead, so Cloudflare resizes nothing.
 
   img/r/<w>/<key>.webp   w = 400 or 720 px wide (never enlarged; transparency kept); larger views use the original
+  photos                 every find's photo, then the store photos under it (store-gallery.json), up to CAP files
   key                    /img/<rest>.webp                                    -> <rest>
                          a Supabase product photo .../public/products/<sub>.webp[?v=n] -> s/<sub>[.v<n>]
 Same rule as rsKey() in index.html and functions/_lib/site.js, and rsOrigin() in functions/_middleware.js (which sends a
@@ -27,6 +28,10 @@ from catalog_common import ROOT, load_catalog  # noqa: E402
 import store_photos_shards as shards  # noqa: E402
 
 TIERS = (400, 720)
+# Each photo site may hold 20,000 files (Cloudflare Pages): the finds' photos first, then the store photos
+# (store-gallery.json, the extra angles under a find's photo, mostly his store's finds), most viewed finds first, up to CAP.
+CAP = 19500
+GALLERY = os.path.join(ROOT, "store-gallery.json")
 QUALITY = {400: 76, 720: 78}
 SB = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/"
 DIRS = {400: os.path.join(ROOT, "out", "photos-400"), 720: os.path.join(ROOT, "out", "photos-720")}
@@ -43,6 +48,21 @@ def key_of(img):
         m = re.fullmatch(r"((?:pc|pc2|store|store2)/[\w./-]+?)\.webp(?:\?v=([\w-]{1,20}))?", img[len(SB):])
         if m: return "s/" + m.group(1) + (".v" + m.group(2) if m.group(2) else "")
     return ""
+
+
+def gallery_imgs(items):
+    """The store photos' addresses, in the order the cap keeps them: the finds with the most views first (1 Dec 2026:
+    their thumbnails loaded the 66 to 92 KB originals through a redirect; 1,180 finds, nearly all his store's)."""
+    try: g = json.load(open(GALLERY))
+    except Exception: return []
+    views = {str(p.get("id")): p.get("views") or 0 for p in items}
+    out = []
+    for fid in sorted((f for f in g if f in views), key=lambda f: (-views[f], f)):
+        for k in g[fid]:
+            if k.startswith("w/"): out.append("/img/white/store/" + k[2:])
+            elif k.startswith("s2/"): out.append(SB + "store2/" + k[3:])
+            else: out.append(SB + "store/" + k)
+    return out
 
 
 def source_bytes(img):
@@ -94,14 +114,18 @@ def main():
     try: log = json.load(open(LOG))
     except Exception: log = {}
     done = log.setdefault("items", {})
-    jobs, seen = [], set()
-    for p in items:
-        img = p.get("img") or ""; key = key_of(img)
-        if not key or key in seen or not shards.mine(key, shard): continue
+    jobs, seen, kept = [], set(), set()
+    # the same order and cap in every shard, so the shards together keep exactly the first CAP photos
+    for img in [p.get("img") or "" for p in items] + gallery_imgs(items):
+        key = key_of(img)
+        if not key or key in kept: continue
+        if len(kept) >= CAP: break
+        kept.add(key)
+        if not shards.mine(key, shard): continue
         seen.add(key)
         if key in done and all(os.path.exists(os.path.join(DIRS[w], key + ".webp")) for w in TIERS) and "--deep" not in a: continue
         jobs.append((key, img, done.get(key), dict(DIRS)))
-    print("photos with a copy key %d, to make now %d" % (len(seen), len(jobs)), flush=True)
+    print("photos with a copy key %d (all shards %d of at most %d), to make now %d" % (len(seen), len(kept), CAP, len(jobs)), flush=True)
     if "--check" in a: return
     if limit: jobs = jobs[:limit]
     t0, ok, bad = time.time(), 0, 0

@@ -345,7 +345,9 @@ async function photoCopy(ctx, path) {
   const m = /^\/img\/r\/(400|720)\/((s\/)?([\w.\/-]+?)(?:\.v([\w-]{1,20}))?)\.webp$/.exec(path);
   if (!m) return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
   try {
-    const r = await fetch("https://pc-photos-" + m[1] + ".pages.dev/" + m[2] + ".webp", { cf: { cacheEverything: true, cacheTtl: 2592000 } });
+    // only a copy is kept 30 days at the edge; a copy not made yet (404) is asked again after 10 minutes, so a copy the
+    // nightly job adds shows the same day (1 Dec 2026)
+    const r = await fetch("https://pc-photos-" + m[1] + ".pages.dev/" + m[2] + ".webp", { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "404": 600, "500-599": 0 } } });
     if (r.ok && (r.headers.get("content-type") || "").startsWith("image/")) {
       return new Response(r.body, { status: 200, headers: { "content-type": "image/webp", "cache-control": "public, max-age=2592000, stale-while-revalidate=604800", "x-content-type-options": "nosniff" } });
     }
