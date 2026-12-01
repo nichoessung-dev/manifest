@@ -246,7 +246,7 @@ async function live(context, url, storefront, id, findId) {
   const { request, env } = context;
   if (!env.REPSAPI_KEY || !env.SUPABASE_SERVICE_KEY) return null;
   const cap = env.QC_LIVE_CAP == null || env.QC_LIVE_CAP === "" ? LIVE_CAP : Math.max(0, parseInt(env.QC_LIVE_CAP, 10) || 0);
-  const cache = caches.default, key = new Request(`https://qc-cache.internal/x1/${storefront}/${id}`, { method: "GET" });
+  const cache = caches.default, key = new Request(`https://qc-cache.internal/x2/${storefront}/${id}`, { method: "GET" });   // x2 (1 Dec 2026): answers kept before the badge job existed are left behind
   const hit = await cache.match(key);
   if (hit) return hit;
   const keep = res => { context.waitUntil(cache.put(key, res.clone())); return res; };
