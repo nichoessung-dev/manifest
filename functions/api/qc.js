@@ -93,7 +93,8 @@ async function liveOnly(urls) {
 // data/qc_bank.json, read once per isolate for 10 minutes: { items: { "weidian/123": [qc_count, stored_thumbs] } }
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
 let bank = null, bankAt = 0;
-// findId: the find this listing belongs to (find_id in the answer, so Haul Helper can link the find's page).
+// findId: the find this listing belongs to (find_id in the answer, so Haul Helper can link the find's page). Answers
+// without photos carry it too: Haul Helper links a page only when the site has one for the item.
 async function fromBank(context, url, storefront, id, findId) {
   try {
     if (!bank || Date.now() - bankAt > 600000) {
@@ -102,7 +103,7 @@ async function fromBank(context, url, storefront, id, findId) {
     }
     const e = bank[storefront + "/" + id];
     if (!e) return null;
-    if (!e[1]) return json({ error: "upstream error", status: 404 }, 404, { "cache-control": "public, max-age=86400" });   // looked up: no photos
+    if (!e[1]) return json(Object.assign({ error: "upstream error", status: 404 }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "public, max-age=86400" });   // looked up: no photos
     const thumbs = [];
     for (let k = 0; k < e[1]; k++) thumbs.push(url.origin + "/api/img?u=" + encodeURIComponent(`${BANK_PHOTO}${storefront}-${id}-${k}.webp?b=3`));
     const out = { storefront, listing_id: id, qc_count: e[0] || e[1], thumbnails: thumbs, banked: true };
@@ -229,13 +230,13 @@ async function savedLookup(storefront, id) {
   } catch (e) { return null; }
 }
 function savedAnswer(url, storefront, id, m, findId) {
-  if (!m.files.length) return json({ error: "no photos", status: 404, saved: true }, 404, { "cache-control": "public, max-age=86400" });
+  if (!m.files.length) return json(Object.assign({ error: "no photos", status: 404, saved: true }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "public, max-age=86400" });
   const out = { storefront, listing_id: id, qc_count: Math.max(m.qc_count, m.files.length), saved: true,
     thumbnails: m.files.map(f => url.origin + "/api/img?u=" + encodeURIComponent(QCX_PUBLIC + f)) };
   if (findId) out.find_id = String(findId);
   return json(out, 200, { "cache-control": "public, max-age=86400" });
 }
-const noLookup = why => json({ cached: false, limit: why }, 404, { "cache-control": "no-store" });
+const noLookup = (why, findId) => json(Object.assign({ cached: false, limit: why }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "no-store" });
 
 // A Response, or null when live lookups are off for this request (the caller then answers "nothing stored").
 async function live(context, url, storefront, id, findId) {
@@ -253,14 +254,14 @@ async function live(context, url, storefront, id, findId) {
   if (!cap || !fromHelper(request)) return null;
   const line = lineOf(request.headers.get("cf-connecting-ip") || "");
   if (!line) return null;
-  if (tooFast(line)) return noLookup("minute");
+  if (tooFast(line)) return noLookup("minute", findId);
   const t = await take(env, await whoKey(line, env), cap);
   if (t === "off") return null;
-  if (t !== "ok") return noLookup(t === "cap" ? "day" : "you");
+  if (t !== "ok") return noLookup(t === "cap" ? "day" : "you", findId);
   const q = await repsapi(env, storefront, id);
-  if (q.status !== 200) return noLookup("busy");                        // not remembered: asked again another time
+  if (q.status !== 200) return noLookup("busy", findId);                        // not remembered: asked again another time
   const kept = q.photos.length ? await keepPhotos(env, storefront, id, q.photos) : { files: [], failed: 0 }, files = kept.files;
-  if (!files.length && kept.failed) return noLookup("busy");            // photos exist but could not be stored now: not remembered
+  if (!files.length && kept.failed) return noLookup("busy", findId);            // photos exist but could not be stored now: not remembered
   const meta = { storefront, id, qc_count: q.total, files, at: new Date().toISOString(), src: "repsapi" };
   const put = await withTimeout(fetch(`${QCX}${storefront}-${id}.json`, { method: "POST",
     headers: { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY, "x-upsert": "true", "content-type": "application/json", "cache-control": "max-age=60" },
@@ -320,7 +321,7 @@ export async function onRequestGet(context) {
     if (lv) return lv;
     if (cached) return cached;
   }
-  if (url.searchParams.get("cached")) return json({ cached: false }, 404, { "cache-control": "no-store" });
+  if (url.searchParams.get("cached")) return json(Object.assign({ cached: false }, finds.length ? { find_id: String(finds[0].id) } : {}), 404, { "cache-control": "no-store" });
   if (!inCatalog(storefront, id) && throttled(request.headers.get("cf-connecting-ip") || "?"))
     return json({ error: "rate limited" }, 429, { "cache-control": "no-store", "retry-after": "600" });
 

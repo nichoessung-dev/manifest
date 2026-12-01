@@ -64,6 +64,7 @@ check("the photo header reader: 1080 and 256", webpSide(webp(1080)) === 1080 && 
 let a = await ask("weidian/7000000001");
 check("an item with QC photos: looked up once, 5 photos stored (the newest run first), answered from our storage", a.status === 200 && a.j.thumbnails.length === 5 && a.j.qc_count === 12 && calls === 1
   && a.j.thumbnails.every(t => t.startsWith("https://www.puroclassico.com/api/img?u=") && decodeURIComponent(t).includes("/public/products/qc-x/weidian-7000000001-")) && store.has("weidian-7000000001.json") && store.has("weidian-7000000001-4.webp"), JSON.stringify([a.status, a.j.qc_count, calls]));
+check("an item the site does not list: no find_id (it has no page on the site)", !("find_id" in a.j));
 edge.clear();
 a = await ask("weidian/7000000001", { headers: {} });
 check("the same item again, by anyone (no extension header): the stored photos, no second lookup", a.status === 200 && a.j.thumbnails.length === 5 && calls === 1);
@@ -116,5 +117,15 @@ use.set(mine, 50); before = calls;
 a = await ask("weidian/7400000002", { ip: "192.0.2.77" });
 const other = await ask("weidian/7400000003", { ip: "192.0.2.78" });
 check("one address's 50 a day are used: no lookup for it, others go on", a.j.limit === "you" && other.j.limit !== "you" && calls - before === 1 && /^[0-9a-f]{24}$/.test(mine) && !mine.includes("192"), `${mine} ${a.j.limit}`);
+// a find of the site with nothing stored: the answer still names the find, so the extension can link its page
+{
+  const { P } = await import(path.join(ROOT, "functions/_lib/site.js"));
+  const items = JSON.parse(bank).items;
+  const p = P.find(x => !x.qcSrc && /^\d{8,14}$/.test(String(x.itemId || x.id)) && !items[x.platform + "/" + String(x.itemId || x.id)]);
+  if (p) {
+    a = await ask(p.platform + "/" + String(p.itemId || p.id), { headers: {}, live: false });
+    check("a find with nothing stored: 'nothing' names the find", a.status === 404 && a.j.find_id === String(p.id), JSON.stringify(a.j));
+  }
+}
 console.log(fails ? `\n${fails} FAILED` : "\nall passed", `(${calls} lookups made)`);
 process.exit(fails ? 1 : 0);
