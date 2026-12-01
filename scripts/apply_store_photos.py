@@ -100,9 +100,18 @@ def white():
     return out
 
 
-def plan(items, audit, owner, hidden, only, fixes=None, pol=None):
+def bad_photos():
+    """Finds hidden for a bad main photo (data/photo_hidden.json, scripts/photo_hide.py: worn by a person, a hand, a box,
+    text, a collage ...; not the duplicates): their checked store photo may replace even a cleaned cut-out, and the find
+    comes back by itself once it shows the new photo (owner, 1 Dec 2026: "make every single item have extremly good photos")."""
+    why = (load_json(os.path.join(ROOT, "data", "photo_hidden.json"), {}) or {}).get("why") or {}
+    return {str(i) for i, v in why.items() if "duplicate" not in (v or [])}
+
+
+def plan(items, audit, owner, hidden, only, fixes=None, pol=None, bad=None):
     """(img changes, gallery map, main set, why-not counter)."""
     fixes = fixes or {}
+    bad = bad if bad is not None else bad_photos()
     pol = pol or {}
     two = lambda u: pol.get(u[len(STORE):], u) if ok(u) else u   # the polished copy where there is one
     idx = {p["id"]: p for p in items}
@@ -154,7 +163,7 @@ def plan(items, audit, owner, hidden, only, fixes=None, pol=None):
             continue
         if main and MODEL_SHOT.search(main):   # rule 8: the main is never a model photo; it goes with the model shots
             model.insert(0, main); main = None; why["model shot kept off the main"] += 1
-        if main and clean_cut(p.get("img")) and not clean_cut(two(main)):
+        if main and clean_cut(p.get("img")) and not clean_cut(two(main)) and i not in bad:
             extra.insert(0, main); main = None; why["kept the cleaned cut-out as main (store photo leads the angles)"] += 1
         if not main and ok(base(p.get("img"))):
             # the site photo the audit kept is already a store photo (applied earlier): still a store main

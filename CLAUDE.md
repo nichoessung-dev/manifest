@@ -260,7 +260,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   store-photos.yml ids_file=data/store_photos_all_ids.txt in 6 shards; measured 5 Serper credits and about $0.003 of AI
   per find (name, pick, audit). A store photo without cleaned edges never replaces a cleaned cut-out main (homepage rows,
   his fresh mix and the dark tile need one; `clean_cut()` in apply_store_photos.py = photo_tiles.js CUT_RX): it leads the
-  angles instead, until an edge-cleaned (-t1) copy of it exists (1 Dec 2026: 918 finds put back that way). Never run
+  angles instead, until an edge-cleaned (-t1) copy of it exists (1 Dec 2026: 918 finds put back that way), except for a
+  find hidden for a bad photo (data/photo_hidden.json, not duplicates: `bad_photos()`), whose checked store photo becomes
+  the main and brings it back (owner, 1 Dec 2026: "make every single item have extremly good photos"; its 2,425 such finds
+  were added to the end of data/store_photos_all_ids.txt). Never run
   apply_store_photos.py without --merge again: the partner's 20-23 Nov sets have later cut-outs (-t1/-e1) it would undo.
   Serper credits: the Serper balance workflow (serper-balance.yml) prints what is left. They ran out on 30 Nov 2026
   (231 targets searched empty, marked "no usable candidates"; they are searched again after a top-up): Serper then answers
