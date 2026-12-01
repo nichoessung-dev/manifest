@@ -154,24 +154,25 @@ ONBOARD_LAST = len(ONBOARD_TEMPLATES)   # onboard_step at or past this: the seri
 EXPERIMENTS = {"w0-row": ("a", "b"),          # a: no products, b: ends with one row of 2 partner finds
                "picks-subject": ("a", "b")}   # a: "Picked for you this week", b: count and brands ("6 picks: Stussy, Bape and more")
 
-# The sign-up link and bonus line of each agent, the same as WB_LINKS and AGENT_REG in index.html and the
+# Offers re-read on each agent's own site on 1 Dec 2026 (owner approved the new lines for Litbuy, Hipobuy, GTBuy, iTaoBuy,
+# Hubbuy and BBDBuy). The sign-up link and bonus line of each agent, the same as WB_LINKS and AGENT_REG in index.html and the
 # /guides/agent-coupons table: only what the site already says. If a line changes on the site, change it here too.
 # (name, sign-up link, invite code or "", bonus line, terms line, guide page, its offer is coupons)
 AGENTS = {
     "mycnbox":   ("MyCNBox", "", SITE_CODE, "A coupon pack worth up to $500, mostly shipping coupons with a minimum spend, one per parcel.", "", "/guides/mycnbox-coupon-code", True),
     "kakobuy":   ("KakoBuy", "https://ikako.vip/r/w5war", "w5war", "Up to $410 in welcome coupons.", "Split across several coupons with minimum spends, mostly for shipping.", "/guides/kakobuy-coupon-code", True),
     "oopbuy":    ("Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "LHQC0OS8O", "Up to ¥3,500 in new-user coupons, plus a shipping coupon.", "", "/guides/agent-coupons", True),
-    "litbuy":    ("Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "", "Up to $165 in shipping coupons.", "", "/guides/agent-coupons", True),
+    "litbuy":    ("Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "", "40% off shipping and 17 new-user coupons.", "", "/guides/agent-coupons", True),
     "boonbuy":   ("Boonbuy", "https://boonbuy.com/register?inviteCode=NA6R4R4EC", "", "40% off shipping plus a coupon pack.", "", "/guides/agent-coupons", True),
-    "hipobuy":   ("Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "", "Up to $450 coupon bundle.", "", "/guides/agent-coupons", True),
+    "hipobuy":   ("Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "", "A coupon pack with 25% off and a ¥100 coupon.", "", "/guides/agent-coupons", True),
     "joyagoo":   ("Joyagoo", "https://joyagoo.com/register?ref=301083138", "", "Up to ¥1,200 coupon pack.", "", "/guides/agent-coupons", True),
     "usfans":    ("USFans", "https://usfans.com/register?ref=VKZFJG", "", "", "", "/guides/agent-coupons", False),
-    "gtbuy":     ("GTBuy", "https://gtbuy.com/register?inviteCode=KI06I91RM", "", "Up to $300 coupon bundle.", "", "/guides/agent-coupons", True),
+    "gtbuy":     ("GTBuy", "https://gtbuy.com/register?inviteCode=KI06I91RM", "", "40% off shipping for new users.", "", "/guides/agent-coupons", True),
     "lovegobuy": ("LoveGoBuy", "https://www.lovegobuy.com/?invite_code=9WJ54Y", "", "Welcome coupons for new members.", "", "/guides/agent-coupons", True),
-    "itaobuy":   ("iTaoBuy", "https://www.itaobuy.com/register?inviteCode=6SMA234Z", "", "Up to 10% off your first order.", "", "/guides/agent-coupons", False),
+    "itaobuy":   ("iTaoBuy", "https://www.itaobuy.com/register?inviteCode=6SMA234Z", "", "A $300 shipping credit for new users.", "", "/guides/agent-coupons", True),
     "cssbuy":    ("CSSBuy", "https://www.cssbuy.com/register?invite=R0dfOUY5QkM1RkU=", "", "A ¥25 new-user coupon.", "", "/guides/agent-coupons", True),
-    "hubbuy":    ("Hubbuy", "https://www.hubbuy.com/signUp?utm_source=website&utm_medium=ambassador&utm_campaign=linksharing&inviteCode=082A1BdE", "", "Up to ¥300 in coupons.", "", "/guides/agent-coupons", True),
-    "bbdbuy":    ("BBDBuy", "https://www.bbdbuyeu.com/register?inviteCode=uDi7jz", "", "", "", "/guides/agent-coupons", False),
+    "hubbuy":    ("Hubbuy", "https://www.hubbuy.com/signUp?utm_source=website&utm_medium=ambassador&utm_campaign=linksharing&inviteCode=082A1BdE", "", "Up to ¥3,600 in shipping coupons.", "", "/guides/agent-coupons", True),
+    "bbdbuy":    ("BBDBuy", "https://www.bbdbuyeu.com/register?inviteCode=uDi7jz", "", "A ¥1,000 coupon pack and 10% off shipping.", "", "/guides/agent-coupons", True),
     "sugargoo":  ("Sugargoo", "https://www.sugargoo.com/register?memberId=3751749728009774836", "", "New-member coupon pack.", "", "/guides/agent-coupons", True),
     "superbuy":  ("Superbuy", "https://www.superbuy.com/en/page/login?partnercode=Expx5X&type=register", "", "Up to ¥560 new-user gift.", "", "/guides/agent-coupons", False),
     "fishgoo":   ("Fishgoo", "https://www.fishgoo.com/#/login?memberId=3920775520241738078&ref=fishgoo", "", "Up to $500 in coupons.", "", "/guides/agent-coupons", True),
