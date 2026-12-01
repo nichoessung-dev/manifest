@@ -193,6 +193,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   by listing). The shop ids stay out of the repo. Second pass (30 Nov 2026, owner: "Search again on Taobao"): the 661 still
   on a reseller link searched again (Taobao and 1688 tabs), 90 sure matches by the same rules and by eye: 67 on 1688 moved
   (667 in all); 23 on Taobao wait, because the image search gives Taobao's coded item ids, not the numeric ones a link needs.
+  Rest of the catalogue (owner, 1 Dec 2026: "yes check them, but remember there are more factors that a product can be good like
+  qc photos and material, so cheaper doesnt always mean better"): a find keeps its listing when that listing has more buyer QC
+  photos than the original or names a better material, or when the original looks like a lower quality copy; when unsure, keep.
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
