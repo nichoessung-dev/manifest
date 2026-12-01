@@ -109,7 +109,7 @@ PICKS_RAMP = ((7, 30, 150), (14, 60, 300), (21, 90, 600), (None, 90, None))
 WINBACK_FROM_DAY = 22                   # win-back starts in week 4 of sending
 FREQ_GAP = timedelta(hours=20)          # 1 marketing email a day per member ...
 FREQ_WEEK = 3                           # ... and 3 a week
-FREQ_TEMPLATES = ("alert", "picks", "wb1", "wb2")   # what counts; the welcome series and W0 do not
+FREQ_TEMPLATES = ("alert", "picks", "wb1", "wb2", "best")   # what counts; the welcome series and W0 do not
 ENGAGED = timedelta(days=30)            # a product view or a sign-in in the last 30 days: goes first in every stream
 SEND_HOUR = 16                          # 16:00 UTC, early evening in Europe: series due times, alerts, picks, win-back
 W0_WINDOW = timedelta(hours=48)         # run mode welcomes members of the last 48 hours (older ones: backfill)
@@ -143,8 +143,8 @@ TEMPLATES = {
     "alert":   {"stream": "alerts",     "group": "automated", "campaign": "saved"},
     "wb1":     {"stream": "winback",    "group": "automated", "campaign": "newsletter"},
     "wb2":     {"stream": "winback",    "group": "automated", "campaign": "newsletter"},
-    # one-off (owner, 1 Dec 2026, "Yes, draft it"): the most bought finds, all from the partner's store. Preview only until
-    # the owner approves the draft; no stream sends it.
+    # one-off (owner, 1 Dec 2026: "Yes, draft it", then "Send it" after seeing the draft): the most bought finds, all from
+    # the partner's store, sent by stream_best from BEST_FROM to BEST_UNTIL
     "best":    {"stream": "newsletter", "group": "news",      "campaign": "best"},
 }
 W0S = ("w0", "w0-late")
@@ -2071,6 +2071,50 @@ def stream_picks(S, members, cat_get, act_get, state):
     say("weekly picks %s: %d sent this run, %d were due" % (key, sent, len(cand)))
 
 
+BEST_KEY = "best-2026-12"                                        # once per member
+BEST_FROM = datetime(2026, 12, 1, 16, 0, tzinfo=timezone.utc)    # after the test email (owner: "Send it", 1 Dec 2026)
+BEST_UNTIL = datetime(2026, 12, 22, tzinfo=timezone.utc)
+
+
+def stream_best(S, members, cat_get, act_get, state):
+    """The best sellers email (render_best), once per member: the members the warm-up window allows (active lately), engaged
+    first, sharing the weekly picks' daily slice so the news address never sends more than its warm-up allows, and the
+    frequency caps as any marketing email. Wider each week as the window grows, until BEST_UNTIL."""
+    now = S.now
+    if now < BEST_FROM or now >= BEST_UNTIL or not S.can("best"): return
+    active, slice_ = S.ramp()
+    act_get()
+    cand = [m for m in members if m.mail_ok(S.suppressed) and m.may_market(now, "newsletter") and m.onboarding_done(now)
+            and now - m.last_active() <= timedelta(days=active)]
+    if cand: S.load_keys("campaign_key=eq.%s" % BEST_KEY)
+    cand = [m for m in cand if (m.id, "best", BEST_KEY) not in S.keys]
+    if not cand: say("best sellers: everyone active within %d days has it" % active); return
+    room = S.budget()
+    if slice_: room = min(room, max(0, slice_ - S.today_tpl.get("picks", 0) - S.today_tpl.get("best", 0)))
+    ready = [m for m in cand if S.freq_ok(m.id)]
+    if room <= 0 or not ready:
+        say("best sellers: %d wait (%s)" % (len(cand), "no room today" if room <= 0 else "frequency caps")); return
+    if not S.marketing_ok(): return
+    cat = cat_get(); load_emailed(members, now)
+    pool = best_pool(cat)
+    ready.sort(key=lambda m: (not m.engaged(now), hashlib.sha256((m.id + BEST_KEY).encode()).hexdigest()))
+    share = min(len(ready), room)
+    if len(ready) > room:
+        hours_left = max(1, int(math.ceil((day_at(now) + timedelta(days=1) - now).total_seconds() / 3600.0)))
+        this_hour = sum(1 for t, at in S.today_at if t == "best" and at >= now.replace(minute=0, second=0, microsecond=0))
+        share = max(0, int(math.ceil((room + this_hour) / float(hours_left))) - this_hour)
+        say("best sellers: %d to go, room for %d more today: %d this run" % (len(ready), room, share))
+    sent = 0
+    for m in ready:
+        if S.stopped or sent >= share or S.budget() <= 0: break
+
+        def build(ctx, m=m):
+            if ctx is None: return "best"
+            return render_best(ctx, m, cat, pick_finds(cat, m, 8, random.Random(m.id + BEST_KEY), pool=pool))
+        if S.send(m, "best", BEST_KEY, build, {"email_news_at": ts_now(S), "email_last_at": ts_now(S)}): sent += 1
+    say("best sellers %s: %d sent this run, %d were due" % (BEST_KEY, sent, len(cand)))
+
+
 def stream_winback(S, members, cat_get, act_get, state):
     """WB1 after 60 days without a visit or sign-in, WB2 after 90 (and at least 10 days after WB1), never to members
     gone for 120 days or more (sunset: no re-engagement blasts). Starts in week 4 of sending."""
@@ -2169,7 +2213,7 @@ def mode_run(mode, provs):
             # every run, right after the new members and BEFORE the rest of the welcome series, within the day's
             # warm-up cap: on 29 Nov the 00:00 run spent the whole cap on W3 and the backfill run found none left
             if not S.stopped: stream_w0(S, members, cat_get, backfill=True)
-            for fn in (stream_onboarding, stream_alerts, stream_picks, stream_winback):
+            for fn in (stream_onboarding, stream_alerts, stream_picks, stream_best, stream_winback):
                 if S.stopped: break
                 if fn is stream_onboarding: fn(S, members, cat_get, act_get)
                 else: fn(S, members, cat_get, act_get, state)
