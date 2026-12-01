@@ -130,6 +130,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (the end of ds.css). No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
   the app's product view and the product pages; the About text still names the listed options). Not picked: a tighter desktop photo, a "Price checked" badge, a QC count heading (only with more
   QC photos stored).
+- Niche sites look nothing like puroclassico.com and stay extremely clean (owner, 1 Dec 2026, on the first Old Money Sheet,
+  which was this site in other colours: "this website looks way to much like our current switch it up alot"; on three
+  busier concepts, a gazette, a ledger table and a lookbook: "wayyy to much is happening eveything is competing for
+  attention. make it extremly clean and simple"; "switch it up alot for the womens too", its look: "Decide later").
+  Old Money Sheet: the name in the middle of a row of plain words, one serif line, one search line, the categories as a
+  row of words, then photo tiles without frames, in two colours (`nicheCss` in functions/_lib/niche.js). No rows of
+  cards, pills, badges, agent logos or boxes on its pages, and its Buy button is ink, not the agent's colours. The
+  women's site gets a different look of its own: show him pictures before building it.
 - KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
   answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
