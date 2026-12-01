@@ -2082,6 +2082,7 @@ def stream_best(S, members, cat_get, act_get, state):
     frequency caps as any marketing email. Wider each week as the window grows, until BEST_UNTIL."""
     now = S.now
     if now < BEST_FROM or now >= BEST_UNTIL or not S.can("best"): return
+    if now.hour < SEND_HOUR: return   # from 16:00 UTC, early evening in Europe, as the other streams; never at night
     active, slice_ = S.ramp()
     act_get()
     cand = [m for m in members if m.mail_ok(S.suppressed) and m.may_market(now, "newsletter") and m.onboarding_done(now)
