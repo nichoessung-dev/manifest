@@ -112,6 +112,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   date (`read` in shipping_lines.js). Read its pages again when Litbuy changes its banner.
 - Buy button in the agent's own colours (owner chose it from 5 options, 1 Dec 2026): `[data-ag]` colour tokens in index.html
   (.buy-dd, the sticky .d-buybar) and ds.css (.buy-split, .bb-buy), dark text on yellow and orange; Wishifinds keeps his look.
+  The agent menu is a round 40px button at the end of the pill, tinted with the text colour (owner, 1 Dec 2026: "the current
+  button just with this at the end"), not a divided end segment.
   His site has no theme switch: its palette is the same in light and dark (archive.js hides .pref-theme and the globe's .hseg).
 - KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
   answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.
@@ -199,6 +201,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Rest of the catalogue (owner, 1 Dec 2026: "yes check them, but remember there are more factors that a product can be good like
   qc photos and material, so cheaper doesnt always mean better"): a find keeps its listing when that listing has more buyer QC
   photos than the original or names a better material, or when the original looks like a lower quality copy; when unsure, keep.
+  Third pass (1 Dec 2026, owner: "Move all 160 now"): 160 more moved (827 in all), 14 kept by that rule; the review files and
+  shop judgements stay outside the repo.
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
