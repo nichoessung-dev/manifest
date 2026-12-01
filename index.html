@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <script>/* 26 Nov 2026: a refresh of a /#p/<id> link hid the homepage behind a flash before the product view opened; keep the page hidden until it does (4 s safety) */try{if(/^#p\/./.test(location.hash)){var _d=document.documentElement;_d.classList.add("pc-pre-p","v8-instant");setTimeout(function(){_d.classList.remove("pc-pre-p","v8-instant")},4000)}}catch(e){}</script>
 <style>html.pc-pre-p body{visibility:hidden}html.pc-pre-p #drawer,html.pc-pre-p #drawer *{visibility:visible}</style>
-<script>/* ?preview=signup (owner, 26 Nov 2026): go through sign-up as a first-time visitor. Clears this browser's onboarding marks (not favourites or the account), then drops the parameter. */try{if(/[?&]preview=signup(&|$)/.test(location.search)){["pc.gate","pc.views","pc.tut.seen","pc.welcome","pc.wbpop.seen","pc.optin","pc.optin.asked","pc.optin.done","pc.agent.picked","pc.agent.saved","pc.taste","pc.size.asked","pc.hint.done","pc.body","pc.style"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("pc.views","1");try{sessionStorage.clear()}catch(e){}window.__pcPreview=1;history.replaceState(null,"",location.pathname)}}catch(e){}</script>
+<script>/* ?preview=signup (owner, 26 Nov 2026): go through sign-up as a first-time visitor. Clears this browser's onboarding marks (not favourites or the account), then drops the parameter. */try{if(/[?&]preview=signup(&|$)/.test(location.search)){["pc.gate","pc.views","pc.tut.seen","pc.welcome","pc.wbpop.seen","pc.optin","pc.optin.asked","pc.optin.done","pc.agent.picked","pc.agent.saved","pc.taste","pc.size.asked","pc.hint.done","pc.hint.ids","pc.body","pc.style"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("pc.views","1");try{sessionStorage.clear()}catch(e){}window.__pcPreview=1;history.replaceState(null,"",location.pathname)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rep Spreadsheet: 11,500+ Designer Rep Finds | Puro Classico</title>
 <meta name="description" content="Rep finds spreadsheet with 11,500+ designer reps ranked by real views: Corteiz, Nike, Jordan, Stone Island & more. Buy via Oopbuy, KakoBuy or any agent.">
@@ -3201,6 +3201,16 @@ html #drawer .pcb-list b{font-weight:600;margin-right:2px}
 html #drawer .pcb-sum{margin:12px 0 0;font-size:13.5px}
 html #drawer .pcb-fine{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
 @media (max-width:480px){html #drawer .agent-badge{display:none!important}html #drawer .d-price .p{font-size:28px!important}}
+/* agent colours (owner, 1 Dec 2026, "make it the agents color"): the Buy button in a find and its sticky bar take the agent's own
+   colours (from its logo; dark text on yellow and orange), the logo stays on its white tile and the coupon chip is outlined.
+   Wishifinds (html[data-site]) keeps his own look. Same colours on the product pages (ds.css). */
+[data-ag="oopbuy"]{--ag1:#e30e68;--ag2:#a30a4b;--agi:#fff}[data-ag="mycnbox"]{--ag1:#ea0305;--ag2:#a80204;--agi:#fff}[data-ag="kakobuy"]{--ag1:#ea011c;--ag2:#a80114;--agi:#fff}[data-ag="litbuy"]{--ag1:#fad501;--ag2:#f4b400;--agi:#141414}[data-ag="boonbuy"]{--ag1:#ff9a1a;--ag2:#f07f00;--agi:#141414}[data-ag="hipobuy"]{--ag1:#215885;--ag2:#183f60;--agi:#fff}[data-ag="joyagoo"]{--ag1:#2a2a2a;--ag2:#0a0a0a;--agi:#fff}[data-ag="usfans"]{--ag1:#1f2d4d;--ag2:#121c33;--agi:#fff}[data-ag="gtbuy"]{--ag1:#fba026;--ag2:#f68a0a;--agi:#141414}[data-ag="lovegobuy"]{--ag1:#e2453a;--ag2:#b8322a;--agi:#fff}[data-ag="itaobuy"]{--ag1:#f26a10;--ag2:#cf5306;--agi:#141414}[data-ag="cssbuy"]{--ag1:#6cc024;--ag2:#55a218;--agi:#141414}[data-ag="hubbuy"]{--ag1:#e14a16;--ag2:#b9390b;--agi:#fff}[data-ag="bbdbuy"]{--ag1:#f07000;--ag2:#c95a00;--agi:#141414}[data-ag="sugargoo"]{--ag1:#fcae00;--ag2:#f09400;--agi:#141414}[data-ag="superbuy"]{--ag1:#d22a1e;--ag2:#a31a12;--agi:#fff}[data-ag="fishgoo"]{--ag1:#0a5bd6;--ag2:#0846ad;--agi:#fff}
+:root:not([data-site]) .buy-dd[data-ag] .agent.primary{background:linear-gradient(135deg,var(--ag1,var(--fill)),var(--ag2,var(--fill)))!important;color:var(--agi,var(--fill-ink))!important}
+:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret{background:var(--ag2,var(--fill))!important;color:var(--agi,var(--fill-ink))!important;border-left:1px solid color-mix(in srgb,var(--agi,#fff) 30%,transparent)!important}
+:root:not([data-site]) .buy-dd[data-ag] .agent.primary .agent-badge{background:transparent!important;border:1px solid color-mix(in srgb,var(--agi,#fff) 65%,transparent);color:var(--agi,var(--fill-ink))!important}
+@media (hover:hover){:root:not([data-site]) .buy-dd[data-ag] .agent.primary:hover,:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret:hover{filter:brightness(1.07)}}
+:root:not([data-site]) .d-buybar .bb-buy[data-ag]{background:linear-gradient(135deg,var(--ag1,var(--fill)),var(--ag2,var(--fill)));color:var(--agi,var(--fill-ink))}
+
 /* settings menu (owner, 8 Nov 2026: "fix the UI here"): a labelled list, label left and control right */
 html .masthead.set-open .v9-prefs{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;width:320px!important;padding:6px!important}
 html .masthead .v9-prefs .pref-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 6px 0 10px}
@@ -5700,7 +5710,7 @@ const _gridSig=()=>{ normState(); return JSON.stringify([pcStyleSig(),subActive(
 /* ================= drawer ================= */
 const overlay=$("#overlay"), drawer=$("#drawer"); let lastFocus=null;
 function agentRow(p){
-  if(LOCK_AGENT){ const a=AGENTS[LOCK_AGENT]; return `<div class="buy-dd"><a class="agent primary" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span></a></div>${affLabel()}${couponHint(LOCK_AGENT)}`; }
+  if(LOCK_AGENT){ const a=AGENTS[LOCK_AGENT]; return `<div class="buy-dd" data-ag="${LOCK_AGENT}"><a class="agent primary" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span></a></div>${affLabel()}${couponHint(LOCK_AGENT,p.id)}`; }
   const sel=AGENTS[state.agent]?state.agent:DEFAULT_AGENT;
   const main=AGENTS[sel];
   const others=Object.keys(AGENTS).filter(k=>k!==sel);
@@ -5711,8 +5721,8 @@ function agentRow(p){
     return cls.indexOf("primary")>=0
       ? `<a class="${cls}" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${inner}</a>`
       : `<a class="${cls}" data-agent="${k}"${more?" data-more hidden":""} href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${inner}</a>`; };
-  const hint=couponHint(sel);   /* the main button's agent: its sign-up coupons (once clicked, it goes) */
-  return `<div class="buy-dd">
+  const hint=couponHint(sel,p.id);   /* the main button's agent: its sign-up coupons (on a visitor's first 3 finds; once clicked, it goes) */
+  return `<div class="buy-dd" data-ag="${sel}">
     ${row(sel,"agent primary")}
     <button type="button" class="buy-dd-caret" id="buy-dd-caret" aria-expanded="false" aria-label="${t("more")}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
     <div class="buy-dd-menu" id="buy-dd-menu" hidden>${others.map((k,i)=>row(k,"buy-dd-item",i>=AG_SHOW-1)).join("")}${others.length>AG_SHOW-1?`<button type="button" class="buy-dd-more"><span>${t("see_more_agents")}</span><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>`:""}</div>
@@ -5723,9 +5733,13 @@ function affLabel(){ return ""; }   /* owner 30 Oct 2026: label removed; disclos
 /* the MyCNBox welcome offer, right under the buy button (21 Oct 2026): the coupons go to accounts made with our invite link */
 /* the coupon line under Buy (owner, 30 Nov 2026, for Oopbuy sign-ups; it was off from 26 Nov): "New to <agent>? Sign up with our
    link for <offer> in new-user coupons", for the agent of the main button, from buy1.js (window.pcSignup); gone once clicked */
-function couponHint(k){
+function couponHint(k,pid){
   const g=typeof window.pcSignup==="function"&&k?window.pcSignup(k):null; if(!g) return "";
   try{ if(localStorage.getItem("pc.hint.done")==="1") return ""; }catch(e){}
+  /* only on the first 3 finds a visitor opens (owner, 1 Dec 2026: "i want this to dissapear after a while ... make it show on
+     like first 3 finds"): pc.hint.ids holds the finds it was shown on, shared with the product pages */
+  if(pid!=null){ try{ const id=String(pid), ids=JSON.parse(localStorage.getItem("pc.hint.ids")||"[]");
+    if(ids.indexOf(id)<0){ if(ids.length>=3) return ""; ids.push(id); localStorage.setItem("pc.hint.ids",JSON.stringify(ids)); } }catch(e){} }
   /* the invite code with a Copy chip beside the line (money audit, 30 Nov 2026: TikTok's browser and the agent's app lose the code
      the link stores, so people need it to paste) */
   return `<div class="buy-hint-w"><a class="buy-hint" href="${g.url}" target="_blank" rel="sponsored noopener"><span>${t("coupon_hint").replace("{a}",g.name).replace("{v}",g.offer)}</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>`+
@@ -5741,7 +5755,8 @@ document.addEventListener("click",e=>{ const c=e.target.closest&&e.target.closes
 function wireBuyBar(){
   const bar=drawer.querySelector(".d-buybar"), body=drawer.querySelector(".dbody"); if(!bar||!body||!window.IntersectionObserver) return;
   const link=bar.querySelector(".bb-buy");
-  const sync=()=>{ const m=drawer.querySelector(".buy-block .agent.primary"); if(!m) return null; link.href=m.href; link.rel=m.rel||"noopener"; const n=m.querySelector(".agent-name"); link.textContent=(n||m).textContent.trim(); return m; };
+  const sync=()=>{ const m=drawer.querySelector(".buy-block .agent.primary"); if(!m) return null; link.href=m.href; link.rel=m.rel||"noopener"; const n=m.querySelector(".agent-name"); link.textContent=(n||m).textContent.trim();
+    const dd=m.closest(".buy-dd"); if(dd&&dd.dataset.ag) link.setAttribute("data-ag",dd.dataset.ag); else link.removeAttribute("data-ag"); return m; };
   if(drawer.__bbObs) drawer.__bbObs.disconnect();
   const m=sync(); if(!m) return;
   drawer.__bbObs=new IntersectionObserver(es=>{ const on=!es[es.length-1].isIntersecting; if(on) sync(); bar.classList.toggle("on",on); bar.setAttribute("aria-hidden",on?"false":"true"); link.tabIndex=on?0:-1; },{root:body,rootMargin:"-64px 0px 0px 0px"});   /* -64px: the top bar floats over the panel (#pc-ppbar-css) */
