@@ -63,6 +63,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
   keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
+- Sign-up card timing (owner chose "After first Buy", 1 Dec 2026): never over the first page a visitor sees and never over
+  a find: with a find open it waits until the visitor tapped Buy and is back on the tab, or closed the find; a later page
+  load opens it at once only without a find open (the gate block's `fire()` in index.html). The tour follows the card.
+- His less-seen finds get seen (owner chose "Show more of his finds", 1 Dec 2026: 84% of his finds had under 10 views in 30
+  days and his sales follow views): `swFresh`, `swDaily`, `swFreshMix` in index.html. In the popular order every 4th place of
+  a list's partner block, and 4 of the 16 in Recommended finds, go to his finds with under 10 views, a clean cut-out photo
+  and a real price, in a daily order. Not in a text search, a price sort or the saved list.
+- Oopbuy (owner, 1 Dec 2026): a coupon box under the subtitle of the default agent's hub (`promo` in the pages.js agent
+  spec, placed by the middleware after p.hero-sub; Wishifinds strips it), and the best shopping agent guide recommends Oopbuy.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
 - Duplicates are hidden (owner, 29 Nov 2026: "remove duplicate finds, finds that are identical / extremely close ... dont
