@@ -215,7 +215,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   sales export: `python scripts/partner_sells.py <export.xls>` writes data/partner_sells.json, totals only, the export stays
   out of this public repo; run it again when he sends a new export; tiles say "Sells well" at 1.5x his average), demand 20
   (data/stats.json), QC photos 15 (data/qc_bank.json, else repsapi.pl), materials 10 (a Haiku vision call), price against
-  the site's going price 10; the same item twice drops down. His sales (30 Nov 2026): our site's views predict them (items
+  the site's going price 10; the same item twice drops down. Sure originals first (owner, 1 Dec 2026: "show the very best
+  finds first that we are completely sure have the original link"): the score is multiplied by how sure we are the listing
+  is the original seller's (`CONF` in rank_priority.py, codes in data/partner_orig.json: o moved to the original or a 1688
+  listing, k kept for more QC photos, c shop checked clean, s some signs, a cheaper copy found, r reseller shop; unknown
+  0.75), and finds that are original seller AND have QC photos AND a clean photo come first ("sure": 1; 358 on 1 Dec 2026).
+  Tiles say "Original seller", "Maybe a reseller" or "Cheaper copy found". His sales (30 Nov 2026): our site's views predict them (items
   with 200+ views sold 53% of the time, items with none 0.5%). Facts in data/partner_priority_facts.json, the
   list in data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` (nightly 06:41 UTC) fills the missing
   QC and material facts and ranks again. A swap takes a find off Priority at once. Every tile says Swap; a find not on the

@@ -58,6 +58,10 @@ VISION = os.environ.get("PRIORITY_VISION_MODEL", "claude-haiku-5-5")
 # sells (owner, 30 Nov 2026, "Yes, add it"): how well the find's brand and item type sell in his store (data/partner_sells.json,
 # scripts/partner_sells.py from his shop's export); unique stays the biggest
 W = {"unique": 30, "sells": 15, "demand": 20, "qc": 15, "materials": 10, "price": 10}
+# how sure we are that the listing is the original seller's (owner, 1 Dec 2026: "show the very best finds first that we are
+# completely sure have the original link"): data/partner_orig.json codes, a 1688 listing counts as the original. The score is
+# multiplied by it, and the finds that are sure AND have buyer QC photos AND a clean photo come first (rank tier 0).
+CONF = {"o": 1.0, "k": 0.9, "c": 0.85, None: 0.75, "s": 0.65, "a": 0.5, "r": 0.35}
 TWIN = 0.95              # CLIP: the same item
 BAD_PHOTO = ("badphoto", "kept", "gone")   # prepared, but no clean photo: it cannot go on the site
 
@@ -415,6 +419,7 @@ def stage_rank():
     like = (jload(D("partner_like.json"), {}) or {}).get("items") or {}
     sells = jload(D("partner_sells.json"), {}) or {}
     s_brand, s_type = sells.get("brand") or {}, sells.get("type") or {}
+    orig = (jload(D("partner_orig.json"), {}) or {}).get("items") or {}
     n0 = len(cands)
     cands = [x for x in cands if not any(n in his or n in swaps for n in (like.get(x["pid"]) or []))]   # he has one like it
     like_his = n0 - len(cands)
@@ -490,7 +495,12 @@ def stage_rank():
         sl = math.sqrt(((s_brand.get(tb[0]) or [1.0])[0] if tb[0] else 1.0) * (s_type.get(tb[1]) or [1.0])[0]) if sells else 1.0
         sls = min(1.0, sl / 2)
         score = W["unique"] * uniq + W["sells"] * sls + W["demand"] * dem + W["qc"] * qcs + W["materials"] * mats + W["price"] * prs
+        oc = "o" if x.get("pl") == "1688" else (orig.get(x["pid"]) if x["s"] else None)
+        score *= CONF.get(oc, CONF[None])
         why = []
+        if oc == "o": why.append("Original seller")
+        elif oc == "r": why.append("Maybe a reseller")
+        elif oc == "a": why.append("Cheaper copy found")
         if uh and uniq >= 0.7: why.append("Unique")
         if sells and sl >= 1.5: why.append("Sells well")
         if not x["s"] and new is not None and new >= 0.7: why.append("New to the site")
@@ -501,7 +511,9 @@ def stage_rank():
         elif r is not None and r > 1.2: why.append("Dear")
         if pq and (pq.get("status") in BAD_PHOTO or pq.get("photo") in BAD_PHOTO):
             score *= 0.3; why.insert(0, "No clean photo")
-        rows.append({"x": x, "score": score, "why": why, "f": {"u": round(uniq, 2), "s": round(sls, 2), "d": round(dem, 2), "q": q, "m": m[0] if m else None, "r": round(r, 2) if r else None}})
+        clean = not (pq and (pq.get("status") in BAD_PHOTO or pq.get("photo") in BAD_PHOTO))
+        rows.append({"x": x, "score": score, "why": why, "sure": oc == "o" and (q or 0) > 0 and clean,
+                     "f": {"u": round(uniq, 2), "s": round(sls, 2), "d": round(dem, 2), "q": q, "m": m[0] if m else None, "r": round(r, 2) if r else None}})
     rows.sort(key=lambda r: -r["score"])
     # the same item twice: the lower one drops far down (a photo twin, or the same brand and name: swapping the higher
     # one hides it as a look-alike, scripts/bake_swaps.py)
@@ -513,16 +525,17 @@ def stage_rank():
         nm = (N.fold(x.get("b") or ""), re.sub(r"\s+", " ", (x.get("n") or "").lower()).strip()) if x["s"] else \
             (N.fold(pr_row.get("brand") or ""), re.sub(r"\s+", " ", (pr_row.get("title") or "").lower()).strip()) if pr_row else None
         lk = [n for n in (like.get(x["pid"]) or []) if n in placed_pid]
-        if tw: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = placed[tw[0]]
-        elif nm and nm in names: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = names[nm]
-        elif lk: r["score"] *= 0.4; r["why"] = ["Like a higher item"] + r["why"]; r["twin"] = lk[0]
+        if tw: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = placed[tw[0]]; r["sure"] = False
+        elif nm and nm in names: r["score"] *= 0.3; r["why"] = ["Same as a higher item"] + r["why"]; r["twin"] = names[nm]; r["sure"] = False
+        elif lk: r["score"] *= 0.4; r["why"] = ["Like a higher item"] + r["why"]; r["twin"] = lk[0]; r["sure"] = False
         placed[x["key"]] = x["pid"]; placed_pid.add(x["pid"])
         if nm: names.setdefault(nm, x["pid"])
-    rows.sort(key=lambda r: -r["score"])
+    rows.sort(key=lambda r: (0 if r.get("sure") else 1, -r["score"]))
     out = []
     for n, r in enumerate(rows, 1):
         x = r["x"]
         o = {"key": x["key"], "pid": x["pid"], "s": x["s"], "rank": n, "score": round(r["score"], 1), "why": r["why"][:4]}
+        if r.get("sure"): o["sure"] = 1
         if not x["s"]:
             o.update({"pl": x.get("pl"), "n": x.get("n") or "", "img": x.get("img") or "", "cny": x.get("cny") or 0})
             if x.get("id"): o["id"] = str(x["id"])
@@ -532,7 +545,9 @@ def stage_rank():
             "materials": sum(1 for r in rows if r["f"]["m"] is not None), "demand": sum(1 for r in rows if r["x"]["s"] and r["f"]["d"] > 0)}
     doc = {"about": "The partner portal's Priority list: every find that is not his yet, ranked from the best to the worst to add "
                     "next (scripts/rank_priority.py, owner 29 Nov 2026): unique 30, sells in his store 15 (30 Nov 2026), demand 20, "
-                    "QC photos 15, materials 10, price against the site 10; unknown facts count half. s 1: a find on the site (pid), s 0: not on the site yet "
+                    "QC photos 15, materials 10, price against the site 10; unknown facts count half; times how sure we are the listing is the "
+                    "original seller's (data/partner_orig.json, 1 Dec 2026), and the sure ones with QC photos and a clean photo first (sure 1). "
+                    "s 1: a find on the site (pid), s 0: not on the site yet "
                     "(pid = its swap id).", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "facts": dict(have, items=len(out), on_site=sum(1 for o in out if o["s"]), like_his_left_out=like_his), "items": out}
     json.dump(doc, open(RANKED, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
