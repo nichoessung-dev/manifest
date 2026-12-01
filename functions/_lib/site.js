@@ -824,8 +824,42 @@ ${SEARCH_SHELL}<div class="hr">${CTA_GONE_JS}` +
     `<a class="hprefs-l" href="/?prefs=1">Language, currency and agent</a></div></div></div></header>`;
 }
 
-export function page({ title, desc, path, body, jsonld = [], robots = "index,follow,max-image-preview:large", image, status = 200, extraHead = "", ogType = "website" }) {   // ogType: "article" on guides (25 Nov 2026)
+// The year in our own page titles (1 Dec 2026): the templates say 2026 ("Oopbuy Spreadsheet 2026", "agent in 2026"); from
+// 26 December they name the coming year, and so every year (447 titles said 2026; they carry about 80% of the Buy taps
+// from Google). yearRoll() only goes on our titles, descriptions, h1 and breadcrumbs, never on a find's own title ("Adidas
+// World Cup 2026 Jersey"), and a date ("9 November 2026", "2026-11-30") always stays. globalThis.__PC_NOW: a test clock.
+export function titleYear(now = globalThis.__PC_NOW || Date.now()) {
+  const d = new Date(now), y = d.getUTCFullYear();
+  return d.getUTCMonth() === 11 && d.getUTCDate() >= 26 ? y + 1 : y;
+}
+const ROLL_MON = /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+$/;
+export function yearRoll(s) {
+  if (!s || typeof s !== "string" || s.indexOf("2026") < 0) return s;
+  const y = titleYear();
+  if (y <= 2026) return s;
+  return s.replace(/\b2026\b(?!-\d)/g, (m, off) => ROLL_MON.test(s.slice(Math.max(0, off - 12), off)) || /\d-$/.test(s.slice(0, off)) ? m : String(y));
+}
+// structured data: the page's own name and headline, and the breadcrumb names (never an ItemList of finds)
+const rollLd = o => {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return o;
+  const t = o["@type"];
+  if (t === "BreadcrumbList" && Array.isArray(o.itemListElement)) return { ...o, itemListElement: o.itemListElement.map(it => it && it.name ? { ...it, name: yearRoll(it.name) } : it) };
+  if (/^(Article|TechArticle|BlogPosting|WebPage|CollectionPage|HowTo)$/.test(t)) {
+    const r = { ...o };
+    for (const k of ["headline", "name", "description"]) if (typeof r[k] === "string") r[k] = yearRoll(r[k]);
+    return r;
+  }
+  return o;
+};
+
+export function page({ title, desc, path, body, jsonld = [], robots = "index,follow,max-image-preview:large", image, status = 200, extraHead = "", ogType = "website", roll = true }) {   // ogType: "article" on guides (25 Nov 2026)
   const url = SITE + path;
+  // our own titles name the coming year from 26 December (yearRoll above); a find's page (roll: false) keeps its title
+  if (roll && titleYear() > 2026) {
+    title = yearRoll(title); desc = yearRoll(desc); jsonld = jsonld.map(rollLd);
+    body = body.replace(/(<h1\b[^>]*>)([\s\S]*?)(<\/h1>)/, (m, a, t, c) => a + yearRoll(t) + c)
+      .replace(/(<span aria-current="page">)([^<]*)/, (m, a, t) => a + yearRoll(t));
+  }
   // the spreadsheet banner (sheetCta above): a plain one at the end of any page that has none, except a guide, whose own
   // closing panel already sends readers to the spreadsheet, and error pages
   if (status === 200 && body.indexOf('class="sx"') < 0 && body.indexOf('class="ga-end"') < 0) body += sheetCta();

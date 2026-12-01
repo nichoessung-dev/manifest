@@ -3,7 +3,7 @@
 import { notFound, ensureStats, statsLoaded, BRAND_ALIAS, slug, idx, DISCORD_INVITE, BUILT, liveCopy, newest, FINDS_PLUS, QC_PLUS, AGENT_NAMES_ALL } from "./_lib/site.js";
 import { renderBrand, renderCategory, renderAgent, renderAgentBrand, renderOldMoney, renderBrands, renderAbout, renderGuides, renderGuide, renderModels, renderModel, renderTools, renderTool,
   sitemapIndex, sitemapPages, sitemapProducts, mergedBest, hubSpec, hubParts, hubList, appCards, appPager, APP_CARDS, PRODUCT_TPL, renderPlat, fitTitle, renderNew, newFindsHtml, NEW_LINKS, HX_CSS } from "./_lib/pages.js";
-import { imgSrc, navKey, SWAP_VER, setHidden, AGENT_ORDER, RS_SB } from "./_lib/site.js";
+import { imgSrc, navKey, SWAP_VER, setHidden, AGENT_ORDER, RS_SB, yearRoll } from "./_lib/site.js";
 import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
@@ -571,6 +571,8 @@ async function route(ctx) {
 async function hubApp(ctx, url, spec) {
   const asset = await ctx.env.ASSETS.fetch(new Request(url.origin + "/", { method: "GET", headers: ctx.request.headers }));
   if (!asset.ok) return asset;
+  // the hub's own title, description and h1 name the coming year from 26 December (yearRoll in site.js)
+  spec = { ...spec, title: yearRoll(spec.title), desc: yearRoll(spec.desc), h: yearRoll(spec.h) };
   const canon = "https://www.puroclassico.com" + (spec.canonical || spec.path);   // spec.canonical: an agent x brand page that points at its brand page (seo_canon.js)
   const { cards, more, top } = await serverCards(ctx, url.origin, spec);
   // The page's own first find (the first card shown, dead listings skipped) as its preview image (28 Oct 2026): Google
