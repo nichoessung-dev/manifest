@@ -813,8 +813,9 @@ export function header(path = "") {
   const on = navKey(path), cur = u => NAV_KEY[u] === on ? ' aria-current="page"' : "";
   const mob = NAV.filter(([u]) => u !== "/tools").map(([u, t]) => `<a class="nl-mob" href="${u}"${cur(u)}>${t}</a>`).join("");
   const items = NAV.map(([u, t]) => u === "/tools"
-    ? `<div class="tools-nav"><a href="/tools"${cur(u)}>${t}</a><button class="tools-btn" id="tools-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu" aria-label="Tools menu"><span class="tb-l">Tools</span>${ic("chevron-down", "sm")}</button>` +
-      `<div class="tools-menu" id="tools-menu" hidden>${TOOL_LINKS.concat([["All tools", "/tools"]]).map(([n, l]) => `<a href="${l}">${esc(n)}</a>`).join("")}<div class="tools-sep nl-mob" aria-hidden="true"></div>${mob}</div></div>`
+    ? `<div class="tools-nav"><a href="/tools"${cur(u)}>${t}</a><button class="tools-btn" id="tools-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu" aria-label="Menu"><span class="tb-l">Menu</span>${ic("chevron-down", "sm")}</button>` +
+      // phones (owner, 1 Dec 2026, "Rename to Menu"): the button says Menu and the main pages come first, then the tools
+      `<div class="tools-menu" id="tools-menu" hidden>${mob}<div class="tools-sep nl-mob" aria-hidden="true"></div>${TOOL_LINKS.concat([["All tools", "/tools"]]).map(([n, l]) => `<a href="${l}">${esc(n)}</a>`).join("")}</div></div>`
     : `<a href="${u}"${cur(u)}>${t}</a>`).join("");
   return `<header class="h"><div class="w"><a href="/" aria-label="Puro Classico home"><span class="logo" role="img" aria-label="Puro Classico"></span></a>
 <nav id="pc-nav" aria-label="Main">${items}<span class="nl-pill" aria-hidden="true"></span></nav>

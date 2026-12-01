@@ -130,7 +130,7 @@ const typicalPrices = l => { const u = l.map(p => p.cny).filter(x => !isPH(x)).s
 // Part of the edge-cache key in functions/product/[id].js, next to BUILT. BUILT only moves when the catalogue data
 // changes, so without this a change to the product page's HTML could stay hidden behind cached copies for up to a day.
 // Give it a new value (w1 -> w2 ...) in the same deploy as any change to the product page that must show at once.
-export const PRODUCT_TPL = "w251";   // w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
+export const PRODUCT_TPL = "w252";   // w252: the phone menu button says Menu, main pages first (1 Dec 2026); w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
 // w249: the QC tab label also after the photos load (1 Dec 2026); w248: the product view's QC tab says "QC photos 5" (1 Dec 2026);
 // w247: titles name the coming year from 26 Dec (yearRoll), best agent guide title lists Oopbuy first (1 Dec 2026);
 // w246: the Oopbuy review opens with Claim and Copy code (1 Dec 2026);

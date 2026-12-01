@@ -3647,8 +3647,14 @@ html #drawer .pp-filters{margin-top:14px}
       <a class="v9-nl" href="/" data-nav="finds" data-i18n="nav_finds" aria-current="page">Finds</a>
       <a class="v9-nl" href="/brands" data-i18n="nav_brands">Brands</a>
       <div class="tools-nav">
-        <a class="v9-nl" href="/tools" data-i18n="tools">Tools</a><button class="tools-btn" id="tools-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu" aria-label="Tools menu"><span class="tb-l" data-i18n="tools">Tools</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
+        <a class="v9-nl" href="/tools" data-i18n="tools">Tools</a><button class="tools-btn" id="tools-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="tools-menu" aria-label="Menu"><span class="tb-l" data-i18n="menu">Menu</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
         <div class="tools-menu" id="tools-menu" hidden>
+          <!-- phones (owner, 1 Dec 2026, "Rename to Menu"): the main pages first, then the tools -->
+          <a class="v9-mob" href="/" data-nav="finds" data-i18n="nav_finds">Finds</a>
+          <a class="v9-mob" href="/brands" data-i18n="nav_brands">Brands</a>
+          <a class="v9-mob" href="/guides" data-i18n="guides">Guides</a>
+          <a class="v9-mob" href="/how-to-order" data-i18n="how_to_order">How to Order</a>
+          <div class="tools-sep v9-mob"></div>
           <a href="/tools/qc-checker" data-i18n="tool_qc">QC Checker</a>
           <a href="/tools/link-converter" data-i18n="tool_link">Link Converter</a>
           <a href="/tools/shipping-calculator" data-i18n="tool_ship">Shipping Calculator</a>
@@ -3658,11 +3664,6 @@ html #drawer .pp-filters{margin-top:14px}
           <div class="tools-sep"></div>
           <a href="#welcome-bonus" data-i18n="welcome_bonus">Welcome Bonus</a>
           <a href="#affiliate" data-i18n="affiliate">Affiliate Program</a>
-          <div class="tools-sep v9-mob"></div>
-          <a class="v9-mob" href="/" data-nav="finds" data-i18n="nav_finds">Finds</a>
-          <a class="v9-mob" href="/brands" data-i18n="nav_brands">Brands</a>
-          <a class="v9-mob" href="/guides" data-i18n="guides">Guides</a>
-          <a class="v9-mob" href="/how-to-order" data-i18n="how_to_order">How to Order</a>
         </div>
       </div>
       <a class="v9-nl" href="/guides" data-i18n="guides">Guides</a>
@@ -4476,6 +4477,8 @@ try{ const _uc=new URLSearchParams(location.search).get("cat"); if(_uc&&_uc!=="a
   state.cat="all"; }
 
 /* the product view's QC tab (1 Dec 2026): "QC 5" read like a score; now "QC photos 5" */
+/* the phone menu button (owner, 1 Dec 2026, "Rename to Menu"): it shows only under 1100px */
+{ const MT={en:"Menu",no:"Meny",sv:"Meny",da:"Menu",de:"Menü",nl:"Menu",fr:"Menu",it:"Menu",es:"Menú",zh:"菜单"}; for(const k in MT) if(T[k]) T[k].menu=MT[k]; }
 { const QT={en:"QC photos",no:"QC-bilder",sv:"QC-bilder",da:"QC-billeder",de:"QC-Fotos",nl:"QC-foto's",fr:"Photos QC",it:"Foto QC",es:"Fotos QC",zh:"QC 照片"}; for(const k in QT) if(T[k]) T[k].qc_tab=QT[k]; }
 const t = (k)=> (T[state.lang]&&T[state.lang][k]) || T.en[k] || k;
 /* category display name (p.cat stays the raw English value used for filtering) */
