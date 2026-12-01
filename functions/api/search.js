@@ -9,6 +9,7 @@
  * POST is passed through by _middleware.js (only GET/HEAD are routed), so no PASS entry is needed; GET /api/search is a 404.
  * Env: SUPABASE_SERVICE_KEY (already set for /api/click). Without the key or before the table exists it still answers 204.
  */
+import { nicheOrigin } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026)
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const KINDS = new Set(["home", "hub", "product"]);
 // Same people-vs-machines filter as functions/go/[agent].js.
@@ -68,7 +69,7 @@ export async function onRequestPost(context) {
     const ua = request.headers.get("user-agent") || "";
     if (!ua || BOT.test(ua)) return done;
     const origin = request.headers.get("origin");
-    if (!origin || !ORIGIN.test(origin)) return done;              // sendBeacon and fetch from our own pages always send our Origin
+    if (!origin || !(ORIGIN.test(origin) || nicheOrigin(origin))) return done;              // sendBeacon and fetch from our own pages always send our Origin
     const ip = request.headers.get("cf-connecting-ip") || "";
     if (ip && limited(ip)) return done;
     const text = await readSmall(request);

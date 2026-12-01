@@ -9,6 +9,7 @@ import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
 import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage } from "./_lib/archive.js";
+import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
 import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
@@ -122,10 +123,24 @@ export async function onRequest(ctx) {
   if (arch && u0.pathname === "/llms.txt") return archLlms();
   if (arch && u0.pathname === "/manifest.webmanifest") return new Response(ARCH_MANIFEST, { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
   if (arch && /^\/sitemap[\w-]*\.xml$/.test(u0.pathname)) return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
-  let res = (arch && await archCachedPage(ctx, u0)) || await route(ctx);   // his kept pages answer before they are made again (29 Nov 2026)
+  // Niche sites (functions/_lib/niche.js, 1 Dec 2026): the owner's own sites for one group of finds each (Old Money Sheet).
+  // Their host gets only that group's finds, the site's name and look; pages they do not have go to the closest one.
+  const nb = nicheBare(u0);
+  if (nb) return Response.redirect(nb.origin + u0.pathname + u0.search, 301);   // one address per site
+  const niche = arch ? null : nicheOf(u0);
+  if (niche) {
+    const to = nicheRedirect(niche, u0.pathname);
+    if (to) return Response.redirect(/^https?:\/\//.test(to) ? to : u0.origin + to, 302);
+    if (u0.pathname === "/robots.txt") return new Response(nicheRobots(niche), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    if (u0.pathname === "/sitemap.xml") return nicheSitemap(niche);   // its homepage: every other page points at www.puroclassico.com
+    if (u0.pathname === "/manifest.webmanifest") return new Response(nicheManifest(niche), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
+    if (/^\/sitemap[\w-]*\.xml$/.test(u0.pathname) || u0.pathname === "/llms.txt") return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
+  }
+  let res = (arch && await archCachedPage(ctx, u0)) || (niche && await nicheCachedPage(ctx, u0, niche)) || await route(ctx);   // kept pages answer before they are made again (29 Nov 2026)
   if (res.status === 404) { const to = rescue(new URL(ctx.request.url).pathname); if (to) return Response.redirect(new URL(to, ctx.request.url).toString(), 301); }
   if (res.status === 404 && (res.headers.get("content-type") || "").includes("text/html")) { const m = await missApp(ctx); if (m) res = m; }
   if (arch) res = await archiveRewrite(ctx, res, u0);
+  if (niche) res = await nicheRewrite(ctx, res, u0, niche);
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);
   const preview = new URL(ctx.request.url).hostname.endsWith("." + PAGES_DEV);
   const bare = !res.headers.has("x-content-type-options");   // built by a Function, so _headers never reached it
@@ -277,9 +292,9 @@ async function topSearches(ctx, origin) {
 async function serverCards(ctx, origin, spec, off = spec ? 0 : 8) {
   if (!statsLoaded()) return { cards: "", more: "" };
   const { list, base } = hubList(spec), { dead } = await linkHealth(ctx, origin), rep = await reportedIds(ctx.env, origin);
-  const live = [], arch = isArchive(new URL(ctx.request.url));   // Archive Finds: his style first (or only his style, ARCH_ALL)
-  for (const p of (arch ? archiveOrder(list) : list)) { if (!dead.has(String(p.id)) && !rep.has(String(p.id))) live.push(p); if (live.length >= APP_CARDS) break; }
-  return { cards: appCards(live, 1, spec && spec.preset.agent, off), more: spec ? appPager(base, list.length) : "", top: live[0] || null };
+  const live = [], u = new URL(ctx.request.url), arch = isArchive(u), niche = arch ? null : nicheOf(u);   // Archive Finds: his style first (or only his style, ARCH_ALL); a niche site: its group only
+  for (const p of (arch ? archiveOrder(list) : niche ? nicheList(niche, list) : list)) { if (!dead.has(String(p.id)) && !rep.has(String(p.id))) live.push(p); if (live.length >= APP_CARDS) break; }
+  return { cards: appCards(live, 1, spec && spec.preset.agent, off), more: spec && !niche ? appPager(base, list.length) : "", top: live[0] || null };   // a niche site has no pages 2 and up (nicheRedirect)
 }
 
 async function catalogJs(ctx, url) {
@@ -291,8 +306,8 @@ async function catalogJs(ctx, url) {
   if (p !== null && !(Number.isInteger(part) && part >= 0 && part < CATALOG_PARTS)) return new Response("/* no such part */", { status: 404, headers: { ...type, "cache-control": "no-store" } });
   const ver = etagOf(asset);
   const cc = url.searchParams.get("v") === ver ? "public, max-age=31536000, immutable" : "public, max-age=300";
-  const arch = isArchive(url);   // Archive Finds: every find with his style marked to rank first (archiveRows)
-  const key = new Request(`https://ssr-cache.internal/catalog2${arch ? "b" : ""}/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
+  const arch = isArchive(url), niche = arch ? null : nicheOf(url);   // Archive Finds: every find with his style marked to rank first (archiveRows); a niche site: its group only (nicheRows)
+  const key = new Request(`https://ssr-cache.internal/catalog2${arch ? "b" : niche ? "n-" + niche.key : ""}/${ver}/${part < 0 ? "all" : part}`, { method: "GET" });   // catalog2: lean JSON.parse parts
   const hit = await caches.default.match(key);
   if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", cc); return r; }
   const html = await asset.text();
@@ -300,6 +315,7 @@ async function catalogJs(ctx, url) {
   if (a < 0 || b < 0) return new Response("/* catalogue not found */", { status: 500, headers: { ...type, "cache-control": "no-store" } });
   let json = html.slice(a + CATALOG_TAG.length, b);
   if (arch) json = JSON.stringify(archiveRows(JSON.parse(json)));
+  if (niche) json = JSON.stringify(nicheRows(niche, JSON.parse(json)));
   let body = "window.PC_CATALOG=" + json + ";";
   if (part >= 0) {
     const all = JSON.parse(json), n = Math.ceil(all.length / CATALOG_PARTS);
@@ -426,7 +442,7 @@ async function route(ctx) {
       const a = await ctx.env.ASSETS.fetch(new Request(url.origin + "/", { method: "HEAD" }));
       const ver = (a.headers.get("etag") || "x").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
       // SWAP_VER (site.js): a new partner swap, partner price or set of hidden look-alikes changes the order and prices on these pages
-      ckey = new Request(`https://ssr-cache.internal/page/${BUILT}/${PRODUCT_TPL}/${SWAP_VER}/${ver}${isArchive(url) ? "/arch" : ""}${path}`, { method: "GET" });   // his host: his finds in the cards
+      ckey = new Request(`https://ssr-cache.internal/page/${BUILT}/${PRODUCT_TPL}/${SWAP_VER}/${ver}${isArchive(url) ? "/arch" : nicheOf(url) ? "/n-" + nicheOf(url).key : ""}${path}`, { method: "GET" });   // his host: his finds in the cards; a niche site: its own
       const hit = await caches.default.match(ckey);
       if (hit) {
         const r = new Response(hit.body, hit), cc = r.headers.get("x-browser-cc");
@@ -514,7 +530,9 @@ async function route(ctx) {
   const ct = out.headers.get("content-type") || "";
   if ((path === "/" || path === "/index.html") && out.status === 200 && ct.includes("text/html")) {
     await ensureStats(url.origin);
+    const nsite = nicheOf(url);
     const fresh = isArchive(url) ? newFindsHtml(newest(400, null, await reportedIds(ctx.env, url.origin)).filter(archiveShow).slice(0, NEW_LINKS), "New finds")
+      : nsite ? newFindsHtml(newest(1500, null, await reportedIds(ctx.env, url.origin)).filter(nsite.keep).slice(0, NEW_LINKS), "New finds")
       : newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
     const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null)).cards, fresh));
     return path === "/" ? keep(home) : home;   // homepage from the same edge cache as the hubs (~0.22 s -> ~0.11 s TTFB)
@@ -581,6 +599,8 @@ async function hubApp(ctx, url, spec) {
   if (!asset.ok) return asset;
   // the hub's own title, description and h1 name the coming year from 26 December (yearRoll in site.js)
   spec = { ...spec, title: yearRoll(spec.title), desc: yearRoll(spec.desc), h: yearRoll(spec.h) };
+  const nsite = nicheOf(url);
+  if (nsite) spec = nicheSpec(nsite, spec, hubList(spec).list);   // a niche site: the hub's count is its own
   const canon = "https://www.puroclassico.com" + (spec.canonical || spec.path);   // spec.canonical: an agent x brand page that points at its brand page (seo_canon.js)
   const { cards, more, top } = await serverCards(ctx, url.origin, spec);
   // The page's own first find (the first card shown, dead listings skipped) as its preview image (28 Oct 2026): Google

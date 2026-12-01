@@ -10,6 +10,7 @@
  * Env: SUPABASE_SERVICE_KEY (already set for /r/<code>).
  */
 import { ARCHIVE_HOST } from "../_lib/archive.js";
+import { nicheTag } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026): "@oldmoney/..." as the page
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const AGENTS = new Set(["mycnbox", "kakobuy", "oopbuy", "lovegobuy", "sugargoo", "litbuy", "usfans", "joyagoo", "superbuy", "cssbuy",
   "hipobuy", "boonbuy", "fishgoo", "hubbuy", "itaobuy", "gtbuy", "bbdbuy"]);   // keys as in AGENTS (site.js) and track.js AG
@@ -34,7 +35,7 @@ export async function onRequestPost(context) {
       agent,
       item_id: /^\d{5,20}$/.test(String(b.i || "")) ? String(b.i) : null,
       platform: ["weidian", "taobao", "1688"].includes(b.pl) ? b.pl : null,
-      page: String(b.pg || "").replace(/[^\w\/\-.]/g, "").slice(0, 120) || null,
+      page: (nicheTag(new URL(request.url).hostname) + String(b.pg || "").replace(/[^\w\/\-.]/g, "")).slice(0, 120) || null,
       country: (request.headers.get("cf-ipcountry") || (request.cf && request.cf.country) || "").slice(0, 2) || null,
       ref,
     };

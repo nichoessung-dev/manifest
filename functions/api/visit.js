@@ -12,6 +12,7 @@
  */
 import { BOT } from "../_lib/views.js";
 import { ARCHIVE_HOST } from "../_lib/archive.js";
+import { nicheTag, nicheOrigin } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026)
 
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(puroclassico\.com|archive-finds\.com|manifest-bq9\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -70,12 +71,14 @@ export async function onRequestPost(context) {
     const ua = request.headers.get("user-agent") || "";
     if (ua.length < 20 || !/mozilla\/|opera\//i.test(ua) || BOT.test(ua)) return done;
     const origin = request.headers.get("origin");
-    if (!origin || !ORIGIN.test(origin)) return done;
+    if (!origin || !(ORIGIN.test(origin) || nicheOrigin(origin))) return done;
     if (limited(request.headers.get("cf-connecting-ip") || "")) return done;
     const text = await readSmall(request);
     if (text == null) return done;
     const row = visitRow(JSON.parse(text || "{}"));
     if (!row) return done;
+    const tag = nicheTag(new URL(request.url).hostname);   // a niche site's visit: "@oldmoney/..." as its first page
+    if (tag) row.p_entry = (tag + (row.p_entry || "/")).slice(0, 120);
     // 26 Nov 2026 (owner: "show me the % that is on phone vs on a computer"): the device from the user agent. Until
     // scripts/email_v2.sql section 8 has run, log_visit has no p_device, so a refused call is sent again without it.
     // Archive Finds (28 Nov 2026): his visits go to their own table (scripts/archive_stats.sql), for his /stats

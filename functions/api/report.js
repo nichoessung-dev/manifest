@@ -17,6 +17,7 @@
  * used, as in functions/api/chat.js; set it once, changing it later resets the per-IP dedupe for 30 days).
  */
 import { P } from "../_lib/site.js";
+import { nicheOrigin } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026)
 
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const REASONS = new Set(["dead", "wrong", "scam", "other"]);
@@ -149,7 +150,7 @@ export async function onRequestPost(context) {
     const ua = request.headers.get("user-agent") || "";
     if (!/^(Mozilla|Opera)\/[0-9.]+ \(/.test(ua) || BOT.test(ua)) return OK();
     const origin = request.headers.get("origin");
-    if (!origin || !ORIGIN.test(origin)) return OK();
+    if (!origin || !(ORIGIN.test(origin) || nicheOrigin(origin))) return OK();
     const ip = request.headers.get("cf-connecting-ip") || "";
     if (!ip) return OK();
     const salt = "pc-report:" + (env.REPORT_SALT || "v1");

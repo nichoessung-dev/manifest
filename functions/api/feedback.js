@@ -7,6 +7,7 @@
  * No IP or user agent is stored. Without ADMIN_TOKEN set nobody can read it back (401), the owner reads it on /admin.
  * Env: SUPABASE_SERVICE_KEY, ADMIN_TOKEN.
  */
+import { nicheOrigin } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026)
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const BUCKET = "feedback";
 const ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(puroclassico\.com|manifest-bq9\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -38,7 +39,7 @@ async function write(env, m, list) {
 export async function onRequestPost({ request, env }) {
   if (!env.SUPABASE_SERVICE_KEY) return OK();
   const o = request.headers.get("origin") || "";
-  if (!ORIGIN.test(o) || BOT.test(request.headers.get("user-agent") || "")) return OK();
+  if (!(ORIGIN.test(o) || nicheOrigin(o)) || BOT.test(request.headers.get("user-agent") || "")) return OK();
   const raw = await request.text(); if (raw.length > MAX_BODY) return OK();
   let b; try { b = JSON.parse(raw); } catch (e) { return OK(); }
   const ip = request.headers.get("cf-connecting-ip") || "", now = Date.now();
