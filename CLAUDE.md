@@ -180,7 +180,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   rails, search and product pages ask for `/img/r/<400|720>/<key>.webp` (`rsKey()` in index.html, site.js, pcs.js);
   `functions/_middleware.js` (`photoCopy`) fetches them from the Pages projects `pc-photos-400` and `pc-photos-720`
   (branches `photos-400` and `photos-720`, made nightly by `.github/workflows/resize-photos.yml` and
-  `scripts/resize_photos.py`) and falls back to the original. Since 1 Dec 2026 the job also copies the store photos under
+  `scripts/resize_photos.py`) and falls back to the original. Since 1 Dec 2026 each size has a second site,
+  `pc-photos-400b` and `pc-photos-720b` (branches `photos-400b`, `photos-720b`), split by key (`half()` in
+  resize_photos.py = `rsHalf()` in the middleware, which also tries the first site for a copy that has not moved yet):
+  room for 39,000 copies per size. Since 1 Dec 2026 the job also copies the store photos under
   a find (store-gallery.json, mostly his finds), the finds' photos first, at most `CAP` (19,500) files per photo site; a copy
   not made yet is asked again after 10 minutes (`cacheTtlByStatus` in photoCopy). This site may hold only 20,000 files (the account is not on
   a paid zone plan), so the copies must never go on `main`.

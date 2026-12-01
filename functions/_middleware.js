@@ -341,17 +341,24 @@ async function searchIndexJson(ctx, url) {
   return new Response(ctx.request.method === "HEAD" ? null : body, { headers });
 }
 
+// Which photo site of a size holds a copy (1 Dec 2026): pc-photos-<w> or pc-photos-<w>b, as a site may hold 20,000
+// files. The same function as half() in scripts/resize_photos.py: h = h * 31 + character code, 32 bits, then h % 2.
+function rsHalf(k) { let h = 0; for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) >>> 0; return h % 2; }
+
 async function photoCopy(ctx, path) {
   const m = /^\/img\/r\/(400|720)\/((s\/)?([\w.\/-]+?)(?:\.v([\w-]{1,20}))?)\.webp$/.exec(path);
   if (!m) return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
-  try {
-    // only a copy is kept 30 days at the edge; a copy not made yet (404) is asked again after 10 minutes, so a copy the
-    // nightly job adds shows the same day (1 Dec 2026)
-    const r = await fetch("https://pc-photos-" + m[1] + ".pages.dev/" + m[2] + ".webp", { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "404": 600, "500-599": 0 } } });
-    if (r.ok && (r.headers.get("content-type") || "").startsWith("image/")) {
-      return new Response(r.body, { status: 200, headers: { "content-type": "image/webp", "cache-control": "public, max-age=2592000, stale-while-revalidate=604800", "x-content-type-options": "nosniff" } });
-    }
-  } catch (e) { /* the original below */ }
+  // only a copy is kept 30 days at the edge; a copy not made yet (404) is asked again after 10 minutes, so a copy the
+  // nightly job adds shows the same day (1 Dec 2026). Its own site first, then the other one (a copy that has not moved yet).
+  const hf = rsHalf(m[2]);
+  for (const site of hf ? ["b", ""] : [""]) {
+    try {
+      const r = await fetch("https://pc-photos-" + m[1] + site + ".pages.dev/" + m[2] + ".webp", { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "404": 600, "500-599": 0 } } });
+      if (r.ok && (r.headers.get("content-type") || "").startsWith("image/")) {
+        return new Response(r.body, { status: 200, headers: { "content-type": "image/webp", "cache-control": "public, max-age=2592000, stale-while-revalidate=604800", "x-content-type-options": "nosniff" } });
+      }
+    } catch (e) { /* the next site, then the original below */ }
+  }
   m.splice(1, 1);   // [all, key, "s/", sub, version]
   const to = m[2] ? "/api/img?u=" + encodeURIComponent(RS_SB + m[3] + ".webp" + (m[4] ? "?v=" + m[4] : ""))
     : "/img/" + m[3] + (m[4] ? ".v" + m[4] : "") + ".webp";
@@ -377,9 +384,10 @@ async function route(ctx) {
   // Browsers, Bing and feed readers ask for /favicon.ico whatever the page declares; without a file each request rendered the full 404 page.
   if (path === "/favicon.ico") return Response.redirect(url.origin + "/favicon.png", 301);
   if (PRIVATE.test(path) || PRIVATE.test(decoded(path))) return notFound(path);
-  // 28 Nov 2026: our own photo copies (/img/r/<400|720>/<key>.webp, scripts/resize_photos.py). They live in two photo
-  // sites of their own (Pages projects pc-photos-400 and pc-photos-720, branches photos-400 and photos-720: this site may
-  // hold 20,000 files and has about 18,700), fetched and kept at the edge. A copy not made yet (a find added since the
+  // 28 Nov 2026: our own photo copies (/img/r/<400|720>/<key>.webp, scripts/resize_photos.py). They live in photo
+  // sites of their own (Pages projects pc-photos-400 and pc-photos-720, branches photos-400 and photos-720, plus
+  // pc-photos-400b and pc-photos-720b since 1 Dec 2026, split by rsHalf(): a site may hold 20,000 files and this one has
+  // about 18,700), fetched and kept at the edge. A copy not made yet (a find added since the
   // last nightly run) goes to its original photo, cached briefly, so the copy is used as soon as it exists.
   if (path.startsWith("/img/r/")) return photoCopy(ctx, path);
   if (PASS.test(path)) {

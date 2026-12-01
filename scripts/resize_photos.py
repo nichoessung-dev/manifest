@@ -15,10 +15,14 @@ Sharded by key (store_photos_shards.py), so parallel jobs (.github/workflows/res
 Where they live: NOT in this site (Cloudflare Pages allows this site 20,000 files and it has about 18,700). The copies are
 the branches photos-400 and photos-720 of this repository (one tier each, the key as the path; the logs in photos-400
 under _log/), deployed as the Pages projects pc-photos-400 and pc-photos-720; functions/_middleware.js fetches them.
+Since 1 Dec 2026 each size has a second site (branches photos-400b and photos-720b, Pages projects pc-photos-400b and
+pc-photos-720b), as one site may hold 20,000 files: half(key) picks the site, the same function as rsHalf() in
+functions/_middleware.js. A copy that moved to the other site is taken over from the first one, not made again, and
+removed from the first one, like a copy no find uses any more.
 
-  python scripts/resize_photos.py --dir400 D --dir720 D --logs D [--shard 0/1] [--limit N] [--check]
+  python scripts/resize_photos.py --dir400 D --dir720 D --dir400b D --dir720b D --logs D [--shard 0/1] [--limit N] [--check]
 """
-import hashlib, io, json, os, re, sys, time, urllib.request
+import hashlib, io, json, os, re, shutil, sys, time, urllib.request
 from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
@@ -29,14 +33,33 @@ import store_photos_shards as shards  # noqa: E402
 
 TIERS = (400, 720)
 # Each photo site may hold 20,000 files (Cloudflare Pages): the finds' photos first, then the store photos
-# (store-gallery.json, the extra angles under a find's photo, mostly his store's finds), most viewed finds first, up to CAP.
+# (store-gallery.json, the extra angles under a find's photo, mostly his store's finds), most viewed finds first, up to CAP
+# per site (two sites per size since 1 Dec 2026: HALVES).
 CAP = 19500
+HALVES = ("", "b")
 GALLERY = os.path.join(ROOT, "store-gallery.json")
 QUALITY = {400: 76, 720: 78}
 SB = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/"
-DIRS = {400: os.path.join(ROOT, "out", "photos-400"), 720: os.path.join(ROOT, "out", "photos-720")}
+DIRS = {(w, h): os.path.join(ROOT, "out", "photos-%d%s" % (w, h)) for w in TIERS for h in HALVES}
 LOGS = os.path.join(ROOT, "out", "photos-400", "_log")
 UA = {"User-Agent": "Mozilla/5.0 PuroClassicoResize/1.0"}
+
+
+def half(key):
+    """0 or 1: the photo site of a size that holds the key's copy (pc-photos-<w> or pc-photos-<w>b). The same as rsHalf()
+    in functions/_middleware.js: h = h * 31 + character code, 32 bits, then h % 2."""
+    h = 0
+    for ch in key: h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    return h % 2
+
+
+def dirs_of(key):
+    return {w: DIRS[(w, HALVES[half(key)])] for w in TIERS}
+
+
+def rm(p):
+    try: os.remove(p)
+    except FileNotFoundError: pass
 
 
 def key_of(img):
@@ -106,7 +129,8 @@ def main():
     global LOGS
     limit = int(a[a.index("--limit") + 1]) if "--limit" in a else 0
     for w in TIERS:
-        if "--dir%d" % w in a: DIRS[w] = os.path.abspath(a[a.index("--dir%d" % w) + 1])
+        for h in HALVES:
+            if "--dir%d%s" % (w, h) in a: DIRS[(w, h)] = os.path.abspath(a[a.index("--dir%d%s" % (w, h)) + 1])
     if "--logs" in a: LOGS = os.path.abspath(a[a.index("--logs") + 1])
     shard = shards.parse(a[a.index("--shard") + 1] if "--shard" in a else "0/1")
     LOG = os.path.join(LOGS, "%d-of-%d.json" % shard)
@@ -114,18 +138,26 @@ def main():
     try: log = json.load(open(LOG))
     except Exception: log = {}
     done = log.setdefault("items", {})
-    jobs, seen, kept = [], set(), set()
-    # the same order and cap in every shard, so the shards together keep exactly the first CAP photos
+    jobs, seen, kept, per, moved = [], set(), set(), [0, 0], 0
+    # the same order and cap in every shard, so the shards together keep exactly the first CAP photos of each site
     for img in [p.get("img") or "" for p in items] + gallery_imgs(items):
         key = key_of(img)
         if not key or key in kept: continue
-        if len(kept) >= CAP: break
-        kept.add(key)
+        hf = half(key)
+        if per[hf] >= CAP: continue   # that site is full: the original photo is used
+        kept.add(key); per[hf] += 1
         if not shards.mine(key, shard): continue
         seen.add(key)
-        if key in done and all(os.path.exists(os.path.join(DIRS[w], key + ".webp")) for w in TIERS) and "--deep" not in a: continue
-        jobs.append((key, img, done.get(key), dict(DIRS)))
-    print("photos with a copy key %d (all shards %d of at most %d), to make now %d" % (len(seen), len(kept), CAP, len(jobs)), flush=True)
+        kd = dirs_of(key)
+        for w in TIERS:   # a copy made before in the other site (all were in the first one until 1 Dec 2026) is taken over
+            dst = os.path.join(kd[w], key + ".webp")
+            src = os.path.join(DIRS[(w, HALVES[1 - hf])], key + ".webp")
+            if not os.path.exists(dst) and os.path.exists(src):
+                os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(src, dst); moved += 1
+        if key in done and all(os.path.exists(os.path.join(kd[w], key + ".webp")) for w in TIERS) and "--deep" not in a: continue
+        jobs.append((key, img, done.get(key), kd))
+    print("photos with a copy key %d (all shards %d: %d + %d of at most %d per site), taken over from the other site %d, "
+          "to make now %d" % (len(seen), len(kept), per[0], per[1], CAP, moved, len(jobs)), flush=True)
     if "--check" in a: return
     if limit: jobs = jobs[:limit]
     t0, ok, bad = time.time(), 0, 0
@@ -134,13 +166,15 @@ def main():
             if sha: done[key] = sha; ok += 1
             else: bad += 1; print("  %s: %s" % (key, err), flush=True)
             if n % 500 == 0: print("  %d done in %.0f s" % (n, time.time() - t0), flush=True)
-    # copies of photos no find uses any more are removed, so the site's file count does not grow
+    # copies of photos no find uses any more are removed, so the sites' file count does not grow, and so is the copy in
+    # the other site of a key that moved
     gone = [k for k in done if k not in seen]
     for k in gone:
         for w in TIERS:
-            try: os.remove(os.path.join(DIRS[w], k + ".webp"))
-            except FileNotFoundError: pass
+            for h in HALVES: rm(os.path.join(DIRS[(w, h)], k + ".webp"))
         done.pop(k, None)
+    for k in seen:
+        for w in TIERS: rm(os.path.join(DIRS[(w, HALVES[1 - half(k)])], k + ".webp"))
     log["about"] = "Our own small copies of the finds' photos (scripts/resize_photos.py): key -> sha1 of the source, first 12."
     log["items"] = dict(sorted(done.items()))
     os.makedirs(LOGS, exist_ok=True); json.dump(log, open(LOG, "w"), indent=0)

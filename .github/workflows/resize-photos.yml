@@ -1,7 +1,8 @@
 name: Photo copies
 # Our own small copies of the finds' photos (scripts/resize_photos.py, owner 28 Nov 2026), so Cloudflare's paid image
 # resizing is not used. They live on the branches photos-400 and photos-720 (Pages projects pc-photos-400 and
-# pc-photos-720), not in this site, which may hold 20,000 files. Nightly after the imports, and by hand after a big import.
+# pc-photos-720), and since 1 Dec 2026 also photos-400b and photos-720b (pc-photos-400b, pc-photos-720b: a site may hold
+# 20,000 files, so each size has two, split by key), not in this site. Nightly after the imports, and by hand after a big import.
 # A find whose copy is not made yet shows its original photo (functions/_middleware.js photoCopy), so nothing breaks.
 on:
   schedule:
@@ -32,6 +33,14 @@ jobs:
         with:
           ref: photos-720
           path: p720
+      - uses: actions/checkout@v4
+        with:
+          ref: photos-400b
+          path: p400b
+      - uses: actions/checkout@v4
+        with:
+          ref: photos-720b
+          path: p720b
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -39,13 +48,13 @@ jobs:
       - name: Make the copies
         env:
           SHARD: ${{ matrix.shard }}
-        run: python -u site/scripts/resize_photos.py --shard "$SHARD" --dir400 p400 --dir720 p720 --logs p400/_log
+        run: python -u site/scripts/resize_photos.py --shard "$SHARD" --dir400 p400 --dir720 p720 --dir400b p400b --dir720b p720b --logs p400/_log
       - name: Save
         if: always()
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          for d in p400 p720; do
+          for d in p400 p720 p400b p720b; do
             (
               cd "$d"
               git config user.name "github-actions[bot]"
