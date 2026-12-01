@@ -67,7 +67,9 @@ env:
   # ids_file data/store_photos_targets.txt (written by scripts/rank_priority.py rank) with step all: the store photos are
   # made for the top of the partner Priority list, best first, instead of the partner's finds (store_photos_shards.targets);
   # they go live when he swaps a find (scripts/apply_on_swap.py in the Swaps workflow)
-  STORE_PHOTOS_TARGETS: ${{ inputs.ids_file == 'data/store_photos_targets.txt' && inputs.ids_file || '' }}
+  # data/store_photos_all_ids.txt (owner, 1 Dec 2026: "gather perfect images for all finds"): every visible find with a brand
+  # and no set yet, his finds first, then the Priority finds not done, then the rest by views
+  STORE_PHOTOS_TARGETS: ${{ (inputs.ids_file == 'data/store_photos_targets.txt' || inputs.ids_file == 'data/store_photos_all_ids.txt') && inputs.ids_file || '' }}
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -172,8 +174,8 @@ jobs:
           # The Priority pass (owner, 29 Nov 2026): when this shard stops, the second AI check of its sets, so they can go
           # live when the partner swaps them (scripts/apply_on_swap.py uses audited sets only). It skips sets already checked.
           audit() {
-            [ "$IDS_FILE" = "data/store_photos_targets.txt" ] || return 0
-            gh workflow run store-photos-audit.yml --ref "$GITHUB_REF_NAME" -f ids_file=data/store_photos_targets.txt -f max_usd=65 \
+            case "$IDS_FILE" in data/store_photos_targets.txt|data/store_photos_all_ids.txt) ;; *) return 0 ;; esac
+            gh workflow run store-photos-audit.yml --ref "$GITHUB_REF_NAME" -f ids_file="$IDS_FILE" -f max_usd=65 \
               && echo "started the photo check for the Priority sets"
           }
           left=$(grep -oP 'remaining \K[0-9]+' out-store-photos.log | tail -1)
