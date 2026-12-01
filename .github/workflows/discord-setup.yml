@@ -1,0 +1,42 @@
+name: Discord setup
+# Sets the Discord server up from the layout in scripts/discord_setup.py (owner, 1 Dec 2026: "Rebuild the Discord").
+# Run it by hand: Actions, Discord setup, Run workflow. mode = plan prints the server as it is and what apply would do
+# (nothing changes); mode = apply does it. It never deletes a channel, a role or a message it did not write.
+#
+# Once, before the first run (the owner):
+#   1. https://discord.com/developers/applications , New Application, name it (for example "Puro Classico Setup").
+#   2. Bot, Reset Token, copy the token. GitHub, Settings, Secrets and variables, Actions, New repository secret:
+#      DISCORD_BOT_TOKEN = that token.
+#   3. OAuth2, URL Generator: scope "bot"; bot permissions: Manage Server, Manage Roles, Manage Channels, Create Invite,
+#      View Channels, Send Messages, Manage Messages, Read Message History. Open the link it gives and add the bot to
+#      the server.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan = only show what would change, apply = do it'
+        type: choice
+        options: ['plan', 'apply']
+        default: 'plan'
+permissions:
+  contents: read
+concurrency: discord-setup
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/discord_setup.py
+            functions/_lib/site.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/discord_setup.py --selftest
+      - name: Plan or apply
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: python -u scripts/discord_setup.py ${{ inputs.mode }}

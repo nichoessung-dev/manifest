@@ -54,7 +54,7 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   const c = nicheCounts(site);
   assert.match(c.plus, /^[\d,]+\+$/);
   for (const t of [site.name, site.title(c), site.desc(c), site.h1, site.sub(c), site.line, site.hint, site.about(c), ...site.faq.flat(), ...Object.values(site.words)]) {
-    assert.ok(!/[–—]/.test(t), `no dashes: ${t.slice(0, 60)}`);
+    assert.ok(!/[\u2013\u2014]/.test(t), `no dashes: ${t.slice(0, 60)}`);
     assert.ok(!/replica|\bfake\b|1:1/i.test(t), `copy rules: ${t.slice(0, 60)}`);
   }
   assert.ok(site.title(c).length <= 60, `title fits: ${site.title(c)}`);
