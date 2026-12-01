@@ -7086,6 +7086,12 @@ window.addEventListener("load",()=>setTimeout(()=>{ (window.requestIdleCallback|
     try{ softRender(); }catch(e){}
     try{ if(window.__featRendered) renderFeatured(); }catch(e){}
     try{ window.__pcNumbers&&window.__pcNumbers(); }catch(e){}
+    /* a find opened before the swaps came in: its Similar finds row is drawn again only when it now shows the find's own
+       listing or one listing twice (owner, 1 Dec 2026: "the exact same sweater 3 times in the same frame") */
+    try{ const op=drawer.classList.contains("open")&&drawer.__pid!=null&&BY_ID[drawer.__pid];
+      if(op){ const seenL=new Set([pcListKey(op)]); let again=false;
+        for(const b of drawer.querySelectorAll("#similar-wrap .sim-card[data-sim]")){ const x=BY_ID[b.dataset.sim]; if(!x) continue; const k=pcListKey(x); if(seenL.has(k)){ again=true; break; } seenL.add(k); }
+        if(again) renderSimilar(op); } }catch(e){}
   }; go(); };
   const baked=(window.PC_PRE&&PC_PRE.link_swaps)||fetch("/data/link_swaps.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
   /* every swap, 1,000 rows a call (19 Nov 2026: 2,614 swaps and only the first 1,000 were read) */
