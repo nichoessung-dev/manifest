@@ -315,6 +315,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Year in titles (1 Dec 2026): templates keep saying 2026; `yearRoll()` in site.js moves that year in our own titles,
   descriptions, h1, breadcrumbs and page structured data to the coming year from 26 December, every year. A find's own
   title (product pages pass `roll: false`, e.g. "World Cup 2026" jerseys) and dates ("9 November 2026") stay.
+- Closed Weidian shops (1 Dec 2026, owner chose "Hide them"): Weidian's item API still answers for a closed shop's listings,
+  but buyers can't order them; the item page redirects to h5.weidian.com/decoration/chain/close.html. The weekly Link check
+  (`scripts/check_links.py` `shop_state()`, two answers must agree) puts them in `closed` and `dead` of data/link_health.json,
+  so everything that hides dead finds hides them; they come back when the shop opens again. His store's and swapped finds
+  never go into `closed`. 257 were found by the original sellers check of 1 Dec 2026.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
   Automated browsers (navigator.webdriver: our Playwright checks) are not counted (track.js v8, 29 Nov 2026).
 - Creator links (29 Nov 2026, paying TikTok creators per result): `functions/_lib/creators.js` (code, name, landing page,
