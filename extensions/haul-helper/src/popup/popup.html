@@ -10,7 +10,7 @@
 <body>
 <header class="top">
   <span class="brand">
-    <svg class="mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="mark" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <b>Haul Helper</b>
   </span>
   <button id="opts" class="icon-btn" type="button" title="Settings" aria-label="Settings">
@@ -27,7 +27,7 @@
   <label class="label" id="q-label" for="q">Item link or ID</label>
   <div class="field">
     <svg class="field-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
-    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a Taobao, Weidian, 1688 or Tmall link" aria-describedby="hint">
+    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Paste an item link or ID" aria-describedby="hint">
     <button id="clear" class="clear" type="button" aria-label="Clear" hidden>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
@@ -38,7 +38,7 @@
   <section id="intro" class="intro" aria-label="How Haul Helper works">
     <div class="tip">
       <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.5L8 5.5h8L17.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M12 16.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/></svg></span>
-      <span class="tt"><b>QC photos on item pages</b><span>Open an item on Taobao, Weidian, 1688 or Tmall. Buyer photos show in the corner.</span></span>
+      <span class="tt"><b>QC photos on item pages</b><span>Open an item on Taobao, Weidian, 1688 or Tmall.</span></span>
     </div>
     <div class="tip">
       <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
@@ -46,9 +46,8 @@
     </div>
     <div class="tip">
       <span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M15.4 9.6a5.5 5.5 0 1 1-5.8 5.8"/></svg></span>
-      <span class="tt"><b id="tip-cur">Prices in your currency</b><span>Shown next to CNY prices on item and agent pages.</span></span>
+      <span class="tt"><b id="tip-cur">Prices in your currency</b><span>Shown next to CNY prices.</span></span>
     </div>
-    <div id="offer-intro" class="offer-slot"></div>
   </section>
 
   <section id="result" hidden>
@@ -62,7 +61,6 @@
     </div>
     <div class="primary-row">
       <a id="primary" class="btn primary" target="_blank" rel="noopener noreferrer">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
         <span id="primary-t">Open</span>
       </a>
       <button id="copy" class="btn" type="button" title="Copy this agent link">
@@ -70,7 +68,6 @@
         <span id="copy-t">Copy</span>
       </button>
     </div>
-    <div id="offer-item" class="offer-slot"></div>
 
     <div id="qc" class="qc">
       <div class="qc-top">
@@ -86,7 +83,7 @@
 </main>
 
 <footer class="foot">
-  <p>Agent links include our invite codes. We may earn a commission at no cost to you.</p>
+  <p>Agent links include invite codes. We may earn a commission at no cost to you.</p>
 </footer>
 
 <script src="../config/sites.js"></script>

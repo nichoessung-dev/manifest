@@ -1,6 +1,6 @@
 # Haul Helper privacy policy
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 Haul Helper is a browser extension for Chrome and Edge. It shows QC photos and agent links for items on Taobao, Weidian, 1688 and Tmall, shows prices in your currency and closes promo pop-ups on shopping agent sites. It is made by the team behind Puro Classico (www.puroclassico.com).
 
@@ -9,7 +9,7 @@ Haul Helper is a browser extension for Chrome and Edge. It shows QC photos and a
 - Haul Helper has no account, no analytics, no ads and no tracking.
 - It does not keep or send your browsing history.
 - It makes only two kinds of network requests: a QC photo lookup (marketplace name and item ID only) and one exchange-rates file a day.
-- Our invite codes are only used when you click a Haul Helper button or link.
+- Invite codes are only used when you click a Haul Helper button or link.
 
 ## What Haul Helper reads in your browser
 
@@ -29,13 +29,11 @@ Like any web request, these requests reach the server from your IP address and w
 
 ## Settings
 
-Your choices (your agent, your currency, the feature switches, the pop-up switch for each site and whether you used or hid an offer line) are saved in your browser's extension storage. If you use your browser's sync, the browser syncs them to your other devices. The daily rates file is saved on your device only. Removing the extension deletes all of this.
+Your choices (your agent, your currency, the feature switches and the pop-up switch for each site) are saved in your browser's extension storage. If you use your browser's sync, the browser syncs them to your other devices. The daily rates file is saved on your device only. Removing the extension deletes all of this.
 
-## Agent links and new-user offers
+## Agent links
 
-Agent links include our invite codes. We may earn a commission at no cost to you.
-
-Haul Helper also shows your agent's new-user offer as a link: for Oopbuy, the default agent, "New to Oopbuy? Up to ¥3,500 in coupons", which opens Oopbuy's sign-up page with our invite code. Nothing is sent when the offer shows. You can hide it, and it goes away once you use it. You can turn offers off in the settings.
+Agent links include invite codes. We may earn a commission at no cost to you.
 
 A code is only used when you click one of Haul Helper's buttons or links, or copy a link from its popup. Haul Helper never changes links on the pages you visit and never redirects you on its own. When you open a shopping agent's site, that site's own privacy policy applies.
 

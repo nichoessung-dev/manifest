@@ -4,7 +4,7 @@
 const path = require("path");
 const fs = require("fs");
 const { launch, dock } = require("./harness");
-const { siteAgents, buy1Offers, qcPicks, fxLabel } = require("./expected");
+const { siteAgents, qcPicks, fxLabel } = require("./expected");
 
 const SHOTS = path.join(__dirname, "..", "shots");
 const only = process.argv.slice(2);
@@ -16,10 +16,9 @@ function skip(name, why) { results.push({ name, skipped: true, detail: why }); c
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 15000, step = 300) { const end = Date.now() + ms; let v; while (Date.now() < end) { try { v = await fn(); if (v) return v; } catch (e) {} await sleep(step); } return v; }
 
-const SITE = siteAgents(), B1 = buy1Offers();
+const SITE = siteAgents();
 const DEF = SITE.DEFAULT_AGENT;                         // "oopbuy" since 30 Nov 2026
 const DEF_NAME = SITE.AGENTS[DEF].name;
-const SIGNUP = B1[DEF][1];                              // the default agent's sign-up link with our code (buy1.js)
 const expectedLinks = (platform, id) => SITE.AGENT_ORDER.map(k => [k, SITE.AGENTS[k].build({ platform, id })]);
 // QC test items: finds with banked photos in data/qc_bank.json (the ones v1 used, while they still have photos)
 const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "943758051124" });
@@ -45,8 +44,8 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     await p.goto(`chrome-extension://${EXT_ID}/popup/popup.html`);
     await p.waitForTimeout(400);
     const intro = await p.evaluate(() => ({ shown: !document.getElementById("intro").hidden, tips: [...document.querySelectorAll("#intro .tip b")].map(b => b.textContent),
-      offer: (document.querySelector("#offer-intro .offer-go") || {}).href || null }));
-    check(`popup empty state: three tips naming ${DEF_NAME}, and the ${DEF_NAME} offer`, intro.shown && intro.tips.length === 3 && intro.tips[1] === `Open it on ${DEF_NAME}` && intro.offer === SIGNUP, JSON.stringify(intro));
+      offer: /New to |coupon|sign up/i.test(document.body.innerText) }));
+    check(`popup empty state: three tips naming ${DEF_NAME}, no sign-up offer`, intro.shown && intro.tips.length === 3 && intro.tips[1] === `Open it on ${DEF_NAME}` && !intro.offer, JSON.stringify(intro));
     const cases = [
       ["Weidian link", "https://weidian.com/item.html?itemID=7663734281", "weidian", "7663734281"],
       ["Taobao link", "https://item.taobao.com/item.htm?spm=a1z10.1-c.w4004.2&id=760438413422&ns=1", "taobao", "760438413422"],
@@ -100,20 +99,13 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     await p.click("#agents button.more");
     const ag2 = await p.evaluate(() => [...document.querySelectorAll("#agents a:not([hidden])")].length);
     check("popup: 7 other agents, then '9 more' shows the rest", ag1.shown === 7 && ag1.more === "9 more" && ag2 === 16, JSON.stringify([ag1, ag2]));
-    // the default agent's new-user offer under the Open button
-    const off = await p.evaluate(() => { const a = document.querySelector("#offer-item .offer-go"); return a ? { href: a.href, text: a.textContent.replace(/\s+/g, " ").trim() } : null; });
-    check(`popup: "New to ${DEF_NAME}? Up to ¥3,500 in coupons" under the Open button, to the sign-up link`, off && off.href === SIGNUP && /^New to Oopbuy\? ?Up to ¥3,500 in coupons/.test(off.text), JSON.stringify(off));
+    // no new-user offer and no invite code on show: the code is only inside the links
+    const off = await p.evaluate(c => { const t = document.body.innerText; return { offer: /New to |coupon|sign up/i.test(t), code: t.includes(c) }; }, SITE.REFS[DEF]);
+    check("popup: no sign-up offer and no invite code on show", !off.offer && !off.code, JSON.stringify(off));
     // QC strip for an item that has banked photos
     const W = PICK.weidian;
-    const qc = await until(() => p.evaluate(() => { const imgs = [...document.querySelectorAll("#qc-row img")]; return imgs.length && imgs.every(i => i.complete) ? { n: imgs.length, w: imgs.map(i => i.naturalWidth), src: imgs[0].src, sub: document.getElementById("qc-sub").textContent, link: document.getElementById("qc-link").href } : null; }));
-    check(`popup: QC strip shows the banked photos of weidian/${W.id} (photo links carry b=3) and the find link`, qc && qc.n === Math.min(W.stored, 5) && qc.w.every(x => x > 0) && /b%3D3/.test(qc.src) && qc.link === `https://www.puroclassico.com/product/${W.id}`, JSON.stringify(qc && { n: qc.n, sub: qc.sub, link: qc.link }));
-    // hiding the offer: gone here, remembered for good
-    await p.click("#offer-item .offer-x");
-    await p.waitForTimeout(300);
-    const gone = await p.evaluate(() => !document.querySelector("#offer-item .offer"));
-    const st = await getSettings();
-    check("popup: hiding the offer removes it and remembers it", gone && st.offerDone && st.offerDone[DEF] === true, JSON.stringify(st.offerDone));
-    await setSettings({ offerDone: {} });
+    const qc = await until(() => p.evaluate(() => { const imgs = [...document.querySelectorAll("#qc-row img")]; return imgs.length && imgs.every(i => i.complete) ? { n: imgs.length, w: imgs.map(i => i.naturalWidth), src: imgs[0].src, sub: document.getElementById("qc-sub").textContent, link: document.getElementById("qc-link").href, text: document.getElementById("qc-link").textContent.trim() } : null; }));
+    check(`popup: QC strip shows the banked photos of weidian/${W.id} (photo links carry b=3) and the find link`, qc && qc.n === Math.min(W.stored, 5) && qc.w.every(x => x > 0) && /b%3D3/.test(qc.src) && qc.link === `https://www.puroclassico.com/product/${W.id}` && qc.text === "See all", JSON.stringify(qc && { n: qc.n, sub: qc.sub, link: qc.link, text: qc.text }));
     // copy
     await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: `chrome-extension://${EXT_ID}` }).catch(() => {});
     await p.click("#copy");
@@ -128,7 +120,7 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     await p.click("#qc-row button");
     const er2 = await until(() => p.evaluate(() => { const s = document.getElementById("qc-sub").textContent; return /^(?:No QC photos yet|\d+ photos?|\d+ on record)$/.test(s) ? s : null; }), 10000);
     check("popup: a failed QC lookup says so, and Try again asks again", er && er.sub === "Could not load photos" && er.btn === "Try again" && er2, JSON.stringify([er, er2]));
-    check("popup: carries the commission note", await p.evaluate(() => /Agent links include our invite codes\. We may earn a commission at no cost to you\./.test(document.body.innerText)));
+    check("popup: carries the commission note", await p.evaluate(() => /Agent links include invite codes\. We may earn a commission at no cost to you\./.test(document.body.innerText)));
     check("popup: no script errors", !errs.length, errs.join(" | "));
     await p.close();
   }
@@ -143,27 +135,27 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     const w = await p.evaluate(() => ({
       welcome: !document.getElementById("welcome").hidden, step2: document.getElementById("w-agent").textContent,
       agent: document.getElementById("agent").value, label: document.getElementById("agent").selectedOptions[0].textContent,
-      tix: (() => { const x = document.querySelector("#offer .tix"); return x ? { name: x.querySelector(".tix-name").textContent, amt: x.querySelector(".tix-amt").textContent, code: x.querySelector(".tix-c b").textContent, href: x.querySelector("a.tix-btn").href } : null; })(),
+      text: document.body.innerText, feats: [...document.querySelectorAll("#features input")].map(i => i.id),
+      folded: !document.getElementById("adv").open && !document.getElementById("privacy").open,
     }));
-    check(`welcome page: steps, ${DEF_NAME} as the default agent, its ticket with code and sign-up link`, w.welcome && w.step2 === `Click "Open in ${DEF_NAME}"` && w.agent === DEF && w.label === `${DEF_NAME} (default)`
-      && w.tix && w.tix.name === DEF_NAME && w.tix.amt === "Up to¥3,500" && w.tix.code === B1[DEF][4] && w.tix.href === SIGNUP, JSON.stringify(w));
+    check(`welcome page: steps, ${DEF_NAME} as the agent`, w.welcome && w.step2 === `Click "Open in ${DEF_NAME}"` && w.agent === DEF && w.label === DEF_NAME, JSON.stringify({ step2: w.step2, agent: w.agent, label: w.label }));
+    check("settings: no sign-up offer, no invite code, no site name on show", !/New to |coupon|Puro Classico|puroclassico/i.test(w.text) && !w.text.includes(SITE.REFS[DEF]));
+    check("settings: four feature switches, Advanced and Privacy start folded", JSON.stringify(w.feats) === JSON.stringify(["f-button", "f-qc", "f-prices", "f-popups"]) && w.folded, JSON.stringify([w.feats, w.folded]));
+    check("settings: carries the commission note", /Agent links include invite codes\. We may earn a commission at no cost to you\./.test(w.text));
     await p.selectOption("#agent", "mycnbox");
     await p.waitForTimeout(300);
-    const m = await p.evaluate(() => { const x = document.querySelector("#offer .tix"); return x ? { name: x.querySelector(".tix-name").textContent, code: x.querySelector(".tix-c b").textContent, href: x.querySelector("a.tix-btn").href } : null; });
     const saved = (await getSettings()).agent;
-    check("settings: picking MyCNBox saves it and shows its own offer", saved === "mycnbox" && m && m.name === "MyCNBox" && m.code === B1.mycnbox[4] && m.href === B1.mycnbox[1], JSON.stringify([saved, m]));
-    await p.selectOption("#agent", "boonbuy");
+    const step2 = await p.evaluate(() => document.getElementById("w-agent").textContent);
+    check("settings: picking MyCNBox saves it", saved === "mycnbox" && step2 === 'Click "Open in MyCNBox"', JSON.stringify([saved, step2]));
+    // Advanced: the pop-up sites, the panel corner and the photo source
+    await p.click("#adv summary");
+    await p.click("#p-kakobuy", { force: true });
+    await p.click('.seg button[data-dock="left"]');
     await p.waitForTimeout(300);
-    const nb = await p.evaluate(() => document.getElementById("offer").hidden);
-    check("settings: an agent without an offer shows none", nb === true);
-    await p.selectOption("#agent", DEF);
-    await p.waitForTimeout(200);
-    await p.click("#f-offers");
-    await p.waitForTimeout(300);
-    const offHidden = await p.evaluate(() => document.getElementById("offer").hidden);
     const s2 = await getSettings();
-    check("settings: the New-user offers switch turns them off", offHidden && s2.offers === false, JSON.stringify({ offHidden, offers: s2.offers }));
-    await setSettings({ agent: DEF, offers: true, offerDone: {} });
+    const adv = await p.evaluate(() => ({ sites: document.querySelectorAll("#sites-popups input").length, src: document.querySelector("#connected label").textContent }));
+    check("settings: Advanced holds the 17 pop-up sites, the corner and the photo source", adv.sites === 17 && adv.src === "www.puroclassico.com" && s2.popupSites.kakobuy === false && s2.dock === "left", JSON.stringify([adv, s2.popupSites, s2.dock]));
+    await setSettings({ agent: DEF, popupSites: {}, dock: "right" });
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(200);
     const narrow = await p.evaluate(() => document.documentElement.scrollWidth <= 360);
@@ -181,8 +173,9 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     const exp = SITE.AGENTS[DEF].build({ platform: "weidian", id: W.id });
     check(`weidian: floating button opens the ${DEF_NAME} link`, d && d.goHref === exp && d.goText === `Open in ${DEF_NAME}`, d && `${d.goText} -> ${d.goHref}`);
     check(`weidian: QC panel shows the ${W.stored} banked photos, all loaded`, d && d.thumbs.length === Math.min(W.stored, 8) && d.thumbs.every(i => i.w > 0), d && JSON.stringify(d.thumbs.map(i => i.w)));
-    check("weidian: 'See it on Puro Classico' link", d && d.site && d.site.text === "See it on Puro Classico" && d.site.href === `https://www.puroclassico.com/product/${W.id}`, d && JSON.stringify(d.site));
-    check(`weidian: "New to ${DEF_NAME}?" offer under the button, to the sign-up link`, d && d.offer && d.offer.href === SIGNUP && /^New to Oopbuy\? ?Up to ¥3,500 in coupons/.test(d.offer.text), d && JSON.stringify(d.offer));
+    check("weidian: 'See all photos' link to the find", d && d.site && d.site.text === "See all photos" && d.site.href === `https://www.puroclassico.com/product/${W.id}`, d && JSON.stringify(d.site));
+    const shown = await p.evaluate(c => { const t = document.querySelector("haul-helper").shadowRoot.textContent; return { offer: /New to |coupon|sign up/i.test(t), code: t.includes(c), name: /Puro Classico/i.test(t) }; }, SITE.REFS[DEF]);
+    check("weidian: no sign-up offer, invite code or site name on show", d && !d.offer && !shown.offer && !shown.code && !shown.name, JSON.stringify(shown));
     const usd = fxLabel(1200, RATES.rates.USD, "USD");
     const fx = await until(() => p.evaluate(l => { const a = [...document.querySelectorAll("hh-fx")].map(e => e.parentElement.textContent.replace(/\s+/g, " ").trim()); return a.some(s => s.includes(l)) ? a : null; }, usd), 8000);
     check(`weidian: CNY price ¥1200 shows "${usd}" next to it`, fx && fx.some(s => /1200/.test(s) && s.includes(usd)), JSON.stringify(fx));
@@ -221,12 +214,6 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     check("weidian: in a phone-sized window the QC panel folds and the dock fits", sm && sm.folded && sm.left >= 0 && sm.bottom >= 60, JSON.stringify(sm));
     await p.screenshot({ path: path.join(SHOTS, "test-weidian-small.png") });
     await p.setViewportSize({ width: 1280, height: 800 });
-    // the offer, hidden from the page: gone on this page, remembered
-    await p.evaluate(() => document.querySelector("haul-helper").shadowRoot.querySelector(".offer .ox").click());
-    const og = await until(async () => { const x = await dock(p); return x && !x.offer ? x : null; }, 3000);
-    const st = await getSettings();
-    check("weidian: hiding the offer removes it and remembers it", og && st.offerDone && st.offerDone[DEF] === true, JSON.stringify(st.offerDone));
-    await setSettings({ offerDone: {} });
     // the toolbar popup on this tab: knows the item on the page
     await p.bringToFront();
     const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
@@ -287,7 +274,7 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
         check(`stub Taobao: conversion follows a price change (${l300})`, !!upd, upd);
         await p.screenshot({ path: path.join(SHOTS, "test-taobao-stub.png") });
       }
-      if (name === "1688") check(`stub 1688: "${O.count} on record, showing ${Math.min(O.stored, 8)}"`, d && d.qcSub === (O.count > Math.min(O.stored, 8) ? `${O.count} on record, showing ${Math.min(O.stored, 8)}` : `${O.count} buyer photos`), d && d.qcSub);
+      if (name === "1688") check(`stub 1688: "${Math.min(O.stored, 8)} of ${O.count}"`, d && d.qcSub === (O.count > Math.min(O.stored, 8) ? `${Math.min(O.stored, 8)} of ${O.count}` : `${O.count} photos`), d && d.qcSub);
       await p.close();
     }
     // an item with nothing banked
@@ -326,7 +313,7 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     await q.goto(`https://oopbuy.com/product/weidian/${W.id}`);
     const a1 = await until(async () => { const x = await dock(q); return x && x.thumbs.length === Math.min(W.stored, 8) ? x : null; }, 15000);
     await q.click("#go");
-    const a2 = await until(async () => { const x = await dock(q); return x && x.thumbs.length === Math.min(O.stored, 8) && new RegExp(`^${O.count}`).test(x.qcSub || "") ? x : null; }, 15000);
+    const a2 = await until(async () => { const x = await dock(q); return x && x.thumbs.length === Math.min(O.stored, 8) && new RegExp(`(?:^| )${O.count}(?: |$)`).test(x.qcSub || "") ? x : null; }, 15000);
     await q.click("#home");
     const a3 = await until(() => q.evaluate(() => !document.querySelector("haul-helper")), 5000);
     check("agent SPA (Oopbuy stub): panel follows pushState to the next item and leaves on a non-item page", a1 && a2 && a3, `${a1 && a1.qcSub} -> ${a2 && a2.qcSub} -> gone ${a3}`);

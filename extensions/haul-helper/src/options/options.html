@@ -10,75 +10,73 @@
 <body>
 <div class="page">
   <header class="head">
-    <svg class="mark" width="44" height="44" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="mark" width="52" height="52" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="head-t">
       <h1>Haul Helper</h1>
-      <p class="note">QC photos and agent links for Taobao, Weidian, 1688 and Tmall items. Changes save on their own.</p>
+      <p class="note">Changes save on their own.</p>
     </div>
     <span id="saved" class="saved" role="status" aria-live="polite"></span>
   </header>
 
-  <section id="welcome" class="card welcome" aria-labelledby="w-h" hidden>
+  <section id="welcome" class="group welcome" aria-labelledby="w-h" hidden>
     <h2 id="w-h">You are all set</h2>
-    <p class="note">Haul Helper works on its own on item pages. Three things to know:</p>
+    <p class="note">Haul Helper works on its own. Three things to know:</p>
     <ol class="steps">
-      <li><b>Open any item</b><span>on Taobao, Weidian, 1688 or Tmall. Buyer QC photos show in the corner when a connected site has them.</span></li>
-      <li><b id="w-agent">Click "Open in your agent"</b><span>to buy it through your shopping agent. The arrow next to it lists all agents.</span></li>
-      <li><b>Pin Haul Helper</b><span>Click the puzzle piece in the toolbar, then the pin. Its button turns any pasted link into agent links.</span></li>
+      <li><b>Open any item</b><span>on Taobao, Weidian, 1688 or Tmall. Buyer QC photos show in the corner.</span></li>
+      <li><b id="w-agent">Click "Open in your agent"</b><span>to buy it through your shopping agent. The arrow next to it lists every agent.</span></li>
+      <li><b>Pin Haul Helper</b><span>Click the puzzle piece in the toolbar, then the pin. Paste any item link there to open it on an agent.</span></li>
     </ol>
   </section>
 
-  <h2 class="label sec">Agent and currency</h2>
-  <section class="card">
+  <section class="group">
     <div class="row">
-      <div class="row-t"><label for="agent"><b>Your agent</b></label><span class="note">Item pages show a button that opens the item here.</span></div>
+      <div class="row-t"><label for="agent">Agent</label><span class="note">Items open here.</span></div>
       <select id="agent"></select>
     </div>
-    <div id="offer" class="offer-box" hidden></div>
     <div class="row">
-      <div class="row-t"><label for="currency"><b>Your currency</b></label><span id="rates-note" class="note">Shown next to CNY prices.</span></div>
+      <div class="row-t"><label for="currency">Currency</label><span id="rates-note" class="note">Shown next to CNY prices.</span></div>
       <select id="currency"></select>
     </div>
   </section>
 
-  <h2 class="label sec">Features</h2>
-  <section class="card" id="features"></section>
+  <h2 class="gl">Features</h2>
+  <section class="group" id="features"></section>
 
-  <h2 class="label sec">Pop-up closer sites</h2>
-  <section class="card">
-    <p class="note pad">Hides sign-up and promo pop-ups on these agent sites. Login, checkout and security check pages are never touched.</p>
-    <div id="sites-popups" class="grid"></div>
-  </section>
-
-  <h2 class="label sec">Panel position</h2>
-  <section class="card">
-    <div class="row">
-      <div class="row-t"><b id="dock-l">Corner for the button and QC panel</b><span class="note">On item pages and agent product pages.</span></div>
-      <div class="seg" role="radiogroup" aria-labelledby="dock-l">
-        <button type="button" role="radio" data-dock="left">Left</button>
-        <button type="button" role="radio" data-dock="right">Right</button>
+  <h2 class="gl">More</h2>
+  <section class="group">
+  <details class="fold" id="adv">
+    <summary>Advanced</summary>
+    <div class="fold-b">
+      <h3 class="sub">Close pop-ups on</h3>
+      <span class="note">Login, checkout and security check pages are never touched.</span>
+      <div id="sites-popups" class="grid"></div>
+      <h3 class="sub" id="dock-l">Panel corner</h3>
+      <div class="row">
+        <div class="row-t"><span class="note">Where the button and QC photos sit on item pages.</span></div>
+        <div class="seg" role="radiogroup" aria-labelledby="dock-l">
+          <button type="button" role="radio" data-dock="left">Left</button>
+          <button type="button" role="radio" data-dock="right">Right</button>
+        </div>
       </div>
+      <h3 class="sub">QC photo source</h3>
+      <div id="connected"></div>
     </div>
+  </details>
+  <details class="fold" id="privacy">
+    <summary>Privacy</summary>
+    <div class="fold-b text">
+      <p>Haul Helper keeps no browsing history and has no analytics. It makes two kinds of network calls only:</p>
+      <ul>
+        <li>a QC photo lookup that sends the marketplace name and item ID of the item you are viewing to the QC photo source (see Advanced);</li>
+        <li>one exchange-rates file a day from open.er-api.com.</li>
+      </ul>
+      <p>Your settings stay in your browser. <a href="https://www.puroclassico.com/extension/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
+    </div>
+  </details>
   </section>
 
-  <h2 class="label sec">Connected sites</h2>
-  <section class="card">
-    <p class="note pad">QC photos and find pages come from these spreadsheet sites.</p>
-    <div id="connected"></div>
-  </section>
-
-  <h2 class="label sec">Privacy</h2>
-  <section class="card text">
-    <p>Haul Helper keeps no browsing history and has no analytics. It makes two kinds of network calls only:</p>
-    <ul>
-      <li>a QC photo lookup that sends the marketplace name and item ID of the item you are viewing to the connected sites above;</li>
-      <li>one exchange-rates file a day from open.er-api.com.</li>
-    </ul>
-    <p>Your settings stay in your browser. <a href="https://www.puroclassico.com/extension/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
-  </section>
-
-  <p class="disclosure">Agent links include our invite codes. We may earn a commission at no cost to you. A code is only used when you click a Haul Helper button or link.</p>
-  <p class="note ver" id="ver"></p>
+  <p class="fine disclosure">Agent links include invite codes. We may earn a commission at no cost to you.</p>
+  <p class="fine" id="ver"></p>
 </div>
 <script src="../config/sites.js"></script>
 <script src="../config/agents.js"></script>

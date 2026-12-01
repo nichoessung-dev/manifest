@@ -31,7 +31,6 @@
     return s;
   }
   const I = {
-    gift: ["M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", "M3 7h18v4H3z", "M12 7v14", "M12 7c-1.5-3.5-6-3.8-6-1.2C6 7 8 7 12 7z", "M12 7c1.5-3.5 6-3.8 6-1.2C18 7 16 7 12 7z"],
     right: "M9 18l6-6-6-6", x: ["M18 6L6 18", "M6 6l12 12"], out: ["M7 17L17 7", "M9 7h8v8"], down: "M6 9l6 6 6-6", up: "M6 15l6-6 6 6",
   };
   function say(text, warn) { hint.textContent = text; hint.classList.toggle("warn", !!warn); }
@@ -45,28 +44,10 @@
     } catch (e) { return null; }
   }
 
-  // ----- the agent's new-user offer (a sign-up link with our code), in the intro or under the Open button
-  function drawOffer() {
-    const o = HH.offerFor(S), inItem = !!cur;
-    for (const id of ["offer-intro", "offer-item"]) $(id).replaceChildren();
-    if (!o) return;
-    const [c1, c2, dark] = o.colors;
-    const go = h("a", { class: "offer-go", href: o.url, target: "_blank", rel: "noopener noreferrer", "data-offer": o.id,
-      title: `${o.line} with our invite code ${o.code}. ${o.name}'s sign-up page opens in a new tab.`,
-      on: { click: () => { HH.offerUsed(S, o.id); setTimeout(drawOffer, 400); } } }, [
-      h("span", { class: "gift" + (dark ? " dk" : ""), style: `--c1:${c1};--c2:${c2}` }, icon(I.gift, 15)),
-      h("span", { class: "offer-t" }, [h("b", { text: `New to ${o.name}?` }), " ", h("span", { text: o.short })]),
-      h("span", { class: "offer-cta" }, ["Sign up", icon(I.right, 14, 2.4)]),
-    ]);
-    const x = h("button", { class: "offer-x", type: "button", "aria-label": `Hide the ${o.name} offer`, title: "Hide",
-      on: { click: async () => { await HH.offerUsed(S, o.id); drawOffer(); q.focus(); } } }, icon(I.x, 13, 2.4));
-    $(inItem ? "offer-item" : "offer-intro").append(h("div", { class: "offer" }, [go, x]));
-  }
-
   function drawIntro() {
     const a = AG.AGENTS[S.agent];
     $("tip-agent").textContent = `Open it on ${a.name}`;
-    $("tip-agent-t").textContent = `One click from the item page, or paste a link above. ${AG.ORDER.length - 1} more agents a click away.`;
+    $("tip-agent-t").textContent = "One click from the item page, or paste a link above.";
     $("tip-cur").textContent = `Prices in ${S.currency}`;
   }
 
@@ -82,7 +63,6 @@
       else if (d.short) say("This is a share link. Open it in your browser, then copy the full link from the address bar.", true);
       else if (d.shop) say("This is a shop link. Open one item in the shop and copy that link.", true);
       else say("No item ID found. Paste a full item link or an item ID.", true);
-      drawOffer();
       return;
     }
     const same = cur && cur.id === d.id && cur.userPicked;
@@ -107,7 +87,6 @@
     p.title = mine.signup ? "CSSBuy keeps invite codes only on its sign-up page, so this opens sign-up." : `Open this item on ${mine.name}`;
     $("copy-t").textContent = "Copy";
     $("copy").classList.remove("done");
-    drawOffer();
     drawAgents();
     clearTimeout(qcTimer);
     qcTimer = setTimeout(loadQc, 250);
@@ -145,7 +124,7 @@
     if (token !== qcToken) return;
     row.replaceChildren();
     if (r && r.off) { $("qc").hidden = true; return; }
-    if (r && r.find) { link.replaceChildren(`See it on ${r.site.name}`, icon(I.out, 13, 2.2)); link.href = r.find; link.hidden = false; }
+    if (r && r.find) { link.replaceChildren(r.thumbs && r.thumbs.length ? "See all" : "View item", icon(I.right, 12, 2.4)); link.href = r.find; link.hidden = false; }
     if (!r || !r.ok || (!r.thumbs.length && r.error)) {
       sub.textContent = "Could not load photos";
       sub.classList.add("warn");
@@ -158,7 +137,7 @@
       sub.textContent = r.count > r.thumbs.length ? `${r.count} on record` : `${r.count} photo${r.count === 1 ? "" : "s"}`;
       r.thumbs.slice(0, 5).forEach((u, i) => {
         const img = h("img", { src: u, alt: `QC photo ${i + 1}`, loading: "lazy", referrerpolicy: "no-referrer" });
-        const a = h("a", { href: r.find, target: "_blank", rel: "noopener", title: `See all photos on ${r.site.name}` }, img);
+        const a = h("a", { href: r.find, target: "_blank", rel: "noopener", title: "See all photos" }, img);
         img.addEventListener("error", () => a.remove());
         row.append(a);
       });

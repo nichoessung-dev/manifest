@@ -182,20 +182,20 @@
   // ------------------------------------------------------------------ settings
   // agent: the default is the site's default agent (config/agents.js, Oopbuy since 30 Nov 2026). Only a choice the person
   // makes in the settings is saved, so a person who never picked one follows the default.
-  // offers: show the agent's new-user offer (a sign-up link) under the Open buttons; offerDone: agent -> true once that
-  // link was used or hidden, so it shows until then and never again (like the site's coupon line under Buy).
+  // (Until v1.1 there were also "offers" and "offerDone", for a new-user offer line. v1.2 shows no offers; old saved
+  // values are ignored.)
   const DEFAULTS = Object.freeze({ agent: A.DEFAULT, currency: "USD", button: true, qc: true, popups: true, prices: true,
-    offers: true, offerDone: {}, popupSites: {}, sites: {}, dock: "right", qcOpen: true });
+    popupSites: {}, sites: {}, dock: "right", qcOpen: true });
   const store = () => chrome.storage.sync || chrome.storage.local;
   function normalize(v) {
     const s = Object.assign({}, DEFAULTS, v || {});
+    delete s.offers; delete s.offerDone;
     if (!A.AGENTS[s.agent]) s.agent = DEFAULTS.agent;
     if (!CURRENCIES.includes(s.currency)) s.currency = DEFAULTS.currency;
     if (s.dock !== "left") s.dock = "right";
-    for (const k of ["button", "qc", "popups", "prices", "offers", "qcOpen"]) s[k] = !!s[k];
+    for (const k of ["button", "qc", "popups", "prices", "qcOpen"]) s[k] = !!s[k];
     s.popupSites = Object.assign({}, s.popupSites);
     s.sites = Object.assign({}, s.sites);
-    s.offerDone = Object.assign({}, s.offerDone);
     return s;
   }
   function getSettings() {
@@ -211,14 +211,6 @@
   }
   const sitesOn = s => SITES.filter(x => !s || !s.sites || s.sites[x.id] !== false);
   const popupsOn = (s, agentId) => !!(s && s.popups && agentId && s.popupSites[agentId] !== false);
-  // The new-user offer to show next to an Open button for the person's agent, or null (none, switched off, or already used).
-  const offerFor = s => s && s.offers && !s.offerDone[s.agent] ? A.offer(s.agent) : null;
-  // The offer link was clicked or hidden: it does not show again for that agent.
-  function offerUsed(s, agentId) {
-    const done = Object.assign({}, s && s.offerDone, { [agentId]: true });
-    if (s) s.offerDone = done;
-    return saveSettings({ offerDone: done });
-  }
 
   // ------------------------------------------------------------------ prices
   const NUM = "(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d{1,9}(?:\\.\\d{1,2})?)(?![\\d])";
@@ -283,5 +275,5 @@
 
   g.HH = { STOREFRONTS, MARKET_NAMES, CURRENCIES, CUR_NAMES, CUR_MARK, DEFAULTS, SITES,
     cleanId, guessPlatform, hostIs, agentOfHost, siteOfHost, marketItem, agentItem, extract, detectInput, isShop, isShort, firstUrl,
-    getSettings, saveSettings, normalize, sitesOn, popupsOn, offerFor, offerUsed, parsePrices, PRICE_HINT, fmtMoney, convert, send, findUrl, copyText };
+    getSettings, saveSettings, normalize, sitesOn, popupsOn, parsePrices, PRICE_HINT, fmtMoney, convert, send, findUrl, copyText };
 })(typeof self !== "undefined" ? self : globalThis);

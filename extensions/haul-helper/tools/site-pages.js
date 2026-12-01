@@ -11,9 +11,10 @@ const OUT = path.join(ROOT, "site");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "src/manifest.json"), "utf8"));
 const VER = manifest.version.replace(/\.0$/, "");                 // "1.1"
 const ZIP = `/extension/haul-helper-v${VER}.zip`;
+const IMG_V = "-2";                                                // as in tools/store-shots.js
 const STORE_URL = "STORE_URL";                                     // the Chrome Web Store address, once the listing is live
 const AGENTS = (() => { const box = { encodeURIComponent }; box.self = box; require("vm").runInNewContext(fs.readFileSync(path.join(ROOT, "src/config/agents.js"), "utf8"), box); return box.HH_AGENTS; })();
-const DEF = AGENTS.offer(AGENTS.DEFAULT), AGENT_NAMES = AGENTS.ORDER.map(k => AGENTS.AGENTS[k].name);
+const DEF = { name: AGENTS.AGENTS[AGENTS.DEFAULT].name }, AGENT_NAMES = AGENTS.ORDER.map(k => AGENTS.AGENTS[k].name);
 
 // ----- the template: privacy.html
 const T = fs.readFileSync(path.join(REPO, "privacy.html"), "utf8");
@@ -50,7 +51,7 @@ function page({ title, desc, path: p, css, main, jsonld }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="https://www.puroclassico.com${p}">
-<meta property="og:image" content="https://www.puroclassico.com/img/extension/og.jpg">
+<meta property="og:image" content="https://www.puroclassico.com/img/extension/og${IMG_V}.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="800">
 ${PRELOAD}
@@ -72,13 +73,13 @@ const FEATURES = [
   ["settings", I.tool, "Set it once", "Pick your agent and currency, and switch each feature on or off. Settings sync with your browser."],
 ];
 const ALT = {
-  "qc-photos": "A Weidian item page with the Haul Helper panel in the corner: four buyer QC photos, an Open in Oopbuy button and the Oopbuy new-user offer.",
+  "qc-photos": "A Weidian item page with the Haul Helper panel in the corner: four buyer QC photos and an Open in Oopbuy button.",
   agents: "The Haul Helper agent menu on an item page, listing all 17 shopping agents with Oopbuy ticked.",
   "link-converter": "The Haul Helper popup over an item page: the item link, Open on Oopbuy, QC photos and the other agents.",
   currency: "A Litbuy product page where Haul Helper adds the price in euros next to the CNY price, with the QC photos panel.",
-  settings: "The Haul Helper settings: Oopbuy as the agent with its new-user coupons, the currency and the feature switches.",
+  settings: "The Haul Helper settings: the agent, the currency and four feature switches.",
 };
-const shot = (k, lazy) => `<img src="/img/extension/${k}.webp" width="1200" height="750" alt="${esc(ALT[k])}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
+const shot = (k, lazy) => `<img src="/img/extension/${k}${IMG_V}.webp" width="1200" height="750" alt="${esc(ALT[k])}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
 const STEPS = [
   [I.zip, "Download the zip", `<a href="${ZIP}" download>haul-helper-v${VER}.zip</a>, then unzip it. You get a folder with manifest.json inside.`],
   [I.tool, "Open the extensions page", 'Type <code>chrome://extensions</code> in the address bar (in Edge: <code>edge://extensions</code>).'],
@@ -90,7 +91,6 @@ const FAQ = [
   ["Is Haul Helper free?", "Yes. No account, no ads and nothing to pay. It works in Chrome and Edge."],
   ["Which agents does it work with?", `${AGENT_NAMES.length} shopping agents: ${AGENT_NAMES.slice(0, -1).join(", ")} and ${AGENT_NAMES[AGENT_NAMES.length - 1]}. ${DEF.name} is the default. Pick another one in the settings, or open the item on any agent from the menu.`],
   ["Where do the QC photos come from?", 'From connected spreadsheet sites, Puro Classico first: real photos from buyers, stored for finds on the spreadsheet. When there are none yet, the panel says "No QC photos yet" and links to the item on the site.'],
-  [`What is "New to ${DEF.name}?"`, `A short line under the Open button with ${DEF.name}'s new-user offer: ${DEF.line.replace(/^Up/, "up")}, ${DEF.more.charAt(0).toLowerCase() + DEF.more.slice(1)}. It opens ${DEF.name}'s sign-up page with our invite code ${DEF.code}. Hide it with the x, or turn offers off in the settings.`],
   ["Does it change links or track me?", 'No. It never rewrites links on the pages you visit and never redirects you. Invite codes are only in the links you click. There is no analytics and no browsing history: it only looks up QC photos by marketplace and item ID, and loads one exchange-rates file a day. Read the <a href="/extension/privacy">privacy policy</a>.'],
   ["What does the pop-up closer close?", "Sign-up and promo pop-ups on agent sites. It never touches login, checkout, payment or security check pages, and you can switch it off for each site."],
   ["How do I update or remove it?", "The Chrome Web Store version updates itself. A copy loaded from the zip does not: remove it on the extensions page and add the store version once it is out. Removing it deletes its settings."],
@@ -132,12 +132,6 @@ const EXT_CSS = `<style>
 .x-steps a{color:var(--ink)}
 .x-steps code{font:500 13px/1.4 var(--mono);background:var(--surface-2);border-radius:6px;padding:1px 5px;color:var(--ink)}
 .x-note{margin-top:16px}
-.x-offer{display:flex;align-items:center;gap:14px;margin-top:20px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl)}
-.x-offer > .ic{width:22px;height:22px;flex:none;color:var(--ink-2)}
-.x-offer p{margin:0;color:var(--ink-2);font-size:15px}
-.x-offer b{color:var(--ink)}
-.x-offer .btn{margin-left:auto;flex:none}
-@media(max-width:640px){.x-offer{flex-wrap:wrap}.x-offer .btn{margin-left:0}}
 .x-faq{max-width:780px}
 .faq-d{border-bottom:1px solid var(--line)}
 .faq-d > summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;cursor:pointer;list-style:none}
@@ -172,7 +166,6 @@ const extMain = `<main class="xw" id="main">
 <div class="x-grid">
 ${FEATURES.map(([k, icon, t, d]) => `<figure class="x-card"><div class="x-shot">${shot(k, true)}</div><figcaption><b>${ic(icon, "ic", 18)}${esc(t)}</b><span>${esc(d)}</span></figcaption></figure>`).join("\n")}
 </div>
-<div class="x-offer">${ic(I.gift, "ic", 22)}<p><b>New to ${esc(DEF.name)}?</b> ${esc(DEF.line)}, ${esc(DEF.more.charAt(0).toLowerCase() + DEF.more.slice(1))}. Haul Helper shows the offer under its button; the code is only used if you click.</p><a class="btn" href="${esc(DEF.url)}" target="_blank" rel="sponsored noopener">Sign up${ic(I.out)}</a></div>
 </section>
 
 <section class="x-sec" id="install" aria-labelledby="x-install">

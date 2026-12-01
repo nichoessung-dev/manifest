@@ -16,7 +16,7 @@ async function skipTour(p) {   // Weidian's own first-visit tour covers the page
   const { ctx, sw, id } = t;
   const set = p => sw.evaluate(x => chrome.storage.sync.set(x), p);
 
-  // 1. Weidian item page: QC panel, the Oopbuy button and its new-user offer
+  // 1. Weidian item page: QC panel and the Oopbuy button
   const w = await ctx.newPage();
   await w.goto(`https://weidian.com/item.html?itemID=${ITEM}`, { waitUntil: "domcontentloaded", timeout: 45000 });
   await sleep(9000);
@@ -41,13 +41,13 @@ async function skipTour(p) {   // Weidian's own first-visit tour covers the page
   await w.bringToFront();
   const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
   const p = await ctx.newPage();
-  await p.setViewportSize({ width: 368, height: 600 });
+  await p.setViewportSize({ width: 360, height: 600 });
   await p.addInitScript(i => { chrome.tabs.query = async () => [{ id: i }]; }, tabId);
   await p.goto(`chrome-extension://${id}/popup/popup.html`);
   await sleep(3500);
   await p.evaluate(() => { document.getElementById("q").blur(); getSelection().removeAllRanges(); });
   const hgt = await p.evaluate(() => Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom));
-  await p.screenshot({ path: path.join(OUT, "raw-popup.png"), clip: { x: 0, y: 0, width: 368, height: hgt } });
+  await p.screenshot({ path: path.join(OUT, "raw-popup.png"), clip: { x: 0, y: 0, width: 360, height: hgt } });
   await p.close();
 
   // 3. Litbuy product page in EUR: CNY price with euros next to it, QC panel
@@ -60,7 +60,7 @@ async function skipTour(p) {   // Weidian's own first-visit tour covers the page
   await l.screenshot({ path: path.join(OUT, "raw-litbuy.png") });
   await set({ currency: "USD" });
 
-  // 4. the settings page: agent, currency and the default agent's new-user ticket; and the welcome page after install
+  // 4. the settings page: agent, currency and the feature switches; and the welcome page after install
   const o = await ctx.newPage();
   await o.setViewportSize({ width: 856, height: 800 });
   await o.goto(`chrome-extension://${id}/options/options.html`);
@@ -76,7 +76,7 @@ async function skipTour(p) {   // Weidian's own first-visit tour covers the page
   await ctx.route(`https://weidian.com/item.html?itemID=${ITEM}&hh=tile`, r => r.fulfill({ contentType: "text/html",
     body: '<!doctype html><html style="background:transparent"><head><meta charset="utf-8"></head><body style="margin:0;background:transparent"></body></html>' }));
   const d = await ctx.newPage();
-  await d.setViewportSize({ width: 520, height: 640 });
+  await d.setViewportSize({ width: 620, height: 700 });
   await d.goto(`https://weidian.com/item.html?itemID=${ITEM}&hh=tile`);
   await sleep(4000);
   const box = await d.evaluate(() => { const r = document.querySelector("haul-helper").shadowRoot.querySelector(".wrap").getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });

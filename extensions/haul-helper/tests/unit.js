@@ -1,9 +1,9 @@
-// Fast checks without a browser: the extension's agent table, default agent, offers, link reader and price reader against
-// the site's own sources (site.js, index.html, buy1.js). Usage: node tests/unit.js
+// Fast checks without a browser: the extension's agent table, default agent, link reader and price reader against
+// the site's own sources (site.js, index.html). Usage: node tests/unit.js
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { siteAgents, appAgents, buy1Offers } = require("./expected");
+const { siteAgents, appAgents } = require("./expected");
 
 const SRC = path.join(__dirname, "..", "src");
 const box = { encodeURIComponent, decodeURIComponent, URL, URLSearchParams, Intl, console };
@@ -11,7 +11,7 @@ box.self = box;
 vm.createContext(box);
 for (const f of ["config/sites.js", "config/agents.js", "config/rates.js", "lib/core.js"]) vm.runInContext(fs.readFileSync(path.join(SRC, f), "utf8"), box, { filename: f });
 const A = box.HH_AGENTS, HH = box.HH;
-const SITE = siteAgents(), APP = appAgents(), B1 = buy1Offers();
+const SITE = siteAgents(), APP = appAgents();
 
 const results = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  | " + detail : ""}`); }
@@ -40,22 +40,13 @@ check(`link builders = site.js and index.html (${n} links: 17 agents x 3 marketp
 check("Oopbuy link for a Weidian item", A.link("oopbuy", { platform: "weidian", id: "7663734281" }) === "https://oopbuy.com/product/weidian/7663734281?inviteCode=LHQC0OS8O");
 check("links need a real item (no link for a bad id or marketplace)", A.link("oopbuy", { platform: "weidian", id: "12a" }) === "" && A.link("oopbuy", { platform: "amazon", id: "7663734281" }) === "");
 
-// ----- new-user offers: buy1.js table A, and site.js SIGNUP for the agents it lists
-const offBad = [];
-for (const k of Object.keys(B1)) {
-  const [name, url, line, offer, code, more] = B1[k], o = A.offer(k);
-  if (!o || o.name !== name || o.url !== url || o.line !== line || o.offer !== offer || o.code !== code || o.more !== (more || "")) offBad.push(k);
-}
-check(`offers = buy1.js table A (${Object.keys(B1).length} agents)`, !offBad.length && same(Object.keys(A.OFFERS).sort(), Object.keys(B1).sort()), offBad.join(","));
-const sgBad = Object.keys(SITE.SIGNUP || {}).filter(k => { const o = A.offer(k), s = SITE.SIGNUP[k]; return !o || o.url !== s.url || o.code !== s.code || o.offer !== s.offer; });
-check("offers = site.js SIGNUP (Oopbuy, MyCNBox, KakoBuy)", Object.keys(SITE.SIGNUP || {}).length >= 3 && !sgBad.length, sgBad.join(","));
-const oo = A.offer("oopbuy");
-check('Oopbuy offer reads "New to Oopbuy? Up to ¥3,500 in coupons" with its sign-up link', oo && `New to ${oo.name}? ${oo.short}` === "New to Oopbuy? Up to ¥3,500 in coupons"
-  && oo.url === "https://oopbuy.com/register?inviteCode=LHQC0OS8O" && oo.code === "LHQC0OS8O", oo && `${oo.short} | ${oo.url}`);
-check("no offer for an agent without one", A.offer("cssbuy") === null && A.offer("boonbuy") === null);
-check("offer shows until used, then not again; switch turns it off", HH.offerFor(HH.normalize({})) && HH.offerFor(HH.normalize({})).id === "oopbuy"
-  && HH.offerFor(HH.normalize({ offerDone: { oopbuy: true } })) === null && HH.offerFor(HH.normalize({ offers: false })) === null
-  && HH.offerFor(HH.normalize({ agent: "mycnbox", offerDone: { oopbuy: true } })).id === "mycnbox");
+// ----- no new-user offers and no invite code on show (v1.2): the code is only inside the links a person clicks
+const rd = f => fs.readFileSync(path.join(SRC, f), "utf8");
+const PAGES = ["popup/popup.html", "popup/popup.js", "options/options.html", "options/options.js"].map(rd).join("\n");
+check("no offer table, no offer settings", !A.OFFERS && !A.offer && !HH.offerFor && !("offers" in HH.DEFAULTS) && !("offers" in HH.normalize({ offers: true })));
+check("the popup and settings show no sign-up offer, invite code or site name", !/New to |coupon|invite code\b|Puro Classico|See it on/i.test(PAGES) && !Object.values(A.REFS).some(c => PAGES.includes(c)));
+check("the page panel shows no sign-up offer or site name", !/New to |See it on|Puro Classico|drawOffer/.test(rd("content/content.js")));
+check("the commission note is in the popup and the settings page", ["popup/popup.html", "options/options.html"].every(f => /Agent links include invite codes\. We may earn a commission at no cost to you\./.test(fs.readFileSync(path.join(SRC, f), "utf8"))));
 
 // ----- the link reader (popup)
 const D = [
@@ -83,7 +74,7 @@ check("built-in rates cover every currency, dated", HH.CURRENCIES.every(c => box
 
 // ----- manifest
 const M = JSON.parse(fs.readFileSync(path.join(SRC, "manifest.json"), "utf8"));
-check("manifest: version 1.1.1, storage only, two hosts", M.version === "1.1.1" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
+check("manifest: version 1.2.0, storage only, two hosts", M.version === "1.2.0" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
 const matches = M.content_scripts[0].matches;
 check("manifest: content script on the marketplaces and every agent site", ["weidian.com", "taobao.com", "tmall.com", "tmall.hk", "1688.com"].concat(A.ORDER.flatMap(k => A.AGENTS[k].hosts)).every(d => matches.includes(`*://*.${d}/*`)),
   `${matches.length} patterns`);

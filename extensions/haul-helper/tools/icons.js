@@ -41,18 +41,16 @@ const DOCK = path.join(ROOT, "work/raw-dock.png");
 const dockImg = fs.existsSync(DOCK) ? "data:image/png;base64," + fs.readFileSync(DOCK).toString("base64") : "";
 const TILE = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0}
-body{width:440px;height:280px;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  background:radial-gradient(120% 90% at 85% 0%,#262A31 0%,#0E0F12 55%,#08090B 100%);color:#fff;-webkit-font-smoothing:antialiased}
-.w{position:relative;height:100%;padding:30px 0 0 28px;box-sizing:border-box}
-.top{display:flex;align-items:center;gap:12px}
+body{width:440px;height:280px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,Roboto,Arial,sans-serif;
+  background:#F5F5F7;color:#1D1D1F;-webkit-font-smoothing:antialiased}
+.w{position:relative;height:100%;padding:40px 0 0 30px;box-sizing:border-box}
+.top{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 h1{margin:0;font-size:27px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
-p{margin:16px 0 0;font-size:15px;line-height:1.4;color:#C9CDD3;width:${dockImg ? 215 : 360}px}
-.chips{position:absolute;left:28px;bottom:26px;display:flex;flex-direction:${dockImg ? "column" : "row"};align-items:flex-start;gap:7px}
-.chips span{font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#F1F2F4}
-.chips span:first-child{background:#fff;color:#0E0F12;border-color:#fff}
-.dock{position:absolute;right:-8px;bottom:2px;width:240px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+p{margin:10px 0 0;font-size:15px;line-height:1.4;color:#6E6E73;width:${dockImg ? 180 : 360}px}
+.chips{display:none}
+.dock{position:absolute;right:-4px;bottom:2px;width:214px}
 </style></head><body><div class="w">
-<div class="top">${mark({ size: 48, pad: 0, rx: 7.5 }).replace("<svg ", '<svg style="border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.14)" ')}<h1>Haul Helper</h1></div>
+<div class="top">${mark({ size: 48, pad: 0, rx: 7.5 }).replace("<svg ", '<svg style="border-radius:12px" ')}<h1>Haul Helper</h1></div>
 <p>QC photos and agent links, right on the item page.</p>
 <div class="chips"><span>QC photos</span><span>17 agents</span><span>Your currency</span></div>
 ${dockImg ? `<img class="dock" src="${dockImg}" alt="">` : ""}

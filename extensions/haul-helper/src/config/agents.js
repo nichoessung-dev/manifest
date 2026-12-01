@@ -1,7 +1,6 @@
-/* Shopping agents: names, sites, invite codes, item link builders and new-user offers.
+/* Shopping agents: names, sites, invite codes and item link builders.
    Copied from the connected site (puroclassico.com): REFS, AGENT_ORDER and AGENTS from functions/_lib/site.js (the same as
-   AGENT_REFS, AGENT_ORDER and AGENTS in index.html), and the sign-up offers from buy1.js (table A). A button here opens
-   exactly the link the site gives. Keep the same order as the site: the first agent is the default for new installs.
+   AGENT_REFS, AGENT_ORDER and AGENTS in index.html). A button here opens exactly the link the site gives. Keep the same order as the site: the first agent is the default for new installs.
    Codes are only used when a person clicks a button: nothing here rewrites links or redirects on its own. */
 (function (g) {
   "use strict";
@@ -52,31 +51,6 @@
   { const o = {}; AGENT_ORDER.forEach(k => { if (AGENTS[k]) o[k] = AGENTS[k]; }); Object.keys(AGENTS).forEach(k => { if (!o[k]) o[k] = AGENTS[k]; });
     Object.keys(AGENTS).forEach(k => { delete AGENTS[k]; }); Object.assign(AGENTS, o); }
 
-  // New-user offers: the agent's sign-up link with our code and what its sign-up page promises (the site's buy1.js, table A;
-  // Oopbuy's read on 30 Nov 2026: a ¥3,500 bonus coupon bundle and a shipping coupon up to 30% off). Shown as a link the
-  // person may click; read the agents' sign-up pages again when they change their banners.
-  // [sign-up link with our code, coupon line, short offer, invite code, extra perk]
-  const OFFERS = {
-    oopbuy: ["https://oopbuy.com/register?inviteCode=LHQC0OS8O", "Up to ¥3,500 in new-user coupons", "¥3,500", "LHQC0OS8O", "Plus a shipping coupon, up to 30% off"],
-    mycnbox: ["https://mycnbox.com/login/main-login?inviteCode=AACPYA", "Up to $500 in new-user coupons", "$500", "AACPYA"],
-    kakobuy: ["https://ikako.vip/r/w5war", "Up to $410 in new-user coupons", "$410", "w5war"],
-    litbuy: ["https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to 40% off shipping, plus 17 coupons", "40%", "N3GYNRNL7"],
-    hipobuy: ["https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to 25% off, plus a ¥100 coupon", "25%", "6DJ8GVKLE"],
-    joyagoo: ["https://joyagoo.com/register?ref=301083138", "Up to ¥1,200 in new-user coupons", "¥1,200", "301083138"],
-    gtbuy: ["https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to 40% off shipping for new users", "40%", "KI06I91RM"],
-  };
-  // The colours of each agent's logo for its offer card ([from, to, dark text]), as the site's sign-up ticket (SU_TIX in
-  // index.html). Other agents get the neutral pair.
-  const TICKET = { oopbuy: ["#e30e68", "#a30a4b"], mycnbox: ["#ea0305", "#a80204"], kakobuy: ["#ea011c", "#a80114"], hipobuy: ["#215885", "#183f60"],
-    litbuy: ["#fad501", "#f4b400", 1], gtbuy: ["#fba026", "#f68a0a", 1], joyagoo: ["#2a2a2a", "#0a0a0a"] };
-  // -> { id, name, url, line, short, offer, code, more, colors } | null.  short: the line without "new-user" ("Up to ¥3,500 in coupons").
-  function offer(agentId) {
-    const o = OFFERS[agentId], a = AGENTS[agentId];
-    if (!o || !a) return null;
-    return { id: agentId, name: a.name, url: o[0], line: o[1], short: o[1].replace(/\s*new-user\s+/i, " "), offer: o[2], code: o[3], more: o[4] || "",
-      colors: TICKET[agentId] || ["#2a2a2a", "#0a0a0a"] };
-  }
-
   // Agents that put a number for the marketplace in their item paths (the reverse of the builders above).
   const NUM_PL = {
     usfans: { 3: "weidian", 2: "taobao", 1: "1688" },
@@ -97,5 +71,5 @@
     return a.build({ platform: item.platform, id: String(item.id) });
   }
 
-  g.HH_AGENTS = { REFS, ORDER: AGENT_ORDER, DEFAULT: DEFAULT_AGENT, AGENTS, OFFERS, NUM_PL, origUrl, ordered, link, offer };
+  g.HH_AGENTS = { REFS, ORDER: AGENT_ORDER, DEFAULT: DEFAULT_AGENT, AGENTS, NUM_PL, origUrl, ordered, link };
 })(typeof self !== "undefined" ? self : globalThis);

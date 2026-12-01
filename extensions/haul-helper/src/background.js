@@ -9,8 +9,7 @@ const RATES_URL = "https://open.er-api.com/v6/latest/CNY";
 const QC_TTL = 6 * 60 * 60 * 1000, QC_ERR_TTL = 2 * 60 * 1000;
 const qcCache = new Map();   // "weidian/123" -> { at, ttl, data }, kept while the worker is awake
 
-// A new install opens the settings page as a welcome page: how it works, the agent and currency, and the default agent's
-// new-user offer (a link the person may use). Updates open nothing.
+// A new install opens the settings page as a welcome page: how it works, the agent and currency. Updates open nothing.
 chrome.runtime.onInstalled.addListener(d => {
   if (d.reason !== "install") return;
   chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html#welcome") }).catch(() => chrome.runtime.openOptionsPage().catch(() => {}));
