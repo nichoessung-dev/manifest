@@ -2,7 +2,13 @@ name: Telegram drops
 on:
   schedule:
     - cron: '30 15 * * *'   # 15:30 UTC daily (30 min after Discord drops)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'yes = only print the finds it would post (nothing is sent or saved)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 permissions:
   contents: write            # to commit telegram_posted.json back
 jobs:
@@ -14,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q pillow   # the photo cards (scripts/drops_common.py card_image)
-      - run: python scripts/telegram_drops.py
+      - run: python scripts/telegram_drops.py ${{ inputs.dry == 'yes' && '--dry' || '' }}
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}   # stores each card once (products/drops/<id>.jpg)
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

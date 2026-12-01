@@ -2,7 +2,13 @@ name: Discord drops
 on:
   schedule:
     - cron: '0 15 * * *'   # 15:00 UTC daily
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'yes = only print the finds it would post (nothing is sent or saved)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 permissions:
   contents: write            # to commit the updated discord_posted.json back
 jobs:
@@ -14,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q pillow   # the photo cards (scripts/drops_common.py card_image)
-      - run: python scripts/discord_drops.py
+      - run: python scripts/discord_drops.py ${{ inputs.dry == 'yes' && '--dry' || '' }}
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}   # stores each card once (products/drops/<id>.jpg)
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
