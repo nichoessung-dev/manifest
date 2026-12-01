@@ -5747,7 +5747,7 @@ function couponHint(k,pid){
     if(ids.indexOf(id)<0){ if(ids.length>=3) return ""; ids.push(id); localStorage.setItem("pc.hint.ids",JSON.stringify(ids)); } }catch(e){} }
   /* the invite code chip beside the line (30 Nov 2026) was taken out by the owner (1 Dec 2026: "remove this under the purchase
      button"); the code stays on the tour's ticket and the agent pages */
-  return `<div class="buy-hint-w"><a class="buy-hint" href="${g.url}" target="_blank" rel="sponsored noopener"><span>${t("coupon_hint").replace("{a}",g.name).replace("{v}",g.offer)}</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></div>`; }
+  return `<div class="buy-hint-w"><a class="buy-hint" href="${g.url}" target="_blank" rel="sponsored noopener"><span>${/%/.test(g.offer)?"New to "+g.name+"? "+g.line:t("coupon_hint").replace("{a}",g.name).replace("{v}",g.offer)}</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></div>`; }
 /* owner, 9 Nov 2026: "when you have clicked New to MyCNBox? it should disappear" */
 document.addEventListener("click",e=>{ const h=e.target.closest&&e.target.closest(".buy-hint,#pcwf-reg,#pcwf-have"); if(!h) return;
   try{ localStorage.setItem("pc.hint.done","1"); }catch(_){}
@@ -6227,11 +6227,11 @@ function gateSignedIn(){ if(window.__pcPreview&&!window.__pcPreviewAct) return; 
    into the hidden #set-agent / #set-cur selects, so the Save handler below reads exactly the values it always has. */
 /* new-user offers, from each agent's own site (checked 9 Nov 2026): update here when they change */
 const AG_OFFER={ mycnbox:"$500", kakobuy:"$410", lovegobuy:"$141", oopbuy:"¥3,500", sugargoo:"¥800",
-  litbuy:"$165", joyagoo:"¥1,200", superbuy:"¥560", hipobuy:"$450", boonbuy:"40% off", gtbuy:"$300", fishgoo:"$500", hubbuy:"¥300", cssbuy:"¥25" };   /* 11 Nov 2026: the agents' own promo pages; iTaoBuy (10% off), USFans and BBDBuy have no amount */
+  litbuy:"40% off", joyagoo:"¥1,200", superbuy:"¥560", hipobuy:"25% off", boonbuy:"40% off", gtbuy:"40% off", fishgoo:"$500", hubbuy:"¥3,600", cssbuy:"¥25", itaobuy:"$300", bbdbuy:"¥1,000" };   /* re-read on each agent's own site on 1 Dec 2026 (Joyagoo, CSSBuy and LoveGoBuy blocked the check and keep the 11 Nov lines); USFans has no new-user offer */
 const SET_AG_SUB={ mycnbox:"Up to $500 in new-user coupons", kakobuy:"Up to $410 in new-user coupons", lovegobuy:"Up to $141 in new-user shipping coupons", oopbuy:"Up to ¥3,500 in new-user coupons", sugargoo:"Up to ¥800 in new-user shipping coupons",
-  litbuy:"Up to $165 in shipping coupons", joyagoo:"Up to ¥1,200 coupon pack", superbuy:"Up to ¥560 new-user gift", hipobuy:"Up to $450 coupon bundle", boonbuy:"40% off shipping plus a coupon pack",
-  gtbuy:"Up to $300 coupon bundle", fishgoo:"Up to $500 in coupons", hubbuy:"Up to ¥300 in coupons", itaobuy:"Up to 10% off your first order",
-  cssbuy:"A ¥25 new-user coupon", usfans:"Sign up with our link", bbdbuy:"Sign up with our link" };   /* same offer the gate and the welcome flow already show */
+  litbuy:"40% off shipping and 17 new-user coupons", joyagoo:"Up to ¥1,200 coupon pack", superbuy:"Up to ¥560 new-user gift", hipobuy:"A coupon pack with 25% off and a ¥100 coupon", boonbuy:"40% off shipping plus a coupon pack",
+  gtbuy:"40% off shipping for new users", fishgoo:"Up to $500 in coupons", hubbuy:"Up to ¥3,600 in shipping coupons", itaobuy:"A $300 shipping credit for new users",
+  cssbuy:"A ¥25 new-user coupon", usfans:"Sign up with our link", bbdbuy:"A ¥1,000 coupon pack and 10% off shipping" };   /* same offer the gate and the welcome flow already show */
 const SET_CK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function setRadios(box,sel,html){
   if(!box||!sel)return; box.innerHTML=html;
@@ -7377,20 +7377,20 @@ const WB_LINKS=[   /* order = AGENT_ORDER; names must match AGENTS (the welcome 
   {name:"Oopbuy",   domain:"oopbuy.com",   logo:"/img/agents/oopbuy.webp", bonus:"Our #1 pick: up to ¥3,500 in new-user coupons, plus a shipping coupon.", url:"https://oopbuy.com/register?inviteCode=LHQC0OS8O", featured:true},   /* 30 Nov 2026: the default agent */
   {name:"MyCNBox",  domain:"mycnbox.com",  logo:"/img/agents/mycnbox.webp", bonus:"Up to $500 in new-user coupons, a clean app and fast QC.", url:"https://mycnbox.com/login/main-login?inviteCode=AACPYA"},
   {name:"KakoBuy",  domain:"kakobuy.com",  logo:"/img/agents/kakobuy.webp?v=2", bonus:"Up to $410 welcome coupon bundle.",     url:"https://ikako.vip/r/w5war"},
-  {name:"Litbuy",   domain:"litbuy.com",   logo:"/img/agents/litbuy.webp", bonus:"Up to $165 in shipping coupons.",       url:AGENT_REG.litbuy},
+  {name:"Litbuy",   domain:"litbuy.com",   logo:"/img/agents/litbuy.webp", bonus:"40% off shipping and 17 new-user coupons.",       url:AGENT_REG.litbuy},
   {name:"Joyagoo",  domain:"joyagoo.com",  logo:"/img/agents/joyagoo.webp", bonus:"Up to ¥1,200 coupon pack.",            url:AGENT_REG.joyagoo},
   {name:"Sugargoo", domain:"sugargoo.com", logo:"/img/agents/sugargoo.webp?v=2", bonus:"New-member coupon pack.",         url:"https://www.sugargoo.com/register?memberId=3751749728009774836"},
-  {name:"Hipobuy",  domain:"hipobuy.com",  logo:"/img/agents/hipobuy.webp", bonus:"Up to $450 coupon bundle.",            url:AGENT_REG.hipobuy},
+  {name:"Hipobuy",  domain:"hipobuy.com",  logo:"/img/agents/hipobuy.webp", bonus:"A coupon pack with 25% off and a ¥100 coupon.",            url:AGENT_REG.hipobuy},
   {name:"Boonbuy",  domain:"boonbuy.com",  logo:"/img/agents/boonbuy.webp", bonus:"40% off shipping plus a coupon pack.", url:AGENT_REG.boonbuy},
   {name:"USFans",   domain:"usfans.com",   logo:"/img/agents/usfans.webp", bonus:"Sign up with our link.",                url:AGENT_REG.usfans},
-  {name:"GTBuy",    domain:"gtbuy.com",    logo:"/img/agents/gtbuy.webp", bonus:"Up to $300 coupon bundle.",              url:AGENT_REG.gtbuy},
+  {name:"GTBuy",    domain:"gtbuy.com",    logo:"/img/agents/gtbuy.webp", bonus:"40% off shipping for new users.",              url:AGENT_REG.gtbuy},
   {name:"LoveGoBuy",domain:"lovegobuy.com",logo:"/img/agents/lovegobuy.webp?v=2", bonus:"Welcome coupons for new members.",url:"https://www.lovegobuy.com/?invite_code=9WJ54Y"},
   {name:"Superbuy", domain:"superbuy.com", logo:"/img/agents/superbuy.webp", bonus:"Up to ¥560 new-user gift.",           url:AGENT_REG.superbuy},
-  {name:"iTaoBuy",  domain:"itaobuy.com",  logo:"/img/agents/itaobuy.webp", bonus:"Up to 10% off your first order.",      url:AGENT_REG.itaobuy},
+  {name:"iTaoBuy",  domain:"itaobuy.com",  logo:"/img/agents/itaobuy.webp", bonus:"A $300 shipping credit for new users.",      url:AGENT_REG.itaobuy},
   {name:"CSSBuy",   domain:"cssbuy.com",   logo:"/img/agents/cssbuy.webp", bonus:"A ¥25 new-user coupon.",                url:AGENT_REG.cssbuy},
   {name:"Fishgoo",  domain:"fishgoo.com",  logo:"/img/agents/fishgoo.webp", bonus:"Up to $500 in coupons.",               url:AGENT_REG.fishgoo},
-  {name:"Hubbuy",   domain:"hubbuy.com",   logo:"/img/agents/hubbuy.webp", bonus:"Up to ¥300 in coupons.",                url:AGENT_REG.hubbuy},
-  {name:"BBDBuy",   domain:"bbdbuyeu.com", logo:"/img/agents/bbdbuy.webp", bonus:"Sign up with our link.",                url:AGENT_REG.bbdbuy}
+  {name:"Hubbuy",   domain:"hubbuy.com",   logo:"/img/agents/hubbuy.webp", bonus:"Up to ¥3,600 in shipping coupons.",                url:AGENT_REG.hubbuy},
+  {name:"BBDBuy",   domain:"bbdbuyeu.com", logo:"/img/agents/bbdbuy.webp", bonus:"A ¥1,000 coupon pack and 10% off shipping.",                url:AGENT_REG.bbdbuy}
 ];
 function renderWelcomeBonus(){
   const host=document.getElementById("wb-grid"); if(!host) return;
@@ -9238,7 +9238,7 @@ function wirePPFilters(){
 try{var AC=null,AH=matchMedia("(hover: hover)"),afp=function(l){var p=l.querySelector(".aff-pop");if(!p)return;l.classList.remove("up");var r=p.getBoundingClientRect(),t=l.getBoundingClientRect().top;if(r.bottom>innerHeight-8&&t>r.height+16)l.classList.add("up")},afs=function(l,o){var b=l&&l.querySelector(".aff-btn");if(!b)return;if(o){if(AC&&AC!==l)afs(AC,false);AC=l;l.classList.remove("shut");l.classList.add("open");afp(l)}else{l.classList.remove("open");if(AC===l)AC=null}b.setAttribute("aria-expanded",o?"true":"false")};document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");e.preventDefault();afs(l,AH.matches?true:!l.classList.contains("open"));return}if(AC&&!AC.contains(e.target))afs(AC,false)});document.addEventListener("mouseover",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.classList.contains("open")&&!l.classList.contains("shut"))afs(l,true)});document.addEventListener("mouseout",function(e){if(!AH.matches)return;var l=e.target&&e.target.closest&&e.target.closest(".aff-lb");if(l&&!l.contains(e.relatedTarget)){l.classList.remove("shut");if(!l.contains(document.activeElement))afs(l,false)}});document.addEventListener("focusin",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b&&b.matches(":focus-visible"))afs(b.closest(".aff-lb"),true)});document.addEventListener("focusout",function(e){var b=e.target&&e.target.closest&&e.target.closest(".aff-btn");if(b){var l=b.closest(".aff-lb");if(!l.matches(":hover"))afs(l,false)}});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AC){var l=AC;e.stopPropagation();afs(l,false);l.classList.add("shut")}},true)}catch(e){}})();
 </script>
 <script id="pc-search" src="/pcs.js?v=dcf9295d"></script>
-<script src="/buy1.js?v=4" defer></script>
+<script src="/buy1.js?v=5" defer></script>
 <script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script src="/also.js?v=3" defer></script>

@@ -238,7 +238,7 @@ export const SIGNUP = {
   oopbuy: { name: "Oopbuy", url: "https://oopbuy.com/register?inviteCode=LHQC0OS8O", offer: "¥3,500", code: "LHQC0OS8O" },
   mycnbox: { name: "MyCNBox", url: "https://mycnbox.com/login/main-login?inviteCode=AACPYA", offer: "$500", code: "AACPYA" },
   kakobuy: { name: "KakoBuy", url: "https://ikako.vip/r/w5war", offer: "$410", code: "w5war" },
-  litbuy: { name: "Litbuy", url: "https://litbuy.com/register?inviteCode=N3GYNRNL7", offer: "$165", code: "N3GYNRNL7" },   // the Claim button on /litbuy-spreadsheet (1 Dec 2026), the offer as buy1.js
+  litbuy: { name: "Litbuy", url: "https://litbuy.com/register?inviteCode=N3GYNRNL7", offer: "40%", code: "N3GYNRNL7" },   // the Claim button on /litbuy-spreadsheet (1 Dec 2026), the offer as buy1.js
 };
 // The app saved its old default (MyCNBox until 30 Nov 2026) for visitors who never picked an agent ("pc.agent.picked" marks a
 // real pick): the scripts below treat that saved value as no pick, so those visitors get the new default.
@@ -900,7 +900,7 @@ ${body}
 </div></main>
 ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
-<script src="/buy1.js?v=4" defer></script>
+<script src="/buy1.js?v=5" defer></script>
 <script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=2" defer></script>
 <script id="pc-chat-boot">try{if(!matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches){var _cs=document.createElement("script");_cs.src="/chat.js?v=11";_cs.defer=true;document.body.appendChild(_cs);}}catch(e){}</script>

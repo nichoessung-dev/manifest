@@ -13,10 +13,11 @@
     oopbuy: ["Oopbuy", "https://oopbuy.com/register?inviteCode=LHQC0OS8O", "Up to ¥3,500 in new-user coupons", "¥3,500", "LHQC0OS8O", "Plus a shipping coupon, up to 30% off"],
     mycnbox: ["MyCNBox", "https://mycnbox.com/login/main-login?inviteCode=AACPYA", "Up to $500 in new-user coupons", "$500", "AACPYA"],
     kakobuy: ["KakoBuy", "https://ikako.vip/r/w5war", "Up to $410 in new-user coupons", "$410", "w5war"],
-    litbuy: ["Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to $165 in shipping coupons", "$165", "N3GYNRNL7"],
-    hipobuy: ["Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to $450 in new-user coupons", "$450", "6DJ8GVKLE"],
+    // re-read on 1 Dec 2026: a percent offer is "40%" so the ticket reads "Up to 40%" over "off shipping ..."
+    litbuy: ["Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to 40% off shipping, plus 17 coupons", "40%", "N3GYNRNL7"],
+    hipobuy: ["Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to 25% off, plus a ¥100 coupon", "25%", "6DJ8GVKLE"],
     joyagoo: ["Joyagoo", "https://joyagoo.com/register?ref=301083138", "Up to ¥1,200 in new-user coupons", "¥1,200", "301083138"],
-    gtbuy: ["GTBuy", "https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to $300 in new-user coupons", "$300", "KI06I91RM"]
+    gtbuy: ["GTBuy", "https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to 40% off shipping for new users", "40%", "KI06I91RM"]
   };
   var DOM = { "oopbuy.com": "oopbuy", "mycnbox.com": "mycnbox", "kakobuy.com": "kakobuy", "litbuy.com": "litbuy",
     "hipobuy.com": "hipobuy", "joyagoo.com": "joyagoo", "gtbuy.com": "gtbuy" };

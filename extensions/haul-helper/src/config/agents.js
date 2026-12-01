@@ -60,10 +60,10 @@
     oopbuy: ["https://oopbuy.com/register?inviteCode=LHQC0OS8O", "Up to ¥3,500 in new-user coupons", "¥3,500", "LHQC0OS8O", "Plus a shipping coupon, up to 30% off"],
     mycnbox: ["https://mycnbox.com/login/main-login?inviteCode=AACPYA", "Up to $500 in new-user coupons", "$500", "AACPYA"],
     kakobuy: ["https://ikako.vip/r/w5war", "Up to $410 in new-user coupons", "$410", "w5war"],
-    litbuy: ["https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to $165 in shipping coupons", "$165", "N3GYNRNL7"],
-    hipobuy: ["https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to $450 in new-user coupons", "$450", "6DJ8GVKLE"],
+    litbuy: ["https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to 40% off shipping, plus 17 coupons", "40%", "N3GYNRNL7"],
+    hipobuy: ["https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to 25% off, plus a ¥100 coupon", "25%", "6DJ8GVKLE"],
     joyagoo: ["https://joyagoo.com/register?ref=301083138", "Up to ¥1,200 in new-user coupons", "¥1,200", "301083138"],
-    gtbuy: ["https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to $300 in new-user coupons", "$300", "KI06I91RM"],
+    gtbuy: ["https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to 40% off shipping for new users", "40%", "KI06I91RM"],
   };
   // The colours of each agent's logo for its offer card ([from, to, dark text]), as the site's sign-up ticket (SU_TIX in
   // index.html). Other agents get the neutral pair.
