@@ -275,8 +275,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   itself). Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store and
   swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Difference (owner, 1 Dec 2026: "a diffrence
   filter in your store ... lowest diffrence, highest diffrence ... and see the diffrence on the product"): Your store tiles of a
-  swapped find show "Old link ¥X · +¥Y (+Z%)" (his item's price against the old link's price now) and the sort menu has
-  "Difference: highest / lowest"; the old prices come from `scripts/swap_diff.py` (`.github/workflows/swap-diff.yml`, nightly:
+  swapped find show the price with a small tag "+Z%" (amber when his price is above the old link's, green below, grey the
+  same; owner, 1 Dec 2026: "this looks very bad and is very messy make it look clean") and "Old link ¥X" quietly under
+  it; the sort menu (Your store only) has "Smallest difference first" and "Biggest difference first" (the size of the
+  difference, up or down; owner: "from smallest to biggest"); the old prices come from `scripts/swap_diff.py` (`.github/workflows/swap-diff.yml`, nightly:
   Weidian item API, 1688 and Taobao through repsapi.pl) into data/swap_diff.json. His own finds that never had another link
   have no difference and sort last. Delete (owner, 30 Nov 2026): a trash button on
   every find in All finds and Priority (not his own or swapped finds) takes it off /partner only (the site keeps it); Undo in the
