@@ -134,5 +134,5 @@ export const MODEL_TERM5 = {
   "chrome-hearts-jeans": "Chrome Hearts Jeans", "carhartt-pants": "Carhartt Pants", "jorts": "Jorts", "ralph-lauren-shorts": "Ralph Lauren Shorts",
   "swim-shorts": "Swim Shorts", "designer-loafers": "Designer Loafer", "hermes-shoes": "Hermès Loafer & Sneaker", "balenciaga-boots": "Balenciaga Boots",
   "bape-bapesta": "Bapesta", "travis-scott": "Travis Scott", "nike-nocta": "Nike NOCTA", "beanie": "Beanie", "cap": "Cap", "scarf": "Scarf",
-  "wallet-cardholder": "Wallet & Card Holder", "designer-belts": "Chanel, Dior & Burberry Belt", "designer-socks": "Socks",
+  "wallet-cardholder": "Wallet & Card Holder", "designer-belts": "Designer Belt", "designer-socks": "Socks",
 };

@@ -221,7 +221,7 @@ export const MODEL_TERM = {
   "hellstar-hoodie": "Hellstar Hoodie", "broken-planet-hoodie": "Broken Planet", "syna-world-tracksuit": "Syna World Tracksuit", "stussy-hoodie": "Stüssy Hoodie",
   "gallery-dept-jeans": "Gallery Dept Jeans", "amiri-jeans": "Amiri Jeans", "purple-brand-jeans": "Purple Brand Jeans", "chrome-hearts-jewelry": "Chrome Hearts Cross",
   "cartier-bracelet": "Cartier Love Bracelet", "rolex-watches": "Rolex", "goyard-wallet-bag": "Goyard", "louis-vuitton-bags": "Louis Vuitton Bag",
-  "lv-gucci-hermes-belts": "Designer Belt", "designer-sunglasses": "Designer Sunglasses", "football-shirts": "Football Shirt", "asics-sneakers": "Asics",
+  "lv-gucci-hermes-belts": "LV, Gucci & Hermès Belt", "designer-sunglasses": "Designer Sunglasses", "football-shirts": "Football Shirt", "asics-sneakers": "Asics",
   "gucci-ace": "Gucci Ace", "yeezy-slide": "Yeezy Slide", "ugg-boots": "UGG", "hermes-oran-sandals": "Hermès Oran", "lacoste-polo": "Lacoste Polo",
   "ralph-lauren-quarter-zip": "Ralph Lauren Quarter Zip", "moncler-gilet": "Moncler Gilet", "essentials-tee": "Essentials Tee", "essentials-sweatpants": "Essentials Sweatpants",
   "represent-hoodie": "Represent Hoodie", "palm-angels-tracksuit": "Palm Angels Tracksuit", "off-white-hoodie": "Off-White Hoodie", "supreme-box-logo": "Supreme Box Logo",

@@ -58,7 +58,7 @@ export const BRAND_INTRO2 = {
 
 export const MODELS = [
   { slug: "golden-goose-super-star", name: "Golden Goose Super-Star", rx: "golden goose.*super.?star", intro: "The distressed Super-Star with the star on the side and the heel tab is the best-known Golden Goose model.", qc: ["star shape, size and placement", "the heel tab text and colour", "that the distressing looks natural, not painted on"] },
-  { slug: "maison-margiela-gat", name: "Maison Margiela Replica / GAT sneakers", rx: "maison margiela.*(sneaker|gat|replica)", intro: "Margiela's Replica sneaker (the GAT shape) is the minimal old-money trainer: suede T-toe, gum sole and the four-stitch label.", qc: ["the four white stitches and number label on the heel", "suede quality and the T-toe shape", "gum sole colour"] },
+  { slug: "maison-margiela-gat", name: "Maison Margiela GAT sneakers", rx: "maison margiela.*(sneaker|gat|german army|replica)", intro: "Margiela's German Army Trainer (GAT) is the minimal old-money trainer: suede T-toe, gum sole and the four-stitch label.", qc: ["the four white stitches and number label on the heel", "suede quality and the T-toe shape", "gum sole colour"] },
   { slug: "nike-air-force-1", name: "Nike Air Force 1", rx: "air force 1|\\baf1\\b", intro: "The Air Force 1 is one of the most-bought sneakers of all time, in white-on-white and dozens of collab colourways.", qc: ["toe box shape (not too boxy)", "swoosh shape and stitching", "the AIR text on the midsole and the size tag"] },
   { slug: "nike-dunk", name: "Nike Dunk", rx: "\\bdunk\\b", intro: "Dunk Lows and Highs in panda and collab colourways are a staple on every spreadsheet.", qc: ["toe box and overall shape from the side", "swoosh placement", "stitching quality and the size tag"] },
   { slug: "air-jordan-1", name: "Air Jordan 1", rx: "jordan 1\\b|aj1", intro: "The Jordan 1 in High, Mid and Low. Shape varies a lot between batches, so buyer QC photos matter here.", qc: ["the heel hourglass shape (High)", "wings logo depth and placement", "swoosh shape and the size tag"] },
@@ -183,6 +183,42 @@ export const GUIDES2 = {
           ["Which gives more QC photos?", "MyCNBox takes 4 standard photos per item and sells detailed photos as an add-on chosen at checkout. KakoBuy's help centre describes its check as appearance, model, style and size."],
           ["How long do KakoBuy and MyCNBox store items for free?", "KakoBuy 100 days (60 for packages that arrive without a matching order), MyCNBox 90 days."],
           ["What are the new-user coupons?", "MyCNBox: up to $500 in coupons with invite code AACPYA. KakoBuy: up to $410 with invite code w5war. Both are sets of coupons with minimum spends, mostly for shipping."]],
+  },
+  "oopbuy-review": {
+    // 1 Dec 2026 (owner chose it; SEO audit: no page targeted "oopbuy review" or "is oopbuy legit"). Only facts from Oopbuy's
+    // own pages (AGENT_FACTS, read 30 Nov 2026) and Trustpilot's page as it was on 30 Nov 2026.
+    title: "Oopbuy Review 2026: Is It Legit? Fees, Shipping, Coupons",
+    desc: "Is Oopbuy legit? What it charges, how its warehouse check and free storage work, its cheapest shipping lines and the ¥3,500 new-user coupons.",
+    h1: "Oopbuy review: is it legit, what it costs and how to order",
+    updated: "2026-12-01",   // the day this text was revised; change it only when it is revised again
+    compare: ["oopbuy", "kakobuy", "mycnbox"], compareTitle: "Oopbuy next to KakoBuy and MyCNBox", compareAt: 1,
+    body: `<p class="lead">Oopbuy is a shopping agent for Taobao, Weidian and 1688: it buys the item for you in China, checks it at its warehouse and ships your items to you in one parcel. It is the default agent on Puro Classico, so every Buy button opens Oopbuy unless you pick another agent. This review sticks to what Oopbuy's own pages said when we checked them on 30 Nov 2026.</p>
+<h2>Is Oopbuy legit?</h2><p>Oopbuy works like the other big agents: you pay Oopbuy for the item and the delivery to its warehouse, see the inspection photos, then pay for international shipping when you send your parcel. Trustpilot shows no score for Oopbuy and a notice that it took reviews off that page (checked 30 Nov 2026), so read recent buyer posts as well, and make your first order one or two light items to see how it goes.</p>
+<h2>What Oopbuy costs</h2><ul><li><strong>Service fee:</strong> none beyond the item and shipping, according to its help centre.</li><li><strong>Per parcel:</strong> a customs declaration fee, generally ¥8.</li><li><strong>Shipping:</strong> depends on the line and your country. The table below has its cheapest 1 kg lines, read from its own estimator.</li></ul>
+<h2>Inspection, storage and returns</h2><p>Oopbuy's warehouse checks the quantity, colour and size of each item and takes inspection photos (its pages do not say how many). Items are stored for free for 90 days, so you can collect several orders in one parcel, and a return is possible within 5 days of the item reaching the warehouse.</p>
+<h2>New-user coupons</h2><p>New Oopbuy members get a ¥3,500 bonus coupon bundle and a shipping coupon of up to 30% off, as its sign-up page showed on 30 Nov 2026. Sign up with invite code <strong>LHQC0OS8O</strong> (<a href="/guides/oopbuy-coupon-code">how to claim the Oopbuy coupons</a>). The coupons come with minimum spends.</p>
+<h2>How to order on Oopbuy</h2><ol class="steps"><li>Open a find on the <a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a> and tap Buy via Oopbuy. The listing opens on Oopbuy.</li><li>Pick your size and colour, and pay for the item plus the delivery to the warehouse.</li><li>Check the inspection photos when they arrive (<a href="/guides/how-to-qc">how to read QC photos</a>).</li><li>Choose a shipping line and send your parcel.</li><li>Follow it with the <a href="/tools/parcel-tracker">parcel tracker</a>.</li></ol>
+<p>More: <a href="/guides/oopbuy-vs-kakobuy">Oopbuy vs KakoBuy</a> · <a href="/guides/best-shopping-agent">all agents compared</a> · <a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a>.</p>`,
+    faq: [["Is Oopbuy legit?", "Oopbuy is a working shopping agent: it buys Taobao, Weidian and 1688 items, checks them at its warehouse and ships them to you. Trustpilot shows no score for it and a notice that it took reviews off that page (30 Nov 2026), so start with a small first order."],
+          ["Does Oopbuy charge a service fee?", "Its help centre lists no fee beyond the item and shipping. Each parcel has a customs declaration fee, generally ¥8."],
+          ["How long does Oopbuy store items for free?", "90 days. A return is possible within 5 days of the item reaching the warehouse."],
+          ["What do new Oopbuy users get?", "A ¥3,500 coupon bundle and a shipping coupon of up to 30% off with invite code LHQC0OS8O, as its sign-up page showed on 30 Nov 2026. Minimum spends apply."]],
+  },
+  "oopbuy-vs-kakobuy": {
+    // 1 Dec 2026 (owner chose it; SEO audit: no page targeted "oopbuy vs kakobuy", and our KakoBuy vs MyCNBox ranks 1st).
+    // The agents' own facts and cheapest 1 kg lines (pages.js agentCompare), the same numbers as their spreadsheets.
+    title: "Oopbuy vs KakoBuy 2026: Fees, QC, Shipping and Coupons",
+    desc: "Oopbuy and KakoBuy side by side: fees, warehouse checks, free storage, 1 kg shipping and new-user coupons, from each agent's own pages, plus how to choose.",
+    h1: "Oopbuy vs KakoBuy",
+    updated: "2026-12-01",   // the day this text was revised; change it only when it is revised again
+    compare: ["oopbuy", "kakobuy"], compareTitle: "Side by side", compareAt: 0,
+    body: `<p class="lead">Oopbuy and KakoBuy are both full-service shopping agents for Taobao, Weidian and 1688, and ordering works the same way on both: pay for the item, check the photos at the warehouse, then combine and ship. The differences are free storage, the warehouse check, the new-user coupons and, most of all, the shipping price to your country.</p>
+<h2>How to choose</h2><ul><li><strong>Compare shipping to your country.</strong> The cheapest 1 kg line in the table is a starting point: put your parcel's weight into both estimators before you order.</li><li><strong>New to agents:</strong> Oopbuy gives new users the bigger coupon bundle (¥3,500 with code LHQC0OS8O, against up to $410 with KakoBuy's code w5war). Both are sets of coupons with minimum spends.</li><li><strong>Slow collectors:</strong> KakoBuy stores items for free for 100 days, Oopbuy for 90.</li></ul>
+<p>Every find on Puro Classico opens on both: open a find and tap Buy, or pick your agent at the top of the page. More: <a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a> · <a href="/kakobuy-spreadsheet">KakoBuy spreadsheet</a> · <a href="/guides/oopbuy-review">Oopbuy review</a> · <a href="/guides/kakobuy-vs-mycnbox">KakoBuy vs MyCNBox</a> · <a href="/guides/best-shopping-agent">all agents compared</a>.</p>`,
+    faq: [["Is Oopbuy or KakoBuy cheaper?", "It depends on your country and parcel. Neither charges a fee on purchases, according to their help centres, and both charge a customs declaration fee of generally ¥8 per parcel, so compare the shipping estimate for the same weight in both."],
+          ["Which agent stores items longer for free?", "KakoBuy 100 days, Oopbuy 90 days."],
+          ["What do new users get?", "Oopbuy: a ¥3,500 coupon bundle and a shipping coupon of up to 30% off with code LHQC0OS8O. KakoBuy: up to $410 in coupons with code w5war. Both have minimum spends."],
+          ["Can I use both?", "Yes. Every find on Puro Classico has a link for each, so you can order one find on Oopbuy and another on KakoBuy."]],
   },
   "shipping-lines": {
     title: "Shipping Lines Explained: Economy, Tax-Free Lines, EMS & Express",
