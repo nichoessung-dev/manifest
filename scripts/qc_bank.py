@@ -35,7 +35,7 @@ UPSTREAM = "https://backend.qualit.ly/api/v1"
 SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co"
 SITE = "https://www.puroclassico.com"
 UA = {"User-Agent": "Mozilla/5.0 PuroClassicoQCBank/1.0"}
-MAX_THUMBS = 5
+MAX_THUMBS = 20   # up to 20 QC photos per find (owner, 1 Dec 2026: "yes do 20"; it was 5, 12 on a paid qualit.ly plan)
 # a photo whose long side is under this is left out (owner, 30 Nov 2026: "the quality here is terrible"; repsapi.pl has
 # some finds' QC photos only at 256x144, and the product view blew them up into a blur). scripts/qc_tidy.py did the same
 # to the photos stored before.
@@ -143,8 +143,10 @@ def repsapi_qc_clean(u):
     return clean_link(u)
 
 
-def store(key, thumbs, badge=True, pill=False):
+def store(key, thumbs, badge=True, pill=False, start=0):
     """Download, shrink and upload up to MAX_THUMBS photos; returns how many were stored (in order, k = 0..n-1).
+    start: the first `start` usable photos are stored already (k = 0..start-1, same source and order): only the ones
+    after them are uploaded, numbered on from there (the top-up to 20, 1 Dec 2026).
     badge: swap qualit.ly's corner badge for ours (only qualit.ly's own photos; another source's photos stay as sent).
     pill: our puroclassico.com pill on the photos that came clean (repsapi.pl Pro links); a photo with the source's own
     badge keeps it (owner, 29 Nov 2026; repsapi.pl's free plan badge is theirs, the clean photo is what Pro pays for)."""
@@ -154,6 +156,7 @@ def store(key, thumbs, badge=True, pill=False):
         try:
             im = Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB")
             if max(im.size) < MIN_SIDE: print("   left out a small photo (%dx%d)" % im.size); continue
+            if n < start: n += 1; continue   # stored before
             im.thumbnail((900, 900))
             if badge: im = rebadge(im)
             if pill and clean_link(u): im = mark(im)
@@ -213,7 +216,7 @@ def main():
     month, minute = (use or {}).get("month") or {}, (use or {}).get("minute") or {}
     big = (month.get("limit") or 0) >= 10000
     global MAX_THUMBS
-    if big: MAX_THUMBS = 12; old = (now - timedelta(days=30)).date().isoformat()
+    if big: old = (now - timedelta(days=30)).date().isoformat()
     pause = max(0.25, 66.0 / (minute.get("limit") or 30))
     # the partner's store items first (owner, 19 Nov 2026: "i want to do qc photos on all my friends items"): their own
     # Weidian ids (data/friend_finds.json), which are the Buy links of the imported and the swapped finds
@@ -320,6 +323,30 @@ def main():
                     print("repsapi.pl Pro: %d finds stored again without their badge, with ours (%d left)" % (redone, max(0, len(old_free) - redone)))
                 else:
                     print("repsapi.pl: %d finds carry the free plan's badge; they are stored again with our pill once the key is on Pro" % len(old_free))
+            # up to 20 per find (owner, 1 Dec 2026: "yes do 20 but make it so that you have to click in on them for all of
+            # them to show"): a find banked from repsapi.pl with fewer than 20 while its listing has more is asked again
+            # and the photos after the stored ones are added (k numbered on), most viewed first, --repsapi-topup-max a run
+            tmax = arg("--repsapi-topup-max", 700)
+            top = [k for k, x in items.items() if 0 < x[1] < MAX_THUMBS and x[0] > x[1] and checked.get("repsrc:" + k) == "clean"
+                   and checked.get("top:" + k, "") < old]
+            vk = {}
+            for pid, key, qc in catalogue(True): vk[key] = max(vk.get(key, 0), v.get(pid, 0))
+            top.sort(key=lambda k: -vk.get(k, 0))
+            added = 0
+            for key in top[:tmax]:
+                if rmin and time.time() - t_rep > (rmin + 60) * 60: print("repsapi.pl: the top-up's time is used; the next run goes on"); break
+                sf, sid = key.split("/")
+                rst, total, ph = repsapi_qc.photos(sf, sid)
+                if rst == 429: print("repsapi.pl: allowance used up during the top-up"); break
+                checked["top:" + key] = now.date().isoformat()
+                if rst == 200 and ph and all(map(repsapi_qc_clean, ph)):
+                    had = items[key][1]
+                    n = store(key, ph, badge=False, pill=True, start=had)
+                    if n > had: items[key] = [max(total, n), n]; added += n - had
+                time.sleep(repsapi_qc.PAUSE)
+                if added and added % 200 == 0: save(bank, now)
+            save(bank, now)
+            print("repsapi.pl: up to %d per find: %d photos added (%d finds asked, %d left)" % (MAX_THUMBS, added, min(len(top), tmax), max(0, len(top) - tmax)))
             todo = [t for t in todo if not (t[1] in items and items[t[1]][1] > 0)]
         else:
             print("repsapi.pl: REPSAPI_KEY is not set, skipped")

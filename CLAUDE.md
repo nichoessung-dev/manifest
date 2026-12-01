@@ -151,7 +151,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 ## Systems worth knowing
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
-- QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). The corner
+- QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
+  (owner, 1 Dec 2026: "yes do 20 but make it so that you have to click in on them for all of them to show"; it was 5):
+  `MAX_THUMBS` 20, and finds banked from repsapi.pl with fewer while the listing has more are topped up (photos after the
+  stored ones, `--repsapi-topup-max` a run). Product pages show the first 5 (`QC_SHOW` in pages.js) and a "+N more" tile;
+  the heading then says "Real QC photos (N)". The corner
   badge on QC photos is swapped for our QR code by `scripts/qc_badge.py`. Photo links carry `?b=3` (b=2 until 30 Nov 2026,
   when the bank was tidied). Small photos never show (owner, 30 Nov 2026: "the quality here is terrible"): repsapi.pl has some
   finds only at 256x144, so `qc_bank.py` skips photos with a long side under `MIN_SIDE` (480) and `scripts/qc_tidy.py`
