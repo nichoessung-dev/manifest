@@ -1,0 +1,37 @@
+name: Swap price difference
+# Nightly: the old link's price of every swapped find, next to his item's price (scripts/swap_diff.py, owner 1 Dec 2026:
+# the "Difference" sort in Your store on /partner). Weidian from its item API; 1688 and Taobao from repsapi.pl Item Lookup.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: swap-diff
+  cancel-in-progress: false
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -u scripts/swap_diff.py
+        env:
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+      - name: Save the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/swap_diff.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "data: swap price difference (old link against his item)"
+          for n in 1 2 3 4 5; do
+            if git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((n * 6))
+          done
+          exit 1

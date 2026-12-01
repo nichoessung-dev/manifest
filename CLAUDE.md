@@ -85,6 +85,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   SWAP_HIDE), so they leave every list, count, sitemap, email and /partner's All finds; their pages point at the kept find.
   Swapped and friend-store finds are never hidden, except his own extra copies of one item (owner, 30 Nov 2026, "Keep
   one of each"): two of his listings with the same photo and prices within 15% keep the most viewed ("his_dupe_of"). Run it again after big imports (it needs local CLIP embeddings).
+  Repeats show up way less (owner, 1 Dec 2026, chose "Both"): exact copies of other finds were already hidden (photo_hide.py
+  dupes: same brand and title, keep the cheapest), almost every repeat left is his own (never hidden), so the app spreads them:
+  the same model (brand and name, colours left out: `pcModelKey()`) never shows twice within `SPREAD_GAP` (48) places of a
+  list (`spreadModels()` in `swapFirst()`, index.html); not in a text search, a price sort or the saved list.
 - Agent order starts: oopbuy, mycnbox, kakobuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
   `functions/_lib/site.js`). Oopbuy is the default agent (owner, 30 Nov 2026, "lets do this": Oopbuy offered $35 per active
   user, plus $200 over 30 active users, if it is the site's default and promoted on TikTok @qualityfinds13; $25 otherwise).
@@ -99,7 +103,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js)
   holds `window.pcSignup`, the sign-up links and offers. Its first-Buy sign-up sheet was removed the same day (owner: "this
   can be a bit annoying ... i dont like this", chose "Remove it"): Buy opens the find straight away. The coupon line under
-  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done; only on the first 3 finds a visitor opens, pc.hint.ids, owner 1 Dec 2026), without the invite
+  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done; only on the FIRST find a visitor opens, pc.hint.ids, as small muted text without a box: owner 1 Dec 2026, "Softer coupon line" and "make it apear way less"), without the invite
   code chip beside it (removed by the owner, 1 Dec 2026: "remove this under the purchase button"; Wishifinds strips the line, archive.js). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
   (ONBOARD_DAYS 2/4/7). TikTok captions on the second account (Qualityfinds) carry "New to Oopbuy? Use code LHQC0OS8O ..."
@@ -231,7 +235,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   cut-out; /partner shows them from data/partner_queue.json), and the Swaps workflow adds each swapped one
   (import_archive.py apply --set queue; a Taobao photo match without an item id, swap id "q" + 11 hex, becomes his item
   itself). Dead links and every find the site hides (reported.json) leave /partner's lists too, except his store and
-  swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Delete (owner, 30 Nov 2026): a trash button on
+  swapped finds. The owner's removals: `data/partner_priority_drop.json` (listing key -> why). Difference (owner, 1 Dec 2026: "a diffrence
+  filter in your store ... lowest diffrence, highest diffrence ... and see the diffrence on the product"): Your store tiles of a
+  swapped find show "Old link ¥X · +¥Y (+Z%)" (his item's price against the old link's price now) and the sort menu has
+  "Difference: highest / lowest"; the old prices come from `scripts/swap_diff.py` (`.github/workflows/swap-diff.yml`, nightly:
+  Weidian item API, 1688 and Taobao through repsapi.pl) into data/swap_diff.json. His own finds that never had another link
+  have no difference and sort last. Delete (owner, 30 Nov 2026): a trash button on
   every find in All finds and Priority (not his own or swapped finds) takes it off /partner only (the site keeps it); Undo in the
   toast, and the Deleted tab (newest first) has Restore. One shared list: Supabase storage, private bucket `partner`, an object
   `deleted/<find id>` per find (its updated_at = when), through `functions/api/partner-deleted.js` (code checked by partner_whoami). Uniqueness also counts
