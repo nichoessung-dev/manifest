@@ -635,7 +635,7 @@ async function hubApp(ctx, url, spec) {
     .on("div.v9-trust", { element(e) { e.remove(); } })
     .on("h1.hero-h", { element(e) { e.setInnerContent(spec.h); e.before(crumbHtml, { html: true }); } })
     // v10 (12 Nov 2026): the related-links row and the agent logo row go right under the subtitle (hubParts `after`).
-    .on("p.hero-sub", { element(e) { e.setInnerContent(spec.sub); if (after) e.after(after, { html: true }); } })
+    .on("p.hero-sub", { element(e) { e.setInnerContent(spec.sub); const tail = (spec.promo || "") + (after || ""); if (tail) e.after(tail, { html: true }); } })   // promo: the default agent's coupon box (1 Dec 2026)
     .on("footer", { element(e) { e.before(seo, { html: true }); } })
     .transform(asset);
   const res = new Response(liveText(await new Response(out.body).text()), { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=3600", link: EARLY_LINK } });

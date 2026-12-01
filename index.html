@@ -1578,6 +1578,8 @@ main{padding-block:20px 64px}
 .buy-hint svg{color:var(--ink)!important}
 @media (hover:hover){.buy-hint:hover{background:color-mix(in srgb,var(--ink) 8%,var(--surface-2))!important}}
 .buy-hint-w{display:flex;align-items:stretch;gap:8px;margin-top:10px}.buy-hint-w[hidden]{display:none}.buy-hint-w .buy-hint{flex:1;min-width:0;margin-top:0!important}.buy-hint-code{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);background:transparent;color:var(--ink);font:700 12.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;cursor:pointer}.buy-hint-code svg{width:15px;height:15px;flex:none}.buy-hint-code .i-ok{display:none}.buy-hint-code.ok{border-style:solid}.buy-hint-code.ok .i-ok{display:block}.buy-hint-code.ok .i-cp{display:none}.buy-hint-code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* the default agent's coupon box on its hub (pages.js promo, 1 Dec 2026) */
+.hub-promo{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:14px 0 2px;padding:12px 14px;border-radius:16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 14px 30px -22px var(--c2)}.hub-promo img{flex:none;width:40px;height:40px;padding:3px;border-radius:11px;background:#fff;box-sizing:border-box}.hub-promo .hp-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}.hub-promo .hp-t b{font-size:15px;line-height:1.3}.hub-promo .hp-t span{font-size:13px;line-height:1.35}.hub-promo .hp-code{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.75);background:transparent;color:#fff;cursor:pointer;font:600 12.5px/1 var(--f-body,Inter,system-ui,sans-serif)}.hub-promo .hp-code b{font:700 13.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}.hub-promo .hp-ok{display:none}.hub-promo .hp-code.ok{border-style:solid}.hub-promo .hp-code.ok .hp-ok{display:inline}.hub-promo .hp-code.ok .hp-c{display:none}.hub-promo .hp-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:var(--c2);font:700 14px/1 var(--f-body,Inter,system-ui,sans-serif);text-decoration:none}.hub-promo .hp-code:focus-visible,.hub-promo .hp-go:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .report-link:hover{color:var(--ink)!important}
 .report-status{color:var(--muted)!important}
 .d-buybar{background:var(--glass-fill)!important;border:1px solid var(--line)!important;box-shadow:var(--sh-lg)!important}
@@ -7462,14 +7464,27 @@ try{ const _pp=location.pathname.match(/^\/product\/(.+)$/); if(_pp){ const _pid
   };
   /* 23 Nov 2026 (owner): never over the first page a visitor sees. Google counts a sign-up card that covers the page on a
      phone visitor's first view as an intrusive pop-up, so the gate waits for the 2nd page view: a later page load
-     (pc.views counts them) or a move inside the app on this one (a find opened, another section, a search, the back button). */
+     (pc.views counts them) or a move inside the app on this one (another section, a search, the back button).
+     1 Dec 2026 (owner chose "After first Buy"): never over a find either. With a find open, the card (and the tour after
+     it) waits until the visitor has tapped Buy and is back on this tab, or has closed the find; before, it covered the
+     first find they opened, 8 screens before the item. */
   let views=1; try{ views=(+localStorage.getItem("pc.views")||0)+1; localStorage.setItem("pc.views",String(views)); }catch(e){}
-  if(views>=2){ setTimeout(check,700); return; }
   const here=()=>location.pathname+location.search+location.hash, first=here();
-  let iv=0;
-  const moved=()=>{ if(here()===first) return; clearInterval(iv); window.removeEventListener("hashchange",moved); window.removeEventListener("popstate",moved); setTimeout(check,700); };
-  window.addEventListener("hashchange",moved); window.addEventListener("popstate",moved);
-  iv=setInterval(moved,1000);   /* opening a find (pushState to /product/<id>) fires no event */
+  const findOpen=()=>{ const d=document.getElementById("drawer"); return !!(d&&d.classList.contains("open")); };
+  let fired=false, iv=0;
+  const fire=()=>{ if(fired) return; fired=true; clearInterval(iv); setTimeout(check,700); };
+  /* a Buy tap (an agent link, which opens in a new tab): once they are back on this tab */
+  document.addEventListener("click",e=>{ if(fired) return; const a=e.target.closest&&e.target.closest('a[rel~="sponsored"]'); if(!a) return;
+    const back=()=>{ if(document.visibilityState!=="visible") return; document.removeEventListener("visibilitychange",back); fire(); };
+    document.addEventListener("visibilitychange",back); },true);
+  /* a find closed; or, with no find open, a move inside the app on the first page view */
+  let wasOpen=findOpen(), last=first;
+  iv=setInterval(()=>{ const o=findOpen(), h=here();
+    if(wasOpen&&!o) fire();
+    else if(!o&&views<2&&h!==last&&h!==first) fire();
+    wasOpen=o; last=h; },500);
+  /* a later page load: at once, unless it opened on a find */
+  if(views>=2) setTimeout(()=>{ if(!findOpen()) fire(); },700);
 })();
 /* Google sign-in on our own origin (Google Identity Services + supabase signInWithIdToken), so Google's account screen names
    puroclassico.com instead of the Supabase project host. The GIS script loads only when the gate or the account sheet opens
