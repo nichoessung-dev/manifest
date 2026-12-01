@@ -27,6 +27,17 @@ PAUSE = 0.35
 
 
 SEEN = collections.Counter()   # what repsapi.pl answered, per platform (counts only: Actions logs are public)
+SHAPE = {}
+
+
+def shape(v, depth=0):
+    """The layout of an answer: keys and types, numbers as they are, never text (it can hold links)."""
+    if depth > 3: return "..."
+    if isinstance(v, dict): return "{" + ", ".join("%s: %s" % (k, shape(x, depth + 1)) for k, x in list(v.items())[:14]) + "}"
+    if isinstance(v, list): return "[%d x %s]" % (len(v), shape(v[0], depth + 1) if v else "-")
+    if isinstance(v, bool) or v is None: return str(v)
+    if isinstance(v, (int, float)): return repr(v)
+    return "text"
 
 
 def other_price(pl, item_id):
@@ -45,7 +56,9 @@ def other_price(pl, item_id):
         v = 0
     if st != 200: SEEN[pl + " http %s" % st] += 1
     elif v > 0: SEEN[pl + " price"] += 1
-    else: SEEN[pl + " no price (keys: %s)" % ",".join(sorted((d or {}).keys())[:8])] += 1
+    else:
+        SEEN[pl + " no price"] += 1
+        if pl not in SHAPE: SHAPE[pl] = shape(d)   # the answer's layout, types only (no links, no values but numbers)
     return round(v, 2) if st == 200 and v > 0 else None
 
 
@@ -104,6 +117,7 @@ def main():
                     "items": items_out})
     print("old links: %d to read, %d priced now, %d not answering (last price kept); %d on file" % (len(todo), got, miss, len(items_out)))
     for k, n in sorted(SEEN.items()): print("  repsapi.pl %s: %d" % (k, n))
+    for k, v in sorted(SHAPE.items()): print("  repsapi.pl %s answer without a price: %s" % (k, v))
 
 
 if __name__ == "__main__":
