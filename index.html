@@ -6039,12 +6039,12 @@ function openDetail(p,fromHash){
     b.addEventListener("click",ev=>{ ev.stopPropagation(); b.disabled=true; b.textContent=t("qc_loading");
       qcFetch(p,true).then(d=>{ if(!live()) return; const arr=qcArrOf(d);
         if(arr&&arr.length){ QC_CACHE[p.platform+"/"+(p.itemId||p.id)+":C"]=Promise.resolve(d); QCIMG.tap=false; QCIMG.arr=arr.slice();
-          const qt=drawer.querySelector('.gtab[data-mode="qc"]'); if(qt) qt.textContent=t("qc")+" "+arr.length; setMode("qc"); gal(0); }
+          const qt=drawer.querySelector('.gtab[data-mode="qc"]'); if(qt) qt.textContent=t("qc_tab")+" "+arr.length; setMode("qc"); gal(0); }
         else { line.textContent=t("qc_unavail"); b.remove(); }
       }).catch(()=>{ if(live()){ line.textContent=t("qc_unavail"); b.remove(); } }); });
     box.appendChild(line); box.appendChild(b); gc.appendChild(box);
   };
-  const qcDrop=u=>{ if(!live()) return; if(QCIMG.arr) QCIMG.arr=QCIMG.arr.filter(x=>x!==u); const qt=drawer.querySelector('.gtab[data-mode="qc"]'); if(qt&&QCIMG.arr) qt.textContent=t("qc")+" "+QCIMG.arr.length; };
+  const qcDrop=u=>{ if(!live()) return; if(QCIMG.arr) QCIMG.arr=QCIMG.arr.filter(x=>x!==u); const qt=drawer.querySelector('.gtab[data-mode="qc"]'); if(qt&&QCIMG.arr) qt.textContent=t("qc_tab")+" "+QCIMG.arr.length; };
   const gal=(active=0)=>{
     if(!live()) return;
     if(mode.m==="listing"&&drawer.__listingBroken&&QCIMG.arr&&QCIMG.arr.length) setMode("qc");
@@ -8036,7 +8036,7 @@ function enhanceDrawer(p){
        of skeleton tiles for its QC photos that gal() fills once they are in (unless its store photos fill the strip). */
     const qcOk=p.qc>0&&!!p.img&&document.documentElement.classList.contains("qcb-ready"), sgN=storeGalN(p.id);
     if(gt)gt.style.display=qcOk?"":"none";
-    if(qcOk&&qcTab){ qcTab.style.display=""; qcTab.textContent=t("qc")+" "+(p.qcN||p.qc); }
+    if(qcOk&&qcTab){ qcTab.style.display=""; qcTab.textContent=t("qc_tab")+" "+(p.qcN||p.qc); }
     if(th&&!th.children.length){ const n=qcOk&&!(sgN>0)?Math.min(p.qcN||p.qc,10):0;
       if(n) th.innerHTML='<span class="qcthumb-btn pc-sk" aria-hidden="true"></span>'.repeat(n);
       th.style.display=n?"":"none"; }
@@ -8052,7 +8052,7 @@ function enhanceDrawer(p){
       /* AI QC notes: paused by the owner (8 Nov 2026), pcBetaQc stays for later */   /* 8 Nov 2026: no QC tab without stored photos (owner); scripts/qc_bank.py collects them */
       if(!hasListing&&!hasQC&&!onRecord){ if(media)media.style.display="none"; if(grid)grid.classList.add("no-media"); return; }
       if(hasQC||onRecord){
-        if(qcTab){ qcTab.style.display=""; qcTab.textContent=t("qc")+(hasQC?" "+arr.length:(p.qc>=2?" "+p.qc:"")); }
+        if(qcTab){ qcTab.style.display=""; qcTab.textContent=t("qc_tab")+(hasQC?" "+arr.length:(p.qc>=2?" "+p.qc:"")); }
         if(listTab)listTab.style.display=hasListing?"":"none";
         // show the tab bar only when there's a real choice between listing + QC
         if(gt&&hasListing)gt.style.display="";
