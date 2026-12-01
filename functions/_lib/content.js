@@ -38,6 +38,14 @@ export const CAT_INTRO = {
 //            1775421939655442433 (shipping coupons), 1902974843402932226 (beginner guide), 1775408998264668162 (returns),
 //            1775427065686327297 (billing weight); the "sign up coupon" banner on its home page (25% off, ¥100 coupon).
 //            Its product pages take hipobuy.com/product/<weidian|taobao|1688>/<id>, its invite links /register?inviteCode=.
+//   Litbuy (read 1 Dec 2026, logged out): litbuy.com/help "Service & Fees" (free agent service; customs declaration
+//            generally ¥10 per parcel), "Custom Photos" (routine photos generally 3 to 6; custom ¥1 each), storage (90
+//            days free, then 0.2% of the item price a day, ¥1 to ¥300 per item a month, 120 days at most), "Recharge
+//            methods"; its User Registration Agreement (help centre, updated 23 Jun 2026; litbuy.com/notice/1772892211576897537):
+//            an 8% platform service fee on the goods when Litbuy itself handles the purchase from a third-party seller;
+//            the home page pop-up (40% off shipping, 17 coupons: one 40% off, 16 from ¥10 to ¥600 off) and banner (25% off
+//            shipping for joining its Discord); litbuy.com/shipping-estimate; the EU €2 parcel fee covered from 27 Oct 2026.
+//            Its product pages take litbuy.com/product/<weidian|taobao|1688>/<id>, its invite links /register?inviteCode=.
 //   New-user offers: checked by the owner on 9 Nov 2026. Oopbuy's re-read on 23 Nov 2026 (its sign-up offer and its
 //            estimation page banner: ¥3,500 bundle plus 15% off shipping, where it had said 30% off). Link formats: AGENTS in site.js (what our buttons open).
 // Rules: facts only (no fee or number without a source), no ranking of agents against each other, no em or en dashes.
@@ -226,6 +234,38 @@ export const AGENT_INTRO = {
           ["What does Hipobuy check in QC?", "Quantity, colour, size and other specifications, and for clothing obvious damage. Small colour differences and size errors are outside the check, so compare the photos with the listing yourself."],
           ["Can I use a coupon on every Hipobuy parcel?", "One shipping coupon per parcel, picked on the page where you create the parcel."],
           ["How do I paste a link into Hipobuy?", "Copy the Taobao, Weidian or 1688 link and paste it into Hipobuy's search bar. From Puro Classico the Buy via Hipobuy button opens the product page for you."]] },
+  // Litbuy (owner chose "Litbuy spreadsheet", 1 Dec 2026: 1,468 Buy via Litbuy taps in November with no page of its own)
+  litbuy: { title: "Litbuy Spreadsheet 2026", lede: "Litbuy links for every find: the button opens the listing on Litbuy's own product page, ready for your size and colour.",
+    body: `<p>Litbuy is a shopping agent for Taobao, Weidian and 1688. You pay Litbuy for the item and its delivery to the warehouse in China; it buys from the seller, photographs the item when it arrives and stores it, and ships your items together in one parcel when you are ready. Every find below skips the search step and opens straight on Litbuy's product page.</p><p>Litbuy's warehouse takes routine QC photos of each item, generally 3 to 6, and keeps items free for 90 days, so you can collect a whole haul before you ship one parcel.</p>`,
+    desc: (N, Q) => `The Litbuy spreadsheet: ${N} rep finds with direct Litbuy links, ${Q} marked as having QC photos. What Litbuy charges, its QC photos, 90-day storage and shipping prices.`,
+    about: [
+      ["How to order on Litbuy", STEPS([
+        ["gift", "Sign up and check your coupons.", "Litbuy's sign-up pop-up advertises 40% off shipping and 17 new-user coupons. Our invite link fills in our code N3GYNRNL7 on its sign-up page."],
+        ["cart", "Tap Buy via Litbuy on a find.", "Pick colour, size and quantity and pay for the item and its delivery to the warehouse. Check the total on the payment page before you confirm (see the costs below)."],
+        ["camera", "Look at your QC photos.", "When the item reaches the warehouse, Litbuy photographs it, generally 3 to 6 photos. Extra photos from the angles you choose cost ¥1 each."],
+        ["warehouse", "Keep collecting for up to 90 days.", "Storage is free for 90 days. After that Litbuy charges a daily storage fee, and it keeps items for 120 days at most."],
+        ["truck", "Create a parcel.", "Select your items, choose a shipping line and use a shipping coupon. Litbuy's shipping estimate page lists the lines for your country by weight."]])],
+      ["Litbuy costs, storage and QC", GLANCE([
+        ["Agent service", "free, according to its Service &amp; Fees page: nothing beyond the item, international shipping and customs charges, plus any value-added services you pick"],
+        ["Platform fee", "its User Registration Agreement adds that a platform service fee of 8% of the goods can be added when you pay, if Litbuy itself handles the purchase from a third-party seller; check the payment page"],
+        ["Per parcel", "a customs declaration charge of generally ¥10"],
+        ["QC photos", "routine photos, generally 3 to 6 per item; custom photos ¥1 each"],
+        ["Free storage", "90 days; then 0.2% of the item price a day (at least ¥1 and at most ¥300 per item a month), for 120 days at most"],
+        ["Payment", "Visa, Mastercard, Discover and PayPal, according to its help centre"],
+        ["EU parcels", "Litbuy says it covers the EU's €2 parcel fee from 27 October 2026"]]) + SRC("From Litbuy's help centre (Service &amp; Fees, Custom Photos, storage, Recharge methods, the User Registration Agreement) and its home page, read 1 December 2026. Our Litbuy links are affiliate links.")],
+      ["Litbuy's new-user coupons", `<p>Litbuy's sign-up pop-up advertised 40% off shipping and 17 new-user coupons on 1 December 2026: one coupon for 40% off shipping and 16 shipping coupons from ¥10 to ¥600 off, each with a minimum shipping spend. Its banner adds a 25% off shipping coupon for joining its Discord. The big price its shipping estimate page shows next to each line is the price after the 40% coupon; the list price is the one struck through.</p>`],
+      ["Opening links on Litbuy", `<p>Our button opens ${WRAP("litbuy.com/product/weidian/7539696765")} (for a Weidian item with that ID), the same product page you reach by pasting the listing link into Litbuy's search bar. Taobao and 1688 finds open the same way, with taobao or 1688 in the address.</p>`],
+      ["Tips for Litbuy orders", `<ul>
+<li><strong>Read the total before you pay:</strong> Litbuy's fee pages and its registration agreement do not say the same thing about an 8% platform fee, so the payment page is the number that counts.</li>
+<li><strong>Ship within 90 days:</strong> storage is free until then and charged by the day after it, so send a parcel before that.</li>
+<li><strong>Ask for the photos you need:</strong> add a custom photo of the tag or a logo close-up (¥1 each) when that is what decides the item.</li>
+<li><strong>Compare lines in yuan:</strong> Litbuy's page converts yuan at about 5.64 per US dollar, so its dollar prices read higher than the yuan price at the market rate. Our <a href="/tools/shipping-calculator">shipping calculator</a> gives a second estimate.</li></ul>`]],
+    faq: [["Does Litbuy charge a service fee?", "Litbuy's Service & Fees page promises a free agent service, with nothing beyond the item, international shipping and customs charges. Its User Registration Agreement adds that a platform service fee of 8% of the goods can be added when you pay, if Litbuy itself handles the purchase from a third-party seller. Check the total on the payment page."],
+          ["How many QC photos does Litbuy take?", "Routine photos, generally 3 to 6 per item. Custom photos from angles you choose cost ¥1 each."],
+          ["How long does Litbuy store items?", "90 days free. After that Litbuy charges 0.2% of the item price a day (at least ¥1 and at most ¥300 per item a month), and it keeps items for 120 days at most."],
+          ["What coupons do new Litbuy users get?", "On 1 December 2026 its sign-up pop-up advertised 40% off shipping and 17 new-user coupons: one for 40% off shipping and 16 from ¥10 to ¥600 off, each with a minimum shipping spend."],
+          ["Is Litbuy legit?", "Litbuy has run since 2025; the UK company LITBUY LIMITED was incorporated on 15 October 2025. Trustpilot shows no score for Litbuy, with a notice that its rating is unavailable after a breach of Trustpilot's guidelines (checked 1 December 2026). Make your first order one or two items to see how it goes."],
+          ["How do I paste a link into Litbuy?", "Copy the Taobao, Weidian or 1688 link and paste it into Litbuy's search bar. From Puro Classico the Buy via Litbuy button opens the product page for you."]] },
 };
 
 // Agent x brand pages (/kakobuy-spreadsheet/ralph-lauren, 9 Nov 2026). An audit measured 93% shared text between them,

@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a72";
+export const ARCH_VER = "a73";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -924,7 +924,7 @@ export function archiveRedirect(path) {
   if (/^\/stockholm-spreadsheet(\/|$)/.test(path)) return "/quiet-luxury";
   if (!ONLY_AGENT) return null;
   if (/^\/kakobuy-spreadsheet\/grisch\/?$/.test(path)) return "/kakobuy-spreadsheet/old-money";
-  if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
+  if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|litbuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
   if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
   return null;
 }

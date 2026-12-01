@@ -238,6 +238,7 @@ export const SIGNUP = {
   oopbuy: { name: "Oopbuy", url: "https://oopbuy.com/register?inviteCode=LHQC0OS8O", offer: "¥3,500", code: "LHQC0OS8O" },
   mycnbox: { name: "MyCNBox", url: "https://mycnbox.com/login/main-login?inviteCode=AACPYA", offer: "$500", code: "AACPYA" },
   kakobuy: { name: "KakoBuy", url: "https://ikako.vip/r/w5war", offer: "$410", code: "w5war" },
+  litbuy: { name: "Litbuy", url: "https://litbuy.com/register?inviteCode=N3GYNRNL7", offer: "$165", code: "N3GYNRNL7" },   // the Claim button on /litbuy-spreadsheet (1 Dec 2026), the offer as buy1.js
 };
 // The app saved its old default (MyCNBox until 30 Nov 2026) for visitors who never picked an agent ("pc.agent.picked" marks a
 // real pick): the scripts below treat that saved value as no pick, so those visitors get the new default.
@@ -716,7 +717,7 @@ function footer() {
 ${col("Categories", Object.values(CATS).filter(c => c.slug !== "toys").map(c => [c.name, "/category/" + c.slug]))}
 ${col("Brands", topBrands.slice(0, half))}
 ${col("More brands", topBrands.slice(half).concat([["All brands →", "/brands"]]))}
-${col("Spreadsheets", [["Rep spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["Hipobuy spreadsheet", "/hipobuy-spreadsheet"], ["LoveGoBuy spreadsheet", "/lovegobuy-spreadsheet"], ["Sugargoo spreadsheet", "/sugargoo-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"], ["Old money spreadsheet", "/old-money"], ["Stockholm style spreadsheet", "/stockholm-spreadsheet"], ["Grisch spreadsheet", "/grisch-spreadsheet"], ["QC spreadsheet", "/qc-spreadsheet"], ["CNFans spreadsheet", "/cnfans-spreadsheet"]])}
+${col("Spreadsheets", [["Rep spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["Litbuy spreadsheet", "/litbuy-spreadsheet"], ["Hipobuy spreadsheet", "/hipobuy-spreadsheet"], ["LoveGoBuy spreadsheet", "/lovegobuy-spreadsheet"], ["Sugargoo spreadsheet", "/sugargoo-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"], ["Old money spreadsheet", "/old-money"], ["Stockholm style spreadsheet", "/stockholm-spreadsheet"], ["Grisch spreadsheet", "/grisch-spreadsheet"], ["QC spreadsheet", "/qc-spreadsheet"], ["CNFans spreadsheet", "/cnfans-spreadsheet"]])}
 ${col("Guides", FOOTER_GUIDES.map(u => GUIDE_LINKS.find(g => g[1] === u)).filter(Boolean).concat([["All guides →", "/guides"]]))}
 ${col("Tools & best reps", TOOL_LINKS.concat([["Best reps by model →", "/best"]]))}
 ${col("Puro Classico", [["Browse all finds", "/"], ["About Puro Classico", "/about"], ["How we check", "/guides/how-we-check"], ["Discord community", "/discord"], ["Terms", "/terms"], ["Privacy", "/privacy"]])}
