@@ -4475,6 +4475,8 @@ try{ const _uc=new URLSearchParams(location.search).get("cat"); if(_uc&&_uc!=="a
   if(!state.cats.length&&state.cat&&state.cat!=="all"&&_cs.has(state.cat)) state.cats=[state.cat];
   state.cat="all"; }
 
+/* the product view's QC tab (1 Dec 2026): "QC 5" read like a score; now "QC photos 5" */
+{ const QT={en:"QC photos",no:"QC-bilder",sv:"QC-bilder",da:"QC-billeder",de:"QC-Fotos",nl:"QC-foto's",fr:"Photos QC",it:"Foto QC",es:"Fotos QC",zh:"QC 照片"}; for(const k in QT) if(T[k]) T[k].qc_tab=QT[k]; }
 const t = (k)=> (T[state.lang]&&T[state.lang][k]) || T.en[k] || k;
 /* category display name (p.cat stays the raw English value used for filtering) */
 const catName = c=>{ const k="cat_"+c, v=t(k); return v===k?c:v; };
@@ -5822,7 +5824,7 @@ function _detailBuild(p){
           <div class="gmain${pcCut(p)?" pc-cut":""}"><canvas id="gmain" aria-hidden="true"${p.img?' style="display:none"':""}></canvas><button class="d-fav gallery-fav" data-fav="${p.id}" aria-pressed="${FAVES.has(p.id)}" aria-label="Save">${HEART}</button>${p.img?`<img class="pimg inst${loIn?" is-in":""}" src="${esc(lo)}" alt="${esc(altOf(p))}" decoding="sync"${lo!==p.img?' data-lo="1"':""}>`:""}</div>
           <div class="gtabs">
             <button class="gtab" data-mode="listing" aria-pressed="${p.img?'true':'false'}">${t("listing")}</button>
-            <button class="gtab" data-mode="qc" aria-pressed="${p.img?'false':'true'}">${t("qc")} ${qcN}</button>
+            <button class="gtab" data-mode="qc" aria-pressed="${p.img?'false':'true'}">${t("qc_tab")} ${qcN}</button>
           </div>
           <div class="thumbs" id="thumbs"></div>
         </div>
