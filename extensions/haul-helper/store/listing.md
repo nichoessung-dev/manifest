@@ -1,6 +1,6 @@
 # Haul Helper: store listing (Chrome Web Store and Edge Add-ons)
 
-Draft for the owner to review before submitting. Version 1.2.1 (haul-helper-v1.2.1.zip). Every block below is ready to paste
+Draft for the owner to review before submitting. Version 1.3.0 (haul-helper-v1.3.zip). Every block below is ready to paste
 into the matching field of the developer dashboard.
 
 ## Name
@@ -20,7 +20,7 @@ Category: Shopping (Lifestyle). Language: English.
 Haul Helper is a shopping companion for Taobao, Weidian, 1688 and Tmall when you buy through a shopping agent.
 
 QC PHOTOS ON THE ITEM PAGE
-Open an item on Taobao, Weidian, 1688 or Tmall, or the same item on a supported agent site, and a small panel shows buyer QC photos of it. Click a photo to see it large. When nothing is on record yet, the panel says "No QC photos yet".
+Open an item on Taobao, Weidian, 1688 or Tmall, or the same item on a supported agent site, and a small panel shows buyer QC photos of it, for items on connected spreadsheet sites and, when there are any on record, for other items too. Click a photo to see it large. When nothing is on record, the panel says "No QC photos yet".
 
 OPEN THE ITEM ON YOUR AGENT IN ONE CLICK
 A small "Open in Oopbuy" button sits in the corner of marketplace item pages and opens the item on your agent. Oopbuy is the default agent; pick another in the settings. The arrow next to the button lists all 17 supported agents: Oopbuy, MyCNBox, KakoBuy, Litbuy, Boonbuy, Hipobuy, Joyagoo, USFans, GTBuy, LoveGoBuy, iTaoBuy, CSSBuy, Hubbuy, BBDBuy, Sugargoo, Superbuy and Fishgoo.
@@ -52,7 +52,7 @@ Haul Helper helps people who buy items from Taobao, Weidian, 1688 and Tmall thro
 Saves the person's settings (their agent, currency, feature switches and the pop-up switch for each site) and keeps the daily exchange-rates file so it is downloaded at most once a day.
 
 **Host permission: https://www.puroclassico.com/\***
-QC photo lookup. The service worker sends the marketplace name and item ID to the connected site's QC endpoint and reads the photo list it returns. The endpoint sends no CORS headers, so the request needs host access. No cookies are sent, and the lookup only reads photos the site already has on record.
+QC photo lookup. The service worker sends the marketplace name and item ID to the connected site's QC endpoint and reads the photo list it returns. The endpoint sends no CORS headers, so the request needs host access. No cookies are sent. The site answers from the photos it has stored; for an item it has none of, it may ask its QC photo service for them (marketplace name and item ID only) and keep them.
 
 **Host permission: https://open.er-api.com/\***
 Downloads one public CNY exchange-rates file (JSON data) at most once a day, to show prices in the person's currency.

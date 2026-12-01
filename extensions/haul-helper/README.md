@@ -1,7 +1,7 @@
 # Haul Helper (browser extension)
 
 The Chrome and Edge extension for Puro Classico: QC photos, one-click agent links (Oopbuy by default), prices in your
-currency and a pop-up closer on agent sites. Version 1.2.1 (1 Dec 2026).
+currency and a pop-up closer on agent sites. Version 1.3.0 (1 Dec 2026).
 
 Look and wording (owner, 1 Dec 2026: "dont make it branded on puroclassico ... a way more apple like design ... simple and
 premium"): a neutral look of its own (system font, soft grey ground, plain white groups, one blue accent, green switches,
@@ -16,10 +16,15 @@ the rest is folded under Advanced and Privacy.
   tests (Playwright with the extension loaded unpacked).
 - `store/` holds the Chrome Web Store listing text, privacy text, icon, promo tile and screenshots.
 - The site serves the install page at /extension (extension.html), the privacy policy at /extension/privacy
-  (extension/privacy.html) and the zip at /extension/haul-helper-v1.2.1.zip.
+  (extension/privacy.html) and the zip at /extension/haul-helper-v1.3.zip.
 - Agent links and invite codes are copies of the site's (index.html AGENTS / AGENT_REFS, site.js): change them together.
 - The install page and its pictures: `node tools/store-raw.js`, `tools/store-shots.js`, `tools/site-pages.js` (into `site/`,
   then copied to the repo root by hand). Pictures get a new file name with every new look (`IMG_V`): /img/* is kept 30 days.
 - QC photos: the site's /api/qc answers by listing, and for a listing a swapped find sells on now it answers with the
   photos banked for that find's own listing, plus `find_id` (the find's page). background.js links `find_id` when given.
+- Live lookups (v1.3): the qc path carries `&live=1` and the lookups send `x-haul-helper: <version>`. For an item the
+  site has nothing stored for, functions/api/qc.js asks repsapi.pl once, stores the photos (Supabase products/qc-x/) and
+  answers from there ever after: 3,000 lookups a day in all, 50 a day and 8 a minute per network address, only for the
+  extension (rules and switches in qc.js; `node scripts/qc_live_test.mjs`). It needs `REPSAPI_KEY` in Cloudflare Pages
+  and scripts/qc_live.sql in Supabase; without them the extension shows stored photos only.
 - Once the store listing is live, put its "Add to Chrome" button back in extension.html (the STORE_URL comment).

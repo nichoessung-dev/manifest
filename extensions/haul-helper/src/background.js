@@ -1,5 +1,6 @@
 /* Haul Helper service worker. It makes the extension's only two kinds of network calls:
-   1. QC lookups: the marketplace name and item id, sent to the connected sites (config/sites.js), cache-only (&cached=1).
+   1. QC lookups: the marketplace name and item id, sent to the connected sites (config/sites.js). The site answers from
+      what it has stored; for an item it has never seen it may ask its QC photo service once (item only) and keep the photos.
    2. The exchange-rates file, fetched at most once a day.
    No cookies are sent, and nothing about the person or their browsing is stored or sent anywhere. */
 importScripts("config/sites.js", "config/agents.js", "config/rates.js", "lib/core.js");
@@ -22,11 +23,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.type === "hh:options") { chrome.runtime.openOptionsPage().catch(() => {}); reply(true); }
 });
 
-function fetchTimeout(url, ms) {
+function fetchTimeout(url, ms, headers) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
-  return fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", headers: { accept: "application/json" }, signal: ac.signal })
+  return fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", headers: Object.assign({ accept: "application/json" }, headers), signal: ac.signal })
     .finally(() => clearTimeout(t));
 }
+// QC lookups say they come from Haul Helper (its version, nothing about the person): the site only starts a new lookup
+// at its photo service for the extension, never for a web page or a script.
+const QC_HEADERS = { "x-haul-helper": chrome.runtime.getManifest().version };
+const QC_WAIT = 25000;   // an item the site has never seen is looked up and its photos stored before it answers
 
 // ------------------------------------------------------------------ QC photos
 // fresh: a "Try again" click, which never gets a remembered failure back.
@@ -41,7 +46,7 @@ async function qcLookup(storefront, rawId, fresh) {
   let failed = 0, answered = 0;
   for (const site of sites) {
     try {
-      const r = await fetchTimeout(site.origin + site.qc.replace("{storefront}", sf).replace("{id}", id), 10000);
+      const r = await fetchTimeout(site.origin + site.qc.replace("{storefront}", sf).replace("{id}", id), QC_WAIT, QC_HEADERS);
       if (r.status === 404) { answered++; continue; }    // nothing on record at this site
       if (!r.ok) { failed++; continue; }
       const j = await r.json();

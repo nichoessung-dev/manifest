@@ -16,6 +16,8 @@
  * Responses are edge-cached for 30 days (misses for 1 day) to protect the monthly API quota (1,000 lookups).
  * &cached=1 answers from the edge cache only and never calls qualit.ly (404 when nothing is cached): the server-rendered
  * product pages use it, so crawlers no longer spend the quota that people need.
+ * &live=1 (Haul Helper only, with &cached=1): a capped lookup at repsapi.pl for an item nothing is stored for, saved for
+ * good (see "Live lookups for Haul Helper" below).
  */
 
 import { P } from "../_lib/site.js";
@@ -109,6 +111,164 @@ async function fromBank(context, url, storefront, id, findId) {
   } catch (err) { return null; }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Live lookups for Haul Helper, the browser extension (&live=1; owner, 1 Dec 2026: QC photos for items the site has none
+// of, every result saved, "3k cap and measures for it not to be abused").
+// An item nothing is stored for is looked up once at repsapi.pl (REPSAPI_KEY, the Pro plan's clean photos). Its photos go
+// to our storage (products/qc-x/<storefront>-<id>-<k>.webp) with a small record (<storefront>-<id>.json: how many QC
+// photos are on record, the files, when), and every later request is answered from there: no second lookup, and the
+// photos stay ours. An item without QC photos gets a record too, and is asked again after MISS_DAYS at the earliest.
+// The site's own pages never send live=1 and never read qc-x; the nightly QC bank (scripts/qc_bank.py) is untouched.
+// Against abuse:
+//   1. LIVE_CAP lookups a day for everyone together, counted in one place (Supabase qc_lookup_take, scripts/qc_live.sql).
+//      QC_LIVE_CAP (Cloudflare Pages variable) overrides it; 0 switches live lookups off.
+//   2. LIVE_WHO_CAP a day for one network address (kept only as a scrambled value that changes every day), and
+//      LIVE_BURST a minute; an IPv6 address counts by its /64, so one line cannot rotate through its addresses.
+//   3. Only the extension: its own header, which a web page cannot send here (it would need a CORS preflight this API
+//      does not answer), no web page origin, no bots.
+//   4. One lookup per item, ever (hits) or per MISS_DAYS (items without photos). Only real item ids of three marketplaces.
+//   5. Small photos (under MIN_SIDE, as in the QC bank) are left out; at most LIVE_PHOTOS photos an item.
+// Without REPSAPI_KEY, SUPABASE_SERVICE_KEY or the SQL it answers as before (stored photos only).
+const REPSAPI = "https://repsapi.pl/v1/qc";
+const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
+const QCX = SUPA + "/storage/v1/object/products/qc-x/", QCX_PUBLIC = SUPA + "/storage/v1/object/public/products/qc-x/";
+const LIVE_CAP = 3000, LIVE_WHO_CAP = 50, LIVE_BURST = 8, LIVE_PHOTOS = 5, MISS_DAYS = 14, MIN_SIDE = 480;
+const BOT_UA = /bot|crawl|spider|slurp|curl|wget|python|httpclient|okhttp|axios|node-fetch|go-http|headless|phantom|scrapy|java\//i;
+const burst = new Map();   // per isolate: address -> [minute, lookups]
+
+function fromHelper(request) {
+  const h = request.headers;
+  if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h.get("x-haul-helper") || "")) return false;
+  const o = h.get("origin") || "";
+  if (o && !/^(?:chrome|moz|safari-web)-extension:\/\/[A-Za-z0-9-]{8,64}$/.test(o)) return false;
+  const site = h.get("sec-fetch-site");            // the extension's own requests say "none"; a web page's say "cross-site"
+  if (site && site !== "none") return false;
+  const ua = h.get("user-agent") || "";
+  return ua.length >= 20 && !BOT_UA.test(ua);
+}
+// The address a lookup counts for: an IPv4 address, or the /64 of an IPv6 one.
+function lineOf(ip) {
+  if (!ip.includes(":")) return ip;
+  const parts = ip.split("::"), head = parts[0] ? parts[0].split(":") : [], tail = parts.length > 1 && parts[1] ? parts[1].split(":") : [];
+  const full = parts.length > 1 ? head.concat(Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), tail) : head;
+  return full.slice(0, 4).join(":") + "::/64";
+}
+function tooFast(line) {
+  const m = Math.floor(Date.now() / 60000), e = burst.get(line);
+  if (!e || e[0] !== m) { if (burst.size > 5000) burst.clear(); burst.set(line, [m, 1]); return false; }
+  return ++e[1] > LIVE_BURST;
+}
+async function whoKey(line, env) {
+  const day = new Date().toISOString().slice(0, 10);
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${line}|${day}|${env.UNSUB_SECRET || env.SUPABASE_SERVICE_KEY}`));
+  return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+// 'ok' | 'cap' | 'who' | 'off' (the SQL is not there, or Supabase did not answer: no lookup)
+async function take(env, who, cap) {
+  try {
+    const r = await withTimeout(fetch(SUPA + "/rest/v1/rpc/qc_lookup_take", { method: "POST",
+      headers: { apikey: env.SUPABASE_SERVICE_KEY, authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ p_who: who, p_cap: cap, p_who_cap: LIVE_WHO_CAP }) }), 4000);
+    if (!r.ok) return "off";
+    const v = await r.json();
+    return v === "ok" || v === "cap" || v === "who" ? v : "off";
+  } catch (e) { return "off"; }
+}
+// The longer side of a WebP photo, from its header (VP8, VP8L or VP8X); 0 when it cannot be read.
+export function webpSide(buf) {
+  const b = new Uint8Array(buf);
+  if (b.length < 30 || String.fromCharCode(b[0], b[1], b[2], b[3]) !== "RIFF" || String.fromCharCode(b[8], b[9], b[10], b[11]) !== "WEBP") return 0;
+  const kind = String.fromCharCode(b[12], b[13], b[14], b[15]);
+  let w = 0, h = 0;
+  if (kind === "VP8 ") { w = (b[26] | (b[27] << 8)) & 0x3fff; h = (b[28] | (b[29] << 8)) & 0x3fff; }
+  else if (kind === "VP8L") { const n = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24); w = (n & 0x3fff) + 1; h = ((n >>> 14) & 0x3fff) + 1; }
+  else if (kind === "VP8X") { w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16)); h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16)); }
+  return Math.max(w, h);
+}
+// { status, total, photos }: the newest QC run first, repsapi.pl photo links only, at 1080 px (the clean ?c=... link kept).
+async function repsapi(env, storefront, id) {
+  try {
+    const r = await withTimeout(fetch(`${REPSAPI}?platform=${storefront}&id=${id}`, {
+      headers: { authorization: "Bearer " + env.REPSAPI_KEY, accept: "application/json", "user-agent": "Mozilla/5.0 PuroClassicoQC/1.0" } }), 8000);
+    if (!r.ok) return { status: r.status, total: 0, photos: [] };
+    const d = await r.json();
+    const runs = (Array.isArray(d && d.batches) ? d.batches : []).filter(x => x && Array.isArray(x.photos))
+      .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
+    const photos = [];
+    for (const run of runs) for (const u of run.photos) {
+      if (typeof u !== "string" || !u.startsWith("https://repsapi.pl/v1/photos/") || photos.length >= LIVE_PHOTOS + 3) continue;   // a few spare, for small ones
+      try { const t = new URL(u); t.searchParams.set("w", "1080"); photos.push(t.toString()); } catch (e) {}
+    }
+    return { status: 200, total: Math.max(Math.round(+d.total_photos) || 0, photos.length), photos };
+  } catch (e) { return { status: 0, total: 0, photos: [] }; }
+}
+// Copies the photos into our storage. files: the names that were stored, in order. failed: photos that did not arrive or
+// could not be stored (a small photo is not a failure: it is left out for good).
+async function keepPhotos(env, storefront, id, photos) {
+  const H = { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY, "x-upsert": "true", "content-type": "image/webp", "cache-control": "max-age=31536000" };
+  let failed = 0;
+  const got = await Promise.all(photos.map(u => withTimeout((async () => {
+    const r = await fetch(u, { cf: { cacheTtl: 0 } });
+    if (!r.ok || !/^image\/webp/.test(r.headers.get("content-type") || "")) { failed++; return null; }
+    const body = await r.arrayBuffer();
+    return body.byteLength > 2000 && body.byteLength < 900000 && webpSide(body) >= MIN_SIDE ? body : null;
+  })(), 6000).catch(() => { failed++; return null; })));
+  const bodies = got.filter(Boolean).slice(0, LIVE_PHOTOS), files = [];
+  const up = await Promise.all(bodies.map((body, k) => withTimeout(fetch(`${QCX}${storefront}-${id}-${k}.webp`, { method: "POST", headers: H, body }), 6000).then(r => r.ok).catch(() => false)));
+  for (let k = 0; k < bodies.length; k++) { if (!up[k]) { failed++; break; } files.push(`${storefront}-${id}-${k}.webp`); }   // a gap ends the list: the names are counted from 0
+  return { files, failed };
+}
+async function savedLookup(storefront, id) {
+  try {
+    const r = await withTimeout(fetch(`${QCX_PUBLIC}${storefront}-${id}.json`, { cf: { cacheTtl: 0 } }), 4000);
+    if (!r.ok) return null;
+    const m = await r.json();
+    if (!m || m.storefront !== storefront || String(m.id) !== id || !Array.isArray(m.files)) return null;
+    const name = new RegExp(`^${storefront}-${id}-\\d\\.webp$`);
+    return { qc_count: Math.max(Math.round(+m.qc_count) || 0, 0), files: m.files.filter(f => typeof f === "string" && name.test(f)).slice(0, LIVE_PHOTOS), at: Date.parse(m.at) || 0 };
+  } catch (e) { return null; }
+}
+function savedAnswer(url, storefront, id, m, findId) {
+  if (!m.files.length) return json({ error: "no photos", status: 404, saved: true }, 404, { "cache-control": "public, max-age=86400" });
+  const out = { storefront, listing_id: id, qc_count: Math.max(m.qc_count, m.files.length), saved: true,
+    thumbnails: m.files.map(f => url.origin + "/api/img?u=" + encodeURIComponent(QCX_PUBLIC + f)) };
+  if (findId) out.find_id = String(findId);
+  return json(out, 200, { "cache-control": "public, max-age=86400" });
+}
+const noLookup = why => json({ cached: false, limit: why }, 404, { "cache-control": "no-store" });
+
+// A Response, or null when live lookups are off for this request (the caller then answers "nothing stored").
+async function live(context, url, storefront, id, findId) {
+  const { request, env } = context;
+  if (!env.REPSAPI_KEY || !env.SUPABASE_SERVICE_KEY) return null;
+  const cap = env.QC_LIVE_CAP == null || env.QC_LIVE_CAP === "" ? LIVE_CAP : Math.max(0, parseInt(env.QC_LIVE_CAP, 10) || 0);
+  const cache = caches.default, key = new Request(`https://qc-cache.internal/x1/${storefront}/${id}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const keep = res => { context.waitUntil(cache.put(key, res.clone())); return res; };
+  // looked up before (by anyone): the stored photos, or "none" while that answer is fresh
+  const old = await savedLookup(storefront, id);
+  if (old && (old.files.length || Date.now() - old.at < MISS_DAYS * 86400000)) return keep(savedAnswer(url, storefront, id, old, findId));
+  // a new lookup: only for the extension, and only while the day and this address have room
+  if (!cap || !fromHelper(request)) return null;
+  const line = lineOf(request.headers.get("cf-connecting-ip") || "");
+  if (!line) return null;
+  if (tooFast(line)) return noLookup("minute");
+  const t = await take(env, await whoKey(line, env), cap);
+  if (t === "off") return null;
+  if (t !== "ok") return noLookup(t === "cap" ? "day" : "you");
+  const q = await repsapi(env, storefront, id);
+  if (q.status !== 200) return noLookup("busy");                        // not remembered: asked again another time
+  const kept = q.photos.length ? await keepPhotos(env, storefront, id, q.photos) : { files: [], failed: 0 }, files = kept.files;
+  if (!files.length && kept.failed) return noLookup("busy");            // photos exist but could not be stored now: not remembered
+  const meta = { storefront, id, qc_count: q.total, files, at: new Date().toISOString(), src: "repsapi" };
+  const put = await withTimeout(fetch(`${QCX}${storefront}-${id}.json`, { method: "POST",
+    headers: { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY, "x-upsert": "true", "content-type": "application/json", "cache-control": "max-age=60" },
+    body: JSON.stringify(meta) }), 5000).then(r => r.ok).catch(() => false);
+  const res = savedAnswer(url, storefront, id, { qc_count: q.total, files, at: Date.now() }, findId);
+  return put ? keep(res) : res;
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -151,7 +311,15 @@ export async function onRequestGet(context) {
   // --- edge cache: one qualit.ly call per (storefront,id) per week across all visitors ---
   const cacheKey = new Request(`https://qc-cache.internal/v2/${storefront}/${id}`, { method: "GET" });
   const cached = await cache.match(cacheKey);
-  if (cached) return cached;
+  const wantLive = !!url.searchParams.get("live");
+  // a live request takes a cached qualit.ly answer only when it has photos: "nothing there" is no reason to skip repsapi.pl
+  const usable = !cached ? false : !wantLive ? true : cached.status === 200 && await cached.clone().json().then(j => Array.isArray(j.thumbnails) && j.thumbnails.length > 0).catch(() => false);
+  if (usable) return cached;
+  if (wantLive) {   // Haul Helper: a capped lookup at repsapi.pl for an item nothing is stored for
+    const lv = await live(context, url, storefront, id, finds.length ? finds[0].id : null).catch(() => null);
+    if (lv) return lv;
+    if (cached) return cached;
+  }
   if (url.searchParams.get("cached")) return json({ cached: false }, 404, { "cache-control": "no-store" });
   if (!inCatalog(storefront, id) && throttled(request.headers.get("cf-connecting-ip") || "?"))
     return json({ error: "rate limited" }, 429, { "cache-control": "no-store", "retry-after": "600" });

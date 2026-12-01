@@ -22,10 +22,10 @@ This happens in your browser. It is not stored and not sent anywhere, except the
 
 ## The two network requests
 
-1. **QC photo lookup.** When you open an item page, or paste a link into the Haul Helper popup, the extension asks the connected spreadsheet site (www.puroclassico.com) for QC photos of that item. The request contains only the marketplace name (weidian, taobao or 1688) and the item ID. It does not contain cookies, the address of the page you are on, or anything about you. The photos then load from that site. The lookup only reads photos the site already has on record.
+1. **QC photo lookup.** When you open an item page, or paste a link into the Haul Helper popup, the extension asks the connected spreadsheet site (www.puroclassico.com) for QC photos of that item. The request contains only the marketplace name (weidian, taobao or 1688), the item ID and the extension's version number. It does not contain cookies, the address of the page you are on, or anything about you. The photos then load from that site. When the site has no photos of the item yet, it may ask a QC photo service (repsapi.pl) for them, with the marketplace name and item ID only, and it keeps the photos it gets so the next lookup is answered from the site.
 2. **Exchange rates.** At most once a day, the extension downloads one public file of exchange rates from open.er-api.com. Nothing about you is sent with it.
 
-Like any web request, these requests reach the server from your IP address and with your browser's name and version. Haul Helper adds no ID of its own, so the requests cannot be linked to you by the extension. Puro Classico does not store the lookups or link them to you; its hosting provider (Cloudflare) handles standard server and security data, as for any website.
+Like any web request, these requests reach the server from your IP address and with your browser's name and version. Haul Helper adds no ID of its own, so the requests cannot be linked to you by the extension. Puro Classico keeps the photos of an item, not who looked at it. To stop abuse of the photo service, it counts new lookups per network address for one day. The address itself is not stored: only a scrambled value that changes every day and is deleted after two days. Its hosting provider (Cloudflare) handles standard server and security data, as for any website.
 
 ## Settings
 

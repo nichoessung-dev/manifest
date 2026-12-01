@@ -46,6 +46,8 @@ const PAGES = ["popup/popup.html", "popup/popup.js", "options/options.html", "op
 check("no offer table, no offer settings", !A.OFFERS && !A.offer && !HH.offerFor && !("offers" in HH.DEFAULTS) && !("offers" in HH.normalize({ offers: true })));
 check("the popup and settings show no sign-up offer, invite code or site name", !/New to |coupon|invite code\b|Puro Classico|See it on/i.test(PAGES) && !Object.values(A.REFS).some(c => PAGES.includes(c)));
 check("the page panel shows no sign-up offer or site name", !/New to |See it on|Puro Classico|drawOffer/.test(rd("content/content.js")));
+check("QC lookups: stored photos first (cached=1), a live lookup allowed (live=1), and they say they come from the extension",
+  box.HH_SITES.every(x => /[?&]cached=1(?:&|$)/.test(x.qc) && /[?&]live=1(?:&|$)/.test(x.qc)) && /"x-haul-helper": chrome\.runtime\.getManifest\(\)\.version/.test(rd("background.js")) && /QC_WAIT, QC_HEADERS/.test(rd("background.js")));
 check("the commission note is in the popup and the settings page", ["popup/popup.html", "options/options.html"].every(f => /Agent links include invite codes\. We may earn a commission at no cost to you\./.test(fs.readFileSync(path.join(SRC, f), "utf8"))));
 
 // ----- the link reader (popup)
@@ -74,7 +76,7 @@ check("built-in rates cover every currency, dated", HH.CURRENCIES.every(c => box
 
 // ----- manifest
 const M = JSON.parse(fs.readFileSync(path.join(SRC, "manifest.json"), "utf8"));
-check("manifest: version 1.2.1, storage only, two hosts", M.version === "1.2.1" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
+check("manifest: version 1.3.0, storage only, two hosts", M.version === "1.3.0" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
 const matches = M.content_scripts[0].matches;
 check("manifest: content script on the marketplaces and every agent site", ["weidian.com", "taobao.com", "tmall.com", "tmall.hk", "1688.com"].concat(A.ORDER.flatMap(k => A.AGENTS[k].hosts)).every(d => matches.includes(`*://*.${d}/*`)),
   `${matches.length} patterns`);

@@ -353,8 +353,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
-- Haul Helper, the browser extension (v1.2.1, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
-  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.2.1.zip, all
+- Haul Helper, the browser extension (v1.3, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
+  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.3.zip, all
   in STATIC_HTML. Its agents and codes copy the site's (AGENTS, AGENT_REFS). Owner, 1 Dec 2026 ("dont make it branded on
   puroclassico ... a way more apple like design ... simple and premium"): a neutral look of its own (not the site's design
   system), the site's name nowhere in the extension, no new-user offer and no invite code on show ("dont mention our agent
@@ -365,6 +365,16 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   extension asks /api/qc by the listing of the page it is on, which for a swapped find is the partner's item, while the
   photos are banked under the find's own listing. qc.js `findsFor()` answers such a listing with the find's own photos
   and adds `find_id`, which the extension uses for its link to the find's page (no link on the site changed).
+  Live lookups (owner, 1 Dec 2026: QC photos for items not on the site, every result saved, "3k cap and measures for it
+  not to be abused"): the extension's lookups carry `&live=1`; for an item nothing is stored for, qc.js `live()` asks
+  repsapi.pl once, copies up to 5 photos (1080 px, 480+ on the long side) to Supabase `products/qc-x/` with a record
+  `<storefront>-<id>.json`, and answers from there ever after (an item without photos is asked again after 14 days).
+  3,000 lookups a day in all (`QC_LIVE_CAP` in Cloudflare Pages overrides, 0 = off), 50 a day and 8 a minute per network
+  address (a scrambled value, an IPv6 /64 counts as one), extension only (its `x-haul-helper` header, no web page, no
+  bots); the counter is Supabase `qc_lookup_take` (scripts/qc_live.sql, table qc_lookup_use: the 'all' rows are the
+  lookups used per day). Needs `REPSAPI_KEY` in Cloudflare Pages (owner adds it) and the SQL; until then it answers as
+  before. Storage: about 0.4 MB per item with photos. The site's pages and the nightly QC bank never use qc-x.
+  Test: `node scripts/qc_live_test.mjs`.
 - Audit of 30 Nov 2026 (speed, SEO, design, money; reports were given in chat): product pages ask /api/qc by the find's own
   listing (`p.qcSrc`, set in site.js for swapped finds) with &cached=1; chat.js loads only on desktop through the
   `pc-chat-boot` loader (index.html, site.js, static pages; archive.js strips it); also.json loads only on demand; first-time
