@@ -76,9 +76,15 @@ def campaign(meta):
     return "short-" + f
 
 
-# The Oopbuy deal (owner, 30 Nov 2026: "add it in the caption of the TikTok videos"): every TikTok caption, drafts too,
-# carries the Oopbuy code line, above the hashtags. TIKTOK_PROMO="" in the job's env leaves it out.
+# The Oopbuy deal (owner, 30 Nov 2026: "add it in the caption of the TikTok videos"): TikTok captions carry the Oopbuy code
+# line, above the hashtags, on the second account (Qualityfinds) only: never on the main account puroclassico.com (owner,
+# 1 Dec 2026: "Don't make the main account puroclassico.com have Oopbuy in the captions"). TIKTOK_PROMO="" leaves it out.
 TIKTOK_PROMO = os.environ.get("TIKTOK_PROMO", "New to Oopbuy? Use code LHQC0OS8O for up to ¥3,500 in coupons").strip()
+
+
+def is_main(iid, name):
+    """The main TikTok account (puroclassico.com): by its Postiz id, or by name when it was connected again."""
+    return iid == TIKTOK_MAIN or (name or "").strip().lower() == TIKTOK_MAIN_NAME
 
 
 def promo(text):
@@ -147,14 +153,15 @@ def main():
     if not photos and not media: raise SystemExit("nothing to post: no video and no photos")
     def files(prov): return photos if photos and prov != "youtube" else [media]                 # YouTube has no carousels: it gets the video
     # YouTube descriptions can carry a clickable link; other platforms only get the caption
-    def content(prov):
-        if photos and prov.startswith("tiktok"): return promo(meta["caption"].split("\n", 1)[-1].strip())      # TikTok shows the title line itself: do not repeat it
-        if prov.startswith("tiktok"): return promo(meta["caption"])
+    def content(prov, iid="", name=""):
+        tk = (lambda t: t) if is_main(iid, name) else promo   # no Oopbuy line on the main account (owner, 1 Dec 2026)
+        if photos and prov.startswith("tiktok"): return tk(meta["caption"].split("\n", 1)[-1].strip())      # TikTok shows the title line itself: do not repeat it
+        if prov.startswith("tiktok"): return tk(meta["caption"])
         return meta["caption"] + ("\n\n" + ref_link(meta.get("product_url") or "", prov, meta) if prov in ("youtube", "threads") else "")
     at = os.environ.get("SCHEDULE_AT", "").strip()               # hand the post to Postiz to publish at this time (UTC, ISO)
     if at:
         body = {"type": "schedule", "date": at, "shortLink": False, "tags": [],
-                "posts": [{"integration": {"id": iid}, "value": [{"content": content(prov), "image": files(prov)}], "settings": settings(prov, meta)} for prov, iid, _ in chans]}
+                "posts": [{"integration": {"id": iid}, "value": [{"content": content(prov, iid, nm), "image": files(prov)}], "settings": settings(prov, meta)} for prov, iid, nm in chans]}
         res = call("POST", "/posts", body); print("scheduled for %s:" % at, json.dumps(res)[:300]); return
     first = start = datetime.now(timezone.utc); links, errors, todo = {}, {}, list(chans)
     for round_ in range(4):                                      # a channel that errors is tried again after five minutes (up to three retries)
@@ -162,7 +169,7 @@ def main():
             print("retrying %s in five minutes (attempt %d of 4)" % ([c[0] for c in todo], round_ + 1)); time.sleep(300)
         start = datetime.now(timezone.utc); errors = {}
         body = {"type": "now", "date": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "shortLink": False, "tags": [],
-                "posts": [{"integration": {"id": iid}, "value": [{"content": content(prov), "image": files(prov)}], "settings": settings(prov, meta)} for prov, iid, _ in todo]}
+                "posts": [{"integration": {"id": iid}, "value": [{"content": content(prov, iid, nm), "image": files(prov)}], "settings": settings(prov, meta)} for prov, iid, nm in todo]}
         res = call("POST", "/posts", body); print("created:", json.dumps(res)[:400])
         ids = {c[1]: c[0] for c in todo}
         q = "?startDate=%s&endDate=%s" % ((start - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), (start + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%S.000Z"))

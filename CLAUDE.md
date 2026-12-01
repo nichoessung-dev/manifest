@@ -97,7 +97,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done), with the invite
   code and a Copy chip beside it (.buy-hint-w / .buy-hint-code; Wishifinds strips both, archive.js). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
-  (ONBOARD_DAYS 2/4/7). Every TikTok caption carries "New to Oopbuy? Use code LHQC0OS8O ..." (post_short.py TIKTOK_PROMO).
+  (ONBOARD_DAYS 2/4/7). TikTok captions on the second account (Qualityfinds) carry "New to Oopbuy? Use code LHQC0OS8O ..."
+  (post_short.py TIKTOK_PROMO); never on the main account puroclassico.com (owner, 1 Dec 2026, `is_main()`).
   /guides/oopbuy-coupon-code and /oopbuy-spreadsheet name the offer as read on Oopbuy's sign-up page (30 Nov 2026: ¥3,500
   bonus coupon bundle, shipping coupon up to 30% off); read it again when Oopbuy changes its banner.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
