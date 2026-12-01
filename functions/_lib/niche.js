@@ -14,7 +14,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 
-export const NICHE_VER = "n2";
+export const NICHE_VER = "n3";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -241,7 +241,9 @@ ${N} :is(#pc-ask,.pc-askrow,#pd-ask,.pd-ask){display:none!important}
 ${N} .toolbar{border:0!important;background:var(--ground)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 ${N} .toolbar .deck label.search{display:none!important}
 ${N} .toolbar :is(.deck,.subdeck){border:0!important;background:var(--ground)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-@media (min-width:761px){${N} .toolbar .deck{display:none!important}}
+@media (min-width:761px){${N} .toolbar .deck{display:none!important}
+  /* the filter row sticks at the very top: it used to sit under the search row hidden here, 64px down, with photos showing above it (owner, 1 Dec 2026: "is it bugged?") */
+  ${N} .toolbar .subdeck{top:0!important}}
 ${N} .filters-row{gap:4px 26px!important;padding-block:18px 14px!important;border-bottom:1px solid var(--line)}
 ${N} .filters-row :is(.csel,.fsel,.price-ctrl){background:none!important;border:0!important;box-shadow:none!important}
 html:not(.hub)[data-niche] body .filters-row .fsel:has(#f-type){display:none!important}
