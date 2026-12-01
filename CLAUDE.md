@@ -123,7 +123,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   His site has no theme switch: its palette is the same in light and dark (archive.js hides .pref-theme and the globe's .hseg).
 - Product pages (owner, 1 Dec 2026, picked from before/after pictures): on phones the name, price and Buy come right under
   the photo and thumbnails, before the QC photos; the breadcrumb is one sliding line; the chosen thumbnail has a soft ring
-  (the end of ds.css). Not picked: a tighter desktop photo, a "Price checked" badge, a QC count heading (only with more
+  (the end of ds.css). No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
+  the app's product view and the product pages; the About text still names the listed options). Not picked: a tighter desktop photo, a "Price checked" badge, a QC count heading (only with more
   QC photos stored).
 - KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
   answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.

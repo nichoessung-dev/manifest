@@ -5910,8 +5910,7 @@ function _detailBuild(p){
           <div class="buy-block"><h2 class="sec-label">${ICON("cart","sm")}${t("buy_head")}</h2><div class="agents">${agentRow(p)}</div>
             <div class="report-row" style="margin-top:11px"><button type="button" class="report-link" id="report-link" aria-expanded="false" aria-controls="report-why">${ICON("alert","sm")}${t("report_link")}</button><span class="report-status" id="report-status" role="status"></span><div class="report-why" id="report-why" inert><div class="rw-in"><p class="rw-q" id="rw-q">${t("rep_q")}</p><div class="rw-opts" role="group" aria-labelledby="rw-q">${["dead","wrong","scam","other"].map(r=>`<button type="button" class="rw-opt" data-r="${r}">${t("rep_"+r)}</button>`).join("")}</div></div></div></div>
             </div>
-          ${vReal.length>1?`<div><h2 class="sec-label">${ICON("tag","sm")}${t("variants")}</h2>
-            <div class="variants">${vReal.map(v=>`<span class="variant"><span class="sw" style="background:${swatch(v[0])}"></span>${esc(v[0])}</span>`).join("")}</div></div>`:""}
+          ${""/* the Variants chips are gone (owner, 1 Dec 2026: "remove variants from all products") */}
         </div>
       </div>
       
