@@ -101,6 +101,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (post_short.py TIKTOK_PROMO); never on the main account puroclassico.com (owner, 1 Dec 2026, `is_main()`).
   /guides/oopbuy-coupon-code and /oopbuy-spreadsheet name the offer as read on Oopbuy's sign-up page (30 Nov 2026: ¥3,500
   bonus coupon bundle, shipping coupon up to 30% off); read it again when Oopbuy changes its banner.
+- Litbuy spreadsheet (owner chose it, 1 Dec 2026): /litbuy-spreadsheet, built like the other agent pages from Litbuy's own
+  pages read 1 Dec 2026 (sources in content.js). Both fee statements are shown: a free agent service on its Service & Fees
+  page and an 8% platform fee in its registration agreement ("check the payment page"). Its shipping table has its own read
+  date (`read` in shipping_lines.js). Read its pages again when Litbuy changes its banner.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.
@@ -166,7 +170,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   rails, search and product pages ask for `/img/r/<400|720>/<key>.webp` (`rsKey()` in index.html, site.js, pcs.js);
   `functions/_middleware.js` (`photoCopy`) fetches them from the Pages projects `pc-photos-400` and `pc-photos-720`
   (branches `photos-400` and `photos-720`, made nightly by `.github/workflows/resize-photos.yml` and
-  `scripts/resize_photos.py`) and falls back to the original. This site may hold only 20,000 files (the account is not on
+  `scripts/resize_photos.py`) and falls back to the original. Since 1 Dec 2026 the job also copies the store photos under
+  a find (store-gallery.json, mostly his finds), the finds' photos first, at most `CAP` (19,500) files per photo site; a copy
+  not made yet is asked again after 10 minutes (`cacheTtlByStatus` in photoCopy). This site may hold only 20,000 files (the account is not on
   a paid zone plan), so the copies must never go on `main`.
 - Reseller originals (29 Nov 2026, owner chose "Find the originals"): finds from five Weidian shops that resell other
   sellers' items at a markup were image-searched on Oopbuy (1688) and compared by CLIP. Sure matches moved to the
@@ -279,6 +285,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Test link (owner, 29 Nov 2026): www.archive-finds.com/?preview=visitor starts this browser over as a new visitor (onboarding
   marks cleared, not saved finds or the account); the card then opens on the first find opened, even when signed in. Until
   29 Nov 2026 the card never opened on his site: archHead's pattern did not match, so the head marked it as seen.
+- Year in titles (1 Dec 2026): templates keep saying 2026; `yearRoll()` in site.js moves that year in our own titles,
+  descriptions, h1, breadcrumbs and page structured data to the coming year from 26 December, every year. A find's own
+  title (product pages pass `roll: false`, e.g. "World Cup 2026" jerseys) and dates ("9 November 2026") stay.
 - Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`.
   Automated browsers (navigator.webdriver: our Playwright checks) are not counted (track.js v8, 29 Nov 2026).
 - Creator links (29 Nov 2026, paying TikTok creators per result): `functions/_lib/creators.js` (code, name, landing page,
