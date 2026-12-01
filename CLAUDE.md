@@ -113,7 +113,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Buy button in the agent's own colours (owner chose it from 5 options, 1 Dec 2026): `[data-ag]` colour tokens in index.html
   (.buy-dd, the sticky .d-buybar) and ds.css (.buy-split, .bb-buy), dark text on yellow and orange; Wishifinds keeps his look.
   The agent menu is a round 40px button at the end of the pill, tinted with the text colour (owner, 1 Dec 2026: "the current
-  button just with this at the end"), not a divided end segment.
+  button just with this at the end"), not a divided end segment. The gradient is a ::before layer under the whole pill, so a
+  hover brightens the pill as one, circle included (owner: "hover the stuff around the circe aswell"); the circle presses on its
+  own, its chevron turns and the menu glides in and out (owner: "make it smoother").
   His site has no theme switch: its palette is the same in light and dark (archive.js hides .pref-theme and the globe's .hseg).
 - KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
   answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.

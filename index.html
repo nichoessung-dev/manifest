@@ -3212,11 +3212,23 @@ html #drawer .pcb-fine{margin:10px 0 0;font-size:12px;color:var(--muted);line-he
 [data-ag="oopbuy"]{--ag1:#e30e68;--ag2:#a30a4b;--agi:#fff}[data-ag="mycnbox"]{--ag1:#ea0305;--ag2:#a80204;--agi:#fff}[data-ag="kakobuy"]{--ag1:#ea011c;--ag2:#a80114;--agi:#fff}[data-ag="litbuy"]{--ag1:#fad501;--ag2:#f4b400;--agi:#141414}[data-ag="boonbuy"]{--ag1:#ff9a1a;--ag2:#f07f00;--agi:#141414}[data-ag="hipobuy"]{--ag1:#215885;--ag2:#183f60;--agi:#fff}[data-ag="joyagoo"]{--ag1:#2a2a2a;--ag2:#0a0a0a;--agi:#fff}[data-ag="usfans"]{--ag1:#1f2d4d;--ag2:#121c33;--agi:#fff}[data-ag="gtbuy"]{--ag1:#fba026;--ag2:#f68a0a;--agi:#141414}[data-ag="lovegobuy"]{--ag1:#e2453a;--ag2:#b8322a;--agi:#fff}[data-ag="itaobuy"]{--ag1:#f26a10;--ag2:#cf5306;--agi:#141414}[data-ag="cssbuy"]{--ag1:#6cc024;--ag2:#55a218;--agi:#141414}[data-ag="hubbuy"]{--ag1:#e14a16;--ag2:#b9390b;--agi:#fff}[data-ag="bbdbuy"]{--ag1:#f07000;--ag2:#c95a00;--agi:#141414}[data-ag="sugargoo"]{--ag1:#fcae00;--ag2:#f09400;--agi:#141414}[data-ag="superbuy"]{--ag1:#d22a1e;--ag2:#a31a12;--agi:#fff}[data-ag="fishgoo"]{--ag1:#0a5bd6;--ag2:#0846ad;--agi:#fff}
 /* one pill in the agent's colours with the agent menu as a round button at its end (owner, 1 Dec 2026: "the current button
    just with this at the end"): the gradient sits on .buy-dd, the caret is a 40px circle tinted with the text colour */
-:root:not([data-site]) .buy-dd[data-ag]{align-items:center;border-radius:999px;background:linear-gradient(135deg,var(--ag1,var(--fill)),var(--ag2,var(--fill)))}
-:root:not([data-site]) .buy-dd[data-ag] .agent.primary{background:transparent!important;color:var(--agi,var(--fill-ink))!important}
-:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret{flex:0 0 40px;width:40px;height:40px;margin:0 5px 0 2px;border:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--agi,#fff) 16%,transparent)!important;color:var(--agi,var(--fill-ink))!important}
+/* hover (owner, 1 Dec 2026: "when you hover it make it hover the stuff around the circle aswell"): the gradient is a layer
+   under the whole pill that brightens as one, so no box shows around the circle; the circle gets its own stronger tint.
+   Opening the menu (owner: "make it smoother"): the circle presses on its own, the chevron turns, the menu glides in and out */
+:root:not([data-site]) .buy-dd[data-ag]{align-items:center;border-radius:999px;background:none}
+:root:not([data-site]) .buy-dd[data-ag]::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;background:linear-gradient(135deg,var(--ag1,var(--fill)),var(--ag2,var(--fill)));transition:filter .28s cubic-bezier(.22,1,.36,1);pointer-events:none}
+:root:not([data-site]) .buy-dd[data-ag] .agent.primary{position:relative;z-index:1;background:transparent!important;color:var(--agi,var(--fill-ink))!important}
+:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret{position:relative;z-index:1;flex:0 0 40px;width:40px;height:40px;margin:0 5px 0 2px;border:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--agi,#fff) 16%,transparent)!important;color:var(--agi,var(--fill-ink))!important;transition:background-color .25s ease,transform .3s cubic-bezier(.34,1.56,.64,1)!important}
+:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret svg{transition:transform .32s cubic-bezier(.22,1,.36,1)}
+:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret[aria-expanded="true"] svg{transform:rotate(180deg)}
+:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret:active{transform:scale(.9)}
+:root:not([data-site]) .buy-dd[data-ag]:has(> .buy-dd-caret:active){transform:none}
+:root:not([data-site]) .buy-dd .buy-dd-menu{transform-origin:top center;transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),display .28s allow-discrete!important}
+:root:not([data-site]) .buy-dd .buy-dd-menu[hidden]{opacity:0;transform:translateY(-6px) scale(.98)}
+@starting-style{:root:not([data-site]) .buy-dd .buy-dd-menu:not([hidden]){opacity:0;transform:translateY(-6px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){:root:not([data-site]) .buy-dd .buy-dd-menu,:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret,:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret svg{transition:none!important}}
 :root:not([data-site]) .buy-dd[data-ag] .agent.primary .agent-badge{background:transparent!important;border:1px solid color-mix(in srgb,var(--agi,#fff) 65%,transparent);color:var(--agi,var(--fill-ink))!important}
-@media (hover:hover){:root:not([data-site]) .buy-dd[data-ag] .agent.primary:hover{background:color-mix(in srgb,var(--agi,#fff) 8%,transparent)!important}:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret:hover{background:color-mix(in srgb,var(--agi,#fff) 26%,transparent)!important}}
+@media (hover:hover){:root:not([data-site]) .buy-dd[data-ag]:has(> .agent.primary:hover,> .buy-dd-caret:hover)::before{filter:brightness(1.08)}:root:not([data-site]) .buy-dd[data-ag] .buy-dd-caret:hover{background:color-mix(in srgb,var(--agi,#fff) 26%,transparent)!important}}
 :root:not([data-site]) .d-buybar .bb-buy[data-ag]{background:linear-gradient(135deg,var(--ag1,var(--fill)),var(--ag2,var(--fill)));color:var(--agi,var(--fill-ink))}
 
 /* settings menu (owner, 8 Nov 2026: "fix the UI here"): a labelled list, label left and control right */
