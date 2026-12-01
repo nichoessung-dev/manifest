@@ -1,12 +1,12 @@
 {
-"updated": "2026-11-30T08:49:46Z",
+"updated": "2026-12-01T02:50:08Z",
 "ready": true,
 "acct": {
 "members": 2,
 "new7": 2,
 "new30": 2,
 "optin": 2,
-"sent30": 2,
+"sent30": 4,
 "clicks30": 1,
 "unsub30": 0,
 "bounce30": 0,
@@ -15,21 +15,25 @@
 [
 "Welcome (his codes)",
 2
+],
+[
+"How to order",
+2
 ]
 ]
 },
 "p7": {
-"visits": 64,
-"returning": 19,
-"avg_s": 45,
+"visits": 95,
+"returning": 27,
+"avg_s": 59,
 "median_s": 6,
-"pages": 1.9,
-"finds": 38,
-"buy": 5,
-"signup": 3,
-"discord": 1,
+"pages": 1.8,
+"finds": 62,
+"buy": 26,
+"signup": 5,
+"discord": 3,
 "codes": 4,
-"buyers": 6
+"buyers": 15
 },
 "p7prev": {
 "visits": 0,
@@ -45,17 +49,17 @@
 "buyers": 0
 },
 "p30": {
-"visits": 64,
-"returning": 19,
-"avg_s": 45,
+"visits": 95,
+"returning": 27,
+"avg_s": 59,
 "median_s": 6,
-"pages": 1.9,
-"finds": 38,
-"buy": 5,
-"signup": 3,
-"discord": 1,
+"pages": 1.8,
+"finds": 62,
+"buy": 26,
+"signup": 5,
+"discord": 3,
 "codes": 4,
-"buyers": 6
+"buyers": 15
 },
 "p30prev": {
 "visits": 0,
@@ -71,12 +75,6 @@
 "buyers": 0
 },
 "daily": [
-[
-"2026-11-01",
-0,
-0,
-0
-],
 [
 "2026-11-02",
 0,
@@ -247,15 +245,25 @@
 ],
 [
 "2026-11-30",
-9,
-0,
+37,
+20,
+2
+],
+[
+"2026-12-01",
+3,
+1,
 0
 ]
 ],
 "sources": [
 [
 "direct",
-61
+83
+],
+[
+"google",
+8
 ],
 [
 "email",
@@ -265,10 +273,18 @@
 "entries": [
 [
 "/",
-52
+70
+],
+[
+"/links",
+4
 ],
 [
 "/product/7563973209",
+3
+],
+[
+"/brand/uvu",
 3
 ],
 [
@@ -280,21 +296,29 @@
 2
 ],
 [
-"/links",
+"/brand/jacob-cohen",
 2
 ]
 ],
 "devices": {
-"desktop": 41,
-"phone": 23
+"desktop": 62,
+"phone": 33
 },
 "countries": [
 [
 "NO",
-6
+19
 ],
 [
 "US",
+4
+],
+[
+"CA",
+3
+],
+[
+"NL",
 2
 ]
 ],
@@ -304,5 +328,30 @@
 3
 ]
 ],
-"finds": []
+"finds": [
+{
+"id": "7905877737",
+"n": 3,
+"title": "Find 7905877737",
+"pid": "7905877737"
+},
+{
+"id": "7911321610",
+"n": 3,
+"title": "Find 7911321610",
+"pid": "7911321610"
+},
+{
+"id": "7908102113",
+"n": 2,
+"title": "Find 7908102113",
+"pid": "7908102113"
+},
+{
+"id": "7908920626",
+"n": 2,
+"title": "Find 7908920626",
+"pid": "7908920626"
+}
+]
 }
