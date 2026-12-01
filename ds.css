@@ -1626,3 +1626,22 @@ h2.az-h{margin:32px 0 8px}
   .c.rc .ca{padding:10px 3px 0}
   .c.rc .cq{top:15px;left:15px}
 }
+
+/* product pages (owner, 1 Dec 2026, picked from before/after pictures): on phones the name, price and Buy come right under
+   the photo and its thumbnails, before the QC photos ("1. Name and price first"); the breadcrumb is one line that slides
+   ("2. One-line breadcrumb"); the chosen thumbnail has a soft ring instead of a thick black one (idea 5, "softer ring") */
+@media (max-width:900px){
+  .pd{display:flex;flex-direction:column;gap:0}
+  .pd-media{display:contents}
+  .pd-media > *{order:4}
+  .pd-media > .pimg{order:1}
+  .pd-media > .thumbs{order:2}
+  .pd > .pd-info{order:3;margin-top:18px}
+  .pd-media > .qc-h{margin-top:28px}
+  .bc:has(+ .pd){flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+  .bc:has(+ .pd)::-webkit-scrollbar{display:none}
+  .bc:has(+ .pd) > *{flex:none}
+}
+.thumbs > .on{outline:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;outline-offset:2px!important;box-shadow:none!important}
+.thumbs > a:not(.on),.thumbs > button:not(.on){opacity:.75}
+@media (hover:hover){.thumbs > a:hover,.thumbs > button:hover{opacity:1}}
