@@ -30,7 +30,10 @@ def other_price(pl, item_id):
     """The low price of a 1688 or Taobao listing from repsapi.pl Item Lookup, or None (no key, no answer, no price)."""
     if not os.environ.get("REPSAPI_KEY"): return None
     import repsapi_qc
-    st, d = repsapi_qc.lookup(pl, item_id)
+    for wait in (0, 5, 15):
+        if wait: time.sleep(wait)
+        st, d = repsapi_qc.lookup(pl, item_id)
+        if st != 429: break
     pr = (d or {}).get("price") or {}
     try:
         v = float(pr.get("low") or pr.get("high") or 0)
@@ -71,8 +74,13 @@ def main():
         return fid, pl, iid, v
 
     got = miss = 0
-    with ThreadPoolExecutor(3) as ex:
-        for fid, pl, iid, v in ex.map(one, todo):
+    # Weidian with 3 at a time; 1688 and Taobao one at a time (repsapi.pl Pro allows 240 a minute: REPSAPI_PAUSE 0.3,
+    # three at a time got most of them refused on 1 Dec 2026)
+    wd, other = [t for t in todo if t[1] == "weidian"], [t for t in todo if t[1] != "weidian"]
+    with ThreadPoolExecutor(3) as ex: res = list(ex.map(one, wd))
+    with ThreadPoolExecutor(1) as ex: res += list(ex.map(one, other))
+    if True:
+        for fid, pl, iid, v in res:
             hp = his_price.get(fid)
             his = float(hp[1]) if isinstance(hp, list) and len(hp) > 1 and hp[1] else None
             if v:
