@@ -4,7 +4,7 @@
 const path = require("path");
 const fs = require("fs");
 const { launch, dock } = require("./harness");
-const { siteAgents, qcPicks, fxLabel } = require("./expected");
+const { siteAgents, qcPicks, swapPick, fxLabel } = require("./expected");
 
 const SHOTS = path.join(__dirname, "..", "shots");
 const only = process.argv.slice(2);
@@ -106,6 +106,16 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     const W = PICK.weidian;
     const qc = await until(() => p.evaluate(() => { const imgs = [...document.querySelectorAll("#qc-row img")]; return imgs.length && imgs.every(i => i.complete) ? { n: imgs.length, w: imgs.map(i => i.naturalWidth), src: imgs[0].src, sub: document.getElementById("qc-sub").textContent, link: document.getElementById("qc-link").href, text: document.getElementById("qc-link").textContent.trim() } : null; }));
     check(`popup: QC strip shows the banked photos of weidian/${W.id} (photo links carry b=3) and the find link`, qc && qc.n === Math.min(W.stored, 5) && qc.w.every(x => x > 0) && /b%3D3/.test(qc.src) && qc.link === `https://www.puroclassico.com/product/${W.id}` && qc.text === "See all", JSON.stringify(qc && { n: qc.n, sub: qc.sub, link: qc.link, text: qc.text }));
+    // a find that sells on another listing now (a partner swap): on that listing, the find's own QC photos and the find's page
+    const SWP = swapPick("953406678555");
+    if (SWP) {
+      await p.fill("#q", `https://weidian.com/item.html?itemID=${SWP.target}`);
+      const sq = await until(() => p.evaluate(f => { const imgs = [...document.querySelectorAll("#qc-row img")]; return imgs.length && imgs.every(i => i.complete) && document.getElementById("qc-link").href.endsWith("/product/" + f) ? { n: imgs.length, w: imgs.map(i => i.naturalWidth), src: decodeURIComponent(imgs[0].src), link: document.getElementById("qc-link").href } : null; }, SWP.find), 12000);
+      check(`popup: swapped find ${SWP.find} on weidian/${SWP.target} shows the photos banked for ${SWP.own}, and links the find`, sq && sq.n === Math.min(SWP.stored, 5) && sq.w.every(x => x > 0)
+        && sq.src.includes(`/qc/${SWP.own.replace("/", "-")}-0.webp`) && sq.link === `https://www.puroclassico.com/product/${SWP.find}`, JSON.stringify(sq && { n: sq.n, src: sq.src.slice(-60), link: sq.link }));
+      await p.fill("#q", "https://weidian.com/item.html?itemID=7663734281");
+      await p.waitForTimeout(600);
+    } else skip("popup: swapped find shows its own QC photos", "no swapped find with banked photos in the site data");
     // copy
     await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: `chrome-extension://${EXT_ID}` }).catch(() => {});
     await p.click("#copy");

@@ -337,14 +337,18 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
-- Haul Helper, the browser extension (v1.2, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
-  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.2.zip, all
+- Haul Helper, the browser extension (v1.2.1, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
+  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.2.1.zip, all
   in STATIC_HTML. Its agents and codes copy the site's (AGENTS, AGENT_REFS). Owner, 1 Dec 2026 ("dont make it branded on
   puroclassico ... a way more apple like design ... simple and premium"): a neutral look of its own (not the site's design
   system), the site's name nowhere in the extension, no new-user offer and no invite code on show ("dont mention our agent
   links": the codes are only inside the links), short settings with the rest under Advanced. One small grey line about
   invite codes stays in the popup and settings: the Chrome Web Store demands it. The owner publishes it in the
   Chrome Web Store (publisher name and email are public: keep them non-personal); then the store button goes back.
+  QC photos of a swapped find (owner, 1 Dec 2026: "use the sites old links for qc pictures ... its the same products"): the
+  extension asks /api/qc by the listing of the page it is on, which for a swapped find is the partner's item, while the
+  photos are banked under the find's own listing. qc.js `findsFor()` answers such a listing with the find's own photos
+  and adds `find_id`, which the extension uses for its link to the find's page (no link on the site changed).
 - Audit of 30 Nov 2026 (speed, SEO, design, money; reports were given in chat): product pages ask /api/qc by the find's own
   listing (`p.qcSrc`, set in site.js for swapped finds) with &cached=1; chat.js loads only on desktop through the
   `pc-chat-boot` loader (index.html, site.js, static pages; archive.js strips it); also.json loads only on demand; first-time

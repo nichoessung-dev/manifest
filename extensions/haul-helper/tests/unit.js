@@ -74,7 +74,7 @@ check("built-in rates cover every currency, dated", HH.CURRENCIES.every(c => box
 
 // ----- manifest
 const M = JSON.parse(fs.readFileSync(path.join(SRC, "manifest.json"), "utf8"));
-check("manifest: version 1.2.0, storage only, two hosts", M.version === "1.2.0" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
+check("manifest: version 1.2.1, storage only, two hosts", M.version === "1.2.1" && same(M.permissions, ["storage"]) && same(M.host_permissions, ["https://www.puroclassico.com/*", "https://open.er-api.com/*"]));
 const matches = M.content_scripts[0].matches;
 check("manifest: content script on the marketplaces and every agent site", ["weidian.com", "taobao.com", "tmall.com", "tmall.hk", "1688.com"].concat(A.ORDER.flatMap(k => A.AGENTS[k].hosts)).every(d => matches.includes(`*://*.${d}/*`)),
   `${matches.length} patterns`);

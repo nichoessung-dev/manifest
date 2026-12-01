@@ -49,7 +49,10 @@ async function qcLookup(storefront, rawId, fresh) {
       const thumbs = (Array.isArray(j && j.thumbnails) ? j.thumbnails : [])
         .filter(t => typeof t === "string" && /^https:\/\/[^\s"'<>\\]+$/.test(t)).slice(0, 8);
       if (!thumbs.length) continue;
-      const data = { ok: true, site: { id: site.id, name: site.name }, count: Math.max(Math.round(+j.qc_count) || 0, thumbs.length), thumbs, find: HH.findUrl(site, id) };
+      // find_id: the site's find for this listing. It differs from the item id when the find sells on another listing
+      // than the one it was added with (the photos are the same item's), so the link goes to the right page.
+      const fid = typeof j.find_id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(j.find_id) ? j.find_id : id;
+      const data = { ok: true, site: { id: site.id, name: site.name }, count: Math.max(Math.round(+j.qc_count) || 0, thumbs.length), thumbs, find: HH.findUrl(site, fid) };
       qcCache.set(key, { at: Date.now(), ttl: QC_TTL, data });
       return data;
     } catch (e) { failed++; }

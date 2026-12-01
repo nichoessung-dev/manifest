@@ -50,9 +50,33 @@ function qcPicks(prefer = {}) {
   }
   return out;
 }
+// A swapped find: its Buy link goes to a partner's Weidian item, its QC photos are banked under its own listing. The
+// extension, on the partner item's page, has to show the find's photos and link the find's page.
+// -> { find, own: "1688/123", target: "7905876455", stored } | null   (link_swaps.js SWAPS, catalog.js ROWS, qc_bank.json)
+function swapPick(prefer) {
+  const src = fs.readFileSync(path.join(REPO, "functions/_lib/link_swaps.js"), "utf8");
+  const m = src.match(/export const SWAPS = (\{[^\n]*?\});?\n/);
+  if (!m) throw new Error("link_swaps.js: SWAPS not found");
+  const SW = JSON.parse(m[1]), items = qcBank();
+  const cat = fs.readFileSync(path.join(REPO, "functions/_lib/catalog.js"), "utf8");
+  const rm = cat.match(/export const ROWS = (\[\[[^\n]*\]\]);?\n/);
+  if (!rm) throw new Error("catalog.js: ROWS not found");
+  const rows = new Map(JSON.parse(rm[1]).map(r => [String(r[0]), r]));
+  // the find's own listing, from its catalogue row: [id, title, brand, cat, platform, ..., itemId (index 13), ...]
+  const own = id => { const row = rows.get(String(id)); return row ? row[4] + "/" + String(row[13] || row[0]).replace(/^0+/, "") : null; };
+  const targets = {};      // target listing -> how many finds sell there (one is the clear case)
+  for (const id of Object.keys(SW)) { const k = SW[id].join("/"); targets[k] = (targets[k] || 0) + 1; }
+  const ok = id => {
+    const s = SW[id], o = s && s[0] === "weidian" && targets[s.join("/")] === 1 && !items[s.join("/")] ? own(id) : null, e = o && items[o];
+    return e && e[1] >= 3 ? { find: id, own: o, target: String(s[1]), stored: e[1] } : null;
+  };
+  if (prefer && ok(prefer)) return ok(prefer);
+  for (const id of Object.keys(SW)) { const r = ok(id); if (r) return r; }
+  return null;
+}
 // The price label the extension writes next to a CNY price: "≈ $180.07" (core.js fmtMoney with the same rules).
 function fxLabel(cny, rate, cur) {
   const v = cny * rate, d = Math.abs(v) >= 1000 ? 0 : 2;
   return "≈ " + new Intl.NumberFormat("en-US", { style: "currency", currency: cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 }
-module.exports = { REPO, siteAgents, appAgents, buy1Offers, qcBank, qcPicks, fxLabel };
+module.exports = { REPO, siteAgents, appAgents, buy1Offers, qcBank, qcPicks, swapPick, fxLabel };

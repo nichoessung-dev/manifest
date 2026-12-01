@@ -1,6 +1,6 @@
 # Haul Helper: store listing (Chrome Web Store and Edge Add-ons)
 
-Draft for the owner to review before submitting. Version 1.2.0 (haul-helper-v1.2.zip). Every block below is ready to paste
+Draft for the owner to review before submitting. Version 1.2.1 (haul-helper-v1.2.1.zip). Every block below is ready to paste
 into the matching field of the developer dashboard.
 
 ## Name

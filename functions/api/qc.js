@@ -34,6 +34,18 @@ function inCatalog(storefront, id) {
   if (!catIds) catIds = new Set(P.map(p => p.platform + "/" + String(p.itemId || p.id).replace(/^0+/, "")));
   return catIds.has(storefront + "/" + id);
 }
+// The finds whose Buy link goes to a listing. After a partner swap that is the partner's item, while the find's QC photos
+// are banked under the find's own listing (p.qcSrc, set in site.js): the same item, so the same photos. The site's own
+// pages ask by the find's listing already; Haul Helper asks by the listing of the page it is on (owner, 1 Dec 2026:
+// "use the sites old links for qc pictures ... its the same products").
+let byListing = null;
+function findsFor(storefront, id) {
+  if (!byListing) {
+    byListing = new Map();
+    for (const p of P) { const k = p.platform + "/" + String(p.itemId || p.id).replace(/^0+/, ""); if (byListing.has(k)) byListing.get(k).push(p); else byListing.set(k, [p]); }
+  }
+  return byListing.get(storefront + "/" + id) || [];
+}
 function throttled(ip) {
   const now = Date.now(), e = rl.get(ip);
   if (!e || now - e.t > RL_WINDOW) { if (rl.size > 5000) rl.clear(); rl.set(ip, { t: now, n: 1 }); return false; }
@@ -79,7 +91,8 @@ async function liveOnly(urls) {
 // data/qc_bank.json, read once per isolate for 10 minutes: { items: { "weidian/123": [qc_count, stored_thumbs] } }
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
 let bank = null, bankAt = 0;
-async function fromBank(context, url, storefront, id) {
+// findId: the find this listing belongs to (find_id in the answer, so Haul Helper can link the find's page).
+async function fromBank(context, url, storefront, id, findId) {
   try {
     if (!bank || Date.now() - bankAt > 600000) {
       const r = await context.env.ASSETS.fetch(new Request(url.origin + "/data/qc_bank.json"));
@@ -90,7 +103,9 @@ async function fromBank(context, url, storefront, id) {
     if (!e[1]) return json({ error: "upstream error", status: 404 }, 404, { "cache-control": "public, max-age=86400" });   // looked up: no photos
     const thumbs = [];
     for (let k = 0; k < e[1]; k++) thumbs.push(url.origin + "/api/img?u=" + encodeURIComponent(`${BANK_PHOTO}${storefront}-${id}-${k}.webp?b=3`));
-    return json({ storefront, listing_id: id, qc_count: e[0] || e[1], thumbnails: thumbs, banked: true }, 200, { "cache-control": "public, max-age=86400" });
+    const out = { storefront, listing_id: id, qc_count: e[0] || e[1], thumbnails: thumbs, banked: true };
+    if (findId) out.find_id = String(findId);
+    return json(out, 200, { "cache-control": "public, max-age=86400" });
   } catch (err) { return null; }
 }
 
@@ -123,7 +138,14 @@ export async function onRequestGet(context) {
 
   // --- QC photo bank (25 Oct 2026): finds looked up once by scripts/qc_bank.py, photos stored in our Supabase storage.
   // Answered for every visitor (and for &cached=1) without spending the qualit.ly quota. ---
-  const banked = await fromBank(context, url, storefront, id);
+  // A listing a swapped find sells on now: the photos banked for that find's own listing (what the find's page shows).
+  const finds = findsFor(storefront, id);
+  for (const p of finds) {
+    if (!p.qcSrc) continue;
+    const own = await fromBank(context, url, p.qcSrc[0], String(p.qcSrc[1]).replace(/^0+/, ""), p.id);
+    if (own && own.status === 200) { own.headers.set("cache-control", "public, max-age=3600"); return own; }   // swaps change: an hour, not a day
+  }
+  const banked = await fromBank(context, url, storefront, id, finds.length ? finds[0].id : null);
   if (banked) return banked;
 
   // --- edge cache: one qualit.ly call per (storefront,id) per week across all visitors ---
