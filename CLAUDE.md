@@ -321,8 +321,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
-- Haul Helper, the browser extension (v1.1, 30 Nov 2026): source in `extensions/haul-helper/` (README there), install page
-  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.1.zip, all
+- Haul Helper, the browser extension (v1.1.1, 1 Dec 2026; v1.1 of 30 Nov showed the converted price twice on Weidian): source in `extensions/haul-helper/` (README there), install page
+  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.1.1.zip, all
   in STATIC_HTML. Its agents, codes and offers copy the site's (AGENTS, AGENT_REFS, buy1.js). The owner publishes it in the
   Chrome Web Store (publisher name and email are public: keep them non-personal); then the store button goes back.
 - Audit of 30 Nov 2026 (speed, SEO, design, money; reports were given in chat): product pages ask /api/qc by the find's own

@@ -416,9 +416,11 @@
     pseudo(root) {
       let els = [];
       try { els = [...root.querySelectorAll('[class*="price" i]')]; if (root.matches('[class*="price" i]')) els.unshift(root); } catch (e) { return; }
-      for (let i = 0; i < els.length && i < 400; i++) {
+      // Innermost first: on Weidian the price and its wrapper both have "price" in their class (.price-wrap > .cur-price),
+      // and one price gets one label. A wrapper around a labelled price, and a price inside a labelled wrapper, are left alone.
+      for (let i = Math.min(els.length, 400) - 1; i >= 0; i--) {
         const el = els[i];
-        if (this.byAnchor.has(el) || el.closest("hh-fx,haul-helper") || this.skip(el)) continue;
+        if (this.byAnchor.has(el) || el.closest("hh-fx,haul-helper") || el.querySelector("hh-fx") || this.inLabelled(el) || this.skip(el)) continue;
         const txt = this.text(el);
         if (!txt || txt.length > 24 || !this.BARE.test(txt) || HH.PRICE_HINT.test(txt)) continue;
         const yen = [el, el.parentElement, el.firstElementChild].some(e => e && /[\u00A5\uFFE5]/.test(getComputedStyle(e, "::before").content || ""));
@@ -426,6 +428,13 @@
         const ps = HH.parsePrices("\u00A5" + txt.replace(/\s?\u8D77$/, ""));
         if (ps.length && !this.struck(el)) this.mark(el, ps.slice(0, 1), "ps");
       }
+    },
+    inLabelled(el) {
+      for (let e = el.parentElement, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) {
+        const fx = this.byAnchor.get(e);
+        if (fx && fx.isConnected) return true;
+      }
+      return false;
     },
     // An old price, crossed out next to the real one: no label for it.
     struck(el) {

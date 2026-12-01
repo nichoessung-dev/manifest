@@ -186,6 +186,9 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     const usd = fxLabel(1200, RATES.rates.USD, "USD");
     const fx = await until(() => p.evaluate(l => { const a = [...document.querySelectorAll("hh-fx")].map(e => e.parentElement.textContent.replace(/\s+/g, " ").trim()); return a.some(s => s.includes(l)) ? a : null; }, usd), 8000);
     check(`weidian: CNY price ¥1200 shows "${usd}" next to it`, fx && fx.some(s => /1200/.test(s) && s.includes(usd)), JSON.stringify(fx));
+    // .price-wrap > .cur-price both have "price" in their class: the price gets one label, not one each (fixed in 1.1.1)
+    const twice = fx && fx.filter(s => s.split(usd).length > 2);
+    check("weidian: no price is labelled twice", fx && !twice.length, JSON.stringify(fx));
     await p.screenshot({ path: path.join(SHOTS, "test-weidian-usd.png") });
     await setSettings({ currency: "EUR" });
     const eur = fxLabel(1200, RATES.rates.EUR, "EUR");
@@ -247,7 +250,8 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
       <body style="font:16px sans-serif;padding:40px"><h1>${title}</h1>${priceHtml}</body></html>`;
     await ctx.route("https://item.taobao.com/**", r => r.fulfill({ contentType: "text/html", body: stub("Taobao stub",
       '<div class="price" id="p1"><span>¥</span><span>240</span><span>.00</span></div><p id="p2">Range ¥128 - 256</p><p id="p3">Shipping ￥10.00</p><p id="p4"><span>CN¥</span><em>1,288</em></p>') }));
-    await ctx.route("https://detail.tmall.com/**", r => r.fulfill({ contentType: "text/html", body: stub("Tmall stub", '<p id="p1">¥ 99.50</p>') }));
+    await ctx.route("https://detail.tmall.com/**", r => r.fulfill({ contentType: "text/html", body: stub("Tmall stub", '<p id="p1">¥ 99.50</p>'
+      + '<style>.cur-price::before{content:"¥"}</style><div class="price-wrap" id="p5"><span class="cur-price"> 54 </span></div>') }));
     await ctx.route("https://detail.1688.com/**", r => r.fulfill({ contentType: "text/html", body: stub("1688 stub", '<p id="p1">45.00元</p><p id="p2">CNY 30</p>') }));
     const T = PICK.taobao, O = PICK["1688"];
     const S = [
@@ -264,6 +268,16 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
       check(`stub ${name}: QC panel shows the banked photos of ${pl}/${it.id}`, d && d.thumbs.length === Math.min(it.stored, 8) && d.thumbs.every(i => i.w > 0), d && `${d.thumbs.length} photos, ${d.qcSub}`);
       const fx = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("[id^=p]")].map(e => [e.id, (e.querySelector("hh-fx") || (e.nextElementSibling && e.nextElementSibling.tagName === "HH-FX" ? e.nextElementSibling : null) || {}).textContent || null])));
       check(`stub ${name}: prices converted`, Object.values(fx).every(Boolean), JSON.stringify(fx));
+      if (name === "Tmall") {
+        const l54 = fxLabel(54, RATES.rates.USD, "USD");
+        const css = await p.evaluate(() => [...document.querySelectorAll("#p5 hh-fx")].map(e => e.parentElement.className + " " + e.textContent));
+        check(`stub Tmall: a yen sign drawn by CSS inside a price wrapper gets one label (${l54})`, css.length === 1 && css[0] === "cur-price " + l54, JSON.stringify(css));
+        // the price changes (SKU picked): still one label, with the new amount
+        const l60 = fxLabel(60, RATES.rates.USD, "USD");
+        await p.evaluate(() => { document.querySelector("#p5 .cur-price").firstChild.data = " 60 "; });
+        const css2 = await until(() => p.evaluate(l => { const a = [...document.querySelectorAll("#p5 hh-fx")].map(e => e.textContent); return a.length === 1 && a[0] === l ? a : null; }, l60), 4000);
+        check(`stub Tmall: it follows a price change (${l60}), still one label`, !!css2, JSON.stringify(css2));
+      }
       if (name === "Taobao") {
         check("stub Taobao: ¥240.00 split over three elements reads as one price", fx.p1 === fxLabel(240, RATES.rates.USD, "USD"), fx.p1);
         // a price that changes after load (SKU picked) updates its conversion
@@ -430,6 +444,7 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
   await t.close();
   const ran = results.filter(r => !r.skipped), failed = ran.filter(r => !r.ok), skipped = results.length - ran.length;
   console.log(`\n${ran.length - failed.length}/${ran.length} passed${skipped ? `, ${skipped} skipped` : ""}`);
+  fs.mkdirSync(path.join(__dirname, "..", "work"), { recursive: true });
   fs.writeFileSync(path.join(__dirname, "..", "work", "e2e-results.json"), JSON.stringify(results, null, 2));
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(2); });
