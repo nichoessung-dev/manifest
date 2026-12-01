@@ -143,6 +143,9 @@ TEMPLATES = {
     "alert":   {"stream": "alerts",     "group": "automated", "campaign": "saved"},
     "wb1":     {"stream": "winback",    "group": "automated", "campaign": "newsletter"},
     "wb2":     {"stream": "winback",    "group": "automated", "campaign": "newsletter"},
+    # one-off (owner, 1 Dec 2026, "Yes, draft it"): the most bought finds, all from the partner's store. Preview only until
+    # the owner approves the draft; no stream sends it.
+    "best":    {"stream": "newsletter", "group": "news",      "campaign": "best"},
 }
 W0S = ("w0", "w0-late")
 ONBOARD_TEMPLATES = ("w1", "w2", "w3")
@@ -1481,6 +1484,37 @@ def picks_subject(cat, picks, arm):
     return "%d new picks for you" % len(picks)
 
 
+BEST_TOP = 150   # a find counts as one of "the finds people buy most" when it is in the site's top 150 by Buy taps
+
+
+def best_pool(cat):
+    """The partner's finds among the site's most bought ones: the top BEST_TOP finds by Buy taps over the last 60 days
+    (data/seo_page_clicks.json item_buy_clicks), his only, most bought first. Popularity order when that file is missing."""
+    d = site_json("data/seo_page_clicks.json", {}) or {}
+    ranked = [str(i) for i, _ in sorted(d.get("item_buy_clicks") or [], key=lambda r: -(r[1] or 0))][:BEST_TOP]
+    pool = [i for i in ranked if cat.partner(i) and cat.available(i) and (cat.p.get(i) or {}).get("img")]
+    return pool or list(cat.partners)
+
+
+def render_best(ctx, m, cat, picks):
+    """The most bought finds (all his), matched to the member's taste, then the coupons of their agent (Oopbuy unless
+    they picked one)."""
+    if len(picks) < 4: return None
+    key = m.agent if picked(m) else DEFAULT_AGENT
+    name = AGENTS[key][0]
+    k = sum(1 for i in picks if cat.qc(i))
+    pre = ("%d picks, %d with real QC photos. Plus your %s coupons." % (len(picks), k, name)) if k else ("%d picks people keep buying. Plus your %s coupons." % (len(picks), name))
+    inner = (h1("The finds people buy most")
+             + lead("These are the finds our visitors tapped Buy on most in the last two months, picked from %s.%s"
+                    % (esc(taste_line(m)), " Finds with QC photos come first." if k else ""), 16, 32)
+             + grid(ctx, cat, picks) + sp(8)
+             + btn(ctx.page("browse", "/"), "Browse all finds")
+             + hr("40px 0 32px") + h2("New to %s?" % esc(name)) + sp(12)
+             + agent_card(ctx, key)
+             + small(SAVE_TIP, 24))
+    return mail(ctx, "The finds people buy most right now", inner, pre, WHY_ALL, picks, "best")
+
+
 def render_picks(ctx, m, cat, picks, arm="a"):
     if len(picks) < 4: return None
     k = sum(1 for i in picks if cat.qc(i))
@@ -2219,6 +2253,7 @@ VARIANTS = [
     ("picks-a", "picks", {"arm": "a", "taste": True}), ("picks-b", "picks", {"arm": "b", "taste": True, "style": "old", "personal": True}),
     ("alert", "alert", {"changes": "mixed"}), ("alert-drop", "alert", {"changes": "drop"}),
     ("wb1", "wb1", {"taste": True}), ("wb2", "wb2", {}),
+    ("best", "best", {"taste": True}), ("best-kakobuy", "best", {"taste": True, "agent": "kakobuy", "style": "street"}),
 ]
 
 
@@ -2233,6 +2268,7 @@ def compose(name, template, opts, cat, link_id, upload):
     elif template == "w2": out = render_w2(ctx, m, cat)
     elif template == "w3": out = render_w3(ctx, m, cat, pick_finds(cat, m, 6, rnd))
     elif template == "picks": out = render_picks(ctx, m, cat, pick_finds(cat, m, 6, rnd), opts.get("arm", "a"))
+    elif template == "best": out = render_best(ctx, m, cat, pick_finds(cat, m, 8, rnd, pool=best_pool(cat)))
     elif template == "alert":
         ch = fake_changes(cat, opts.get("changes"))
         out = render_alert(ctx, m, cat, ch, similar(cat, m, [c["id"] for c in ch], 2))
