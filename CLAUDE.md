@@ -63,6 +63,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
   keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
+- Sign-up card only for Oopbuy visitors (owner, 1 Dec 2026: "dont make the popup apear for people that choose something else
+  than oopbuy"): never on another agent's hub (LOCK_AGENT) nor after a visitor picked another agent (`otherAgent()` in the gate
+  block); Wishifinds keeps his card.
+- Focus rings (owner, 1 Dec 2026: "i dont like this outline ... make it way more subtle"): none after a click or tap
+  (html[data-input=ptr]), a soft one for keyboard users (`#pc-focus-css` at the top of index.html).
 - Sign-up card timing (owner chose "After first Buy", 1 Dec 2026): never over the first page a visitor sees and never over
   a find: with a find open it waits until the visitor tapped Buy and is back on the tab, or closed the find; a later page
   load opens it at once only without a find open (the gate block's `fire()` in index.html). The tour follows the card.
@@ -94,8 +99,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js)
   holds `window.pcSignup`, the sign-up links and offers. Its first-Buy sign-up sheet was removed the same day (owner: "this
   can be a bit annoying ... i dont like this", chose "Remove it"): Buy opens the find straight away. The coupon line under
-  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done; only on the first 3 finds a visitor opens, pc.hint.ids, owner 1 Dec 2026), with the invite
-  code and a Copy chip beside it (.buy-hint-w / .buy-hint-code; Wishifinds strips both, archive.js). W1 of the welcome
+  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done; only on the first 3 finds a visitor opens, pc.hint.ids, owner 1 Dec 2026), without the invite
+  code chip beside it (removed by the owner, 1 Dec 2026: "remove this under the purchase button"; Wishifinds strips the line, archive.js). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
   (ONBOARD_DAYS 2/4/7). TikTok captions on the second account (Qualityfinds) carry "New to Oopbuy? Use code LHQC0OS8O ..."
   (post_short.py TIKTOK_PROMO); never on the main account puroclassico.com (owner, 1 Dec 2026, `is_main()`).
