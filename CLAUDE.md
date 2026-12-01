@@ -94,7 +94,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Oopbuy sign-up boosters (owner chose them, 30 Nov 2026): `buy1.js` (app and server pages, ?v= in index.html and site.js)
   holds `window.pcSignup`, the sign-up links and offers. Its first-Buy sign-up sheet was removed the same day (owner: "this
   can be a bit annoying ... i dont like this", chose "Remove it"): Buy opens the find straight away. The coupon line under
-  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done), with the invite
+  Buy is back (app couponHint(agent), product pages SIGNUP in site.js; gone once clicked, pc.hint.done; only on the first 3 finds a visitor opens, pc.hint.ids, owner 1 Dec 2026), with the invite
   code and a Copy chip beside it (.buy-hint-w / .buy-hint-code; Wishifinds strips both, archive.js). W1 of the welcome
   series is "Your ¥3,500 Oopbuy coupons are waiting" plus the first order in 5 steps for members on Oopbuy, on day 2
   (ONBOARD_DAYS 2/4/7). TikTok captions on the second account (Qualityfinds) carry "New to Oopbuy? Use code LHQC0OS8O ..."
