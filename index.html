@@ -4,6 +4,11 @@
 <script>/* 26 Nov 2026: a refresh of a /#p/<id> link hid the homepage behind a flash before the product view opened; keep the page hidden until it does (4 s safety) */try{if(/^#p\/./.test(location.hash)){var _d=document.documentElement;_d.classList.add("pc-pre-p","v8-instant");setTimeout(function(){_d.classList.remove("pc-pre-p","v8-instant")},4000)}}catch(e){}</script>
 <style>html.pc-pre-p body{visibility:hidden}html.pc-pre-p #drawer,html.pc-pre-p #drawer *{visibility:visible}</style>
 <script>/* ?preview=signup (owner, 26 Nov 2026): go through sign-up as a first-time visitor. Clears this browser's onboarding marks (not favourites or the account), then drops the parameter. */try{if(/[?&]preview=signup(&|$)/.test(location.search)){["pc.gate","pc.views","pc.tut.seen","pc.welcome","pc.wbpop.seen","pc.optin","pc.optin.asked","pc.optin.done","pc.agent.picked","pc.agent.saved","pc.taste","pc.size.asked","pc.hint.done","pc.hint.ids","pc.body","pc.style"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("pc.views","1");try{sessionStorage.clear()}catch(e){}window.__pcPreview=1;history.replaceState(null,"",location.pathname)}}catch(e){}</script>
+<script>/* focus rings only for the keyboard (owner, 1 Dec 2026: "i dont like this outline everything you click on a product ... make it way more subtle"): a click or tap marks html[data-input=ptr], Tab clears it */(function(){var h=document.documentElement;addEventListener("pointerdown",function(){h.setAttribute("data-input","ptr")},true);addEventListener("keydown",function(e){if(e.key==="Tab")h.removeAttribute("data-input")},true)})();</script>
+<style id="pc-focus-css">html :focus-visible{outline:2px solid color-mix(in srgb,currentColor 26%,transparent)!important;outline-offset:2px!important}
+@supports selector(:has(a)){html .card:has(a.title:focus-visible){outline:2px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;outline-offset:3px!important}}
+html[data-input="ptr"] :focus-visible,html[data-input="ptr"] .card:has(a.title:focus-visible){outline:none!important}
+html[data-input="ptr"] .thumb .fav:focus-visible,html[data-input="ptr"] .gmain .gallery-fav:focus-visible{box-shadow:none!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rep Spreadsheet: 11,500+ Designer Rep Finds | Puro Classico</title>
 <meta name="description" content="Rep finds spreadsheet with 11,500+ designer reps ranked by real views: Corteiz, Nike, Jordan, Stone Island & more. Buy via Oopbuy, KakoBuy or any agent.">
@@ -5740,10 +5745,9 @@ function couponHint(k,pid){
      like first 3 finds"): pc.hint.ids holds the finds it was shown on, shared with the product pages */
   if(pid!=null){ try{ const id=String(pid), ids=JSON.parse(localStorage.getItem("pc.hint.ids")||"[]");
     if(ids.indexOf(id)<0){ if(ids.length>=3) return ""; ids.push(id); localStorage.setItem("pc.hint.ids",JSON.stringify(ids)); } }catch(e){} }
-  /* the invite code with a Copy chip beside the line (money audit, 30 Nov 2026: TikTok's browser and the agent's app lose the code
-     the link stores, so people need it to paste) */
-  return `<div class="buy-hint-w"><a class="buy-hint" href="${g.url}" target="_blank" rel="sponsored noopener"><span>${t("coupon_hint").replace("{a}",g.name).replace("{v}",g.offer)}</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>`+
-    `<button type="button" class="buy-hint-code" data-hcopy="${g.code}" aria-label="Copy invite code ${g.code}"><b>${g.code}</b><svg class="i-cp" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></button></div>`; }
+  /* the invite code chip beside the line (30 Nov 2026) was taken out by the owner (1 Dec 2026: "remove this under the purchase
+     button"); the code stays on the tour's ticket and the agent pages */
+  return `<div class="buy-hint-w"><a class="buy-hint" href="${g.url}" target="_blank" rel="sponsored noopener"><span>${t("coupon_hint").replace("{a}",g.name).replace("{v}",g.offer)}</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></div>`; }
 /* owner, 9 Nov 2026: "when you have clicked New to MyCNBox? it should disappear" */
 document.addEventListener("click",e=>{ const h=e.target.closest&&e.target.closest(".buy-hint,#pcwf-reg,#pcwf-have"); if(!h) return;
   try{ localStorage.setItem("pc.hint.done","1"); }catch(_){}
@@ -7474,8 +7478,13 @@ try{ const _pp=location.pathname.match(/^\/product\/(.+)$/); if(_pp){ const _pid
   const signedIn=()=>{ if(window.__pcPreview) return false;   /* ?preview=signup: show the gate even when signed in */
     if(typeof ME!=="undefined" && ME) return true; try{ if(localStorage.getItem("pc.gate")) return true; }catch(e){} return false; };
   let tries=0;
+  /* only for Oopbuy visitors (owner, 1 Dec 2026: "dont make the popup apear for people that choose something else than oopbuy"):
+     the card offers Oopbuy's coupons, so not on another agent's hub nor after picking another agent. Wishifinds keeps his card. */
+  const otherAgent=()=>{ if(window.__pcPreview||document.documentElement.hasAttribute("data-site")) return false;
+    try{ if(typeof LOCK_AGENT!=="undefined"&&LOCK_AGENT&&LOCK_AGENT!==DEFAULT_AGENT) return true;
+      return localStorage.getItem("pc.agent.picked")==="1"&&!!state.agent&&state.agent!==DEFAULT_AGENT; }catch(e){ return false; } };
   const check=()=>{
-    if(signedIn()) return;
+    if(signedIn()||otherAgent()) return;
     if(!sb){ if(++tries<40) setTimeout(check,500); return; }   /* backend not loaded (yet): sign-in can't work, so don't ask */
     /* getSession reads the stored session locally (no network), so a slow getUser can't flash the gate over a signed-in user */
     const open=()=>{ if(!signedIn()) showGate(); };

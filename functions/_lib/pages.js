@@ -130,7 +130,7 @@ const typicalPrices = l => { const u = l.map(p => p.cny).filter(x => !isPH(x)).s
 // Part of the edge-cache key in functions/product/[id].js, next to BUILT. BUILT only moves when the catalogue data
 // changes, so without this a change to the product page's HTML could stay hidden behind cached copies for up to a day.
 // Give it a new value (w1 -> w2 ...) in the same deploy as any change to the product page that must show at once.
-export const PRODUCT_TPL = "w254";   // w254: KakoBuy links on kakobuy.com, www answers 451 (1 Dec 2026); w253: Buy buttons in the agent's colours, the coupon line only on a visitor's first 3 finds (1 Dec 2026); w252: the phone menu button says Menu, main pages first (1 Dec 2026); w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
+export const PRODUCT_TPL = "w255";   // w255: no code chip under Buy, no sign-up card on another agent, soft keyboard-only focus rings (1 Dec 2026); w254: KakoBuy links on kakobuy.com, www answers 451 (1 Dec 2026); w253: Buy buttons in the agent's colours, the coupon line only on a visitor's first 3 finds (1 Dec 2026); w252: the phone menu button says Menu, main pages first (1 Dec 2026); w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
 // w249: the QC tab label also after the photos load (1 Dec 2026); w248: the product view's QC tab says "QC photos 5" (1 Dec 2026);
 // w247: titles name the coming year from 26 Dec (yearRoll), best agent guide title lists Oopbuy first (1 Dec 2026);
 // w246: the Oopbuy review opens with Claim and Copy code (1 Dec 2026);
@@ -314,7 +314,7 @@ export async function renderProduct(id, origin, opt = {}) {
     // the coupon line under the buy button (owner, 30 Nov 2026, for Oopbuy sign-ups; off from 26 Nov): the default agent's
     // sign-up with our code. The script below hides it when the visitor's own agent takes the main button, and once clicked.
     `${SIGNUP[DEFAULT_AGENT] ? `<div class="buy-hint-w"><a class="buy-hint" href="${esc(SIGNUP[DEFAULT_AGENT].url)}" target="_blank" rel="sponsored noopener"><span>New to ${esc(SIGNUP[DEFAULT_AGENT].name)}? Sign up with our link for up to ${esc(SIGNUP[DEFAULT_AGENT].offer)} in new-user coupons</span>${ARROW}</a>` +
-      `<button type="button" class="buy-hint-code" data-hcopy="${esc(SIGNUP[DEFAULT_AGENT].code)}" aria-label="Copy invite code ${esc(SIGNUP[DEFAULT_AGENT].code)}"><b>${esc(SIGNUP[DEFAULT_AGENT].code)}</b>${ic("copy", "i-cp")}${ic("check", "i-ok")}</button></div>` : ""}` +
+      `</div>` : ""}` +   // the code chip beside it was taken out (owner, 1 Dec 2026: "remove this under the purchase button")
     `</div>` +
     // The agent the visitor picked in the app becomes the main button (it swaps places with MyCNBox, which moves into
     // the menu); the coupon line only goes with MyCNBox. The menu closes on Escape or a click outside it.
