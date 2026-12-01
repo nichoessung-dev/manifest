@@ -255,7 +255,9 @@ export function origUrl(p) {
 }
 export const AGENTS = {
   mycnbox:   { name: "MyCNBox",   build: p => `https://mycnbox.com/goodsDetail?mallType=${p.platform}&itemId=${p.itemId || p.id}&referId=${REFS.mycnbox}` },
-  kakobuy:   { name: "KakoBuy",   build: p => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${REFS.kakobuy}` },
+  // KakoBuy (1 Dec 2026): www.kakobuy.com/item/details answers 451 "Unavailable For Legal Reasons" to everyone; kakobuy.com
+  // (no www) forwards to its new item host and keeps the affcode cookie. Same in index.html, pages.js, archive.js, the mailers.
+  kakobuy:   { name: "KakoBuy",   build: p => `https://kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${REFS.kakobuy}` },
   oopbuy:    { name: "Oopbuy",    build: p => `https://oopbuy.com/product/${p.platform}/${p.itemId || p.id}?inviteCode=${REFS.oopbuy}` },
   litbuy:    { name: "Litbuy",    build: p => `https://www.litbuy.com/product/${plOf(p, PL_WORD)}/${p.itemId || p.id}?inviteCode=${REFS.litbuy}` },
   joyagoo:   { name: "Joyagoo",   build: p => `https://joyagoo.com/product?id=${p.itemId || p.id}&platform=${plOf(p, { weidian: "WEIDIAN", taobao: "TAOBAO", "1688": "ALI_1688" })}&ref=${REFS.joyagoo}` },
@@ -761,7 +763,7 @@ export const PAGE_JS = `<script>(function(){var d=document.documentElement;try{v
 const AGENT_SWAP_JS = `<script>(function(){try{var a=String((JSON.parse(localStorage.getItem("manifest.state")||"{}")||{}).agent||"").replace(/[^a-z0-9]/g,"");` +
   `if(a==="${OLD_DEFAULT}"&&localStorage.getItem("pc.agent.picked")!=="1")a="";if(!a||a==="${DEFAULT_AGENT}")return;` +
   `var o=function(p,i){return p==="taobao"?"https://item.taobao.com/item.htm?id="+i:p==="1688"?"https://detail.1688.com/offer/"+i+".html":"https://weidian.com/item.html?itemID="+i},` +
-  `B={mycnbox:["MyCNBox",function(p,i){return "https://mycnbox.com/goodsDetail?mallType="+p+"&itemId="+i+"&referId=${REFS.mycnbox}"}],kakobuy:["KakoBuy",function(p,i){return "https://www.kakobuy.com/item/details?url="+encodeURIComponent(o(p,i))+"&affcode=${REFS.kakobuy}"}],oopbuy:["Oopbuy",function(p,i){return "https://oopbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.oopbuy}"}],` +
+  `B={mycnbox:["MyCNBox",function(p,i){return "https://mycnbox.com/goodsDetail?mallType="+p+"&itemId="+i+"&referId=${REFS.mycnbox}"}],kakobuy:["KakoBuy",function(p,i){return "https://kakobuy.com/item/details?url="+encodeURIComponent(o(p,i))+"&affcode=${REFS.kakobuy}"}],oopbuy:["Oopbuy",function(p,i){return "https://oopbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.oopbuy}"}],` +
   `lovegobuy:["LoveGoBuy",function(p,i){return "https://www.lovegobuy.com/product?platform="+p+"&id="+i+"&invite_code=${REFS.lovegobuy}"}],sugargoo:["Sugargoo",function(p,i){return "https://www.sugargoo.com/#/home/productDetail?productLink="+encodeURIComponent(o(p,i))+"&memberId=${REFS.sugargoo}"}],` +
   `litbuy:["Litbuy",function(p,i){return "https://www.litbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.litbuy}"}],joyagoo:["Joyagoo",function(p,i){return "https://joyagoo.com/product?id="+i+"&platform="+({taobao:"TAOBAO","1688":"ALI_1688"}[p]||"WEIDIAN")+"&ref=${REFS.joyagoo}"}],` +
   `hipobuy:["Hipobuy",function(p,i){return "https://hipobuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.hipobuy}"}],boonbuy:["Boonbuy",function(p,i){return "https://boonbuy.com/product/"+p+"/"+i+"?inviteCode=${REFS.boonbuy}"}],usfans:["USFans",function(p,i){return "https://www.usfans.com/product/"+({taobao:2,"1688":1}[p]||3)+"/"+i+"?ref=${REFS.usfans}"}],` +

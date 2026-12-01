@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a73";
+export const ARCH_VER = "a74";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -493,7 +493,7 @@ function emTitlesIn(s) {
 const ARCH_TREND = [["Ralph Lauren", "Ralph Lauren"], ["Quarter zip", "quarter zip"], ["Cable knit", "cable knit"], ["Loafers", "loafer"], ["Moncler", "Moncler"],
   ["Zip hoodie", "zip hoodie"], ["Baggy jeans", "baggy jeans"], ["Loro Piana", "Loro Piana"], ["Stone Island", "Stone Island"]];
 const ORIG = { weidian: i => `https://weidian.com/item.html?itemID=${i}`, taobao: i => `https://item.taobao.com/item.htm?id=${i}`, "1688": i => `https://detail.1688.com/offer/${i}.html` };
-const kakoUrl = (pl, iid) => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
+const kakoUrl = (pl, iid) => `https://kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
 // ---------------------------------------------------------------- accounts (29 Nov 2026)
 // Owner, 29 Nov 2026: "make a complete email system and account system for archive finds". The app's own account
 // machinery (the sign-up card #gate, the account menu, the stars, saved finds, settings) on his host, pointed at his own

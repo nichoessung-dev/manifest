@@ -178,7 +178,7 @@ def kako(cat, pid):
     plat, iid = (s[0], s[1]) if s else (p.get("platform"), p.get("itemId") or pid)
     tpl = ORIG.get(str(plat or "").lower())
     if not tpl: return ARCH_SITE + "/product/" + urllib.parse.quote(pid)
-    return "https://www.kakobuy.com/item/details?url=%s&affcode=%s" % (urllib.parse.quote(tpl % iid, safe=""), CODE)
+    return "https://kakobuy.com/item/details?url=%s&affcode=%s" % (urllib.parse.quote(tpl % iid, safe=""), CODE)
 
 
 # ---------------------------------------------------------------- his look

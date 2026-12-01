@@ -4239,7 +4239,7 @@ function origUrl(p){
 /* The order is AGENT_ORDER (the object is re-sorted right below). Item links checked 11 Nov 2026 (REPORT in the PR). */
 const AGENTS = {
   mycnbox:   { name:"MyCNBox",   domain:"mycnbox.com",   logo:"/img/agents/mycnbox.webp", build:(p)=>`https://mycnbox.com/goodsDetail?mallType=${p.platform}&itemId=${p.itemId||p.id}&referId=${AGENT_REFS.mycnbox}` },
-  kakobuy:   { name:"KakoBuy",   domain:"kakobuy.com",   logo:"/img/agents/kakobuy.webp?v=2", build:(p)=>`https://www.kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${AGENT_REFS.kakobuy}` },
+  kakobuy:   { name:"KakoBuy",   domain:"kakobuy.com",   logo:"/img/agents/kakobuy.webp?v=2", build:(p)=>`https://kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${AGENT_REFS.kakobuy}` },
   lovegobuy: { name:"LoveGoBuy", domain:"lovegobuy.com", logo:"/img/agents/lovegobuy.webp?v=2", build:(p)=>`https://www.lovegobuy.com/product?platform=${p.platform}&id=${p.itemId||p.id}&invite_code=${AGENT_REFS.lovegobuy}` },
   oopbuy:    { name:"Oopbuy",    domain:"oopbuy.com",    logo:"/img/agents/oopbuy.webp", build:(p)=>`https://oopbuy.com/product/${p.platform}/${p.itemId||p.id}?inviteCode=${AGENT_REFS.oopbuy}` },
   sugargoo:  { name:"Sugargoo",  domain:"sugargoo.com",  logo:"/img/agents/sugargoo.webp?v=2", build:(p)=>`https://www.sugargoo.com/#/home/productDetail?productLink=${encodeURIComponent(origUrl(p))}&memberId=${AGENT_REFS.sugargoo}` },

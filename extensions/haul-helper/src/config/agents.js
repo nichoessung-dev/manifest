@@ -31,7 +31,7 @@
   // hosts: the agent's own sites (subdomains included), used to spot its product pages.
   const AGENTS = {
     mycnbox:   { name: "MyCNBox",   hosts: ["mycnbox.com"],   build: p => `https://mycnbox.com/goodsDetail?mallType=${p.platform}&itemId=${p.itemId || p.id}&referId=${REFS.mycnbox}` },
-    kakobuy:   { name: "KakoBuy",   hosts: ["kakobuy.com"],   build: p => `https://www.kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${REFS.kakobuy}` },
+    kakobuy:   { name: "KakoBuy",   hosts: ["kakobuy.com"],   build: p => `https://kakobuy.com/item/details?url=${encodeURIComponent(origUrl(p))}&affcode=${REFS.kakobuy}` },
     oopbuy:    { name: "Oopbuy",    hosts: ["oopbuy.com"],    build: p => `https://oopbuy.com/product/${p.platform}/${p.itemId || p.id}?inviteCode=${REFS.oopbuy}` },
     litbuy:    { name: "Litbuy",    hosts: ["litbuy.com"],    build: p => `https://www.litbuy.com/product/${plOf(p, PL_WORD)}/${p.itemId || p.id}?inviteCode=${REFS.litbuy}` },
     joyagoo:   { name: "Joyagoo",   hosts: ["joyagoo.com"],   build: p => `https://joyagoo.com/product?id=${p.itemId || p.id}&platform=${plOf(p, { weidian: "WEIDIAN", taobao: "TAOBAO", "1688": "ALI_1688" })}&ref=${REFS.joyagoo}` },

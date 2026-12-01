@@ -105,6 +105,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   pages read 1 Dec 2026 (sources in content.js). Both fee statements are shown: a free agent service on its Service & Fees
   page and an 8% platform fee in its registration agreement ("check the payment page"). Its shipping table has its own read
   date (`read` in shipping_lines.js). Read its pages again when Litbuy changes its banner.
+- KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
+  answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
 - "View more" on homepage rows stays on the page: it picks that category and glides down to All Finds.
 - Homepage rows show only top finds (clean cut-out photo, sane price, QC photos, real views), at most once per model.
