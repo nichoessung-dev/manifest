@@ -5258,11 +5258,29 @@ const SW_MIX=33;
    partner finds, never before them: browsing, a chosen brand or category, every sort but the price sorts. A text search
    keeps its relevance order (partner finds first, as before). The server does the same in score() (site.js). */
 function arFirst(l){ const x=[], y=[]; for(const p of l)(p.ar?x:y).push(p); return x.length?x.concat(y):l; }
+/* his less-seen finds get seen (owner, 1 Dec 2026: "Show more of his finds"): 84% of his 3,047 finds had under 10 views in
+   30 days, and his sales follow views (his export: 200+ views sold 53% of the time, none 0.5%). swFresh() is such a find
+   with a clean cut-out photo and a real price; swDaily() orders a list the same way all day and anew the next day;
+   swFreshMix() gives every 4th place of a partner block to one of them (the others keep their order). Only with the view
+   stats in, in the popular order, never in a text search, a price sort or the saved list. */
+function swFresh(p){ if(p._swF!==undefined) return p._swF;   /* worked out once, after the view stats are in (callers check) */
+  let v=false; try{ v=(p.views||0)<10&&!!p.img&&!!pcCut(p)&&(p.pq||0)<0.3&&!isPH(p.price); }catch(e){} return (p._swF=v); }
+function swDaily(list){ const d=new Date().toISOString().slice(0,10), h=s=>{ let x=2166136261; for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619); } return x>>>0; };
+  return list.map(p=>[h(d+":"+p.id),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+function swFreshMix(a){
+  if(!window.__pcStatsIn||a.length<8) return a;
+  const fr=[], rest=[]; for(const p of a)(swFresh(p)?fr:rest).push(p);
+  if(!fr.length||!rest.length) return a;
+  const f=swDaily(fr), out=[]; let i=0, j=0;
+  while(i<rest.length||j<f.length){ if((out.length+1)%4===0&&j<f.length) out.push(f[j++]); else if(i<rest.length) out.push(rest[i++]); else out.push(f[j++]); }
+  return out;
+}
 function swapFirst(list){
   if(!list||!list.length) return list;
   const psort=state.sort==="low"||state.sort==="high", arOn=!psort&&!(state.q||"").trim();
   if(!SWAPPED.size) return arOn?arFirst(list):list;
-  const a=[], b=[]; for(const p of list)(SWAPPED.has(String(p.id))?a:b).push(p);
+  let a=[]; const b=[]; for(const p of list)(SWAPPED.has(String(p.id))?a:b).push(p);
+  if(!psort&&!(state.q||"").trim()&&!state.saved&&(!state.sort||state.sort==="pop")) a=swFreshMix(a);
   const b2=arOn?arFirst(b):b;
   // 26 Nov 2026 (owner): a chosen category is a search too, like a brand: all its finds, partner finds first.
   const browse=!(state.q||"").trim()&&!state.saved&&!(Array.isArray(state.brand)?state.brand.length:(state.brand&&state.brand!=="all"))&&!(Array.isArray(state.cats)&&state.cats.length);
@@ -8478,6 +8496,14 @@ function wirePPFilters(){
            those that pass the rows' bar first, then the rest of them with a photo and price; one per model, brands spread */
         var sw1 = best.filter(isSw), sw2 = loose.filter(isSw), fav = favPicks(sw1, sw2);
         items = fav ? railMix([fav.list, sw1, sw2], fav.caps) : railMix([sw1, sw2], null);
+        /* 4 of the 16 places go to his less-seen finds with a clean photo, in a daily order (owner, 1 Dec 2026: "Show more
+           of his finds"; swFresh and swDaily sit by swapFirst) */
+        if (w.__pcStatsIn && typeof swDaily === "function") {
+          var inRow = {}; items.forEach(function (p) { inRow[p.id] = 1; inRow["m:" + railModel(p)] = 1; });
+          var fr = swDaily(sw2.filter(function (p) { return !inRow[p.id] && !inRow["m:" + railModel(p)] && swFresh(p); }));
+          [3, 7, 11, 15].forEach(function (k) { if (fr.length && k <= items.length) items.splice(k, 0, fr.shift()); });
+          items = items.slice(0, PER);
+        }
       } else {
         /* best of the best (26 Nov 2026): partner finds that pass, the owner's picks, the other finds that pass (railFor);
            Popular Now leaves out what Recommended finds shows, the category rows what both show (29 Nov 2026) */
