@@ -6,8 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Reddit posts | Puro Classico</title>
 <!-- The daily Reddit post for the old money subreddit (scripts/reddit_post.py, .github/workflows/reddit-post.yml, owner
-     28 Nov 2026). Posted by hand from the owner's account: copy the title and the text, save the image, post. Not linked
-     from the site and not indexed. -->
+     28 Nov 2026) and, since 1 Dec 2026, everything to set the subreddit up (the "Set up the subreddit" block: name, texts,
+     rules, welcome post, icon and banner). Posted by hand from the owner's account: copy the title and the text, save the
+     image, post, then add the comment. The texts here are drafts for the owner to read first. Not linked from the site and
+     not indexed. -->
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#14161c;--muted:#6b6f78;--line:#e3e1dc;--btn:#14161c;--btn-ink:#fff;--ok:#1d6b3f}
 @media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1d22;--ink:#eceef2;--muted:#9a9fa9;--line:#2b2e35;--btn:#eceef2;--btn-ink:#121316;--ok:#7fd3a2}}
@@ -15,49 +17,118 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 60px max(16px,env(safe-area-inset-right))}
 h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:26px 0 10px}
 .lead{color:var(--muted);margin:0 0 22px}
-.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px;display:grid;gap:12px}
+.post,.kit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px;display:grid;gap:12px}
 .meta{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .title{font-size:18px;font-weight:650;margin:0}
-.body{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:12px;margin:0;overflow-wrap:anywhere;max-height:320px;overflow:auto}
-.post img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.body{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:10px;padding:12px;margin:0;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+.post img,.kit img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.kit img.ic{width:96px;border-radius:50%}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 button,.dl{font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer;text-decoration:none}
 .dl{background:transparent;color:var(--ink)}
 button.done{background:var(--ok);border-color:var(--ok)}
-.empty{color:var(--muted)}
+.empty,.note{color:var(--muted)}
+.note{font-size:13.5px;margin:0}
+details.setup{margin:0 0 26px}
+details.setup>summary{cursor:pointer;font-weight:650;font-size:17px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;list-style:none}
+details.setup>summary::-webkit-details-marker{display:none}
+details.setup[open]>summary{margin-bottom:14px}
+ol.steps{margin:0;padding-left:20px}ol.steps li{margin:6px 0}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Reddit posts</h1>
-  <p class="lead">One post a day for the old money subreddit. Copy the title, copy the text, save the image, post it as an image post with the text.</p>
+  <p class="lead">One post a day for the old money subreddit. Post it as an image post with the text, then add the comment under it. Read every text before you post it: they are drafts.</p>
+
+  <details class="setup" id="setup">
+    <summary>Set up the subreddit (once)</summary>
+    <div class="kit">
+      <p class="k">Steps</p>
+      <ol class="steps">
+        <li>In your Reddit account: confirm your email and turn on two-step sign-in.</li>
+        <li>Reddit, Create a community. Use the name and description below. Type: public. Topic: fashion.</li>
+        <li>Add the icon and the banner (save them from here).</li>
+        <li>Add the six rules and the post flairs.</li>
+        <li>Post the welcome post and pin it.</li>
+        <li>Then one post a day from the list under this block.</li>
+      </ol>
+      <p class="note">If Reddit says the name is taken, use the next one. A name cannot be changed later.</p>
+    </div>
+    <div class="kit" data-kit="name"></div>
+    <div class="kit" data-kit="desc"></div>
+    <div class="kit">
+      <p class="k">Icon and banner</p>
+      <img class="ic" src="/img/niche/oldmoney-reddit-icon.png" alt="Icon">
+      <img src="/img/niche/oldmoney-reddit-banner.png" alt="Banner">
+      <div class="acts"><a class="dl" href="/img/niche/oldmoney-reddit-icon.png" download>Save icon</a><a class="dl" href="/img/niche/oldmoney-reddit-banner.png" download>Save banner</a></div>
+    </div>
+    <div class="kit" data-kit="side"></div>
+    <div id="kit-rules"></div>
+    <div class="kit" data-kit="flairs"></div>
+    <div class="kit" data-kit="welcome"></div>
+  </details>
+
+  <h2>Daily posts</h2>
   <div id="list"><p class="empty">Loading the posts…</p></div>
 </div>
 <script>
 (function () {
-  var KIND = { top10: "Top 10 of the week", qc: "QC check", budget: "Budget picks", brand: "Brand of the week", fit: "Fit of the week", saved: "Most saved" };
-  var list = document.getElementById("list");
+  // The sheet the subreddit points at. Old Money Sheet's own address goes here once its domain is live.
+  var SHEET = "https://www.puroclassico.com/old-money";
+  var KIT = {
+    name: ["Name (first free one)", "OldMoneyFinds", ["QuietLuxuryFinds", "OldMoneyOnABudget"]],
+    desc: ["Description", "The old money look on a budget: cable knits, polos, loafers and quilted jackets. Share finds, ask about sizing and get a second opinion on QC photos before you ship. No selling, no trading."],
+    side: ["Sidebar text", "Old money on a budget. Finds, QC help, sizing and outfits.\n\nRun by the people behind the old money sheet, a free spreadsheet of finds: " + SHEET + "\nIts agent links are affiliate links. That is how the sheet stays free."],
+    flairs: ["Post flairs (add each one)", "Find\nQC check\nSizing\nOutfit\nQuestion\nGuide"],
+    welcome: ["Welcome post (pin it)", "This is a small community for the old money look on a budget: knits, polos, Oxford shirts, loafers, quilted jackets and clean sneakers.\n\n**What to post**\n\n- A find you like, and what you think of it\n- QC photos with a question, before you ship\n- A sizing question (say your height, weight and usual size)\n- An outfit\n\n**How buying through an agent works**\n\n1. You pick an item on a Chinese marketplace (Weidian, Taobao or 1688).\n2. A shopping agent buys it for you and keeps it at its warehouse.\n3. The agent sends you QC photos. If something is off, you send it back.\n4. You pay for shipping and it comes to you.\n\n**Who runs this**\n\nWe also run the old money sheet, a free spreadsheet with about 2,400 finds, buyer QC photos and one-tap links for most agents: " + SHEET + "\n\nIts agent links are affiliate links, which is how it stays free. You never have to use it to take part here.\n\nSay hi below: what was your first find, or what are you looking for?", null, "Welcome to r/OldMoneyFinds. Start here"]
+  };
+  var RULES = [
+    ["Be kind", "No insults and no gatekeeping. Everyone starts somewhere."],
+    ["No selling or trading", "No sales posts, no \"DM me\" and no reseller ads. This is a place to talk about finds, not to trade them."],
+    ["No invite codes or affiliate links", "They turn a community into spam. Our own sheet is linked in the sidebar and its agent links are affiliate links: that is how the sheet stays free. We say it here so nobody has to guess."],
+    ["Name the find", "Say what the item is and where the listing is from (Weidian, Taobao or 1688). No shortened links: Reddit removes them."],
+    ["QC posts need photos and a question", "Post the warehouse photos and tell us what you are unsure about."],
+    ["Stay on topic", "Old money, quiet luxury, preppy and Stockholm style. Streetwear and sneakers have bigger homes elsewhere."]
+  ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function copy(btn, text) {
     var done = function () { btn.classList.add("done"); var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.classList.remove("done"); btn.textContent = t; }, 1500); };
     try { navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy:", text); }); } catch (e) { window.prompt("Copy:", text); }
   }
+  var texts = [];   // every copyable text, by index
+  function block(label, text, extra) { texts.push(text); return '<p class="k">' + esc(label) + '</p><pre class="body">' + esc(text) + '</pre><div class="acts"><button type="button" data-c="' + (texts.length - 1) + '">Copy</button>' + (extra || "") + "</div>"; }
+  [].forEach.call(document.querySelectorAll("[data-kit]"), function (el) {
+    var k = KIT[el.getAttribute("data-kit")], h = "";
+    if (k[3]) h += block("Welcome post: title", k[3]);
+    h += block(k[0], k[1]);
+    if (k[2]) h += '<p class="note">If it is taken: ' + k[2].map(esc).join(", then ") + ".</p>";
+    el.innerHTML = h;
+  });
+  document.getElementById("kit-rules").innerHTML = RULES.map(function (r, i) { return '<div class="kit">' + block("Rule " + (i + 1) + ": name", r[0]) + block("Rule " + (i + 1) + ": description", r[1]) + "</div>"; }).join("");
+
+  var KIND = { top10: "Top 10 of the week", qc: "QC check", budget: "Budget picks", brand: "Brand of the week", fit: "Fit of the week", saved: "Most saved" };
+  var list = document.getElementById("list");
+  document.addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) copy(b, texts[b.getAttribute("data-c")]); });
   fetch("/data/reddit_posts.json?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (posts) {
     if (!posts || !posts.length) { list.innerHTML = '<p class="empty">No posts yet. The first one is made tomorrow morning.</p>'; return; }
+    var today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" });
     list.innerHTML = posts.map(function (p, i) {
-      return '<article class="post"><div class="meta">' + esc(p.date) + " · " + esc(KIND[p.kind] || p.kind) + "</div>" +
-        '<p class="title" id="t' + i + '">' + esc(p.title) + "</p>" +
+      var when = p.date === today ? "Today" : p.date > today ? "Tomorrow" : p.date;
+      texts.push(p.title); var t = texts.length - 1; texts.push(p.body); var b = texts.length - 1; var c = -1;
+      if (p.comment) { texts.push(p.comment); c = texts.length - 1; }
+      return '<article class="post"><div class="meta">' + esc(when) + " · " + esc(KIND[p.kind] || p.kind) + "</div>" +
+        '<p class="title">' + esc(p.title) + "</p>" +
         '<img src="' + esc(p.image) + '" alt="" loading="' + (i ? "lazy" : "eager") + '">' +
-        '<pre class="body" id="b' + i + '">' + esc(p.body) + "</pre>" +
-        '<div class="acts"><button type="button" data-t="' + i + '">Copy title</button><button type="button" data-b="' + i + '">Copy text</button>' +
+        '<pre class="body">' + esc(p.body) + "</pre>" +
+        (p.comment ? '<p class="k">Comment (post it under your post)</p><pre class="body">' + esc(p.comment) + "</pre>" : "") +
+        '<div class="acts"><button type="button" data-c="' + t + '">Copy title</button><button type="button" data-c="' + b + '">Copy text</button>' +
+        (c >= 0 ? '<button type="button" data-c="' + c + '">Copy comment</button>' : "") +
         '<a class="dl" href="' + esc(p.image) + '" target="_blank" rel="noopener">Open image</a></div></article>';
     }).join("");
-    list.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      var i = b.getAttribute("data-t") || b.getAttribute("data-b");
-      copy(b, b.hasAttribute("data-t") ? posts[i].title : posts[i].body);
-    });
   }).catch(function () { list.innerHTML = '<p class="empty">The posts could not be loaded. Try again in a minute.</p>'; });
 })();
 </script>

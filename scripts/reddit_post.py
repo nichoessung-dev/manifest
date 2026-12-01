@@ -14,8 +14,14 @@ Only finds a visitor can see (not hidden, not gone, not a partner look-alike), w
 price and real interest; partner finds first where they pass; a find is used at most once in 30 days
 (data/reddit_used.json). Titles never use the words replica, fake or 1:1 (pins.pin_title).
 
-Writes data/reddit_posts.json (the newest 14 posts: date, kind, title, body in Reddit markdown, image links), the page
-/reddit (reddit.html) shows them with copy buttons. The collage images go to Supabase storage products/reddit/.
+Writes data/reddit_posts.json (the newest 14 posts: date, kind, title, body in Reddit markdown, comment, image link),
+the page /reddit (reddit.html) shows them with copy buttons. The collage images go to Supabase storage products/reddit/.
+
+No links in the post itself (1 Dec 2026): Reddit removes most posts that are lists of links to one site (in the
+spreadsheet subreddits it removed about a fifth of all posts, and 12 of 14 link posts in one of them), and its spam rule
+names accounts that mostly post links to their own business. The post is the content (names, prices, what to check) and
+ends with a question; the one link goes in a first comment ("comment"), which the owner posts or leaves out.
+A run without --date makes today's post and tomorrow's, so a late GitHub schedule never leaves the page without one.
 
   python scripts/reddit_post.py [--date 2026-11-29] [--kind qc] [--dry]   (needs SUPABASE_SERVICE_KEY unless --dry)
 """
@@ -48,7 +54,10 @@ QC_CHECK = {  # what to look at in QC photos, per category (the same points as t
     "Bags": ["hardware engraving", "stitching along edges and handles", "the lining", "pattern alignment at the seams"],
     "Accessories": ["engraving depth", "clasp and buckle finish", "colour against the listing"],
 }
-FOOT = "\n\nEvery find opens on your agent (MyCNBox, KakoBuy, Oopbuy and more) from its page. The full old money sheet: https://www.puroclassico.com/old-money"
+SHEET = SITE + "/old-money?utm_source=reddit&utm_medium=social"   # the one link, for the first comment
+ASK = {"top10": "Which one would you pick first?", "saved": "Anything here you already own? How is it holding up?",
+       "budget": "What is the best cheap piece you have found for this look?", "brand": "Which piece of theirs is worth it, and which would you skip?",
+       "fit": "What would you swap out?", "qc": "Would you ship it? What else would you check?"}
 
 
 def load(p, d):
@@ -96,7 +105,7 @@ def name(p):
 def line(p, extra=""):
     qc = int(p.get("qc") or 0)
     bits = ["$%d" % round(float(p.get("usd") or 0))] + (["%d QC photos" % qc] if qc >= 2 else ["QC photos"] if qc else []) + ([extra] if extra else [])
-    return "**%s**, %s: %s/product/%s" % (name(p), ", ".join(bits), SITE, p["_id"])
+    return "**%s**, %s" % (name(p), ", ".join(bits))
 
 
 def model(p):
@@ -175,7 +184,7 @@ def build(kind, day, pool, used):
         if not ps: return build("budget", day, pool, used)
         p = ps[0]; checks = QC_CHECK.get(p.get("cat"), []) + (["knit texture up close (fuzz or uneven ribbing)"] if re.search(r"(?i)knit|sweater|cardigan|crewneck|jumper", p.get("title") or "") else [])
         body = ("Buyer QC photos of the %s (%s). What to check before it ships:\n\n" % (name(p), "$%d" % round(float(p.get("usd") or 0)))
-                + "\n".join("- %s" % c for c in checks) + "\n\nAll %d stored QC photos and the agent links: %s/product/%s#qc" % (p["_qc"], SITE, p["_id"]))
+                + "\n".join("- %s" % c for c in checks))
         return "QC check: %s, $%d" % (name(p), round(float(p.get("usd") or 0))), body, ps, collage(ps, qc=qc_links(p))
     if kind == "budget":
         ps = []
@@ -215,29 +224,48 @@ def upload(path, im):
     return SUPA + "/storage/v1/object/public/products/" + path
 
 
+def comment(kind, ps):
+    """The first comment under the post: the one link (a QC post links its find, the others the old money sheet)."""
+    if kind == "qc" and ps:
+        return "All its buyer QC photos and the buy links for your agent are on its page: %s/product/%s?utm_source=reddit&utm_medium=social#qc" % (SITE, ps[0]["_id"])
+    return "Every find here, with QC photos and buy links for your agent, is on the old money sheet: " + SHEET
+
+
+def make(day, kind, pool, used_map, a):
+    """One day's post: build it, store the image, add it to the posts file. Returns the find ids it used."""
+    cutoff = (day - timedelta(days=30)).isoformat()
+    used = {i for i, d in used_map.items() if d >= cutoff}
+    title, body, ps, im = build(kind, day, pool, used)
+    kind = "budget" if kind == "qc" and title.startswith("Old money on a budget") else kind   # the qc post fell back
+    title = pin_title(title); body = body + "\n\n" + ASK.get(kind, "")
+    if a.dry:
+        out = os.path.join(a.out, "reddit_%s_%s.jpg" % (day.isoformat(), kind)); im.convert("RGB").save(out, quality=88)
+        print("==", day.isoformat(), kind); print(title); print(body); print("comment:", comment(kind, ps)); print("image:", out); return [p["_id"] for p in ps]
+    img = upload("reddit/%s-%s.jpg" % (day.isoformat(), kind), im.convert("RGB"))
+    posts = [x for x in (load("data/reddit_posts.json", []) or []) if x.get("date") != day.isoformat()]
+    posts.append({"date": day.isoformat(), "kind": kind, "title": title, "body": body, "comment": comment(kind, ps), "image": img, "finds": [p["_id"] for p in ps]})
+    posts.sort(key=lambda x: x.get("date") or "", reverse=True)
+    json.dump(posts[:14], open(POSTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(day.isoformat(), kind, "|", title, "| image:", img, "| finds:", len(ps))
+    return [p["_id"] for p in ps]
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--date"); ap.add_argument("--kind"); ap.add_argument("--dry", action="store_true"); ap.add_argument("--out", default=".")
     a = ap.parse_args()
-    day = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else datetime.now(TZ).date()
-    kind = a.kind or WEEK[day.weekday()]
+    today = datetime.now(TZ).date()
+    days = [datetime.strptime(a.date, "%Y-%m-%d").date()] if a.date else [today, today + timedelta(days=1)]
+    if not a.dry and not KEY: sys.exit("SUPABASE_SERVICE_KEY is not set")
     used_map = load("data/reddit_used.json", {}) or {}
-    cutoff = (day - timedelta(days=30)).isoformat()
-    used = {i for i, d in used_map.items() if d >= cutoff}
+    have = {x.get("date") for x in (load("data/reddit_posts.json", []) or []) if x.get("comment")}   # posts made in the new shape
     pool = finds()
-    print("old money finds that pass: %d, used in 30 days: %d" % (len(pool), len(used)))
-    title, body, ps, im = build(kind, day, pool, used)
-    title = pin_title(title); body = body + FOOT
-    if a.dry:
-        out = os.path.join(a.out, "reddit_%s_%s.jpg" % (day.isoformat(), kind)); im.convert("RGB").save(out, quality=88)
-        print(title); print(body); print("image:", out); return
-    if not KEY: sys.exit("SUPABASE_SERVICE_KEY is not set")
-    img = upload("reddit/%s-%s.jpg" % (day.isoformat(), kind), im.convert("RGB"))
-    posts = [x for x in (load("data/reddit_posts.json", []) or []) if x.get("date") != day.isoformat()]
-    posts.insert(0, {"date": day.isoformat(), "kind": kind, "title": title, "body": body, "image": img, "finds": [p["_id"] for p in ps]})
-    json.dump(posts[:14], open(POSTS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    for p in ps: used_map[p["_id"]] = day.isoformat()
+    print("old money finds that pass: %d" % len(pool))
+    for day in days:
+        if not a.date and not a.dry and day.isoformat() in have: continue   # made on an earlier run
+        for i in make(day, a.kind or WEEK[day.weekday()], pool, used_map, a): used_map[i] = day.isoformat()
+    if a.dry: return
+    cutoff = (min(days) - timedelta(days=30)).isoformat()
     json.dump({i: d for i, d in used_map.items() if d >= cutoff}, open(USED, "w"), indent=0, sort_keys=True)
-    print(title); print("image:", img); print("finds:", len(ps))
 
 
 if __name__ == "__main__":

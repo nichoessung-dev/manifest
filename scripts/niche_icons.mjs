@@ -1,7 +1,8 @@
 // The icons and share image of a niche site (functions/_lib/niche.js SITES), drawn from its name and colours with the
 // site's serif (fonts/instrument-serif-latin.woff2). Needs Playwright (preinstalled in Claude Code cloud sessions).
 //   node scripts/niche_icons.mjs            every site below
-// Writes img/niche/<key>-favicon.png (64), -180.png, -192.png, -512.png and -og.png (1200 x 630). New pictures get new
+// Writes img/niche/<key>-favicon.png (64), -180.png, -192.png, -512.png and -og.png (1200 x 630), and for the site's
+// subreddit (the page /reddit links them) -reddit-icon.png (512, shown in a circle) and -reddit-banner.png (1920 x 384). New pictures get new
 // file names (or a ?v=) when they change: /img/* is kept 30 days by browsers and the CDN.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -12,7 +13,8 @@ const { chromium } = require("playwright");
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const FONT = readFileSync(path.join(ROOT, "fonts/instrument-serif-latin.woff2")).toString("base64");
 const SITES = [
-  { key: "oldmoney", mark: "OM", name: "Old Money Sheet", eye: "Quiet luxury, for less", h1: "The old money spreadsheet", ink: "#14213D", paper: "#FAF7F0", gold: "#9A7B3F" },
+  { key: "oldmoney", mark: "OM", name: "Old Money Sheet", eye: "Quiet luxury, for less", h1: "The old money spreadsheet", ink: "#14213D", paper: "#FAF7F0", gold: "#9A7B3F",
+    reddit: "Old Money Finds", redditLine: "The old money look on a budget" },
 ];
 const face = `@font-face{font-family:"IS";src:url(data:font/woff2;base64,${FONT}) format("woff2")}`;
 const icon = (s, px) => `<!doctype html><style>${face}html,body{margin:0;background:transparent}
@@ -28,6 +30,14 @@ const og = s => `<!doctype html><style>${face}html,body{margin:0}
 h1{margin:0;font:400 118px/0.98 "IS",serif;letter-spacing:-.014em;max-width:900px}
 .n{font:400 34px/1 "IS",serif;opacity:.82;margin-top:18px}</style>
 <div class="o"><div class="c"><div class="e">${s.eye}</div><h1>${s.h1}</h1><div class="n">${s.name}</div></div></div>`;
+const round = s => `<!doctype html><style>${face}html,body{margin:0}
+.i{width:512px;height:512px;display:grid;place-items:center;background:${s.ink};color:${s.paper};font:400 232px/1 "IS",serif;letter-spacing:-.045em}
+.i span{transform:translateY(-14px)}</style><div class="i"><span>${s.mark}</span></div>`;
+const banner = s => `<!doctype html><style>${face}html,body{margin:0}
+.b{width:1920px;height:384px;background:${s.paper};color:${s.ink};display:grid;place-items:center;text-align:center}
+h1{margin:0;font:400 132px/1 "IS",serif;letter-spacing:-.014em}
+p{margin:14px 0 0;font:500 22px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:${s.gold}}</style>
+<div class="b"><div><h1>${s.reddit}</h1><p>${s.redditLine}</p></div></div>`;
 const browser = await chromium.launch();
 for (const s of SITES) {
   for (const [file, px] of [["favicon", 64], ["180", 180], ["192", 192], ["512", 512]]) {
@@ -40,6 +50,12 @@ for (const s of SITES) {
   await page.setContent(og(s)); await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(ROOT, `img/niche/${s.key}-og.png`) });
   await page.close();
+  if (s.reddit) for (const [file, html, w, h] of [["reddit-icon", round(s), 512, 512], ["reddit-banner", banner(s), 1920, 384]]) {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await pg.setContent(html); await pg.evaluate(() => document.fonts.ready);
+    await pg.screenshot({ path: path.join(ROOT, `img/niche/${s.key}-${file}.png`) });
+    await pg.close();
+  }
   console.log("made", s.key);
 }
 await browser.close();

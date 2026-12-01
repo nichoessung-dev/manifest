@@ -186,6 +186,26 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   land on puroclassico.com); Google's own button shows only once the origin is in the OAuth client and in `HOSTS` in
   index.html (until then Google sign-in goes through the redirect). A new site: one entry in SITES and NICHE_HOSTS, its
   icons, a test run, a preview branch.
+- Community channels (1 Dec 2026, owner chose all four: better daily posts, Telegram on, a rebuilt Discord, more members).
+  Daily posts: `scripts/drops_common.py` picks the day's 10 finds for `discord_drops.py` and `telegram_drops.py` (only
+  finds the site shows, partner finds first, then views, saves and stored QC photos; one per model, at most 2 a brand and
+  4 a category) and makes each photo a light card once (Supabase products/drops/<id>.jpg); it was 10 random rows of
+  products.json, hidden and dead finds included. Each workflow has a dry run (Run workflow, dry = yes). Telegram posts
+  nothing until the owner adds `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (the run then shows a yellow warning). The
+  Discord had 11 members on 1 Dec 2026 and its invite opened in a moderator channel.
+- Reddit (1 Dec 2026): the owner posts by hand from his own account, never a bot. /reddit (reddit.html) has the day's post
+  (`scripts/reddit_post.py`, the Reddit post workflow: today's and tomorrow's, as GitHub starts schedules hours late) and
+  the "Set up the subreddit" kit: the name r/OldMoneyFinds, description, six rules, flairs, welcome post, icon and banner
+  (`scripts/niche_icons.mjs`). All of it is draft text he reads first. Posts are text posts without links that end with a
+  question; the one link is a first comment. Why (research of 1 Dec 2026 from Reddit's own pages and the Arctic Shift
+  archive): Reddit bans rep communities under its Trademark Policy ("selling or promoting the sale of counterfeit
+  goods": r/RepladiesDesigner with 265,000 members in January 2026) and removes lists of links (about a fifth of the
+  posts in the spreadsheet subreddits, 12 of 14 link posts in one of them); a new community cannot use AutoModerator to
+  remove or filter; a moderator may not act for a third party's pay, but may run a community for his own site when he
+  says so (the kit's sidebar and rule 3 say it). Names that looked free that day (not checked live, Reddit blocks cloud
+  sessions): OldMoneyFinds, QuietLuxuryFinds, OldMoneyOnABudget, GrischFinds. Never a second community after a ban and
+  never a second account for votes (both are ban evasion or manipulation in Reddit's rules). `SUBREDDIT` in mailer.py
+  stays empty until the community exists and the owner says to add it.
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
