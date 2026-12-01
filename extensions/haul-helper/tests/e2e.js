@@ -116,6 +116,13 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
       await p.fill("#q", "https://weidian.com/item.html?itemID=7663734281");
       await p.waitForTimeout(600);
     } else skip("popup: swapped find shows its own QC photos", "no swapped find with banked photos in the site data");
+    // an item the site does not list, with photos it looked up and kept: the photos, and no link to a page that is not there
+    await p.fill("#q", "https://weidian.com/item.html?itemID=7779617259");
+    const nx = await until(() => p.evaluate(() => { const s = document.getElementById("qc-sub").textContent, im = [...document.querySelectorAll("#qc-row img")]; const mine = im.length && im.every(i => i.complete) && decodeURIComponent(im[0].src).includes("7779617259"); return !mine && s !== "No QC photos yet" ? null : { sub: s, n: im.length, w: im.map(i => i.naturalWidth), src: im[0] ? decodeURIComponent(im[0].src) : "", link: !document.getElementById("qc-link").hidden, a: im[0] ? im[0].parentElement.href : "" }; }), 30000);
+    if (nx && nx.n) check("popup: an item the site does not list shows the photos kept from its lookup, without a link to the site", nx.n >= 3 && nx.w.every(x => x >= 480) && nx.src.includes("/products/qc-x/weidian-7779617259-0.webp") && !nx.link && nx.a.includes("/api/img?u="), JSON.stringify({ sub: nx.sub, n: nx.n, link: nx.link }));
+    else skip("popup: an item the site does not list shows the photos kept from its lookup", "the site has no photos of the test item (live lookups off?)");
+    await p.fill("#q", "https://weidian.com/item.html?itemID=7663734281");
+    await p.waitForTimeout(600);
     // copy
     await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: `chrome-extension://${EXT_ID}` }).catch(() => {});
     await p.click("#copy");
@@ -292,7 +299,7 @@ const PICK = qcPicks({ weidian: "7663734281", taobao: "1001850548644", "1688": "
     await p.goto("https://item.taobao.com/item.htm?id=123456789012");
     const d = await until(async () => { const x = await dock(p); return x && x.qcSub === "No QC photos yet" ? x : null; }, 15000);
     const opened = d && await p.evaluate(() => { const r = document.querySelector("haul-helper").shadowRoot; return r.querySelector(".msg") ? r.querySelector(".msg").textContent : null; });
-    check("stub: item without photos says 'No QC photos yet' and links the site", d && opened === "No QC photos yet" && d.site && d.site.href === "https://www.puroclassico.com/product/123456789012", JSON.stringify(d && d.site));
+    check("stub: an item the site does not have, without photos: 'No QC photos yet' and no link to a page that is not there", d && opened === "No QC photos yet" && !d.site, JSON.stringify(d && d.site));
     await p.close();
     await ctx.unrouteAll({ behavior: "ignoreErrors" });
   }

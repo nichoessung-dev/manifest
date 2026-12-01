@@ -11,7 +11,7 @@ const OUT = path.join(ROOT, "site");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "src/manifest.json"), "utf8"));
 const VER = manifest.version.replace(/\.0$/, "");                 // "1.1"
 const ZIP = `/extension/haul-helper-v${VER}.zip`;
-const IMG_V = "-2";                                                // as in tools/store-shots.js
+const IMG_V = "-3";                                                // as in tools/store-shots.js
 const STORE_URL = "STORE_URL";                                     // the Chrome Web Store address, once the listing is live
 const AGENTS = (() => { const box = { encodeURIComponent }; box.self = box; require("vm").runInNewContext(fs.readFileSync(path.join(ROOT, "src/config/agents.js"), "utf8"), box); return box.HH_AGENTS; })();
 const DEF = { name: AGENTS.AGENTS[AGENTS.DEFAULT].name }, AGENT_NAMES = AGENTS.ORDER.map(k => AGENTS.AGENTS[k].name);

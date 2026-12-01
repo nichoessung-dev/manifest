@@ -397,8 +397,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
 - Preview the sign-up flow as a new visitor: `/?preview=signup`.
-- Haul Helper, the browser extension (v1.3, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
-  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.3.zip, all
+- Haul Helper, the browser extension (v1.4, 1 Dec 2026): source in `extensions/haul-helper/` (README there), install page
+  /extension (extension.html), privacy /extension/privacy (extension/privacy.html), zip /extension/haul-helper-v1.4.zip, all
   in STATIC_HTML. Its agents and codes copy the site's (AGENTS, AGENT_REFS). Owner, 1 Dec 2026 ("dont make it branded on
   puroclassico ... a way more apple like design ... simple and premium"): a neutral look of its own (not the site's design
   system), the site's name nowhere in the extension, no new-user offer and no invite code on show ("dont mention our agent
@@ -418,7 +418,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   bots); the counter is Supabase `qc_lookup_take` (scripts/qc_live.sql, table qc_lookup_use: the 'all' rows are the
   lookups used per day). Needs `REPSAPI_KEY` in Cloudflare Pages (owner adds it) and the SQL; until then it answers as
   before. Storage: about 0.4 MB per item with photos. The site's pages and the nightly QC bank never use qc-x.
-  Test: `node scripts/qc_live_test.mjs`.
+  Test: `node scripts/qc_live_test.mjs`. Both are in place and it is on (1 Dec 2026).
+  Their badge (owner, 1 Dec 2026: "make the qc photos that show up be like this in the corner", with a picture of the QR
+  badge): the lookup stores the photos clean (a Cloudflare function cannot draw on a photo) and leaves a note
+  `qc-x/todo/<storefront>-<id>`; `scripts/qc_x_badge.py` (qc-x-badge.yml, every 15 minutes) puts the site's QR badge in
+  the top-right corner (`qc_badge.py corner()`), marks the record `badged`, and the photo links then carry `?b=1`.
+  Logo (owner picked "A Viewfinder", blue): camera corners around a check (tools/icons.js). Welcome page (owner: "make it
+  look way nicer"): a hero, a small drawn picture of an item page, three step cards. The link to the item's page shows
+  only when the site has one (`find_id`, or photos from the site's bank).
 - Audit of 30 Nov 2026 (speed, SEO, design, money; reports were given in chat): product pages ask /api/qc by the find's own
   listing (`p.qcSrc`, set in site.js for swapped finds) with &cached=1; chat.js loads only on desktop through the
   `pc-chat-boot` loader (index.html, site.js, static pages; archive.js strips it); also.json loads only on demand; first-time

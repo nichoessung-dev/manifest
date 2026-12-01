@@ -137,7 +137,7 @@
       sub.textContent = r.count > r.thumbs.length ? `${r.count} on record` : `${r.count} photo${r.count === 1 ? "" : "s"}`;
       r.thumbs.slice(0, 5).forEach((u, i) => {
         const img = h("img", { src: u, alt: `QC photo ${i + 1}`, loading: "lazy", referrerpolicy: "no-referrer" });
-        const a = h("a", { href: r.find, target: "_blank", rel: "noopener", title: "See all photos" }, img);
+        const a = h("a", { href: r.find || u, target: "_blank", rel: "noopener", title: r.find ? "See all photos" : "Open the photo" }, img);   // no page on the site: the photo itself
         img.addEventListener("error", () => a.remove());
         row.append(a);
       });

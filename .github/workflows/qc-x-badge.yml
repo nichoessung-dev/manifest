@@ -1,0 +1,37 @@
+name: QC photo badge (extension lookups)
+# The QR badge on the QC photos Haul Helper's lookups bring in (scripts/qc_x_badge.py; owner, 1 Dec 2026). The lookup
+# itself runs on Cloudflare, which cannot draw on a photo, so it leaves a note per new item and this job, every 15
+# minutes, puts the badge on those photos. With no notes it ends in a few seconds.
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'yes: go through every stored item that is not badged yet'
+        default: 'no'
+permissions:
+  contents: read
+concurrency: qc-x-badge
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/qc_badge.py
+            scripts/qc_x_badge.py
+            logo-wordmark.png
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow numpy qrcode
+      - name: Badge the new photos
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ALL: ${{ github.event.inputs.all }}
+        run: |
+          if [ "$ALL" = "yes" ]; then python scripts/qc_x_badge.py --all; else python scripts/qc_x_badge.py; fi

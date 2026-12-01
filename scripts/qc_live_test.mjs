@@ -41,6 +41,7 @@ globalThis.fetch = async (u, o = {}) => {
     use.set("all", a + 1); use.set(b.p_who, w + 1); return Response.json("ok");
   }
   if (u.includes("/storage/v1/object/public/products/qc-x/")) { const v = store.get(u.split("/qc-x/")[1]); return v ? new Response(v.body, { headers: { "content-type": v.type } }) : new Response("{}", { status: 400 }); }
+  if (u.includes("/storage/v1/object/products/qc-x/todo/") && m === "POST") { store.set("todo/" + u.split("/todo/")[1], { type: "text/plain", body: "1" }); return Response.json({}); }
   if (u.includes("/storage/v1/object/products/qc-x/") && m === "POST") { store.set(u.split("/qc-x/")[1], { type: o.headers["content-type"], body: o.body }); return Response.json({}); }
   throw new Error("unexpected fetch " + u);
 };
@@ -65,11 +66,15 @@ let a = await ask("weidian/7000000001");
 check("an item with QC photos: looked up once, 5 photos stored (the newest run first), answered from our storage", a.status === 200 && a.j.thumbnails.length === 5 && a.j.qc_count === 12 && calls === 1
   && a.j.thumbnails.every(t => t.startsWith("https://www.puroclassico.com/api/img?u=") && decodeURIComponent(t).includes("/public/products/qc-x/weidian-7000000001-")) && store.has("weidian-7000000001.json") && store.has("weidian-7000000001-4.webp"), JSON.stringify([a.status, a.j.qc_count, calls]));
 check("an item the site does not list: no find_id (it has no page on the site)", !("find_id" in a.j));
+check("new photos: a note for the badge job, and the answer is kept 10 minutes only", store.has("todo/weidian-7000000001") && /max-age=600\b/.test(a.cc) && !a.j.thumbnails[0].includes("b%3D1"), a.cc);
+{ const rec = JSON.parse(store.get("weidian-7000000001.json").body); rec.badged = true; store.get("weidian-7000000001.json").body = JSON.stringify(rec); edge.clear(); }
+a = await ask("weidian/7000000001", { headers: {} });
+check("after the badge job: the photo links carry ?b=1 and the answer is kept a day", a.j.thumbnails.every(t => decodeURIComponent(t).endsWith(".webp?b=1")) && /max-age=86400\b/.test(a.cc), a.cc);
 edge.clear();
 a = await ask("weidian/7000000001", { headers: {} });
 check("the same item again, by anyone (no extension header): the stored photos, no second lookup", a.status === 200 && a.j.thumbnails.length === 5 && calls === 1);
 a = await ask("weidian/7000000003");
-check("an item without QC photos: remembered as none", a.status === 404 && a.j.saved === true && calls === 2 && JSON.parse(store.get("weidian-7000000003.json").body).files.length === 0);
+check("an item without QC photos: remembered as none, no note for the badge job", a.status === 404 && a.j.saved === true && calls === 2 && JSON.parse(store.get("weidian-7000000003.json").body).files.length === 0 && !store.has("todo/weidian-7000000003"));
 edge.clear(); a = await ask("weidian/7000000003");
 check("asked again: no second lookup while that answer is fresh", a.status === 404 && calls === 2);
 { const m = JSON.parse(store.get("weidian-7000000003.json").body); m.at = new Date(Date.now() - 15 * 86400000).toISOString(); store.get("weidian-7000000003.json").body = JSON.stringify(m); edge.clear(); }

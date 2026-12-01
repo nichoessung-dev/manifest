@@ -7,9 +7,9 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, ".."), WORK = path.join(ROOT, "work"), STORE = path.join(ROOT, "store");
 const SITE_IMG = path.join(ROOT, "site", "img", "extension");
-const IMG_V = "-2";   // new file names with every new look: the site keeps /img/* for 30 days (tools/site-pages.js has the same)
+const IMG_V = "-3";   // new file names with every new look: the site keeps /img/* for 30 days (tools/site-pages.js has the same)
 
-const MARK = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="8" fill="#1D1D1F"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const MARK = `<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hh-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA3FF"/><stop offset="1" stop-color="#0A66F0"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#hh-g)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25"/><path d="M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25"/><path d="M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39"/><path d="M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39"/><path d="M24.5 32.5l5.2 5.2L40 26.8" stroke-width="5"/></g></svg>`;
 const LOCK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 const PUZZLE = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4H4a2 2 0 1 1 0-4h2V6h4z"/></svg>`;
 const S = 0.8, CROP_W = 855, FW = Math.round(CROP_W * S), FH = Math.round(800 * S);

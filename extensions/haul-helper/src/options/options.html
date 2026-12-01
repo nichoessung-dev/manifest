@@ -10,7 +10,7 @@
 <body>
 <div class="page">
   <header class="head">
-    <svg class="mark" width="52" height="52" viewBox="0 0 32 32" aria-hidden="true"><rect class="sq" x=".5" y=".5" width="31" height="31" rx="8"/><path d="M9.6 12.6h12.8l-.9 12.2a1.4 1.4 0 0 1-1.4 1.3h-8.2a1.4 1.4 0 0 1-1.4-1.3z" fill="#fff"/><path d="M12.7 12.6v-1.5a3.3 3.3 0 0 1 6.6 0v1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.9 18.9l2.2 2.2 4-4.2" fill="none" stroke="#0E0F12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="mark" width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hh-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA3FF"/><stop offset="1" stop-color="#0A66F0"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#hh-g)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25"/><path d="M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25"/><path d="M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39"/><path d="M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39"/><path d="M24.5 32.5l5.2 5.2L40 26.8" stroke-width="5"/></g></svg>
     <div class="head-t">
       <h1>Haul Helper</h1>
       <p class="note">Changes save on their own.</p>
@@ -18,14 +18,36 @@
     <span id="saved" class="saved" role="status" aria-live="polite"></span>
   </header>
 
-  <section id="welcome" class="group welcome" aria-labelledby="w-h" hidden>
-    <h2 id="w-h">You are all set</h2>
-    <p class="note">Haul Helper works on its own. Three things to know:</p>
+  <section id="welcome" class="welcome" aria-labelledby="w-h" hidden>
+    <div class="hero">
+      <svg class="mark" width="84" height="84" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hh-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA3FF"/><stop offset="1" stop-color="#0A66F0"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#hh-g2)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25"/><path d="M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25"/><path d="M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39"/><path d="M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39"/><path d="M24.5 32.5l5.2 5.2L40 26.8" stroke-width="5"/></g></svg>
+      <h2 id="w-h">Welcome to Haul Helper</h2>
+      <p class="lead">Buyer QC photos and one-click agent links, right on the item page.</p>
+      <a class="btn primary big" id="w-try" href="https://weidian.com/item.html?itemID=7852809979" target="_blank" rel="noopener">Try it on an example item</a>
+    </div>
+
+    <!-- a small picture of what shows on an item page: drawn here, no screenshot -->
+    <div class="demo" aria-hidden="true">
+      <div class="demo-bar"><i></i><i></i><i></i><span>weidian.com/item</span></div>
+      <div class="demo-page">
+        <div class="demo-photo"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l-10 5 4 8 5-2v21h16V19l5 2 4-8-10-5c-1.2 3-3.8 4.5-7 4.5S18.200 11 17 8z"/></svg></div>
+        <div class="demo-info"><i class="l1"></i><i class="l2"></i><b>¥128 <span id="w-fx">≈ $19.20</span></b></div>
+        <div class="demo-dock">
+          <div class="demo-qc">
+            <div class="demo-h"><b>QC photos</b><span>4 photos</span></div>
+            <div class="demo-th"><i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l-10 5 4 8 5-2v21h16V19l5 2 4-8-10-5c-1.2 3-3.8 4.5-7 4.5S18.200 11 17 8z"/></svg></i><i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l-10 5 4 8 5-2v21h16V19l5 2 4-8-10-5c-1.2 3-3.8 4.5-7 4.5S18.200 11 17 8z"/></svg></i><i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8l-10 5 4 8 5-2v21h16V19l5 2 4-8-10-5c-1.2 3-3.8 4.5-7 4.5S18.200 11 17 8z"/></svg></i></div>
+          </div>
+          <div class="demo-go"><span id="w-go">Open in Oopbuy</span><i></i></div>
+        </div>
+      </div>
+    </div>
+
     <ol class="steps">
-      <li><b>Open any item</b><span>on Taobao, Weidian, 1688 or Tmall. Buyer QC photos show in the corner.</span></li>
-      <li><b id="w-agent">Click "Open in your agent"</b><span>to buy it through your shopping agent. The arrow next to it lists every agent.</span></li>
-      <li><b>Pin Haul Helper</b><span>Click the puzzle piece in the toolbar, then the pin. Paste any item link there to open it on an agent.</span></li>
+      <li><b>Open any item</b><span>on Taobao, Weidian, 1688 or Tmall. QC photos show in the corner.</span></li>
+      <li><b id="w-agent">Click "Open in your agent"</b><span>to buy it through your agent. The arrow lists every agent.</span></li>
+      <li><b>Pin Haul Helper</b><span>Click the puzzle piece in the toolbar, then the pin. Paste any item link there.</span></li>
     </ol>
+    <h2 class="gl">Settings</h2>
   </section>
 
   <section class="group">

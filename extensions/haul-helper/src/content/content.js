@@ -312,7 +312,7 @@
         many ? h("button", { class: "lbb prev", type: "button", "aria-label": "Previous photo", on: { click: () => go(-1) } }, icon(I.left, 22)) : null,
         many ? h("button", { class: "lbb next", type: "button", "aria-label": "Next photo", on: { click: () => go(1) } }, icon(I.right, 22)) : null,
         close,
-        h("div", { class: "cap" }, [count, h("a", { href: d.find, target: "_blank", rel: "noopener", text: "See all photos" }, icon(I.right, 13, 2.2))]),
+        h("div", { class: "cap" }, [count, d.find ? h("a", { href: d.find, target: "_blank", rel: "noopener", text: "See all photos" }, icon(I.right, 13, 2.2)) : null]),
       ]);
       show();
       this.e.lb = lb;

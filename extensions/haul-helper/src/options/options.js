@@ -38,9 +38,16 @@
   // ----- welcome (first run)
   if (location.hash === "#welcome") {
     $("welcome").hidden = false;
+    document.body.classList.add("is-welcome");
     document.title = "Welcome to Haul Helper";
   }
-  function drawWelcome() { $("w-agent").textContent = `Click "Open in ${AG.AGENTS[S.agent].name}"`; }
+  // the steps and the small picture follow the person's agent and currency
+  function drawWelcome() {
+    const name = AG.AGENTS[S.agent].name;
+    $("w-agent").textContent = `Click "Open in ${name}"`;
+    $("w-go").textContent = "Open in " + name;
+    if (rates && rates.rates && rates.rates[S.currency]) $("w-fx").textContent = "≈ " + HH.fmtMoney(128 * rates.rates[S.currency], S.currency);
+  }
 
   // ----- agent and currency
   const agentSel = $("agent");
@@ -51,7 +58,7 @@
   const curSel = $("currency");
   for (const c of HH.CURRENCIES) curSel.append(h("option", { value: c, text: `${c}, ${HH.CUR_NAMES[c]}` }));
   curSel.value = S.currency;
-  curSel.addEventListener("change", () => { save({ currency: curSel.value }); showRates(); });
+  curSel.addEventListener("change", () => { save({ currency: curSel.value }); showRates().then(drawWelcome); });
 
   let rates = null;
   async function showRates() {
@@ -63,7 +70,7 @@
     note.textContent = `¥100 is about ${ex}.`;
     note.title = rates.source === "live" ? `Rates of ${day}` : `Built-in rates of ${day}`;
   }
-  showRates();
+  showRates().then(drawWelcome);
 
   // ----- features
   const FEATURES = [

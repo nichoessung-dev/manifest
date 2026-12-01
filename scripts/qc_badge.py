@@ -6,7 +6,9 @@ paints our own badge in the same place: a QR code to puroclassico.com over "puro
 come back unchanged.
 
   swap(im) -> (image, True when the badge was swapped)
-  python scripts/qc_badge.py in.webp out.png      try one photo
+  corner(im) -> a clean photo with our QR badge in the top-right corner
+  stamp(im) -> a clean photo with the small "puroclassico.com" pill
+  python scripts/qc_badge.py in.webp out.png [--corner | --stamp]      try one photo
 
 Detection: a multi-scale template match of the badge (scripts/qc_badge_tpl.png) in the top-right corner, so a dark
 corner or a QR code printed on a product is left alone.
@@ -171,9 +173,23 @@ def stamp(im):
     return out
 
 
+# A clean photo that gets the QR badge itself (owner, 1 Dec 2026, about the photos Haul Helper's lookups bring in: "make
+# the qc photos that show up be like this in the corner", with a picture of the badge): the same badge, in the size and
+# place it has where it took the place of qualit.ly's (12.2% of the photo's width, 108:139, in the top-right corner).
+def corner(im):
+    rgb = im.convert("RGB"); w, h = rgb.size
+    bw = max(60, int(round(w * 0.122))); bh = int(round(bw * 139 / 108.0))
+    if bw * 2 > w or bh * 2 > h: return rgb
+    m = max(1, int(round(w * 0.002)))
+    out = rgb.copy(); b = make_badge(bw, bh); out.paste(b, (w - bw - m, m), b)
+    return out
+
+
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]
-    if len(sys.argv) > 3 and sys.argv[3] == "--stamp":
+    if len(sys.argv) > 3 and sys.argv[3] == "--corner":
+        corner(Image.open(src)).save(dst); print("badge added")
+    elif len(sys.argv) > 3 and sys.argv[3] == "--stamp":
         stamp(Image.open(src)).save(dst); print("stamped")
     else:
         out, ok = swap(Image.open(src))

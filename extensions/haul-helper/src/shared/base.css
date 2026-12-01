@@ -28,8 +28,6 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button { -webkit-tap-highlight-color: transparent; }
 .mark { display: block; flex: none; }
-.mark .sq { fill: #1D1D1F; }
-@media (prefers-color-scheme: dark) { .mark .sq { fill: #2C2C2E; } }
 .label { display: block; font: 400 13px/1.2 var(--font); color: var(--muted); }
 .note { color: var(--muted); font-size: 13px; }
 .mono { font-family: var(--mono); }

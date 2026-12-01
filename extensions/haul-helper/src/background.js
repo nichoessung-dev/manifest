@@ -43,27 +43,34 @@ async function qcLookup(storefront, rawId, fresh) {
 
   const sites = HH.sitesOn(await HH.getSettings());
   if (!sites.length) return { ok: true, off: true, count: 0, thumbs: [] };
-  let failed = 0, answered = 0;
+  // The link to the item's page on the site: only when the site has one. find_id names the find (it differs from the item
+  // id when the find sells on another listing than the one it was added with); photos from the site's own bank belong to
+  // a find by the item id; photos the site looked up for an item it does not list have no page.
+  const fidOf = j => j && typeof j.find_id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(j.find_id) ? j.find_id : "";
+  let failed = 0, answered = 0, page = null;
   for (const site of sites) {
     try {
       const r = await fetchTimeout(site.origin + site.qc.replace("{storefront}", sf).replace("{id}", id), QC_WAIT, QC_HEADERS);
-      if (r.status === 404) { answered++; continue; }    // nothing on record at this site
+      if (r.status === 404) {                             // nothing on record at this site
+        answered++;
+        const f = fidOf(await r.json().catch(() => null));
+        if (f && !page) page = { site, url: HH.findUrl(site, f) };
+        continue;
+      }
       if (!r.ok) { failed++; continue; }
       const j = await r.json();
       answered++;
       const thumbs = (Array.isArray(j && j.thumbnails) ? j.thumbnails : [])
         .filter(t => typeof t === "string" && /^https:\/\/[^\s"'<>\\]+$/.test(t)).slice(0, 8);
-      if (!thumbs.length) continue;
-      // find_id: the site's find for this listing. It differs from the item id when the find sells on another listing
-      // than the one it was added with (the photos are the same item's), so the link goes to the right page.
-      const fid = typeof j.find_id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(j.find_id) ? j.find_id : id;
-      const data = { ok: true, site: { id: site.id, name: site.name }, count: Math.max(Math.round(+j.qc_count) || 0, thumbs.length), thumbs, find: HH.findUrl(site, fid) };
+      const f = fidOf(j) || (j && j.banked === true ? id : "");
+      if (!thumbs.length) { if (f && !page) page = { site, url: HH.findUrl(site, f) }; continue; }
+      const data = { ok: true, site: { id: site.id, name: site.name }, count: Math.max(Math.round(+j.qc_count) || 0, thumbs.length), thumbs, find: f ? HH.findUrl(site, f) : null };
       qcCache.set(key, { at: Date.now(), ttl: QC_TTL, data });
       return data;
     } catch (e) { failed++; }
   }
-  const first = sites[0];
-  const data = { ok: true, site: { id: first.id, name: first.name }, count: 0, thumbs: [], find: HH.findUrl(first, id), error: failed && !answered ? "offline" : null };
+  const first = page ? page.site : sites[0];
+  const data = { ok: true, site: { id: first.id, name: first.name }, count: 0, thumbs: [], find: page ? page.url : null, error: failed && !answered ? "offline" : null };
   qcCache.set(key, { at: Date.now(), ttl: data.error ? QC_ERR_TTL : QC_TTL, data });
   if (qcCache.size > 300) qcCache.delete(qcCache.keys().next().value);
   return data;

@@ -1,37 +1,42 @@
-// Renders the Haul Helper icons (white shopping bag with a check on near-black) and the 440x280 promo tile.
+// Renders the Haul Helper icons and the 440x280 promo tile. The mark (owner, 1 Dec 2026, picked from four: "A Viewfinder",
+// blue): camera corners around a check, white on a blue rounded square. It says "QC photos, checked".
 // Usage: node tools/icons.js   (Playwright with Chromium)
 const { chromium } = require("playwright");
 const path = require("path");
 const ROOT = path.join(__dirname, "..");
 
-const INK = "#0E0F12";
-// The mark on a 32 grid: rounded square, bag, handle, check.
-function mark({ size, pad, rx, sw = 1, grad = true }) {
-  const k = (size - 2 * pad) / 32;
-  const hs = 2 * sw, cs = 2.3 * sw;
+const TOP = "#4AA3FF", BOTTOM = "#0A66F0";
+// The mark on a 64 grid (the same drawing as the inline marks in popup.html and options.html). sw: stroke scale for small sizes.
+function mark({ size, pad = 0, sw = 1 }) {
+  const k = (size - 2 * pad) / 64;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1E23"/><stop offset="1" stop-color="#0B0C0F"/></linearGradient></defs>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TOP}"/><stop offset="1" stop-color="${BOTTOM}"/></linearGradient></defs>
   <g transform="translate(${pad} ${pad}) scale(${k})">
-    <rect x="0" y="0" width="32" height="32" rx="${rx}" fill="${grad ? "url(#g)" : INK}"/>
-    <path d="M9.4 12.4h13.2l-.95 12.5a1.5 1.5 0 0 1-1.5 1.4h-8.3a1.5 1.5 0 0 1-1.5-1.4z" fill="#fff"/>
-    <path d="M12.6 12.4v-1.4a3.4 3.4 0 0 1 6.8 0v1.4" fill="none" stroke="#fff" stroke-width="${hs}" stroke-linecap="round"/>
-    <path d="M12.8 18.9l2.3 2.3 4.1-4.3" fill="none" stroke="${INK}" stroke-width="${cs}" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect width="64" height="64" rx="14.5" fill="url(#g)"/>
+    <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="${4.6 * sw}">
+      <path d="M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25"/><path d="M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25"/>
+      <path d="M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39"/><path d="M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39"/>
+      <path d="M24.5 32.5l5.2 5.2L40 26.8" stroke-width="${5 * sw}"/>
+    </g>
   </g></svg>`;
 }
 
-// 16 px is drawn on its own pixel grid so the bag and check stay sharp in the toolbar.
+// 16 px is drawn on its own pixel grid, with heavier lines, so the corners and the check stay sharp in the toolbar.
 const MARK16 = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <rect width="16" height="16" rx="3.5" fill="${INK}"/>
-  <path d="M3 6h10l-.6 7.2a.9.9 0 0 1-.9.8H4.5a.9.9 0 0 1-.9-.8z" fill="#fff"/>
-  <path d="M5.75 6V5a2.25 2.25 0 0 1 4.5 0v1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M5.4 9.9l1.75 1.75L10.6 8.2" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TOP}"/><stop offset="1" stop-color="${BOTTOM}"/></linearGradient></defs>
+  <rect width="16" height="16" rx="3.7" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <path d="M3.5 6.1V4.9a1.4 1.4 0 0 1 1.4-1.4h1.2"/><path d="M9.9 3.5h1.2a1.4 1.4 0 0 1 1.4 1.4v1.2"/>
+    <path d="M12.5 9.9v1.2a1.4 1.4 0 0 1-1.4 1.4H9.9"/><path d="M6.1 12.5H4.9a1.4 1.4 0 0 1-1.4-1.4V9.9"/>
+    <path d="M6 8.2l1.45 1.45L10.1 6.8" stroke-width="1.6"/>
+  </g>
 </svg>`;
 const ICONS = [
   { file: "src/icons/icon16.png", size: 16, svg: MARK16 },
-  { file: "src/icons/icon32.png", size: 32, pad: 1, rx: 7.5, sw: 1.1 },
-  { file: "src/icons/icon48.png", size: 48, pad: 2, rx: 7.5 },
-  { file: "src/icons/icon128.png", size: 128, pad: 16, rx: 7.5 },   // store rule: 96x96 artwork, 16 px transparent padding
-  { file: "store/icon128.png", size: 128, pad: 16, rx: 7.5 },
+  { file: "src/icons/icon32.png", size: 32, pad: 1, sw: 1.12 },
+  { file: "src/icons/icon48.png", size: 48, pad: 2, sw: 1.05 },
+  { file: "src/icons/icon128.png", size: 128, pad: 16 },   // store rule: 96x96 artwork, 16 px transparent padding
+  { file: "store/icon128.png", size: 128, pad: 16 },
 ];
 
 // The 440x280 promo tile: name, one line, three chips, and the dock as it shows on an item page (work/raw-dock.png from
@@ -50,7 +55,7 @@ p{margin:10px 0 0;font-size:15px;line-height:1.4;color:#6E6E73;width:${dockImg ?
 .chips{display:none}
 .dock{position:absolute;right:-4px;bottom:2px;width:214px}
 </style></head><body><div class="w">
-<div class="top">${mark({ size: 48, pad: 0, rx: 7.5 }).replace("<svg ", '<svg style="border-radius:12px" ')}<h1>Haul Helper</h1></div>
+<div class="top">${mark({ size: 48 })}<h1>Haul Helper</h1></div>
 <p>QC photos and agent links, right on the item page.</p>
 <div class="chips"><span>QC photos</span><span>17 agents</span><span>Your currency</span></div>
 ${dockImg ? `<img class="dock" src="${dockImg}" alt="">` : ""}
