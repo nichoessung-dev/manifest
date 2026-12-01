@@ -275,6 +275,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   photos than the original or names a better material, or when the original looks like a lower quality copy; when unsure, keep.
   Third pass (1 Dec 2026, owner: "Move all 160 now"): 160 more moved (827 in all), 14 kept by that rule; the review files and
   shop judgements stay outside the repo.
+- Partner portal `/partner` feel (owner, 1 Dec 2026: "make /partner just a nicer place to be, animation like we have on the
+  site, nice skeletons, fast loading times"): tiles use the photo copies (`small()`: /img/r/400, the sheet /img/r/720, the
+  original as fallback), every data file and the database pages load at once (`pre()`, `pages()`), skeleton tiles while a
+  list loads, keyed rendering (`put()`: unchanged tiles keep their node), new tiles rise in, a pill glides between the tabs,
+  the swap sheet rises (a bottom sheet on phones), tiles glide into place after a delete or a swap (`flip()`), more finds
+  load on scroll, each tab keeps its scroll place. First tiles in about 1.1 s (was 2.7 to 3.8 s), first-screen photos about
+  0.5 MB (was 5.8 MB).
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's

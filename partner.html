@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("manifest.theme")}catch(e){}if(t!=="light"&&t!=="dark"&&t!=="system")t="light";d.setAttribute("data-theme-pref",t);if(t!=="system")d.setAttribute("data-theme",t);d.classList.add("js");try{var k=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),m=document.querySelector('meta[name="theme-color"]');if(m)m.content=k?"#0A0A0A":"#FFFFFF"}catch(e){}})();</script>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* a returning partner (a saved code): the catalogue starts downloading at once (owner, 1 Dec 2026: "fast loading times") */try{if(localStorage.getItem("pc.partner.code")){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/catalog.js";document.head.appendChild(l)}}catch(e){}</script>
 <style>
   /* v9 dashboard shell, shared by /stats and /admin (copies of the ds.css tokens: keep both pages in step with ds.css) */
   @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2")}
@@ -282,12 +283,16 @@
   .row .sw .old{text-decoration:line-through;opacity:.7}
   .row .acts{display:flex;gap:6px}
   .arrow{color:var(--ok);font-weight:700}
-  .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .18s}
+  .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .24s var(--ease-out);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   .ov.open{opacity:1}
-  .sheet{width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);transform:translateY(8px) scale(.98);transition:transform .2s var(--ease-out)}
+  .ov.open .sheet{opacity:1}
+  .sheet{width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);transform:translateY(16px) scale(.97);opacity:0;transition:transform .38s var(--ease-out),opacity .22s var(--ease-out)}
   .ov.open .sheet{transform:none}
   .sheet .big{background:var(--surface-2);display:grid;place-items:center;min-height:260px}
-  .sheet .big img{width:88%;height:auto;max-height:300px;object-fit:contain}
+  .sheet .big img{width:88%;height:auto;max-height:300px;object-fit:contain;opacity:0;transition:opacity .35s var(--ease-out)}
+  .sheet .big{position:relative;overflow:hidden}
+  .sheet .big img.in{opacity:1}
+  .sheet .grab{display:none}
   .sheet .body{padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
   .sheet h3{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.01em}
   .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:13px;margin:0}
@@ -328,7 +333,43 @@
   .toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}
   .toast .tb{appearance:none;border:0;background:transparent;color:inherit;font:600 14px/1 var(--font);text-decoration:underline;text-underline-offset:3px;padding:8px 10px;border-radius:var(--r-pill);cursor:pointer}
   .toast .tb:focus-visible{outline:2px solid var(--ring)}
-  @media (prefers-reduced-motion:reduce){.tile,.ov,.sheet,.toast,.cell.gone,.del{transition:none}}
+  /* a nicer place to be (owner, 1 Dec 2026: "animation like we have on the site, nice skeletons, fast loading times"):
+     tiles come in with a short rise, photos fade in over a soft shimmer, skeleton tiles while the lists load, a pill that
+     glides between the tabs, the swap sheet rises (a bottom sheet on phones), tiles glide into place after a delete */
+  @keyframes pcIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes pcSh{from{background-position:130% 0}to{background-position:-130% 0}}
+  .grid>.enter,.list>.enter{animation:pcIn .44s var(--ease-out) both;animation-delay:calc(var(--i,0) * 22ms)}
+  .tile .ph{position:relative}
+  .tile .ph img{opacity:0;transition:opacity .4s var(--ease-out)}
+  .tile .ph img.in{opacity:1}
+  .tile.is-del .ph img.in{opacity:.55}
+  .tile .ph:has(img):not(.ok)::after,.sheet .big:has(img):not(.ok)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 30%,var(--sk-hi) 50%,transparent 70%);background-size:250% 100%;animation:pcSh 1.4s linear infinite}
+  .sk-tile{pointer-events:none;cursor:default}
+  .sk-tile .ph{background:var(--sk);box-shadow:none}
+  .skb{display:block;height:10px;border-radius:6px;background-color:var(--sk);margin-top:9px}
+  .skb.b1{width:38%}.skb.b2{width:92%;height:13px}.skb.b3{width:64%;height:13px;margin-top:6px}.skb.b5{width:55%;height:9px}.skb.b4{width:46%;height:16px;margin-top:14px}.skb.b6{width:40%;height:9px;margin-top:8px}
+  .skb.pl{width:100%;height:36px;border-radius:var(--r-pill);margin-top:14px}
+  .skb.who{width:220px;height:14px;margin:4px 0 0}
+  .sk-tile .ph,.skb,.n.ld{background-image:linear-gradient(100deg,transparent 30%,var(--sk-hi) 50%,transparent 70%);background-size:250% 100%;animation:pcSh 1.4s linear infinite}
+  .tabs .n.ld{color:transparent;background-color:var(--sk);min-width:28px}
+  .tabs.has-ind{position:relative}
+  .tabs .ind{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:var(--r-pill);background:var(--seg-on);box-shadow:var(--sh-sm);pointer-events:none;z-index:0}
+  .tabs.ready .ind{transition:transform .4s var(--ease-out),width .4s var(--ease-out)}
+  .tabs.has-ind button{position:relative;z-index:1;transition:color .2s}
+  .tabs.has-ind button.on{background:transparent;box-shadow:none}
+  .bar{transition:box-shadow .2s}
+  .bar.stuck{box-shadow:0 1px 0 var(--line)}
+  @media (hover:hover){.tile{transition:transform .2s var(--ease-out),border-color .15s,box-shadow .2s}.tile:hover{box-shadow:var(--sh-md)}}
+  html{scrollbar-gutter:stable}
+  html.lock{overflow:hidden}
+  .more .btn{min-width:140px}
+  @media (max-width:560px){
+    .ov{place-items:end center;padding:0}
+    .sheet{width:100%;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0;transform:translateY(100%);opacity:1;transition:transform .42s var(--ease-out);padding-bottom:env(safe-area-inset-bottom)}
+    .sheet .grab{display:block;grid-column:1/-1;width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:8px auto 0}
+  }
+  @media (prefers-reduced-motion:reduce){.tile,.ov,.sheet,.toast,.cell.gone,.del,.tabs .ind,.tile .ph img,.sheet .big img{transition:none!important}
+    .grid>.enter,.list>.enter,.sk-tile .ph,.skb,.n.ld,.tile .ph::after,.sheet .big::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -401,6 +442,20 @@ const orig=(p,id)=>p==="taobao"?"https://item.taobao.com/item.htm?id="+id:p==="1
 let BAKED=null;
 const sitePrice=(p,s)=>{ const pr=BAKED&&BAKED.price&&BAKED.price[p.id]; return s&&Array.isArray(pr)&&String(pr[0])===String(s.item_id)&&+pr[1]>0?+pr[1]:0; };
 let DIFF={};   /* data/swap_diff.json (scripts/swap_diff.py, nightly): the old link's price of a swapped find */
+/* the data files, each fetched once and at once (owner, 1 Dec 2026: "fast loading times"); fresh=true reads one again */
+const PRE={};
+const pre=(u,fresh)=>{ if(fresh||!PRE[u]) PRE[u]=fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null); return PRE[u]; };
+let PRIO_OK=false;
+/* the database hands out 1,000 rows a call: the pages are asked together (as many as last time), then one by one if more */
+function pgGuess(k){ try{ return Math.min(8,Math.max(1,+(localStorage.getItem("pc.partner.pg."+k)||4))); }catch(e){ return 4; } }
+async function pages(fn,args,k){
+  const g=pgGuess(k), url=off=>fn+"?offset="+off+"&limit=1000";
+  const got=await Promise.all(Array.from({length:g},(_,i)=>rpc(url(i*1000),args).then(r=>r||[])));
+  let out=[].concat(...got), last=got[got.length-1], off=g*1000;
+  while(last.length===1000){ last=(await rpc(url(off),args))||[]; out=out.concat(last); off+=1000; }
+  try{ localStorage.setItem("pc.partner.pg."+k,String(Math.max(1,Math.ceil((out.length+1)/1000)))); }catch(e){}
+  return out;
+}
 let CODE="", ME=null, ROLE=null, CAT=null, BYID={}, ROWS=[], LIVE={}, TAB="store", SHOWN=60, FRIEND=new Set(), LIST=[], PRIO=[], PRIO2=[], HIDE=new Set(), BROKEN=new Set(), TARGET=new Set(), QBY={}, QUEUE={}, DROP=new Set(), LIKE={}, DELETED=new Map();
 const err=m=>{ $("err").hidden=!m; $("err").textContent=m||""; };
 /* a toast; with act {label, fn} it carries a button (Undo) and stays a little longer */
@@ -439,7 +494,7 @@ function parseLink(s){
    original listing (pl, id) or, for a Taobao match without an item id, only its photo */
 async function loadPriority(){
   /* Priority 2 (owner, 28 Nov 2026): the Wishifinds sheet's finds on their original 1688 listings (data/partner_priority2.json) */
-  const one=async f=>{ try{ const d=await fetch(f,{cache:"no-cache"}).then(r=>r.ok?r.json():null);
+  const one=async f=>{ try{ const d=await pre(f);
     return ((d&&d.items)||[]).map((e,n)=>Object.assign({n,k2:(String(e.n||"")+" "+String(e.t||"")+" "+String(e.id||"")).toLowerCase()},e)); }catch(e){ return []; } };
   /* one list, ranked from the most to the least urgent to swap (owner, 29 Nov 2026: "make priority 1 and 2 go together and rank
      the priority ... qc photos, good materials, good price relative to the item, a unique find that we dont already have"):
@@ -448,69 +503,76 @@ async function loadPriority(){
      priority has all of the finds ranked from best to worst to add next"): s 1 = a find on the site (pid), s 0 = not on the
      site yet, pid = its swap id; it goes on the site with his link when he swaps it. data/partner_queue.json: the ones
      prepared for that (title, brand, category, clean photo; scripts/rank_priority.py ready) */
-  const [ranked,qd]=await Promise.all([one("/data/partner_priority_ranked.json"),fetch("/data/partner_queue.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  ["/data/partner_like_live.json","/data/partner_priority_drop.json","/data/partner_hide.json","/data/link_health.json","/data/reported.json"].forEach(u=>pre(u));   /* all at once */
+  const [ranked,qd]=await Promise.all([one("/data/partner_priority_ranked.json"),pre("/data/partner_queue.json")]);
   QUEUE=(qd&&qd.items)||{};
   /* finds like each other (owner, 30 Nov 2026: "unique finds = finds that his store doesnt already have"): one like a
      find he has, or has just swapped, leaves Priority at once (data/partner_like_live.json, scripts/rank_priority.py) */
-  try{ const lk=await fetch("/data/partner_like_live.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); LIKE=(lk&&lk.items)||{}; }catch(e){ LIKE={}; }
+  try{ const lk=await pre("/data/partner_like_live.json"); LIKE=(lk&&lk.items)||{}; }catch(e){ LIKE={}; }
   /* finds the owner took off /partner (data/partner_priority_drop.json, listing keys): off Priority and All finds */
-  try{ const dd=await fetch("/data/partner_priority_drop.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); DROP=new Set(Object.keys((dd&&dd.items)||{})); }catch(e){ DROP=new Set(); }
+  try{ const dd=await pre("/data/partner_priority_drop.json"); DROP=new Set(Object.keys((dd&&dd.items)||{})); }catch(e){ DROP=new Set(); }
   PRIO=ranked; PRIO2=[]; QBY={}; PRIO.forEach(e=>{ if(!e.s){ const d=QUEUE[e.pid]; if(d&&d.length){ e.qt=d[0]; e.qb=d[1]; e.qc=d[2]; e.qi=d[3]; } e.k2=[e.n,e.qt,e.qb,e.id].join(" ").toLowerCase(); QBY[e.pid]=e; } });
   /* All finds shows unique finds only (owner, 28 Nov 2026): the repeats of the same item in data/partner_hide.json are left
      out there; a swapped or friend-store find is never on that list, and the public site keeps every find */
-  try{ const h=await fetch("/data/partner_hide.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); HIDE=new Set(((h&&h.hide)||[]).map(String)); }catch(e){ HIDE=new Set(); }
+  try{ const h=await pre("/data/partner_hide.json"); HIDE=new Set(((h&&h.hide)||[]).map(String)); }catch(e){ HIDE=new Set(); }
   /* broken links (owner, 29 Nov 2026: "remove broken links in /partner too"): the dead listings of the weekly link check and
      every find the site itself hides (data/reported.json: member reports, the photo check, the owner's hides) leave every
      list here too; his store finds and his swapped finds always stay */
-  try{ const [lh,rp]=await Promise.all([fetch("/data/link_health.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null),fetch("/data/reported.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null)]);
+  try{ const [lh,rp]=await Promise.all([pre("/data/link_health.json"),pre("/data/reported.json")]);
     BROKEN=new Set([...((lh&&lh.dead)||[]),...((rp&&rp.hidden)||[])].map(String)); }catch(e){ BROKEN=new Set(); }
 }
 /* the Priority rank and its reasons (scripts/rank_priority.py): "#3 · Unique · 12 QC photos · Good price" */
-const WHY_ZH={"Sells well":"你店里卖得好","Like a higher item":"与排名更高的商品相似","Unique":"独特","Popular":"受欢迎","New to the site":"网站上还没有","Like one of yours":"和你的商品相似","Same as a higher item":"与排名更高的商品相同","No clean photo":"没有干净的图片","Good price":"价格好","Dear":"偏贵","Good materials":"材质好"};
+const WHY_ZH={"Original seller":"原始卖家","Maybe a reseller":"可能是转售商","Cheaper copy found":"有更便宜的同款","Sells well":"你店里卖得好","Like a higher item":"与排名更高的商品相似","Unique":"独特","Popular":"受欢迎","New to the site":"网站上还没有","Like one of yours":"和你的商品相似","Same as a higher item":"与排名更高的商品相同","No clean photo":"没有干净的图片","Good price":"价格好","Dear":"偏贵","Good materials":"材质好"};
 const whyTr=w=>{ if(LANG!=="zh") return w; let m=/^(\d+) QC photos?$/.exec(w); if(m) return m[1]+" 张QC照片"; if(/^Good materials/.test(w)) return WHY_ZH["Good materials"]; return WHY_ZH[w]||w; };
 function whyLine(rank,why){ if(!rank&&!(why&&why.length)) return ""; return `<span class="why">${rank?"#"+rank.toLocaleString("en-US"):""}${why&&why.length?(rank?" · ":"")+esc(why.slice(0,3).map(whyTr).join(" · ")):""}</span>`; }
 /* a Priority find that is not on the site yet, as a find: its prepared title, brand and clean photo once ready */
 function qfind(e){ return {id:e.pid,q:e,t:e.qt||e.n,b:e.qb||"",pl:e.pl||"taobao",i:e.id||"",img:e.qi||e.img||"",price:e.cny||0,cat:e.qc||"",k:e.k2||""}; }
 function qtile(e){
   const p=qfind(e);
-  return `<button type="button" class="tile" data-q="${esc(e.pid)}"><span class="ph">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span>${whyLine(e.rank,e.why)}<span class="pill">${esc(tr("Swap"))}</span></span></button>`;
+  return `<button type="button" class="tile" data-q="${esc(e.pid)}"><span class="ph">${p.img?pimg(p.img,400):""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span>${whyLine(e.rank,e.why)}<span class="pill">${esc(tr("Swap"))}</span></span></button>`;
 }
-async function loadCatalog(){
+let CATP=null;
+function loadCatalog(){ return CATP||(CATP=loadCatalog0()); }
+async function loadCatalog0(){
   if(CAT) return CAT;
+  pre("/data/stats.json");   /* together with the catalogue */
   await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="/catalog.js"; s.onload=res; s.onerror=()=>rej(new Error("catalogue")); document.head.appendChild(s); });
   CAT=(window.PC_CATALOG||[]).map((p,n)=>({id:String(p.id),t:p.title,b:p.brand||"",pl:p.platform,i:String(p.itemId||p.id),img:p.img||"",price:+p.price||0,cat:p.cat||"",n}));
   CAT.forEach(p=>{ BYID[p.id]=p; p.k=(p.t+" "+p.b+" "+p.id+" "+p.i).toLowerCase(); p.pop=0; });
-  try{ const st=await (await fetch("/data/stats.json",{cache:"no-cache"})).json(); const S=st&&st.p||{}; CAT.forEach(p=>{ const v=S[p.id]; if(v) p.pop=(v[1]||0)+(v[2]||0)+0.05*(v[0]||0); }); }catch(e){}
+  try{ const st=await pre("/data/stats.json"); const S=st&&st.p||{}; CAT.forEach(p=>{ const v=S[p.id]; if(v) p.pop=(v[1]||0)+(v[2]||0)+0.05*(v[0]||0); }); }catch(e){}
   const c=[...new Set(CAT.map(p=>p.cat).filter(Boolean))].sort();
   $("f-cat").innerHTML='<option value="">'+esc(tr("All categories"))+'</option>'+c.map(x=>`<option>${esc(x)}</option>`).join("");
   return CAT;
 }
 /* the swaps: ROWS from the database; LIVE[find id] = the row that is in force (latest decision per find, if an approval) */
-async function loadSwaps(){
-  BAKED=await fetch("/data/link_swaps.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
-  /* every swap, page by page: the API hands out at most 1000 rows a call (19 Nov 2026) */
-  ROWS=[]; for(let off=0;;off+=1000){ const pg=await rpc("partner_list?offset="+off+"&limit=1000",{p_code:CODE})||[]; ROWS=ROWS.concat(pg); if(pg.length<1000) break; }
+async function loadSwaps(fresh){
+  /* every swap, page by page: the API hands out at most 1000 rows a call (19 Nov 2026); the pages, the baked file, the
+     differences and his store's list all at once (1 Dec 2026) */
+  const [bk,rows,appr,df,fr]=await Promise.all([pre("/data/link_swaps.json",fresh),pages("partner_list",{p_code:CODE},"l"),
+    pages("approved_swaps",{},"a").catch(()=>null),pre("/data/swap_diff.json"),pre("/data/friend_finds.json")]);
+  BAKED=bk; ROWS=rows;
   const last={}; ROWS.filter(r=>r.status==="approved"||r.status==="removed").forEach(r=>{ const d=r.decided_at||r.created_at, o=last[r.pid]; if(!o||(o.decided_at||o.created_at)<d) last[r.pid]=r; });
   LIVE={}; for(const k in last) if(last[k].status==="approved") LIVE[k]=last[k];
   /* every swap in force, for the partner too: approved_swaps() has them all, so one the list did not return (the database's
      partner list still stops at the newest 500) still shows, without an Undo until that function is updated (19 Nov 2026).
      Owner, 29 Nov 2026 ("make it update on swaps"): the Swapped count stayed at 485 of 3,046 for the partner. */
-  try{ for(let off=0;;off+=1000){ const pg=await rpc("approved_swaps?offset="+off+"&limit=1000",{})||[];
-    pg.forEach(r=>{ if(!LIVE[r.pid]) LIVE[r.pid]={pid:r.pid,platform:r.platform,item_id:r.item_id,status:"approved"}; }); if(pg.length<1000) break; } }catch(e){}
+  (appr||[]).forEach(r=>{ if(!LIVE[r.pid]) LIVE[r.pid]={pid:r.pid,platform:r.platform,item_id:r.item_id,status:"approved"}; });
   /* what he swapped is his store too (owner, 29 Nov 2026: "what he swapped is also his store"): every swap in force, and
      a find whose own listing is an item he swapped to */
   TARGET=new Set(Object.values(LIVE).map(r=>String(r.item_id)));
-  $("n-sw").textContent=Object.keys(LIVE).length.toLocaleString("en-US");
+  $("n-sw").textContent=Object.keys(LIVE).length.toLocaleString("en-US"); $("n-sw").classList.remove("ld");
   /* "Your store" (19 Nov 2026): every find whose Buy link is one of the partner's store items (data/friend_finds.json, the
      2,756 links): the ones added as new finds, the ones that already had that link, and the swapped ones */
-  try{ const d=await fetch("/data/swap_diff.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); DIFF=(d&&d.items)||{}; }catch(e){}
-  try{ const f=await fetch("/data/friend_finds.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null); FRIEND=new Set(((f&&f.ids)||[]).map(String)); }catch(e){}
+  DIFF=(df&&df.items)||{};
+  if(fr) FRIEND=new Set(((fr&&fr.ids)||[]).map(String));
 }
 function mine(p){ return FRIEND.has(p.id)||FRIEND.has(p.i)||!!LIVE[p.id]||TARGET.has(p.i)||TARGET.has(p.id); }
 /* the Priority list as it stands: every ranked find that is not his (a swap takes it off at once), best first */
 const hasLike=e=>(LIKE[e.pid]||[]).some(n=>LIVE[n]||(BYID[n]&&mine(BYID[n])));
 function prioAll(){ return PRIO.filter(e=>(e.s?(BYID[e.pid]&&!mine(BYID[e.pid])&&!BROKEN.has(e.pid)):!LIVE[e.pid])&&!hasLike(e)&&!DELETED.has(e.pid)); }
-function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US"); $("n-pr").textContent=prioAll().length.toLocaleString("en-US"); $("n-dl").textContent=delRows().length.toLocaleString("en-US"); }
+function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).length.toLocaleString("en-US"); $("n-dl").textContent=delRows().length.toLocaleString("en-US"); $("n-st").classList.remove("ld"); $("n-dl").classList.remove("ld");
+  if(PRIO_OK){ $("n-pr").textContent=prioAll().length.toLocaleString("en-US"); $("n-pr").classList.remove("ld"); }
+  moveInd(); }
 /* Delete (owner, 30 Nov 2026): one list for the portal (functions/api/partner-deleted.js); a deleted find leaves All finds and
    Priority here only, the site keeps it. His own finds and swapped finds have no Delete. The Deleted tab: newest first. */
 async function dapi(op,key){
@@ -529,7 +591,7 @@ const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 /* a tile in a cell, with the Delete button beside it (a button can not sit inside the tile's own button) */
 const cell=(html,p)=>`<div class="cell" data-cell="${esc(p.id)}">${html}${canDel(p)?`<button type="button" class="del" data-del="${esc(p.id)}" aria-label="${esc(tr("Delete"))}" title="${esc(tr("Delete"))}">${TRASH}</button>`:""}</div>`;
 function dtile(x){ const p=x.p;
-  return `<div class="tile is-del" data-k="${esc(x.k)}"><span class="ph">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span><span class="why">${esc(LANG==="zh"?ago(x.at)+"删除":tr("Deleted")+" "+ago(x.at))}</span><button type="button" class="pill rs" data-restore="${esc(x.k)}">${esc(tr("Restore"))}</button></span></div>`; }
+  return `<div class="tile is-del" data-k="${esc(x.k)}"><span class="ph">${p.img?pimg(p.img,400):""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(p.i?plName(p.pl)+" "+p.i:tr("Find it on Taobao by photo"))}</span><span class="pr">${yuan(p.price)}</span><span class="why">${esc(LANG==="zh"?ago(x.at)+"删除":tr("Deleted")+" "+ago(x.at))}</span><button type="button" class="pill rs" data-restore="${esc(x.k)}">${esc(tr("Restore"))}</button></span></div>`; }
 /* calls for one find go out in order, so an Undo never overtakes its Delete */
 const PEND={};
 const queue=(key,op)=>(PEND[key]=(PEND[key]||Promise.resolve()).catch(()=>{}).then(()=>dapi(op,key)));
@@ -537,17 +599,65 @@ function delFind(key){
   if(DELETED.has(key)) return;
   const at=new Date().toISOString(), c=document.querySelector('.cell[data-cell="'+(window.CSS&&CSS.escape?CSS.escape(key):key)+'"]');
   DELETED.set(key,at);
-  const show=()=>{ counts(); render(false); };
+  const show=()=>flip($("grid"),()=>{ counts(); render(false,{anim:true}); });
   if(c&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){ c.classList.add("gone"); setTimeout(show,160); } else show();
   toast(tr("Deleted"),{label:tr("Undo"),fn:()=>restore(key)});
   queue(key,"del").catch(e=>{ if(DELETED.get(key)===at){ DELETED.delete(key); counts(); render(false); } toast(tr("Couldn't delete: ")+e.message); });
 }
 function restore(key){
   if(!DELETED.has(key)) return;
-  const at=DELETED.get(key); DELETED.delete(key); counts(); render(false); toast(tr("Restored"));
+  const at=DELETED.get(key); DELETED.delete(key); flip($("grid"),()=>{ counts(); render(false,{anim:true}); }); toast(tr("Restored"));
   queue(key,"undo").catch(e=>{ if(!DELETED.has(key)){ DELETED.set(key,at); counts(); render(false); } toast(tr("Couldn't restore: ")+e.message); });
 }
 const yuan=n=>n?"¥"+n.toLocaleString("en-US"):"";
+/* ---- a nicer place to be (owner, 1 Dec 2026: "animation like we have on the site, nice skeletons, fast loading times") ---- */
+/* photos: the site's own small copies (/img/r/400 and /img/r/720, made nightly, the original when a copy is not made yet)
+   instead of the full-size originals (1,000 to 1,600 px, up to 280 KB each; a 400 copy is about 11 KB) */
+function rkey(u){ u=String(u||""); const o=location.origin, path=u.indexOf(o+"/")===0?u.slice(o.length):u; let m;
+  if((m=/^\/img\/((?:rl|fr|p|p2|cut|white)\/[\w.\/-]+?)\.webp(?:\?c=1)?$/.exec(path))) return m[1];
+  if((m=/^https:\/\/uptpghuduqjqmrxwatbm\.supabase\.co\/storage\/v1\/object\/public\/products\/((?:pc|pc2|store|store2)\/[\w.\/-]+?)\.webp(?:\?v=([\w-]{1,20}))?$/.exec(path))) return "s/"+m[1]+(m[2]?".v"+m[2]:"");
+  if(path.indexOf("/api/img?u=")===0){ try{ return rkey(decodeURIComponent(path.slice(11).split("&")[0])); }catch(e){} }
+  return ""; }
+const small=(u,w)=>{ const k=/(^|\.)puroclassico\.com$/.test(location.hostname)?rkey(u):""; return k?"/img/r/"+(w>400?720:400)+"/"+k+".webp":u; };
+const pimg=(u,w,eager)=>{ const s=small(u,w); return `<img src="${esc(s)}"${s!==u?` data-o="${esc(u)}"`:""} alt=""${eager?"":` loading="lazy"`} decoding="async" referrerpolicy="no-referrer">`; };
+/* a photo fades in once it is there; a copy that fails falls back to the original once */
+document.addEventListener("load",e=>{ const im=e.target; if(!im||im.tagName!=="IMG") return; im.classList.add("in"); const ph=im.closest(".ph,.big"); if(ph) ph.classList.add("ok"); },true);
+document.addEventListener("error",e=>{ const im=e.target; if(!im||im.tagName!=="IMG") return;
+  if(im.dataset.o&&!im.dataset.r){ im.dataset.r="1"; im.src=im.dataset.o; return; }
+  im.classList.add("in"); const ph=im.closest(".ph,.big"); if(ph) ph.classList.add("ok"); },true);
+function imgsIn(box){ box.querySelectorAll("img:not(.in)").forEach(im=>{ if(im.complete&&im.naturalWidth){ im.classList.add("in"); const ph=im.closest(".ph,.big"); if(ph) ph.classList.add("ok"); } }); }
+const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* keyed rendering: a tile that is already on the page and has not changed keeps its node (no flicker, its photo stays);
+   new tiles come in with a short rise (o.anim), the first ones one after another */
+function put(box,items,o){
+  o=o||{};
+  const old=new Map(); for(const el of Array.from(box.children)) if(el.__k!=null) old.set(el.__k,el);
+  const seen=new Set(), out=[]; let fresh=0;
+  for(const it of items){ let k=it.k; while(seen.has(k)) k+="~"; seen.add(k);
+    let el=old.get(k);
+    if(el&&el.__h===it.h){ old.delete(k); }
+    else { const t=document.createElement("template"); t.innerHTML=it.h.trim(); el=t.content.firstElementChild; if(!el) continue; el.__k=k; el.__h=it.h;
+      if(o.anim&&!RM()){ el.classList.add("enter"); el.style.setProperty("--i",Math.min(fresh,14)); el.addEventListener("animationend",()=>el.classList.remove("enter"),{once:true}); }
+      fresh++; }
+    out.push(el); }
+  const cur=box.children; let same=cur.length<=out.length;
+  for(let i=0;same&&i<cur.length;i++) if(cur[i]!==out[i]) same=false;
+  if(same){ const add=out.slice(cur.length); if(add.length) box.append(...add); } else box.replaceChildren(...out);
+  imgsIn(box);
+}
+/* tiles glide to their new place (a delete, a restore, an undo) */
+function flip(box,fn){
+  if(RM()||!box||!box.animate){ fn(); return; }
+  const vh=innerHeight, before=new Map();
+  for(const el of Array.from(box.children)){ const r=el.getBoundingClientRect(); if(r.bottom>-80&&r.top<vh+80) before.set(el,r); }
+  fn();
+  before.forEach((r,el)=>{ if(!el.isConnected) return; const n=el.getBoundingClientRect(), dx=r.left-n.left, dy=r.top-n.top;
+    if(Math.abs(dy)>2) el.animate([{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"none"}],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"});   /* to another row: it fades in at its new place */
+    else if(Math.abs(dx)>0.5) el.animate([{transform:`translateX(${dx}px)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"}); });
+}
+/* skeleton tiles, the size of the real ones, while a list loads */
+const SKEL=`<div class="tile sk-tile" aria-hidden="true"><span class="ph"></span><span class="tx"><span class="skb b1"></span><span class="skb b2"></span><span class="skb b3"></span><span class="skb b5"></span><span class="skb b4"></span><span class="skb b6"></span></span><span class="skb pl"></span></div>`;
+function skeleton(n){ put($("grid"),Array.from({length:n||12},(_,i)=>({k:"__sk"+i,h:SKEL}))); $("more").hidden=true; }
 /* "Most popular" (owner, 29 Nov 2026: "have the most popular and unique finds be the highest"): the lists keep their
    popularity order, but each item comes first only once: the other listings of the same item (the same brand and name
    without its colour words, so other colours and other sellers) follow after every unique item */
@@ -571,9 +681,10 @@ function diffTag(x){
 }
 function tile(p){
   const s=LIVE[p.id];
-  return `<button type="button" class="tile${s?" is-sw":""}" data-id="${esc(p.id)}">${s?`<span class="badge">✓ ${esc(tr("Swapped"))}</span>`:FRIEND.has(p.id)||FRIEND.has(p.i)?`<span class="badge">✓ ${esc(tr("Your item"))}</span>`:""}<span class="ph"><img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"></span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(s?plName(s.platform)+" "+s.item_id:plName(p.pl)+" "+p.i)}</span>${(x=>x?`<span class="prw"><span class="pr">${yuan(sitePrice(p,s)||p.price)}</span>${diffTag(x)}</span><span class="dold">${esc(tr("Old link"))} ${yuan(Math.round(x.old))}</span>`:`<span class="pr">${yuan(sitePrice(p,s)||p.price)}</span>`)(TAB==="store"?diffOf(p):null)}${TAB==="priority"?whyLine(p._rank,p._why):""}<span class="pill">${esc(tr(s?"Change":"Swap"))}</span></span></button>`;
+  return `<button type="button" class="tile${s?" is-sw":""}" data-id="${esc(p.id)}">${s?`<span class="badge">✓ ${esc(tr("Swapped"))}</span>`:FRIEND.has(p.id)||FRIEND.has(p.i)?`<span class="badge">✓ ${esc(tr("Your item"))}</span>`:""}<span class="ph">${p.img?pimg(p.img,400):""}</span><span class="tx"><span class="br">${esc(p.b||plName(p.pl))}</span><span class="tt">${esc(p.t)}</span><span class="mt">${esc(s?plName(s.platform)+" "+s.item_id:plName(p.pl)+" "+p.i)}</span>${(x=>x?`<span class="prw"><span class="pr">${yuan(sitePrice(p,s)||p.price)}</span>${diffTag(x)}</span><span class="dold">${esc(tr("Old link"))} ${yuan(Math.round(x.old))}</span>`:`<span class="pr">${yuan(sitePrice(p,s)||p.price)}</span>`)(TAB==="store"?diffOf(p):null)}${TAB==="priority"?whyLine(p._rank,p._why):""}<span class="pill">${esc(tr(s?"Change":"Swap"))}</span></span></button>`;
 }
-function render(reset){
+function render(reset,o){
+  o=o||{};
   if(!CAT) return; if(reset) SHOWN=60;
   const q=$("f-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), pl=$("f-pl").value, cat=$("f-cat").value,
     mn=parseFloat($("f-min").value), mx=parseFloat($("f-max").value), so=$("f-sort").value;
@@ -581,17 +692,18 @@ function render(reset){
   if(TAB==="swapped"){
     const rows=Object.values(LIVE).map(r=>({r,p:BYID[r.pid]||(QBY[r.pid]&&qfind(QBY[r.pid]))})).filter(x=>x.p&&ok(x.p)).sort((a,b)=>(b.r.decided_at||"").localeCompare(a.r.decided_at||""));
     $("count").textContent=LANG==="zh"?rows.length+" 个已替换":rows.length+" swapped";
-    $("swlist").innerHTML=rows.map(({r,p})=>`<div class="row"><img src="${esc(p.img)}" alt="" loading="lazy"><div style="min-width:0"><b>${esc(p.t)}</b><div class="sw"><a class="old" href="${esc(p.i?orig(p.pl,p.i):p.img)}" target="_blank" rel="noopener">${esc(p.i?plName(p.pl)+" "+p.i:tr("Taobao photo"))}</a><span class="arrow">→</span><a href="${esc(orig(r.platform,r.item_id))}" target="_blank" rel="noopener">${esc(plName(r.platform)+" "+r.item_id)}</a>${r.by_name?`<span>· ${esc(r.by_name)}</span>`:""}${(r.decided_at||r.created_at)?`<span>· ${esc(new Date(r.decided_at||r.created_at).toLocaleString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>`:""}${r.note?`<span>· ${esc(r.note)}</span>`:""}</div></div><div class="acts">${p.q?`<span class="hint">${esc(tr("Going on the site"))}</span>`:`<a class="btn" href="/product/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(tr("View"))}</a>`}${r.id?`<button class="btn" type="button" data-undo="${r.id}">${esc(tr("Undo"))}</button>`:""}</div></div>`).join("")||`<div class="empty">${esc(tr("Nothing swapped yet"))}</div>`;
+    put($("swlist"),rows.map(({r,p})=>({k:"s"+r.pid,h:`<div class="row">${p.img?pimg(p.img,400):""}<div style="min-width:0"><b>${esc(p.t)}</b><div class="sw"><a class="old" href="${esc(p.i?orig(p.pl,p.i):p.img)}" target="_blank" rel="noopener">${esc(p.i?plName(p.pl)+" "+p.i:tr("Taobao photo"))}</a><span class="arrow">→</span><a href="${esc(orig(r.platform,r.item_id))}" target="_blank" rel="noopener">${esc(plName(r.platform)+" "+r.item_id)}</a>${r.by_name?`<span>· ${esc(r.by_name)}</span>`:""}${(r.decided_at||r.created_at)?`<span>· ${esc(new Date(r.decided_at||r.created_at).toLocaleString(LANG==="zh"?"zh-CN":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>`:""}${r.note?`<span>· ${esc(r.note)}</span>`:""}</div></div><div class="acts">${p.q?`<span class="hint">${esc(tr("Going on the site"))}</span>`:`<a class="btn" href="/product/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(tr("View"))}</a>`}${r.id?`<button class="btn" type="button" data-undo="${r.id}">${esc(tr("Undo"))}</button>`:""}</div></div>`})).concat(rows.length?[]:[{k:"__empty",h:`<div class="empty">${esc(tr("Nothing swapped yet"))}</div>`}]),o);
     return;
   }
   $("prnote").hidden=TAB!=="priority"; $("dlnote").hidden=TAB!=="deleted";
   if(TAB==="deleted"){   /* the finds deleted here, newest first, each with Restore */
     const rows=delRows().filter(x=>ok(x.p));
-    $("grid").innerHTML=rows.slice(0,SHOWN).map(dtile).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(DELETED.size?"No finds match these filters":"No deleted finds"))}</div>`;
+    put($("grid"),rows.length?rows.slice(0,SHOWN).map(x=>({k:"d"+x.k,h:dtile(x)})):[{k:"__empty",h:`<div class="empty" style="grid-column:1/-1">${esc(tr(DELETED.size?"No finds match these filters":"No deleted finds"))}</div>`}],o);
     $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个已删除，最新的在前面":"<b>"+rows.length.toLocaleString("en-US")+"</b> deleted, newest first";
     $("more").hidden=rows.length<=SHOWN;
     return;
   }
+  if(TAB==="priority"&&!PRIO_OK){ skeleton(12); $("count").innerHTML=""; return; }   /* the Priority files are still coming in */
   if(TAB==="priority"){   /* every find that is not his yet, best first (scripts/rank_priority.py); a swap takes it off */
     const pok=e=>(!pl||e.pl===pl)&&(!cat||e.qc===cat)&&(isNaN(mn)||(e.cny||0)>=mn)&&(isNaN(mx)||(e.cny||0)<=mx)&&q.every(w=>e.k2.includes(w));
     const rows=[];
@@ -599,7 +711,7 @@ function render(reset){
       if(e.s){ const p=BYID[e.pid]; p._why=e.why||null; p._rank=e.rank||0; if(ok(p)) rows.push({p}); }
       else if(pok(e)) rows.push({e});
     }
-    $("grid").innerHTML=rows.slice(0,SHOWN).map(x=>x.p?cell(tile(x.p),x.p):cell(qtile(x.e),qfind(x.e))).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr(PRIO.length?"No finds match these filters":"The Priority list is being made. Try again in a few minutes."))}</div>`;
+    put($("grid"),rows.length?rows.slice(0,SHOWN).map(x=>x.p?{k:"p"+x.p.id,h:cell(tile(x.p),x.p)}:{k:"q"+x.e.pid,h:cell(qtile(x.e),qfind(x.e))}):[{k:"__empty",h:`<div class="empty" style="grid-column:1/-1">${esc(tr(PRIO.length?"No finds match these filters":"The Priority list is being made. Try again in a few minutes."))}</div>`}],o);
     $("count").innerHTML=LANG==="zh"?"<b>"+rows.length.toLocaleString("en-US")+"</b> 个商品，最好的在前面":"<b>"+rows.length.toLocaleString("en-US")+"</b> finds, best first";
     $("more").hidden=rows.length<=SHOWN;
     return;
@@ -611,7 +723,7 @@ function render(reset){
     LIST.sort((a,b)=>{ const x=k(a), y=k(b); if(x==null&&y==null) return b.pop-a.pop; if(x==null) return 1; if(y==null) return -1; return (so==="dbg"?y-x:x-y)||(b.pop-a.pop); }); }
   else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
   if(so!=="dsm"&&so!=="dbg") LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026); not in a difference sort */
-  $("grid").innerHTML=LIST.slice(0,SHOWN).map(p=>TAB==="store"?tile(p):cell(tile(p),p)).join("")||`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`;
+  put($("grid"),LIST.length?LIST.slice(0,SHOWN).map(p=>({k:p.id,h:TAB==="store"?tile(p):cell(tile(p),p)})):[{k:"__empty",h:`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`}],o);
   $("count").innerHTML=LANG==="zh"?"<b>"+LIST.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+LIST.length.toLocaleString("en-US")+"</b> finds";
   $("more").hidden=LIST.length<=SHOWN;
 }
@@ -620,7 +732,7 @@ function openSheet(id,isQ){
   const p=isQ?(QBY[id]&&qfind(QBY[id])):BYID[id]; if(!p) return; const s=LIVE[p.id];
   const ov=document.createElement("div"); ov.className="ov";
   ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.t)}" style="position:relative"><button class="ibtn x" type="button" aria-label="${esc(tr("Close"))}" data-close>✕</button>
-    <div class="big"><img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer"></div>
+    <span class="grab" aria-hidden="true"></span><div class="big">${p.img?pimg(p.img,720,true):""}</div>
     <div class="body"><div><div class="br" style="font-size:12.5px;color:var(--muted)">${esc(p.b)}</div><h3>${esc(p.t)}</h3></div>
       <dl class="kv"><dt>${esc(tr(p.q?"Original listing":"Current link"))}</dt><dd>${p.q&&!p.i?`<a href="${esc(p.q.img||p.img)}" target="_blank" rel="noopener">${esc(tr("Find it on Taobao by photo"))}</a>`:`<a href="${esc(orig(p.pl,p.i))}" target="_blank" rel="noopener">${esc(plName(p.pl)+" "+p.i)}</a>`}</dd>
       ${p.q?`<dt>${esc(tr("On the site"))}</dt><dd>${esc(tr("Added when you swap it"))}</dd>`:""}
@@ -633,8 +745,9 @@ function openSheet(id,isQ){
       <input class="pp-in" id="sh-note" type="text" maxlength="300" placeholder="${esc(tr("Note (optional)"))}">
       <div class="go"><button class="btn primary" type="button" id="sh-go" disabled>${esc(tr("Swap"))}</button>${s?`<button class="btn" type="button" data-undo="${s.id}">${esc(tr("Undo swap"))}</button>`:""}</div>
     </div></div>`;
-  document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add("open"));
-  const close=()=>{ ov.classList.remove("open"); setTimeout(()=>ov.remove(),180); document.removeEventListener("keydown",esck); };
+  document.body.appendChild(ov); imgsIn(ov); document.documentElement.classList.add("lock");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add("open")));
+  const close=()=>{ ov.classList.remove("open"); setTimeout(()=>{ ov.remove(); if(!document.querySelector(".ov")) document.documentElement.classList.remove("lock"); },RM()?0:300); document.removeEventListener("keydown",esck); };
   const esck=e=>{ if(e.key==="Escape") close(); };
   document.addEventListener("keydown",esck);
   ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest("[data-close]")) close(); });
@@ -648,7 +761,7 @@ function openSheet(id,isQ){
   go.onclick=async()=>{ const r=check(); if(!r) return; go.disabled=true; err("");
     try{ await rpc("partner_submit",{p_code:CODE,p_pid:p.id,p_platform:r[0],p_item:r[1],p_note:ov.querySelector("#sh-note").value.trim()}); }
     catch(e){ hint.textContent=tr("Couldn't swap: ")+e.message; hint.className="hint"; go.disabled=false; return; }
-    close(); await loadSwaps(); counts(); render(false); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; const fast=live&&await ping(); toast(tr(live?(p.q?(fast?"Swapped. It goes on the site with your link in a few minutes.":"Swapped. It goes on the site with your link soon."):"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
+    close(); await loadSwaps(true); flip($("grid"),()=>{ counts(); render(false,{anim:true}); }); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; const fast=live&&await ping(); toast(tr(live?(p.q?(fast?"Swapped. It goes on the site with your link in a few minutes.":"Swapped. It goes on the site with your link soon."):"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
   setTimeout(()=>inp.focus(),60);
 }
 /* start the Swaps job now (functions/api/swap-ping.js, owner 29 Nov 2026): the new link, a new find, its title and photos
@@ -656,38 +769,69 @@ function openSheet(id,isQ){
 async function ping(){ try{ const r=await fetch("/api/swap-ping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE})}); const d=await r.json(); return !!(d&&d.started); }catch(e){ return false; } }
 async function undo(id){
   err(""); try{ await rpc("partner_undo",{p_code:CODE,p_id:id}); }catch(e){ err(tr("Couldn't undo: ")+e.message); return; }
-  document.querySelectorAll(".ov").forEach(o=>o.remove()); await loadSwaps(); counts(); render(false); toast(tr("Swap undone")); ping();
+  document.querySelectorAll(".ov").forEach(o=>o.remove()); document.documentElement.classList.remove("lock"); await loadSwaps(true); flip($("grid"),()=>{ counts(); render(false,{anim:true}); }); toast(tr("Swap undone")); ping();
 }
 async function start(code){
   err("");
   try{ CODE=(code!=null?code:(localStorage.getItem("pc.partner.code")||"")).trim().toUpperCase(); }catch(e){ CODE=(code||"").trim().toUpperCase(); }
   if(!CODE){ $("who").textContent=tr("Swap the Buy links on finds to your own shop's items."); $("signin").hidden=false; return; }
   const ob=$("codeform").querySelector("button"); ob.disabled=true; ob.setAttribute("aria-busy","true");
-  let me; try{ me=(await rpc("partner_whoami",{p_code:CODE}))||[]; }catch(e){ err(e.message); $("signin").hidden=false; return; }
+  /* the page as it will look, with skeletons, at once; the files load while the code is checked (owner, 1 Dec 2026) */
+  $("signin").hidden=true; $("tool").hidden=false; $("tabs").hidden=false;
+  document.querySelectorAll("#tabs .n").forEach(n=>n.classList.add("ld")); moveInd();
+  $("who").innerHTML='<span class="skb who" aria-hidden="true"></span>'; skeleton(12);
+  const catP=loadCatalog(), prioP=loadPriority(), swP=loadSwaps(), delP=loadDeleted();
+  [catP,prioP,swP,delP].forEach(p=>p.catch(()=>{}));
+  const back=m=>{ $("tool").hidden=true; $("tabs").hidden=true; $("who").textContent=""; if(m) err(m); $("signin").hidden=false; };
+  let me; try{ me=(await rpc("partner_whoami",{p_code:CODE}))||[]; }catch(e){ back(e.message); return; }
   finally{ ob.disabled=false; ob.removeAttribute("aria-busy"); }
-  if(!me.length){ try{ localStorage.removeItem("pc.partner.code"); }catch(e){} err(tr("That code doesn't work.")); $("signin").hidden=false; return; }
+  if(!me.length){ try{ localStorage.removeItem("pc.partner.code"); }catch(e){} back(tr("That code doesn't work.")); return; }
   ME=me[0]; ROLE=ME.role;
   try{ localStorage.setItem("pc.partner.code",CODE); }catch(e){}
   $("signin").hidden=true; $("out").hidden=false; $("tool").hidden=false; $("tabs").hidden=false;
   $("who").innerHTML=`<span class="role">${esc(tr(ROLE==="owner"?"Owner":"Partner"))}</span><span>${esc(ROLE==="owner"?tr("You see every swap and can undo any of them."):ME.name)}</span>`;
-  try{ await Promise.all([loadCatalog(),loadSwaps(),loadPriority(),loadDeleted()]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
+  try{ await Promise.all([catP,swP,delP]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
   counts();
-  render(true);
+  render(true,{anim:true});
+  prioP.then(()=>{ PRIO_OK=true; counts(); if(TAB==="priority"||TAB==="all"||TAB==="deleted") render(false,{anim:TAB==="priority"}); });
 }
 $("codeform").addEventListener("submit",e=>{ e.preventDefault(); start($("code").value); });
 $("out").onclick=()=>{ try{ localStorage.removeItem("pc.partner.code"); }catch(e){} location.reload(); };
-let ft; ["f-q","f-min","f-max"].forEach(id=>$(id).addEventListener("input",()=>{ clearTimeout(ft); ft=setTimeout(()=>render(true),150); }));
-["f-pl","f-cat","f-sort"].forEach(id=>$(id).addEventListener("change",()=>render(true)));
-$("more").onclick=()=>{ SHOWN+=120; render(false); };
+let ft; ["f-q","f-min","f-max"].forEach(id=>$(id).addEventListener("input",()=>{ clearTimeout(ft); ft=setTimeout(()=>render(true,{anim:true}),150); }));
+["f-pl","f-cat","f-sort"].forEach(id=>$(id).addEventListener("change",()=>render(true,{anim:true})));
+$("more").onclick=()=>moreNow();
 $("grid").addEventListener("click",e=>{
   const d=e.target.closest("[data-del]"); if(d){ e.preventDefault(); delFind(d.dataset.del); return; }
   const r=e.target.closest("[data-restore]"); if(r){ restore(r.dataset.restore); return; }
   if(TAB==="deleted") return;
   const t=e.target.closest(".tile"); if(!t) return; if(t.dataset.q) openSheet(t.dataset.q,true); else openSheet(t.dataset.id); });
 document.addEventListener("click",e=>{ const u=e.target.closest("[data-undo]"); if(u) undo(+u.dataset.undo); });
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ TAB=b.dataset.tab; window.scrollTo({top:0});
-  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  $("pane-all").hidden=TAB==="swapped"; $("pane-swapped").hidden=TAB!=="swapped"; diffSorts(); render(true); }));
+const TSTATE={};   /* each tab keeps its scroll place and how many finds it showed */
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.tab===TAB) return;
+  TSTATE[TAB]={y:window.scrollY,n:SHOWN}; TAB=b.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-selected",x===b?"true":"false"); });
+  moveInd(); try{ b.scrollIntoView({block:"nearest",inline:"nearest",behavior:RM()?"auto":"smooth"}); }catch(e){}
+  $("pane-all").hidden=TAB==="swapped"; $("pane-swapped").hidden=TAB!=="swapped"; diffSorts();
+  const st=TSTATE[TAB]; SHOWN=st?st.n:60; render(false,{anim:true}); window.scrollTo({top:st?st.y:0,behavior:"auto"}); }));
+/* the pill under the chosen tab glides to it */
+document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.classList.contains("on")?"true":"false"));
+const IND=document.createElement("span"); IND.className="ind"; IND.setAttribute("aria-hidden","true"); $("tabs").prepend(IND); $("tabs").classList.add("has-ind");
+function moveInd(){ const t=$("tabs"), b=t.querySelector("button.on"); if(!b||t.hidden) return;
+  IND.style.width=b.offsetWidth+"px"; IND.style.transform="translateX("+b.offsetLeft+"px)";
+  if(!t.classList.contains("ready")) requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add("ready"))); }
+try{ new ResizeObserver(()=>moveInd()).observe($("tabs")); }catch(e){ addEventListener("resize",moveInd); }
+try{ document.fonts&&document.fonts.ready.then(moveInd); }catch(e){}
+/* more finds as the list nears its end (the button stays for a click) */
+let moreBusy=false;
+function moreNow(){ if(moreBusy||$("more").hidden||!CAT) return; moreBusy=true; SHOWN+=60; render(false,{anim:true}); requestAnimationFrame(()=>{ moreBusy=false; const r=$("more").getBoundingClientRect(); if(!$("more").hidden&&r.top<innerHeight+900) moreNow(); }); }
+try{ new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) moreNow(); },{rootMargin:"0px 0px 900px 0px"}).observe($("more")); }catch(e){}
+/* the search bar gets a hairline once the page scrolls under it */
+try{ const bar=document.querySelector(".bar"), sen=document.createElement("div"); sen.style.cssText="height:1px;margin-bottom:-1px"; bar.parentNode.insertBefore(sen,bar);
+  new IntersectionObserver(es=>{ bar.classList.toggle("stuck",!es[0].isIntersecting&&es[0].boundingClientRect.top<0+parseFloat(getComputedStyle(bar).top||"64")); },{rootMargin:"-"+(parseFloat(getComputedStyle(bar).top)||64)+"px 0px 0px 0px"}).observe(sen); }catch(e){}
+/* the big photo of a find is fetched while the pointer rests on its tile, so the sheet opens with it */
+const HOV=new Set();
+$("grid").addEventListener("pointerover",e=>{ const t=e.target.closest&&e.target.closest(".tile"); if(!t) return; const p=t.dataset.q?(QBY[t.dataset.q]&&qfind(QBY[t.dataset.q])):BYID[t.dataset.id];
+  if(!p||!p.img||HOV.has(p.img)) return; HOV.add(p.img); const im=new Image(); im.decoding="async"; im.src=small(p.img,720); },{passive:true});
 /* the difference sorts are for Your store only */
 function diffSorts(){ const sel=$("f-sort"); if(!sel) return; const on=TAB==="store";
   sel.querySelectorAll("option[data-diff]").forEach(o=>{ o.hidden=!on; o.disabled=!on; });
