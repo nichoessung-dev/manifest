@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a74";
+export const ARCH_VER = "a75";
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -268,7 +268,7 @@ html:root[data-theme] ${TILES}.pc-cut img{mix-blend-mode:normal!important;filter
 .afx-foot-links a:hover{color:#F1DFC1;text-decoration:underline;text-underline-offset:3px}
 .afx-foot-edits{max-width:760px}.afx-foot-edits a{font:italic 500 15px/1.4 ${SERIF};color:#F1DFC1}
 .afx-tips{margin:6px 0 0;padding-left:20px}.afx-tips li{margin:4px 0}
-html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .v9-mini,#theme,#tools-btn,a[href="/how-to-order"],a[href="/guides"],a[href^="/guides/"],a[href="/tools"],a[href^="/tools/"],a[href="/about"]{display:none!important}
+html[data-site] footer:not(.afx-foot),html[data-site] .hx-home,html[data-site] .v9-mini,#theme,#tools-btn,html[data-site] .pref-theme,html[data-site] #theme-menu,html[data-site] .hprefs .hseg,a[href="/how-to-order"],a[href="/guides"],a[href^="/guides/"],a[href="/tools"],a[href^="/tools/"],a[href="/about"]{display:none!important}
 .afx-series{padding:8px 0 4px}
 .afx-series-in{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 .afx-series-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 14px}
