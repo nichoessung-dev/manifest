@@ -43,6 +43,16 @@ WHITE_V = 2       # scripts/photo_white.py VERSION whose results are used (2: ba
 
 
 MODEL_SHOT = re.compile(r"-[a-z]?m\d+\.webp$")
+# A cleaned cut-out, the same test as CUT_RX in functions/_lib/photo_tiles.js (pcCut() in index.html): homepage rows, his
+# fresh mix and the dark #262626 tile need one. Rule (1 Dec 2026): a store photo whose edges were not cleaned (no -t1 copy)
+# never replaces such a main photo; it leads the angles instead, until a cleaned copy of it exists.
+CUT_RX = re.compile(r"^/(?:storage/v1/object/public/products|img/m)/pc2/[\w-]+-[et]1(?:\.v[\w-]+)?\.webp$|^/img/(?:rl|fr|cut)/[\w-]+-e1\.webp$"
+                    r"|^/storage/v1/object/public/products/store2/[\w.-]+-t1\.webp$|^/storage/v1/object/public/products/pc/[\w-]+\.webp$"
+                    r"|^/img/p2?/[\w-]+\.webp$")
+
+
+def clean_cut(u):
+    return bool(CUT_RX.match(re.sub(r"[?#].*$", "", re.sub(r"^https?://[^/]+", "", str(u or "")))))
 
 
 def ok(u):
@@ -144,6 +154,8 @@ def plan(items, audit, owner, hidden, only, fixes=None, pol=None):
             continue
         if main and MODEL_SHOT.search(main):   # rule 8: the main is never a model photo; it goes with the model shots
             model.insert(0, main); main = None; why["model shot kept off the main"] += 1
+        if main and clean_cut(p.get("img")) and not clean_cut(two(main)):
+            extra.insert(0, main); main = None; why["kept the cleaned cut-out as main (store photo leads the angles)"] += 1
         if not main and ok(base(p.get("img"))):
             # the site photo the audit kept is already a store photo (applied earlier): still a store main
             main = base(p.get("img")); why["kept the earlier store main"] += 1
@@ -251,7 +263,7 @@ def main(argv=None):
         if not only: sys.exit("--merge needs --ids")
         live, live_mains = read_gallery()
         for i, v in gal.items(): live[i] = [rel(u) for u in v]
-        live_mains |= set(mains)
+        live_mains = (live_mains - only) | set(mains)   # the given finds' store-main mark follows this plan (or the revert)
         write_gallery(live, live_mains, entries=True)
     else:
         write_gallery(gal, mains)

@@ -235,7 +235,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   picked from 29 Nov 2026 on, only sets that change something). All finds (1 Dec 2026, owner: "gather perfect images for
   all finds"): `data/store_photos_all_ids.txt` (his finds first, then the Priority ones not done, then by views) with
   store-photos.yml ids_file=data/store_photos_all_ids.txt in 6 shards; measured 5 Serper credits and about $0.003 of AI
-  per find (name, pick, audit). Never run
+  per find (name, pick, audit). A store photo without cleaned edges never replaces a cleaned cut-out main (homepage rows,
+  his fresh mix and the dark tile need one; `clean_cut()` in apply_store_photos.py = photo_tiles.js CUT_RX): it leads the
+  angles instead, until an edge-cleaned (-t1) copy of it exists (1 Dec 2026: 918 finds put back that way). Never run
   apply_store_photos.py without --merge again: the partner's 20-23 Nov sets have later cut-outs (-t1/-e1) it would undo.
   Serper credits: the Serper balance workflow (serper-balance.yml) prints what is left. They ran out on 30 Nov 2026
   (231 targets searched empty, marked "no usable candidates"; they are searched again after a top-up): Serper then answers
