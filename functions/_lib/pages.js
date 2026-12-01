@@ -130,7 +130,7 @@ const typicalPrices = l => { const u = l.map(p => p.cny).filter(x => !isPH(x)).s
 // Part of the edge-cache key in functions/product/[id].js, next to BUILT. BUILT only moves when the catalogue data
 // changes, so without this a change to the product page's HTML could stay hidden behind cached copies for up to a day.
 // Give it a new value (w1 -> w2 ...) in the same deploy as any change to the product page that must show at once.
-export const PRODUCT_TPL = "w250";   // w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
+export const PRODUCT_TPL = "w251";   // w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
 // w249: the QC tab label also after the photos load (1 Dec 2026); w248: the product view's QC tab says "QC photos 5" (1 Dec 2026);
 // w247: titles name the coming year from 26 Dec (yearRoll), best agent guide title lists Oopbuy first (1 Dec 2026);
 // w246: the Oopbuy review opens with Claim and Copy code (1 Dec 2026);
@@ -551,7 +551,7 @@ html.hub .v9-hero-in{align-items:flex-start;text-align:left}
 .hx-about table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:12px 0;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
 .hx-about th,.hx-about td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .hx-about th{font-weight:600;color:var(--ink);white-space:nowrap}
-.hx-about table.bt td{min-width:170px}
+.hx-about table.bt td{min-width:136px;overflow-wrap:anywhere}
 .hx-about table.bt small{color:var(--muted);font-size:13px}
 @media (max-width:640px){.hx-about table.bt{display:block;overflow:visible}.hx-about table.bt thead{display:none}.hx-about table.bt tbody{display:block}.hx-about table.bt tr{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.hx-about table.bt th[scope=row]{grid-column:1/-1;border:0;padding:0 0 6px;white-space:normal}.hx-about table.bt td{min-width:0;border:0;padding:0}.hx-about table.bt td::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}}
 .hx-cols{display:grid;gap:40px}
