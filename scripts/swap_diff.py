@@ -14,7 +14,7 @@ Writes data/swap_diff.json {"updated", "about", "items": {find id: [old platform
 
   python scripts/swap_diff.py [--limit N] [--only weidian|other]
 """
-import argparse, json, os, sys, time
+import argparse, collections, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -26,6 +26,9 @@ OUT = os.path.join(ROOT, "data", "swap_diff.json")
 PAUSE = 0.35
 
 
+SEEN = collections.Counter()   # what repsapi.pl answered, per platform (counts only: Actions logs are public)
+
+
 def other_price(pl, item_id):
     """The low price of a 1688 or Taobao listing from repsapi.pl Item Lookup, or None (no key, no answer, no price)."""
     if not os.environ.get("REPSAPI_KEY"): return None
@@ -34,11 +37,15 @@ def other_price(pl, item_id):
         if wait: time.sleep(wait)
         st, d = repsapi_qc.lookup(pl, item_id)
         if st != 429: break
-    pr = (d or {}).get("price") or {}
+    pr = (d or {}).get("price")
+    if not isinstance(pr, dict): pr = {"low": pr}   # a plain number or text
     try:
-        v = float(pr.get("low") or pr.get("high") or 0)
+        v = float(str(pr.get("low") or pr.get("min") or pr.get("high") or pr.get("max") or 0).replace(",", ""))
     except Exception:
-        return None
+        v = 0
+    if st != 200: SEEN[pl + " http %s" % st] += 1
+    elif v > 0: SEEN[pl + " price"] += 1
+    else: SEEN[pl + " no price (keys: %s)" % ",".join(sorted((d or {}).keys())[:8])] += 1
     return round(v, 2) if st == 200 and v > 0 else None
 
 
@@ -96,6 +103,7 @@ def main():
                              "Your store on /partner). [old platform, old item id, old price, his price, day read]",
                     "items": items_out})
     print("old links: %d to read, %d priced now, %d not answering (last price kept); %d on file" % (len(todo), got, miss, len(items_out)))
+    for k, n in sorted(SEEN.items()): print("  repsapi.pl %s: %d" % (k, n))
 
 
 if __name__ == "__main__":
