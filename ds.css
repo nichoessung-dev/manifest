@@ -1607,3 +1607,8 @@ h2.az-h{margin:32px 0 8px}
   .c.rc .ca{padding:10px 3px 0}
   .c.rc .cq{top:15px;left:15px}
 }
+
+/* look preview (1 Dec 2026, owner: "move more in the direction of apple and stake"): navy accents on the server pages too.
+   Preview branches only (look, look-navy) until the owner picks. */
+:root[data-theme="light"]{--fill:#0F2233;--fill-ink:#FFFFFF}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--fill:#0F2233;--fill-ink:#FFFFFF}}
