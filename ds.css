@@ -1612,3 +1612,6 @@ h2.az-h{margin:32px 0 8px}
    Preview branches only (look, look-navy) until the owner picks. */
 :root[data-theme="light"]{--fill:#0F2233;--fill-ink:#FFFFFF}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--fill:#0F2233;--fill-ink:#FFFFFF}}
+/* dark mode in Stake-style navy instead of near-black (branch look-navy) */
+:root[data-theme="dark"]{--bg:#0E1C27;--surface:#152837;--surface-2:#1D3446;--muted:#A2B3C6;--faint:#A2B3C6;--ink:#F3F6F9;--ink-2:#D2DCE6;--line:rgba(150,185,220,.13);--line-2:rgba(150,185,220,.2);--well:#1D3446;--hover:#1D3446}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1C27;--surface:#152837;--surface-2:#1D3446;--muted:#A2B3C6;--faint:#A2B3C6;--ink:#F3F6F9;--ink-2:#D2DCE6;--line:rgba(150,185,220,.13);--line-2:rgba(150,185,220,.2);--well:#1D3446;--hover:#1D3446}}

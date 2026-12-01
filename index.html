@@ -3687,6 +3687,15 @@ body .toolbar .deck,body .toolbar .subdeck{transition:top .42s cubic-bezier(.22,
 :root body :is(.v9-btn,.mast-tools .auth-btn,.v9-s-go,.buy-pill){transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .15s linear!important}
 :root body :is(.v9-btn,.mast-tools .auth-btn,.v9-s-go):active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){:root body .masthead,html.look-up body .masthead{transform:none!important;transition:none!important}:root body :is(.v9-home .v9-rail,#grid)>.card.rc,:root body :is(.v9-home .v9-rail,#grid)>.card.rc:hover,:root body :is(.v9-home .v9-rail,#grid)>.card.rc .thumb img.pimg{transform:none!important;transition:none!important}}
+/* 5. dark mode in Stake-style navy instead of near-black (branch look-navy) */
+:root[data-theme="dark"]{--ground:#0E1C27;--surface:#152837;--surface-2:#1D3446;--muted-bg:#1D3446;--ink:#F3F6F9;--ink-2:#D2DCE6;--muted:#A2B3C6;--faint:#A2B3C6;--line:rgba(150,185,220,.13);--line-2:rgba(150,185,220,.2);--input:rgba(150,185,220,.2);--input-line:rgba(170,200,230,.45);--hdr:rgba(14,28,39,.7);--hdr-solid:#0E1C27;--glass-fill:rgba(21,40,55,.86);--glass-solid:#152837;--pill-bg:rgba(21,40,55,.7);--pill-line:rgba(150,185,220,.2);--v8-ring-well:#0E1C27}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0E1C27;--surface:#152837;--surface-2:#1D3446;--muted-bg:#1D3446;--ink:#F3F6F9;--ink-2:#D2DCE6;--muted:#A2B3C6;--faint:#A2B3C6;--line:rgba(150,185,220,.13);--line-2:rgba(150,185,220,.2);--input:rgba(150,185,220,.2);--input-line:rgba(170,200,230,.45);--hdr:rgba(14,28,39,.7);--hdr-solid:#0E1C27;--glass-fill:rgba(21,40,55,.86);--glass-solid:#152837;--pill-bg:rgba(21,40,55,.7);--pill-line:rgba(150,185,220,.2);--v8-ring-well:#0E1C27}}
+:root[data-theme="dark"] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.thumbs .qcthumb-btn).pc-cut{--well:#1D3446;background:#1D3446!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.thumbs .qcthumb-btn).pc-cut{--well:#1D3446;background:#1D3446!important}}
+:root[data-theme="dark"] :is(.v9-cats,.pcs-cph){--_catbg:#1D3446}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.v9-cats,.pcs-cph){--_catbg:#1D3446}}
+:root[data-theme="dark"] :is(.pc-cut,.sk-card .sk-im,#drawer .sim-skel .sim-thumb){--sk-tile:#1D3446}
+:root[data-theme="dark"] body{background:var(--ground)}
 </style>
 <script>/* look preview: the header tucks away on scroll down, comes back on scroll up */
 (function(){var h=document.documentElement,y0=0,raf=0;
