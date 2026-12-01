@@ -5330,11 +5330,16 @@ function pcModelKey(p){ if(p._mk!==undefined) return p._mk;
   if(b) t=t.split(" "+b+" ").join(" ");
   t=t.replace(_COLW," ").replace(/\s+/g," ").trim();
   return (p._mk=t?b+"|"+t:""); }
+/* the listing a find's Buy buttons open, after the swaps (p.platform and p.itemId follow a swap): several of our finds can
+   go to one of his listings (one listing, several colours), and they are one product (owner, 1 Dec 2026: "the exact same
+   sweater 3 times in the same frame") */
+function pcListKey(p){ return (p.platform||"")+"|"+String(p.itemId||p.id); }
 function spreadModels(list){
   if(!list||list.length<3) return list;
   const out=[], last=new Map(), wait=[]; let i=0;
-  const put=p=>{ out.push(p); const k=pcModelKey(p); if(k) last.set(k,out.length-1); };
-  const free=p=>{ const k=pcModelKey(p); return !k||!last.has(k)||out.length-last.get(k)>SPREAD_GAP; };
+  const put=p=>{ out.push(p); const k=pcModelKey(p); if(k) last.set(k,out.length-1); last.set("l:"+pcListKey(p),out.length-1); };
+  const near=k=>last.has(k)&&out.length-last.get(k)<=SPREAD_GAP;
+  const free=p=>{ const k=pcModelKey(p); return !(k&&near(k))&&!near("l:"+pcListKey(p)); };
   while(i<list.length||wait.length){
     let w=-1; for(let j=0;j<wait.length&&j<12;j++){ if(free(wait[j])){ w=j; break; } }
     if(w>=0){ put(wait.splice(w,1)[0]); continue; }
@@ -7951,7 +7956,10 @@ function renderSimilar(p){
   // 23 Oct 2026: the same brand and item type first, most viewed first; then the same item type from other brands at a
   // similar listed price (60-140%); then the brand's other items. Never sold-out or reported finds, never the same title twice.
   const tk=x=>(x.title||"").toLowerCase().trim(), sold=(typeof SOLD!=="undefined"&&SOLD)||new Set();
-  const ok=x=>x.id!==p.id&&tk(x)!==tk(p)&&!isReported(x.id)&&!sold.has(String(x.id))&&!SWAP_HIDE_OF[String(x.id)];
+  /* never the open find's own listing or photo, and each listing and photo once (owner, 1 Dec 2026: "the exact same sweater 3
+     times in the same frame": three finds that go to one of his listings) */
+  const pL=pcListKey(p), pI=p.img||"";
+  const ok=x=>x.id!==p.id&&tk(x)!==tk(p)&&!isReported(x.id)&&!sold.has(String(x.id))&&!SWAP_HIDE_OF[String(x.id)]&&pcListKey(x)!==pL&&(!pI||x.img!==pI);
   const rank=(a,b)=>(popScore(b)-popScore(a))||((b.favs||0)-(a.favs||0))||((b.qc||0)-(a.qc||0));
   const pr=isPH(p.price)?null:p.price;
   /* cheap field tests first: ok() lower-cases two titles per call and ran on all ~9,200 finds three times per opened find */
@@ -7965,8 +7973,9 @@ function renderSimilar(p){
   /* r9: "also liked" finds of the same category lead; ones from other categories (a watch next to a suitcase) get at most
      the last 2 places, after the same-type finds, so the row stays similar */
   const alS=al.filter(x=>x.cat===p.cat), alO=al.filter(x=>x.cat!==p.cat);
-  const seen={}, seenT={}; let pool=[];
-  const add=(arr,max)=>{ for(const x of arr){ if(pool.length>=max) break; if(seen[x.id]||seenT[tk(x)]) continue; seen[x.id]=seenT[tk(x)]=1; pool.push(x); } };
+  const seen={}, seenT={}, seenL={}, seenI={}; let pool=[];
+  const add=(arr,max)=>{ for(const x of arr){ if(pool.length>=max) break; const l=pcListKey(x), im=x.img||"";
+    if(seen[x.id]||seenT[tk(x)]||seenL[l]||(im&&seenI[im])) continue; seen[x.id]=seenT[tk(x)]=seenL[l]=1; if(im) seenI[im]=1; pool.push(x); } };
   /* partner swaps first (12 Nov 2026), the ones most like this find first (30 Nov 2026: they came in the order they were
      swapped, so every find of a category showed the same 8 of his; 84% of his finds had under 10 views in 30 days, and his
      sales follow views): same brand, then garment type, colour, price and popularity (near) */
@@ -8450,15 +8459,15 @@ function wirePPFilters(){
     var out = [], ids = {}, models = {}, used = {};
     var full = function (b) { return (used[b] || 0) >= ((caps && caps[b]) || RAIL_CAP); };
     stages.forEach(function (st) {
-      var left = st.filter(function (p) { return p && !ids[p.id] && !models[railModel(p)]; });
+      var left = st.filter(function (p) { return p && !ids[p.id] && !models[railModel(p)] && !models["l:" + pcListKey(p)]; });
       while (out.length < PER && left.length) {
         var recent = out.slice(-4).map(function (q) { return q.brand || ""; }), k = -1, i;
         for (i = 0; i < left.length && k < 0; i++) { var b = left[i].brand || ""; if (!full(b) && recent.indexOf(b) < 0) k = i; }
         for (i = 0; i < left.length && k < 0; i++) { if (!full(left[i].brand || "")) k = i; }
         if (k < 0) break;
         var p = left.splice(k, 1)[0], m = railModel(p);
-        if (ids[p.id] || models[m]) continue;
-        ids[p.id] = 1; models[m] = 1; used[p.brand || ""] = (used[p.brand || ""] || 0) + 1; out.push(p);
+        if (ids[p.id] || models[m] || models["l:" + pcListKey(p)]) continue;
+        ids[p.id] = 1; models[m] = 1; models["l:" + pcListKey(p)] = 1; used[p.brand || ""] = (used[p.brand || ""] || 0) + 1; out.push(p);
       }
     });
     return out;
@@ -8468,7 +8477,7 @@ function wirePPFilters(){
      an earlier row shows */
   function railFor(best, loose, c, picks, skip, caps) {
     var B = {}; try { B = BY_ID || {}; } catch (e) {}
-    var inC = function (p) { return !c || p.cat === c; }, off = function (p) { return skip[p.id] || skip["m:" + railModel(p)]; };
+    var inC = function (p) { return !c || p.cat === c; }, off = function (p) { return skip[p.id] || skip["m:" + railModel(p)] || skip["l:" + pcListKey(p)]; };
     var mine = (picks || []).map(function (id) { return B[id]; }).filter(function (p) { return p && inC(p) && !off(p) && railOk(p, true); });
     mine.forEach(function (p) { p._rs = railScore(p); }); mine.sort(byRail);
     var cat = best.filter(inC);
@@ -8594,8 +8603,9 @@ function wirePPFilters(){
         /* 4 of the 16 places go to his less-seen finds with a clean photo, in a daily order (owner, 1 Dec 2026: "Show more
            of his finds"; swFresh and swDaily sit by swapFirst) */
         if (w.__pcStatsIn && typeof swDaily === "function") {
-          var inRow = {}; items.forEach(function (p) { inRow[p.id] = 1; inRow["m:" + railModel(p)] = 1; });
-          var fr = swDaily(sw2.filter(function (p) { return !inRow[p.id] && !inRow["m:" + railModel(p)] && swFresh(p); }));
+          var inRow = {}; items.forEach(function (p) { inRow[p.id] = 1; inRow["m:" + railModel(p)] = 1; inRow["l:" + pcListKey(p)] = 1; });
+          var fr = swDaily(sw2.filter(function (p) { return !inRow[p.id] && !inRow["m:" + railModel(p)] && !inRow["l:" + pcListKey(p)] && swFresh(p); }));
+          fr = fr.filter(function (p) { var l = "l:" + pcListKey(p); if (inRow[l]) return false; inRow[l] = 1; return true; });
           [3, 7, 11, 15].forEach(function (k) { if (fr.length && k <= items.length) items.splice(k, 0, fr.shift()); });
           items = items.slice(0, PER);
         }
@@ -8607,7 +8617,7 @@ function wirePPFilters(){
         items = styleTop(items, best, pop ? "" : c, styTaken);   /* their style first (26 Nov 2026) */
         items = railMix([items], caps);   /* one listing per model, brands spread out, after the style and owner swaps */
       }
-      if (pop || store) items.forEach(function (p) { skip[p.id] = 1; skip["m:" + railModel(p)] = 1; });
+      if (pop || store) items.forEach(function (p) { skip[p.id] = 1; skip["m:" + railModel(p)] = 1; skip["l:" + pcListKey(p)] = 1; });
       /* a row the visitor has scrolled keeps its cards when only the background data changed */
       if (!force && built && sl[n] > 4) return;
       /* calm loading (24 Nov 2026): a row keeps the cards it shows, in their order (finds it gains go after them), and each

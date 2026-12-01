@@ -89,6 +89,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   dupes: same brand and title, keep the cheapest), almost every repeat left is his own (never hidden), so the app spreads them:
   the same model (brand and name, colours left out: `pcModelKey()`) never shows twice within `SPREAD_GAP` (48) places of a
   list (`spreadModels()` in `swapFirst()`, index.html); not in a text search, a price sort or the saved list.
+  Finds that open the same listing count as one product (owner, 1 Dec 2026: "the exact same sweater 3 times in the same
+  frame": three finds swapped to one of his listings, one listing in several colours): never in the open find's Similar
+  finds or the rows under a product page, at most once per row, and spread like a model (`pcListKey()` in index.html,
+  `newL` in pages.js). Model names are too generic for this ("Moncler down jacket" is 66 listings).
 - Agent order starts: oopbuy, mycnbox, kakobuy, litbuy, boonbuy, hipobuy, joyagoo (`AGENT_ORDER` in `index.html` and
   `functions/_lib/site.js`). Oopbuy is the default agent (owner, 30 Nov 2026, "lets do this": Oopbuy offered $35 per active
   user, plus $200 over 30 active users, if it is the site's default and promoted on TikTok @qualityfinds13; $25 otherwise).
