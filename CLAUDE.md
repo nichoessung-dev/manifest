@@ -148,11 +148,36 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Logo watches, monogram bags and the luxury brands may go in emails, and alert and weekly-picks subjects name the
   brand. `EMAIL_LOGOS=0` takes out both.
 
-## Owner plans (remember, not started)
+## Owner plans
 - 28 Nov 2026: make the categories much better first. Then 3 new domains, each its own spreadsheet site built from this
-  engine (`docs/PLAYBOOK.md`), with finds from only one group each. Ask the owner which groups and domains when starting.
+  engine (`docs/PLAYBOOK.md`), with finds from only one group each. Started 1 Dec 2026 (owner: "one for oldmoney, then
+  one for one for women"; domains: he chose "Suggest names" and buys the one he picks): see "Niche sites" below. Old Money
+  Sheet is first, on its preview https://oldmoney.manifest-bq9.pages.dev until he has seen it and bought a domain
+  (oldmoneysheet.com was free on 1 Dec 2026 and is the working address in niche_hosts.js; hersheet.com was free for the
+  women's site). The women's site comes next and needs more finds first (540 core finds on 1 Dec 2026, 2% of the views).
+  Ask him for the third group.
 
 ## Systems worth knowing
+- Niche sites (1 Dec 2026): the owner's own sites for one group of finds each, on this deployment (docs/PLAYBOOK.md 3.1,
+  strategy C, like Wishifinds but lighter). `functions/_lib/niche.js`: `SITES` (name, `keep`: the app's "Your style" rules
+  as `styleMatch`, the words, colours and icons), `nicheRewrite` (the name, domain and counts in pages and scripts, the
+  look as one style block, the homepage's own title, h1, about block and structured data, no chat) and `nicheRedirect`
+  (pages a site does not have: other brands, pages 2 and up, /best, /new, the owner's pages). Every page but the homepage
+  has its canonical on www.puroclassico.com, so the sites do not compete. Hosts in `functions/_lib/niche_hosts.js` (the
+  visit, click, search, report and feedback APIs read it too): the domain, the preview `<key>.manifest-bq9.pages.dev`
+  (the branch of that name: `git push -f origin HEAD:oldmoney`) and `<key>.localhost` for a local server
+  (`npx wrangler pages dev . --port 8788`, then http://oldmoney.localhost:8788). The middleware's hooks sit next to the
+  Wishifinds ones (catalogue rows, server cards, cache keys, a hub's own count through `nicheSpec`). Pages are kept 30
+  minutes at the edge: change `NICHE_VER` after editing niche.js. A site's visits and Buy clicks go into Puro Classico's
+  tables with the site in front of the path (`@oldmoney/...` in site_visits.entry and buy_clicks.page). Agents, codes,
+  accounts and emails are Puro Classico's. Icons and share image: `node scripts/niche_icons.mjs` (img/niche/). Test:
+  `node scripts/test_niche.mjs` (the style rules against index.html's, and every line of the app the rewrite patches:
+  the photo copies' host test in `cdnOf` and pcs.js, the tour's skip rule, the line the site's words go in front of).
+  To put a site on its domain: the owner buys it and adds it, with and without www, to the Pages project `manifest`; in
+  Supabase, Authentication, URL configuration he adds `https://www.<domain>/**` to the Redirect URLs (or sign-in links
+  land on puroclassico.com); Google's own button shows only once the origin is in the OAuth client and in `HOSTS` in
+  index.html (until then Google sign-in goes through the redirect). A new site: one entry in SITES and NICHE_HOSTS, its
+  icons, a test run, a preview branch.
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
