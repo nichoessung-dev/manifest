@@ -2594,7 +2594,13 @@ html .thumbs .qcthumb-btn{outline:0!important}
 html .thumbs .qcthumb-btn.on{outline:2px solid var(--ink)!important;outline-offset:2px!important}
 /* owner, 15 Nov 2026: "a slight shadow to all products": a soft drop shadow that follows the cut-out item (not the box); a bit
    stronger on the dark theme so it still reads. QC photos stay flat (they are real photos, not cut-outs). */
-html body .card .thumb img,html body .card .thumb .pimg,html body .gmain img,html body .gmain .pimg,html body .sim-thumb img,html body .ftile img{filter:drop-shadow(0 6px 10px rgba(20,16,10,.16)) drop-shadow(0 1px 2px rgba(20,16,10,.08))!important}
+/* only cut-outs get it (owner, 2 Dec 2026: "when they are close to the end of the photo it looks really wierd when they cross
+   the border of the photo"): on a photo with its own background the shadow ran along the photo's straight edges, and a
+   cut-out filling its tile had its shadow cut off by the tile, so cut-outs in the Similar finds tiles and the product
+   view's main photo keep a margin for it (the cards and the strip tiles already had one) */
+html body :is(.card .thumb,.gmain,.sim-thumb).pc-cut img,html body .ftile img{filter:drop-shadow(0 6px 10px rgba(20,16,10,.16)) drop-shadow(0 1px 2px rgba(20,16,10,.08))!important}
+html:root body .sim-thumb.pc-cut img{box-sizing:border-box;padding:5% 5% 8%!important}
+html:root body .gmain.pc-cut img.pimg{box-sizing:border-box;padding:3% 3% 5%!important}
 html[data-theme="dark"] body :is(.card .thumb img,.card .thumb .pimg,.gmain img,.gmain .pimg,.sim-thumb img,.ftile img){filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 1px 3px rgba(0,0,0,.35))!important}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) body :is(.card .thumb img,.card .thumb .pimg,.gmain img,.gmain .pimg,.sim-thumb img,.ftile img){filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 1px 3px rgba(0,0,0,.35))!important}}
 html .fav,html .card .fav,html .drawer .fav{background:rgba(255,255,255,.92)!important;color:#0A0A0A!important;box-shadow:0 0 0 1px rgba(10,10,10,.08)!important}

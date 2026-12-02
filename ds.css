@@ -1357,7 +1357,11 @@ header.h .hprefs-l{display:flex;align-items:center;min-height:36px;padding:0 10p
 :root[data-theme="dark"] :is(.ci img,.pimg img,.thumbs img){mix-blend-mode:normal}
 
 /* owner, 15 Nov 2026: a slight shadow under every product photo (follows the cut-out); stronger on dark */
-.ci img,.pimg img{filter:drop-shadow(0 6px 10px rgba(20,16,10,.16)) drop-shadow(0 1px 2px rgba(20,16,10,.08))}
+/* only cut-outs get the shadow, with a margin for it in the tile (2 Dec 2026: on a photo with its own background it ran
+   along the photo's straight edges, and a cut-out filling its tile had it cut off) */
+:is(.ci,.pimg).pc-cut img{filter:drop-shadow(0 6px 10px rgba(20,16,10,.16)) drop-shadow(0 1px 2px rgba(20,16,10,.08))}
+.ci.pc-cut img{box-sizing:border-box;padding:5% 5% 8%}
+.pimg.pc-cut img{box-sizing:border-box;padding:3% 3% 5%}
 [data-theme="dark"] :is(.ci img,.pimg img){filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ci img,.pimg img){filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 1px 3px rgba(0,0,0,.35))}}
 /* 23 Nov 2026 (owner): in dark mode every product photo sits on a light grey tile (#DEDEDE, owner pick 23 Nov 2026), like a studio shelf. White-background photos and
