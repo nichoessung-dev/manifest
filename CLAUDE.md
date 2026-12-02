@@ -190,6 +190,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   was down get one "sorry this is late" welcome (`mailer.py backfill`, last 14 days). Weekly picks use partner finds.
 - Email: Plunk on pay as you go ($0.001 per email) with a $25 monthly spend cap (owner, 28 Nov 2026; the free plan's
   1,000 a month ran out within days). At the cap Plunk answers 429 and the mailer stops cleanly until the cap resets.
+- No Discord invites in emails (owner, 2 Dec 2026: "Stop sending out discord invites from now on"): `DISCORD = ""` in
+  mailer.py, so the footer's community line and the welcome emails' "Ask in our Discord" lines are left out. Wishifinds'
+  emails (archive_mailer.py) carry his own Discord as before.
 - Email: no email settings page. The footer has Unsubscribe only; the unsubscribe page has a "Turn emails back on" undo.
   Logo watches, monogram bags and the luxury brands may go in emails, and alert and weekly-picks subjects name the
   brand. `EMAIL_LOGOS=0` takes out both.

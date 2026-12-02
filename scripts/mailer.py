@@ -182,7 +182,9 @@ AGENTS = {
 ALLOW = re.compile(r"^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|fb\.)?puroclassico\.com$|^(m\.)?mycnbox\.com$|^ikako\.vip$|^(www\.)?(kakobuy|oopbuy|lovegobuy|sugargoo|litbuy|hipobuy|boonbuy|joyagoo|usfans|gtbuy|itaobuy|cssbuy|hubbuy|bbdbuy|bbdbuyeu|superbuy|fishgoo)\.com$", re.I)
 # The community line in every email's footer (owner, 28 Nov 2026: "promote the discord and the reddit subreddits in
 # mails"). SUBREDDIT is the subreddit's name without r/ ("" until it exists).
-DISCORD = "https://discord.gg/FUUsSCGqQf"   # DISCORD_INVITE in functions/_lib/site.js
+# No Discord invites in emails (owner, 2 Dec 2026: "Stop sending out discord invites from now on"): DISCORD stays empty,
+# so the footer line and the "Ask in our Discord" lines are left out. The invite was https://discord.gg/FUUsSCGqQf.
+DISCORD = ""
 SUBREDDIT = ""
 # Logo watches, monogram bags and these brands go in emails since 26 Nov 2026 (owner). The final report rated them the
 # biggest risk to the Plunk account (its terms ban mail that links to content infringing someone's IP, and one email in
@@ -1215,9 +1217,9 @@ def wrap(ctx, inner, pre_text, why):
     links = fl % (esc(ctx.unsub()), "Unsubscribe")
     p = '<p class="pc-mut" style="margin:%s;font-family:%s;font-size:12px;line-height:1.6;color:#6B6B6B;text-align:center;">%s</p>'
     cl = '<a href="%s" class="pc-ink" style="color:#111111;font-weight:600;text-decoration:underline;">%s</a>'
-    comm = [cl % (esc(ctx.link("footer-discord", DISCORD)), "Discord")] + \
+    comm = ([cl % (esc(ctx.link("footer-discord", DISCORD)), "Discord")] if DISCORD else []) + \
            ([cl % (esc(ctx.link("footer-reddit", "https://www.reddit.com/r/%s/" % SUBREDDIT)), "r/" + esc(SUBREDDIT))] if SUBREDDIT else [])
-    community = '<p class="pc-mut" style="margin:22px 0 0;font-family:%s;font-size:13px;line-height:1.6;color:#333333;text-align:center;">Finds, QC checks and help from other buyers: join us on %s.</p>' % (FONT, " and ".join(comm))
+    community = '<p class="pc-mut" style="margin:22px 0 0;font-family:%s;font-size:13px;line-height:1.6;color:#333333;text-align:center;">Finds, QC checks and help from other buyers: join us on %s.</p>' % (FONT, " and ".join(comm)) if comm else ""
     footer = (community + p % ("14px 0 6px", FONT, (why % foot_site) + " Our links to shopping agents are affiliate links.")
               + p % ("0 0 6px", FONT, links)
               + (p % ("0 0 6px", FONT, esc(FOOTER_ADDRESS)) if FOOTER_ADDRESS else "")
@@ -1385,7 +1387,7 @@ def render_w1(ctx, m, cat):
                  + video_block(ctx) + sp(20)
                  + step_rows(five_steps(cat, name))
                  + small("The video shows MyCNBox. With %s the steps are the same." % esc(name), 0) + sp(16)
-                 + small("Stuck on anything? Ask in our %s. Members share QC tips and haul reviews daily." % tlink(ctx.page("discord", "/discord"), "Discord"), 24))
+                 + (small("Stuck on anything? Ask in our %s. Members share QC tips and haul reviews daily." % tlink(ctx.page("discord", "/discord"), "Discord"), 24) if DISCORD else sp(8)))
         return mail(ctx, "Your %s %s coupons are waiting" % (REMIND[key], name), inner,
                     "Sign up with code %s, then 5 steps to your first order." % code, WHY_ALL)
     code = ctx.code if key == "mycnbox" else code
@@ -1399,7 +1401,7 @@ def render_w1(ctx, m, cat):
              + step_rows(five_steps(cat, name))
              + (small("The video shows MyCNBox. With %s the steps are the same." % esc(name), 0) + sp(16) if key != "mycnbox" else "")
              + well(lead(ask, 15, 18) + btn(signup, "Claim your coupons" if coupons else "Sign up with %s" % esc(name), "outline", "sponsored nofollow noopener"), "24px 20px 26px")
-             + small("Stuck on anything? Ask in our %s. Members share QC tips and haul reviews daily." % tlink(ctx.page("discord", "/discord"), "Discord"), 24))
+             + (small("Stuck on anything? Ask in our %s. Members share QC tips and haul reviews daily." % tlink(ctx.page("discord", "/discord"), "Discord"), 24) if DISCORD else sp(8)))
     return mail(ctx, "Your first order, start to finish", inner, "A 56-second video and 5 steps to your door.", WHY_ALL)
 
 
