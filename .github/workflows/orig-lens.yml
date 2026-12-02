@@ -1,0 +1,46 @@
+name: Originals by Google Lens
+# Original sellers for the finds still on a reseller's or a doubtful listing (owner, 2 Dec 2026, chose "Google Lens
+# search"): scripts/orig_lens.py asks Google Lens (serper.dev) about each find's listing photo, keeps the matches that name
+# a Taobao, Tmall, 1688 or Weidian listing, looks each up on repsapi.pl (price, title, main photo) and scores the photos
+# with CLIP. Input: data/orig_lens_items.txt (most viewed first; his finds and swapped finds are never in it). The answers
+# are this run's artifact (orig-lens, kept 3 days); nothing is committed. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Finds this run (0: every line of the file)"
+        default: "100"
+permissions:
+  contents: read
+concurrency:
+  group: orig-lens
+  cancel-in-progress: false
+jobs:
+  lens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/orig_lens.py
+            scripts/repsapi_qc.py
+            data/orig_lens_items.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Packages
+        run: pip install -q onnxruntime numpy pillow huggingface_hub
+      - name: Search
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'
+        run: python -u scripts/orig_lens.py data/orig_lens_items.txt lens.jsonl --limit "${{ inputs.limit || '100' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orig-lens
+          path: lens.jsonl
+          retention-days: 3
