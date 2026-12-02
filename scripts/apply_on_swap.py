@@ -17,7 +17,7 @@ when N + M > 0). Without --write it only reports.
 
   python scripts/apply_on_swap.py [--write]
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import ROOT, load_catalog, load_json, save_json  # noqa: E402
@@ -63,8 +63,11 @@ def main():
     n_t = n_p = 0
     if titles:
         rt.update(titles); save_json(D("catalog_ai_review.json"), review)
+        # its report goes to a temp file: data/catalog_ai_apply.md is tracked, and a changed file the Swaps job does not
+        # commit stopped its push (1 Dec 2026, 21:37: 4 swapped finds and 56 titles never went live)
+        rep = os.path.join(tempfile.gettempdir(), "catalog_ai_apply_onswap.md")
         r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "apply_catalog_ai.py"), "--titles", "--ids",
-                            ",".join(sorted(titles)), "--write"], capture_output=True, text=True)
+                            ",".join(sorted(titles)), "--write", "--report", rep], capture_output=True, text=True)
         print(r.stdout[-600:], r.stderr[-300:])
         by = {str(p["id"]): p for p in load_catalog()[1]}
         n_t = sum(1 for i, t in titles.items() if by.get(i, {}).get("title") == t)
