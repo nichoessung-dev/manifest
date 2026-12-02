@@ -7,5 +7,6 @@
 export const CREATORS = {
   grishism: { name: "Grishism", tiktok: "https://www.tiktok.com/@grishism", land: "/", since: "2026-11-29" },   // the homepage (owner, 29 Nov 2026)
   dazfinds: { name: "Dazfinds", tiktok: "https://www.tiktok.com/@dazfind", land: "/", since: "2026-11-29" },
+  scandivault: { name: "ScandiVault", tiktok: "https://www.tiktok.com/@scandivault", land: "/", since: "2026-12-02" },   // the homepage (owner, 2 Dec 2026: "make one for scandivault")
 };
 export const creatorOf = code => (Object.prototype.hasOwnProperty.call(CREATORS, code) ? CREATORS[code] : null);
