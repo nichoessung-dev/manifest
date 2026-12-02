@@ -1,12 +1,12 @@
 {
-"updated": "2026-12-01T02:50:08Z",
+"updated": "2026-12-02T03:16:34Z",
 "ready": true,
 "acct": {
 "members": 2,
 "new7": 2,
 "new30": 2,
 "optin": 2,
-"sent30": 4,
+"sent30": 5,
 "clicks30": 1,
 "unsub30": 0,
 "bounce30": 0,
@@ -19,21 +19,25 @@
 [
 "How to order",
 2
+],
+[
+"Saved-find alerts",
+1
 ]
 ]
 },
 "p7": {
-"visits": 95,
-"returning": 27,
-"avg_s": 59,
-"median_s": 6,
-"pages": 1.8,
-"finds": 62,
-"buy": 26,
+"visits": 129,
+"returning": 34,
+"avg_s": 66,
+"median_s": 9,
+"pages": 1.7,
+"finds": 114,
+"buy": 64,
 "signup": 5,
-"discord": 3,
+"discord": 4,
 "codes": 4,
-"buyers": 15
+"buyers": 26
 },
 "p7prev": {
 "visits": 0,
@@ -49,17 +53,17 @@
 "buyers": 0
 },
 "p30": {
-"visits": 95,
-"returning": 27,
-"avg_s": 59,
-"median_s": 6,
-"pages": 1.8,
-"finds": 62,
-"buy": 26,
+"visits": 129,
+"returning": 34,
+"avg_s": 66,
+"median_s": 9,
+"pages": 1.7,
+"finds": 114,
+"buy": 64,
 "signup": 5,
-"discord": 3,
+"discord": 4,
 "codes": 4,
-"buyers": 15
+"buyers": 26
 },
 "p30prev": {
 "visits": 0,
@@ -75,12 +79,6 @@
 "buyers": 0
 },
 "daily": [
-[
-"2026-11-02",
-0,
-0,
-0
-],
 [
 "2026-11-03",
 0,
@@ -251,7 +249,13 @@
 ],
 [
 "2026-12-01",
-3,
+31,
+38,
+0
+],
+[
+"2026-12-02",
+6,
 1,
 0
 ]
@@ -259,11 +263,11 @@
 "sources": [
 [
 "direct",
-83
+99
 ],
 [
 "google",
-8
+26
 ],
 [
 "email",
@@ -273,7 +277,11 @@
 "entries": [
 [
 "/",
-70
+87
+],
+[
+"/spreadsheet",
+5
 ],
 [
 "/links",
@@ -284,41 +292,57 @@
 3
 ],
 [
+"/old-money-outfits",
+3
+],
+[
 "/brand/uvu",
 3
 ],
 [
-"/spreadsheet",
-2
-],
-[
-"/old-money-outfits",
-2
-],
-[
 "/brand/jacob-cohen",
+2
+],
+[
+"/brand/timberland",
 2
 ]
 ],
 "devices": {
-"desktop": 62,
-"phone": 33
+"desktop": 83,
+"phone": 46
 },
 "countries": [
 [
 "NO",
-19
+22
+],
+[
+"SK",
+14
 ],
 [
 "US",
-4
+11
+],
+[
+"BE",
+9
 ],
 [
 "CA",
 3
 ],
 [
+"CN",
+2
+],
+[
 "NL",
+2
+],
+[
+"DE",
 2
 ]
 ],
@@ -331,9 +355,21 @@
 "finds": [
 {
 "id": "7905877737",
-"n": 3,
+"n": 4,
 "title": "Find 7905877737",
 "pid": "7905877737"
+},
+{
+"id": "7908920626",
+"n": 4,
+"title": "Find 7908920626",
+"pid": "7908920626"
+},
+{
+"id": "7672782483",
+"n": 4,
+"title": "Find 7672782483",
+"pid": "7672782483"
 },
 {
 "id": "7911321610",
@@ -342,16 +378,34 @@
 "pid": "7911321610"
 },
 {
+"id": "7673229197",
+"n": 2,
+"title": "Golden Goose Glitter Sneaker Silver",
+"pid": "7673229197"
+},
+{
 "id": "7908102113",
 "n": 2,
 "title": "Find 7908102113",
 "pid": "7908102113"
 },
 {
-"id": "7908920626",
+"id": "7713723486",
 "n": 2,
-"title": "Find 7908920626",
-"pid": "7908920626"
+"title": "Timberland 6-Inch Boot",
+"pid": "7713723486"
+},
+{
+"id": "7905876455",
+"n": 2,
+"title": "Find 7905876455",
+"pid": "7905876455"
+},
+{
+"id": "7913224537",
+"n": 2,
+"title": "Find 7913224537",
+"pid": "7913224537"
 }
 ]
 }
