@@ -239,6 +239,16 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `.pimg` alone: in the app `img.pimg` is the photo, and a photo with the tile's colour multiplies with the tile under
   it (the tiles turned darker for a day). To check a change: pictures of every page type, phone and desktop, light and
   dark, then the same pages of Puro Classico and Wishifinds from a clean copy of main must come out byte for byte the same.
+  `?acct=0` shows a site as it is before its email is set up (no sign-in, stars, size prompt or tour). The look stays
+  inline in each page on purpose (about 13 KB compressed): one request less on a first visit, and a stylesheet that
+  failed to load would leave the site in Puro Classico's look. A polish loop wakes this work up again by a reminder
+  held outside the container (`send_later`, one pending at a time), until the owner's setup is verified.
+- Brand spellings (2 Dec 2026): the checked titles of swapped Priority finds write a brand the way the brand does ("AMI",
+  "LOEWE", "ASICS", "adidas"), which made a second brand of it: 43 finds, 41 of them his, stood outside their brand's hub
+  and filter. The 13 letter-case variants are in `BRAND_ALIAS`, which is the same map in four files (site.js, index.html
+  `loadProducts`, scripts/clean_catalog.py, scripts/bake_swaps.py); titles are not changed and the swaps job's group keys
+  are lower case. A new variant needs a line in all four (to find them: the same brand name, lower-cased, under two
+  spellings in `P`).
 - Community channels (1 Dec 2026, owner chose all four: better daily posts, Telegram on, a rebuilt Discord, more members).
   Daily posts: `scripts/drops_common.py` picks the day's 10 finds for `discord_drops.py` and `telegram_drops.py` (only
   finds the site shows, partner finds first, then views, saves and stored QC photos; one per model, at most 2 a brand and
