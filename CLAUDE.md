@@ -357,8 +357,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   shop judgements stay outside the repo.
   QC photos before material (owner, 2 Dec 2026: "qc photos is more imporant than material"): more QC photos on the listing
   now keeps it, more on the original moves it whatever the materials say, and the materials decide only when both have as
-  many. The counts come from repsapi.pl: `scripts/qc_counts.py` (QC photo counts workflow) reads data/qc_counts_todo.txt
-  and writes data/qc_counts.json (counts only). Fourth pass (2 Dec 2026, owner: "lets fix this huge issue"): every find
+  many. The counts come from repsapi.pl: `scripts/qc_counts.py` (QC photo counts workflow) reads data/orig_qc_todo.txt
+  and writes data/orig_qc_counts.json (counts only; data/qc_counts.json is the app's slim copy of the QC bank, never write it). Fourth pass (2 Dec 2026, owner: "lets fix this huge issue"): every find
   coded s or r is photo-searched on 1688 and Taobao (4,061 not searched on both before); the rest of r stays last on /partner.
 - Partner portal `/partner` feel (owner, 1 Dec 2026: "make /partner just a nicer place to be, animation like we have on the
   site, nice skeletons, fast loading times"): tiles use the photo copies (`small()`: /img/r/400, the sheet /img/r/720, the

@@ -3,9 +3,9 @@
 imporant than material"): before a find moves to its original seller, the QC photo counts of its listing now and of the
 original decide first. Counts only: no photo is stored.
 
-  data/qc_counts_todo.txt   one "platform/item id" a line (weidian, taobao, 1688)
-  data/qc_counts.json       {"items": {"platform/id": [total QC photos, "YYYY-MM-DD"]}}; a key looked up in the last 7 days
-                            is not asked again
+  data/orig_qc_todo.txt     one "platform/item id" a line (weidian, taobao, 1688)
+  data/orig_qc_counts.json  {"items": {"platform/id": [total QC photos, "YYYY-MM-DD"]}}; a key looked up in the last 7 days
+                            is not asked again (not data/qc_counts.json: that is the app's slim copy of the QC bank)
 
   python scripts/qc_counts.py [--max N]     needs REPSAPI_KEY (.github/workflows/qc-counts.yml)
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import repsapi_qc  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TODO, OUT = os.path.join(ROOT, "data", "qc_counts_todo.txt"), os.path.join(ROOT, "data", "qc_counts.json")
+TODO, OUT = os.path.join(ROOT, "data", "orig_qc_todo.txt"), os.path.join(ROOT, "data", "orig_qc_counts.json")
 
 
 def main():
@@ -27,7 +27,7 @@ def main():
     keys = []
     for l in (open(TODO) if os.path.exists(TODO) else []):
         k = l.strip()
-        if k and "/" in k and k not in keys and not (k in items and items[k][1] >= week): keys.append(k)
+        if k and "/" in k and k not in keys and not (k in items and str(items[k][1]) >= week): keys.append(k)
     if a.max: keys = keys[:a.max]
     print("to look up", len(keys), flush=True)
     n = bad = 0
