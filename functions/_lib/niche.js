@@ -15,7 +15,7 @@ import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a n
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n9";
+export const NICHE_VER = "n10";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -846,7 +846,8 @@ ${N} :is(.mast-tools .set-btn,header.h .hset,.pcs-hb){background:none!important;
   ${N} .mast-row>a.brand,${N} header.h .w>a:first-child{flex:none!important;margin-right:0!important}
   ${N} .pcs-hd{order:1!important;flex:1 1 0!important;min-width:44px!important;display:flex!important;justify-content:flex-end!important;margin:0!important}
   ${N} :is(.v9-nav,header.h nav){order:2!important;flex:none!important;margin:0 14px 0 2px!important}
-  ${N} #tools-btn{height:44px!important;margin:0!important;padding:0!important}
+  ${N} #tools-btn{height:44px!important;line-height:44px!important;margin:0!important;padding:0!important}
+  ${N} #pcs-hb svg{width:20px!important;height:20px!important}
   ${N} #auth-btn{order:3!important;display:block;flex:0 1 auto!important;min-width:0!important;max-width:none!important;height:44px!important;line-height:44px!important;padding-block:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis;text-align:center}
   ${N} #set-btn{order:4!important;flex:none!important;margin:0 -12px 0 2px!important}
   ${figure("html.nx-tight[data-niche] body")}
@@ -1034,6 +1035,21 @@ function footLinks(site) {
 }
 const PART_OF = site => `${esc(site.name)} is part of <a href="${MAIN}/">Puro Classico</a>, an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.`;
 
+// The QC tool opens with a row of example photos picked for the main site (pages.js QC_STRIP): here only the ones that
+// are this site's finds stay, and with fewer than four the row goes.
+function ownExamples(s, site) {
+  return s.replace(/<section class="tk-qcs"[\s\S]*?<\/section>/, sec => {
+    const { byId } = idx();
+    const mine = (sec.match(/<li>[\s\S]*?<\/li>/g) || []).filter(li => {
+      const id = (li.match(/href="\/product\/([^"#?]+)/) || [])[1];
+      let p = null; try { p = id && byId.get(decodeURIComponent(id)); } catch (e) {}
+      const nb = p && BRAND_ALIAS[p.brand];
+      return !!p && site.keep(nb ? { ...p, brand: nb } : p);
+    });
+    return mine.length >= 4 ? sec.replace(/(<ul class="tk-qcs-r">)[\s\S]*?(<\/ul>)/, (m, x, y) => x + mine.join("") + y) : "";
+  });
+}
+
 function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
   s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
@@ -1047,6 +1063,7 @@ function page(s, url, site, c, acct = { on: false }) {
   s = s.replace(/(\b(?:src|href)="\/(?:app|pcs|track)\.js\?v=[^"&]+)"/g, `$1&nv=${site.key}-${NICHE_VER}"`);
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
   if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
+  if (s.includes('class="tk-qcs"')) s = ownExamples(s, site);
   // this site's page has no video, and its indexes carry plain names
   s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
   if (/^\/brands\/?$/.test(url.pathname)) s = s.replace(/<h1>Rep brands A to Z<\/h1>/, "<h1>Brands</h1>").replace(/<title>[^<]*<\/title>/, () => `<title>Brands | ${esc(site.name)}</title>`);
