@@ -243,6 +243,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   inline in each page on purpose (about 13 KB compressed): one request less on a first visit, and a stylesheet that
   failed to load would leave the site in Puro Classico's look. A polish loop wakes this work up again by a reminder
   held outside the container (`send_later`, one pending at a time), until the owner's setup is verified.
+- Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
+  `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
+  and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
+  leaving out hubs with a /best twin, machine clicks as a warning only, `swapFirst` calling `swapFirst0`, the import's
+  `--set`), so read the rule before changing code. Run them before a push that touches what they cover.
 - Brand spellings (2 Dec 2026): the checked titles of swapped Priority finds write a brand the way the brand does ("AMI",
   "LOEWE", "ASICS", "adidas"), which made a second brand of it: 43 finds, 41 of them his, stood outside their brand's hub
   and filter. The 13 letter-case variants are in `BRAND_ALIAS`, which is the same map in four files (site.js, index.html
