@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName, mineOf, nicheParts } from "../functions/_lib/niche.js";
-import { P, shown } from "../functions/_lib/site.js";
+import { P, shown, FINDS_PLUS, QC_PLUS, swapCounts } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
 
@@ -162,6 +162,10 @@ assert.ok(siteJs.includes('export const grid = (list, eager = 0) => `<div class=
   const n1688 = own.filter(p => p.platform === "1688").length, gids = [...gf.matchAll(/<a class="cl" href="[^"]*\/product\/([^"]+)"/g)].map(m => decodeURIComponent(m[1]));
   if (n1688 >= 4) assert.ok(gf.includes(`Open the 1688 spreadsheet: ${n1688.toLocaleString("en-US")} finds`) && gids.length === Math.min(8, n1688) && gids.every(id => { const p = P.find(x => String(x.id) === id); return mine(p) && p.platform === "1688"; }) && gf.endsWith("</section><p>end</p>"), "a guide's finds are the site's own of that marketplace, with the site's count");
   else assert.equal(gf, "<p>end</p>"); }
+//    the two counts are swapped in one pass: the site's number of finds may be the very string of the main site's QC count
+{ const t = `Search ${FINDS_PLUS} finds, ${QC_PLUS} with QC photos`;
+  assert.equal(swapCounts(t, QC_PLUS, "300+"), `Search ${QC_PLUS} finds, 300+ with QC photos`, "a count written in is not swapped again");
+  assert.equal(swapCounts(t, FINDS_PLUS, QC_PLUS), t, "the main site's own counts stay"); }
 assert.equal(nicheRedirect(om, "/category/toys"), "/spreadsheet");
 assert.equal(nicheRedirect(om, "/category/tops/jerseys"), "/category/tops");
 assert.equal(nicheRedirect(om, "/category/tops"), null);

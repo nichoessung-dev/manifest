@@ -318,6 +318,13 @@ export const FINDS_PLUS = COUNTS.FINDS_PLUS;
 // 23 Nov 2026 (SEO pass): the QC count from the same bake (visible finds marked as having QC photos), so the homepage tile,
 // the guides and the spreadsheets say "1,200+" like the app instead of counting hidden finds ("1,900+").
 export const QC_PLUS = COUNTS.QC_PLUS || plusOf(P.filter(p => p.qc >= 1).length, 100);
+// Another site on this engine (functions/_lib/archive.js, niche.js) writes its own two counts in place of these, in one
+// pass: done one after the other, a count written by the first step is read as the other by the second when the
+// strings meet (2 Dec 2026: QC_PLUS reached "2,400+", Old Money Sheet's number of finds, and its search line said
+// "Search 300+ finds").
+const _cntRx = [FINDS_PLUS, QC_PLUS].filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const CNT_RX = _cntRx.length ? new RegExp(_cntRx.join("|"), "g") : null;
+export const swapCounts = (s, plus, qc) => CNT_RX ? s.replace(CNT_RX, m => m === FINDS_PLUS ? plus : qc) : s;
 export const AGENT_N = AGENT_ORDER.length;
 const AGENT_NAMES = AGENT_ORDER.map(k => AGENTS[k] ? AGENTS[k].name : k);
 export const AGENTS_LINE = AGENT_N > 5 ? `${AGENT_NAMES.slice(0, 4).join(", ")}, ${AGENT_NAMES[4]} and ${AGENT_N - 5} more agents` : AGENT_NAMES.join(", ");

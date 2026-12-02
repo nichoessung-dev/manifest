@@ -9,13 +9,13 @@
 // A new site is one entry in SITES (name, hosts, keep, look, words). Change NICHE_VER after editing anything here (it
 // keys the kept copies). The anchors this file patches in the app's script are checked by scripts/test_niche.mjs.
 import { OLD_MONEY } from "./content.js";
-import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid, score, money, productUrl } from "./site.js";
+import { P, shown, esc, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid, score, money, productUrl, swapCounts } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n16";
+export const NICHE_VER = "n17";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -989,9 +989,7 @@ const nicheHead = site => `<link rel="preload" href="/fonts/instrument-serif-lat
 const BRAND_RE = /https?:\/\/(?:www\.)?puroclassico\.com|(?<![@.\w-])puroclassico\.com|Puro Classico|Puro classico|puro classico|PURO CLASSICO|PuroClassico/g;
 function swap(s, origin, host, site, c) {
   s = s.replace(BRAND_RE, m => m.startsWith("http") ? origin : m.endsWith(".com") ? host : m === "PURO CLASSICO" ? site.name.toUpperCase() : m === "puro classico" ? site.name.toLowerCase() : site.name);
-  if (FINDS_PLUS) s = s.split(FINDS_PLUS).join(c.plus);
-  if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
-  return s;
+  return swapCounts(s, c.plus, c.qc);   // the site's two counts for the main site's, in one pass
 }
 const ld = o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
 function homeLd(site, c) {

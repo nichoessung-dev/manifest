@@ -14,7 +14,7 @@
 // Hosts: www.archive-finds.com (once bought and added to the Pages project) and archive.manifest-bq9.pages.dev (the
 // preview of the "archive" branch, for testing). Change ARCH_VER after editing anything here (it keys the cached copies).
 import { OLD_MONEY } from "./content.js";
-import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, AGENTS, DEFAULT_AGENT, DEFAULT_OFFER } from "./site.js";
+import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, setHidden, hiddenVer, AGENTS, DEFAULT_AGENT, DEFAULT_OFFER, swapCounts } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
@@ -418,9 +418,7 @@ function swap(s, origin, host) {
   if (CODE_RE) s = s.replace(CODE_RE, m => ARCHIVE_CODES[m]);
   s = s.replace(BRAND_RE, m => m.startsWith("http") ? origin : m.endsWith(".com") ? host : m === "PURO CLASSICO" ? SITE_NAME.toUpperCase() : m === "puro classico" ? SITE_NAME.toLowerCase() : SITE_NAME);
   const c = archiveCounts();
-  if (FINDS_PLUS) s = s.split(FINDS_PLUS).join(c.plus);
-  if (QC_PLUS && QC_PLUS !== c.qc) s = s.split(QC_PLUS).join(c.qc);
-  return s;
+  return swapCounts(s, c.plus, c.qc);   // his two counts for the main site's, in one pass (site.js)
 }
 // The last words of each title in italic, like the titles on his covers ("Fall Jackets you need"): "Most wanted right now"
 // -> "Most wanted <em>right now</em>". Page titles (h1) of more than 3 words (product names) stay as they are.
