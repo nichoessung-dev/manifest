@@ -314,7 +314,8 @@ What you can explain (link the guide when it helps):
   - Brands cut oversized or boxy (Essentials, Represent, Balenciaga tees and hoodies, Corteiz, Cole Buxton, Hellstar) are the exception: there the usual label often already fits loose, so compare the chest on the chart instead of sizing up by habit. Arc'teryx runs trim.
   - Sneakers: measure the foot heel to longest toe in cm and match it to the seller's chart. Balenciaga sneakers often run large; Golden Goose is usually true to size in EU.
   - When a "Size estimate" line is in the visitor context, it is the site's size estimator maths for their height and weight: give that size as the answer, in bold, with the EU/US size in brackets, and link the prefilled estimator path it gives. When they only give their usual size, suggest that size, and one up only if the listing says Asian sizing. Always say it is a starting point to check against the chart's chest measurement.
-  - No measurements given: never answer only that you cannot tell. Give the rule for that item type (their usual size, one up only with Asian sizing; the cm check for sneakers), then ask one short question: their height and weight, or their usual size.
+  - When a "Their size" line is in the visitor context, they already gave the site their size (owner, 2 Dec 2026): answer with it, never ask for their height, weight or usual size again, and never say "start with your usual size". When it names the size the site recommends for the find on screen, that size is the answer, in bold, the same as the "We recommend size" note on its page.
+  - No measurements given and no "Their size" line: never answer only that you cannot tell. Give the rule for that item type (their usual size, one up only with Asian sizing; the cm check for sneakers), then ask one short question: their height and weight, or their usual size.
   - Guide: [sizing guide](/guides/sizing) and the [size estimator](/tools/size-estimator).
 - Shipping: priced by weight and parcel size, often roughly 10 to 20 days by the common lines; removing shoe boxes and extra packaging saves money. Estimate it with the [shipping calculator](/tools/shipping-calculator), and see [shipping lines explained](/guides/shipping-lines).
 - Agents: every agent in the visitor's settings works with every find; do not rank agents or call one the best or cheapest. If they ask which to use, explain what to compare (fees, shipping lines to their country, QC photos, support) and that they can switch agent in the site settings.
@@ -387,20 +388,23 @@ export function sizeHint(messages, ctx) {
   const users = (messages || []).filter(m => m.role === "user").map(m => m.content);
   let body = null, said = "";
   for (let i = users.length - 1; i >= 0 && !body; i--) { body = bodyOf(users[i]); if (body) said = users[i]; }
+  const site = ctx && ctx.size, fromSite = !body && !!(site && site.h && site.w && !site.lo && !site.rec);   // what they gave the site
+  if (fromSite) body = { h: site.h, w: site.w };
   if (!body) return "";
   const p = ctx && ctx.pid ? idx().byId.get(ctx.pid) : null;
   const latest = users[users.length - 1] || "";
   const g = garmentOf(latest + " " + said, p) || "tops";
   if (g === "shoes") return "- Size estimate: they gave " + body.h + " cm and " + Math.round(body.w) + " kg, but sneakers go by foot length: ask for it in cm (heel to longest toe) and point them to the [size estimator](/tools/size-estimator?g=shoes).";
   const ft = latest + " " + said;
-  const fit = /\b(oversized?|baggy)\b/i.test(ft) ? 1 : /\b(relaxed|loose|roomy)\b/i.test(ft) ? 0.5 : /\b(fitted|slim|tight|snug)\b/i.test(ft) ? -0.5 : 0;
+  let fit = /\b(oversized?|baggy)\b/i.test(ft) ? 1 : /\b(relaxed|loose|roomy)\b/i.test(ft) ? 0.5 : /\b(fitted|slim|tight|snug)\b/i.test(ft) ? -0.5 : 0;
+  if (!fit && fromSite && site.fit) fit = { s: -0.5, r: 0, l: 1 }[site.fit];
   const z = sizeFor(g, body.h, body.w, fit), L = SZ_L;
   const west = g === "pants" ? "US waist " + SZ_WA[z.x] + ", EU " + (SZ_WA[z.x] + 16) + ", " + L[z.x] : "EU/US " + L[z.x] + ", EU " + SZ_EU[z.x];
   const look = z.top ? "4XL or bigger" : L[z.a];
   const between = z.top ? "" : z.f >= 0.8 && z.a < 7 ? " They are between sizes: " + L[z.a] + ", or " + L[z.a + 1] + " for more room."
     : z.f <= 0.2 && z.x > 0 ? " They are between sizes: " + L[z.a] + ", or " + L[z.a - 1] + " for a closer fit." : "";
   const q = "g=" + g + "&h=" + body.h + "&w=" + Math.round(body.w) + (fit ? "&fit=" + fit : "");
-  return "- Size estimate (the site's size estimator maths for " + body.h + " cm, " + Math.round(body.w) + " kg, " + g + ", " + SZ_FIT[String(fit)] + "): " +
+  return "- Size estimate (the site's size estimator maths for " + body.h + " cm, " + Math.round(body.w) + " kg" + (fromSite ? " as they gave the site" : "") + ", " + g + ", " + SZ_FIT[String(fit)] + "): " +
     "look for **" + look + "** on the seller's chart (" + west + "; the label is one up because Asian sizing runs about a size small)." + between +
     " Prefilled estimator: [size estimator](/tools/size-estimator?" + q + "). It is a starting point: tell them to check the chart against " + (g === "pants" ? "the waist and length of pants" : "the chest of a top") + " that fits them.";
 }
@@ -419,6 +423,8 @@ function contextNote(ctx, tips, size) {
       ". " + (f.qc_photos ? f.qc_photos + " QC photo" + (f.qc_photos === 1 ? "" : "s") + " from real orders are on its page." : "No QC photos from real orders yet.") +
       " For similar or cheaper finds, search with its brand and item type.");
   }
+  const sl = sizeLine(ctx, p && gone(p) !== "dead" ? p : null);
+  if (sl) lines.push(sl);
   if (size) lines.push(size);
   const t = tipsNote(tips || []);
   if (t) lines.push(t);
@@ -429,7 +435,38 @@ export function cleanCtx(raw) {
   const cur = typeof c.cur === "string" && CUR[c.cur.toUpperCase()] ? c.cur.toUpperCase() : "USD";
   const agent = typeof c.agent === "string" && AGENTS[c.agent.toLowerCase()] ? c.agent.toLowerCase() : DEFAULT_AGENT;
   const pid = typeof c.pid === "string" && /^[0-9A-Za-z_-]{1,40}$/.test(c.pid) ? c.pid : "";
-  return { cur, agent, pid };
+  const size = cleanSize(c.size);
+  return size ? { cur, agent, pid, size } : { cur, agent, pid };
+}
+// The size the visitor gave the site (chat.js sizeCtx, owner 2 Dec 2026): height and weight, fit, usual letter size, EU
+// shoe size, and the size the find's size note recommends. Only for the prompt: saveChat never stores it.
+const SZ_LETTERS = new Set(["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"]);
+export function cleanSize(s) {
+  if (!s || typeof s !== "object") return null;
+  const num = (v, a, b) => { const x = +v; return Number.isFinite(x) && x >= a && x <= b ? Math.round(x * 10) / 10 : 0; };
+  const plain = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>`*_[\]{}|\\"]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+  const o = {}, h = num(s.h, 120, 230), w = num(s.w, 35, 250), eu = num(s.eu, 30, 50);
+  if (h && w) { o.h = h; o.w = w; }
+  if (eu) o.eu = eu;
+  if (typeof s.fit === "string" && /^[srl]$/.test(s.fit)) o.fit = s.fit;
+  const l = typeof s.l === "string" ? s.l.toUpperCase().replace(/^2XL$/, "XXL") : "";
+  if (SZ_LETTERS.has(l)) { o.l = l; if (s.lo) o.lo = 1; }
+  const rec = plain(s.rec, 40);
+  if (rec && /^[\w .,()/+-]+$/.test(rec)) { o.rec = rec; const why = plain(s.why, 400); if (why) o.why = why; }
+  return Object.keys(o).length ? o : null;
+}
+// "Their size" line of the visitor context: what they gave the site, and the size the find's page recommends for them.
+export function sizeLine(ctx, onScreen) {
+  const s = ctx && ctx.size; if (!s) return "";
+  const told = [];
+  if (s.l) told.push("usual clothing size " + s.l);
+  if (s.h && s.w && !s.lo) told.push(s.h + " cm and " + Math.round(s.w) + " kg" + (s.fit ? ", " + { s: "slim", r: "regular", l: "loose" }[s.fit] + " fit" : ""));
+  if (s.eu) told.push("EU " + s.eu + " shoes");
+  const base = "- Their size: they already gave the site their size" + (told.length ? " (" + told.join("; ") + ")" : "") +
+    ". Use it: never ask for their height, weight or usual size, and never answer \"start with your usual size\".";
+  if (s.rec && onScreen) return base + " On this find's page the site recommends **" + s.rec + "** for them" + (s.why ? " (its size note: " + s.why + ")" : "") +
+    ". When they ask what size to get here, that size is the answer: give it in bold as the first sentence, then one short line on the check (the chart against a garment that fits them, or the foot length for shoes).";
+  return base;
 }
 
 // ------------------------------------------------------------------ guards

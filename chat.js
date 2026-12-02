@@ -45,6 +45,27 @@
     if (ag === "mycnbox" && !picked) ag = "";
     return { cur: String(s.cur || "USD"), agent: ag, pid: pid };
   }
+  // The size the visitor already gave the site (owner, 2 Dec 2026: "make the ai chatbot use the size you have told the site
+  // already"): the welcome tour's size step keeps it on the device ("pc.body", size.js), and the size note on the find on
+  // screen ("We recommend size M", its details) says what the site recommends for that find. Both go with the question,
+  // so the answer is that size, not "start with your usual size". Used for the answer only: the chat log never keeps it.
+  function sizeCtx(pid) {
+    var b = {}, o = {};
+    try { b = JSON.parse(localStorage.getItem("pc.body") || "{}") || {}; } catch (e) {}
+    ["h", "w", "eu"].forEach(function (k) { var n = +b[k]; if (n > 0 && n < 300) o[k] = n; });
+    if (/^[srl]$/.test(b.fit || "")) o.fit = b.fit;
+    if (typeof b.l === "string" && /^[0-9A-Za-z]{1,4}$/.test(b.l)) o.l = b.l.toUpperCase();
+    if (b.lo) o.lo = 1;
+    var d = pid ? document.getElementById("pcrec-" + String(pid).replace(/[^\w-]/g, "")) : null;
+    var em = d && d.parentNode ? d.parentNode.querySelector(".pcrec:not(.pcrec-ask) b") : null;
+    if (em) {
+      o.rec = String(em.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+      o.why = [].slice.call(d.querySelectorAll("p")).map(function (p) { return (p.textContent || "").replace(/\s+/g, " ").trim(); })
+        .filter(Boolean).join(" ").slice(0, 400);
+    }
+    return Object.keys(o).length ? o : null;
+  }
+  function chatCtx() { var c = prefs(), s = sizeCtx(c.pid); if (s) c.size = s; return c; }
   // Prices in the visitor's currency: the same rates as the app's CUR table and CUR_JS in functions/_lib/site.js.
   var CUR = { USD: ["$", .14], EUR: ["€", .13], NOK: ["kr ", 1.45], SEK: ["kr ", 1.47], DKK: ["kr ", .97], GBP: ["£", .11], CHF: ["CHF ", .125],
     PLN: ["zł ", .55], CAD: ["C$", .19], AUD: ["A$", .21], JPY: ["JP¥", 21], CNY: ["¥", 1] };
@@ -502,7 +523,7 @@
       due = false; paint(v, false); sendState(); follow(); save();
     };
     fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", signal: my ? my.signal : undefined,
-      body: JSON.stringify({ messages: history.slice(-10), ctx: prefs(), v: 2, sid: state.sid }) })
+      body: JSON.stringify({ messages: history.slice(-10), ctx: chatCtx(), v: 2, sid: state.sid }) })
       .then(function (r) {
         if (r.status === 503) { hide(); return; }
         if (!r.ok || !r.body || !r.body.getReader) return r.json().then(function (j) { fail(j && j.error, r.status !== 429 && r.status !== 413); }, function () { fail(null, true); });

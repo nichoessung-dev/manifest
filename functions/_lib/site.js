@@ -907,7 +907,7 @@ ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS :
 <script src="/buy1.js?v=5" defer></script>
 <script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=2" defer></script>
-<script id="pc-chat-boot">try{if(!matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches){var _cs=document.createElement("script");_cs.src="/chat.js?v=11";_cs.defer=true;document.body.appendChild(_cs);}}catch(e){}</script>
+<script id="pc-chat-boot">try{if(!matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches){var _cs=document.createElement("script");_cs.src="/chat.js?v=12";_cs.defer=true;document.body.appendChild(_cs);}}catch(e){}</script>
 </body>
 </html>`;
   return new Response(liveCopy(html), { status, headers: { "content-type": "text/html; charset=utf-8",
