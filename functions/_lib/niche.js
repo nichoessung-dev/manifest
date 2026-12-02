@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n13";
+export const NICHE_VER = "n14";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -102,7 +102,7 @@ const SITES = [{
 --hdr:rgba(250,247,240,.72);--hdr-solid:#FAF7F0;--glass:rgba(250,247,240,.72);--glass-fill:rgba(255,253,248,.9);--glass-solid:#FFFDF8;--pill-line:rgba(20,33,61,.12);--pill-bg:rgba(255,253,248,.75);
 --v8-chip:#FFFDF8;--v8-ring-well:#14213D;--v8-ring-gap:#FAF7F0;--photo-edge:rgba(20,33,61,.07);
 --bg:#FAF7F0;--hover:#F1ECE0;--header:rgba(250,247,240,.72);--header-solid:#FAF7F0;--pill-out:rgba(20,33,61,.12);--pill-out-fill:rgba(255,253,248,.75);--card:#FFFDF8;--text:#14213D;--bg2:#FFFDF8;
---om-gold:#9A7B3F;color-scheme:light`,
+--om-gold:#9A7B3F;--om-err:#A33A2B;color-scheme:light`,
   dark: `--ground:#0F1726;--surface:#172236;--surface-2:#1F2C45;--muted-bg:#1F2C45;--ink:#F3EBDB;--ink-2:#DCD3C0;--muted:#A9AFBD;--faint:#A9AFBD;
 --line:rgba(243,235,219,.11);--line-2:rgba(243,235,219,.17);--input:rgba(243,235,219,.17);--ring:#B9A57C;--input-line:rgba(243,235,219,.42);
 --fill:#F3EBDB;--fill-ink:#0F1726;--fill-hover:#E6DCC6;--accent:#F3EBDB;--brand-red:#F3EBDB;--brand-red-hover:#E6DCC6;
@@ -110,7 +110,7 @@ const SITES = [{
 --hdr:rgba(15,23,38,.72);--hdr-solid:#0F1726;--glass:rgba(15,23,38,.72);--glass-fill:rgba(23,34,54,.9);--glass-solid:#172236;--pill-line:rgba(243,235,219,.16);--pill-bg:rgba(23,34,54,.72);
 --v8-chip:#172236;--v8-ring-well:#0F1726;--v8-ring-gap:#F3EBDB;--photo-edge:rgba(243,235,219,.1);
 --bg:#0F1726;--hover:#1F2C45;--header:rgba(15,23,38,.72);--header-solid:#0F1726;--pill-out:rgba(243,235,219,.16);--pill-out-fill:rgba(23,34,54,.72);--card:#172236;--text:#F3EBDB;--bg2:#172236;
---om-gold:#C9B07A;color-scheme:dark`,
+--om-gold:#C9B07A;--om-err:#F19A8C;color-scheme:dark`,
   cut: "#1F2C45",   // the dark tile under a cut-out photo in dark mode (Puro Classico's is #262626)
 }].map(s => ({ ...NICHE_HOSTS.find(h => h.key === s.key), ...s }));
 export const nicheOf = url => SITES.find(s => s.host.test(url.hostname)) || null;
@@ -216,11 +216,13 @@ ${N} :is(#gate-google,#gate-discord,#auth-google,#auth-discord,.gis-slot,#gate .
 ${N} #gate .gate-email{display:grid!important;grid-template-columns:1fr;gap:14px!important}
 ${N} :is(#gate-email-input,#auth-email){width:100%!important;height:48px!important;padding:0 2px!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:16px!important;color:var(--ink)!important;outline:0!important}
 ${N} :is(#gate-email-send,#auth-send,#afx-code-go){width:100%;height:50px!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;border:1px solid var(--fill)!important;box-shadow:none!important;font:500 15px/1 Inter,system-ui,sans-serif!important;letter-spacing:.01em!important}
-${N} #gate .gate-optin{margin-top:16px!important;font-size:13px!important;color:var(--muted)!important;justify-content:center;align-items:center;gap:8px}
+${N} #gate .gate-optin{margin-top:16px!important;font-size:13px!important;color:var(--muted)!important;opacity:1!important;justify-content:center;align-items:center;gap:8px}
+/* the card's small words at full strength: with the app's fading they were 2.8 to 3.9 to 1 on the paper, under the 4.5 small text needs */
+${N} #gate .gate-optin :is(span,a,label){color:var(--muted)!important;opacity:1!important}
 ${N} #gate .gate-optin input{width:15px!important;height:15px!important;margin:0!important;accent-color:var(--fill)}
-${N} #gate .gate-guest{margin-top:10px!important;font-size:13.5px!important;color:var(--muted)!important;background:none!important;border:0!important;text-decoration:underline;text-underline-offset:4px}
+${N} #gate .gate-guest{margin-top:10px!important;font-size:13.5px!important;color:var(--muted)!important;opacity:1!important;background:none!important;border:0!important;text-decoration:underline;text-underline-offset:4px}
 ${N} :is(#gate-email-status,#auth-status){font-size:13.5px!important;color:var(--muted)!important}
-${N} :is(#gate-email-status,#auth-status).err{color:#A33A2B!important}
+${N} :is(#gate-email-status,#auth-status).err{color:var(--om-err,#A33A2B)!important}   /* a red that reads on the paper and, lighter, on the navy (the one red was 2.7 to 1 in dark mode) */
 .afx-code-l{margin:2px 0 12px;font:400 14.5px/1.5 Inter,system-ui,sans-serif;color:var(--muted);text-align:center}
 .afx-code-l b{color:var(--ink);font-weight:600}
 ${N} #afx-code{box-sizing:border-box!important;width:100%!important;height:60px!important;text-align:center!important;font:400 34px/1 ${SERIF}!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.3em!important;color:var(--ink)!important;background:none!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;padding:0 0 0 .3em!important;outline:0!important;box-shadow:none!important}
@@ -548,6 +550,12 @@ ${FW}>:is(h2,.pd-more){margin-top:44px!important;padding-top:30px!important;bord
 ${N} main .g{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:52px 26px!important;margin:30px 0 0!important}
 @media (max-width:1100px){${N} main .g{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:44px 20px!important}}
 @media (max-width:700px){${N} main .g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:30px 12px!important;margin-top:22px!important}}
+/* the links of a best-finds table are touch targets of 24px and more (a name over a small "Buy on" line were 20 and 16) */
+${N} table.bt td>a{display:inline-block;padding:3px 0}
+${N} table.bt td small a{display:inline-block;padding:5px 0}
+/* a guide's finds are one sliding row on phones (ds.css, up to 760px): the tile columns above gave that row two or three
+   columns of no width, so its first cards were squeezed to nothing with their Buy over the next card (2 Dec 2026) */
+@media (max-width:760px){${N} main .ga-finds .g{grid-template-columns:none!important;grid-auto-columns:44%!important;gap:0 12px!important;margin:22px -16px 0!important;padding:2px 16px 6px!important}}
 ${N} main .g>.c{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 ${N} main .g>.c .cl{border-radius:0!important}
 ${N} main .g>.c .ci{aspect-ratio:4/5!important;border-radius:0!important}
@@ -558,7 +566,7 @@ ${N} main .g>.c .ct{font:400 20px/1.18 ${SERIF}!important;letter-spacing:-.004em
 ${N} main .g>.c .cq{display:none!important}
 ${N} main .g>.c .ca{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important;padding:8px 0 0!important}
 ${N} main .g>.c .cp{margin:0!important;padding:0!important;font:450 14px/1 ${UI}!important;color:var(--ink)!important}
-${N} main .g>.c .cbuy{flex:none!important;min-height:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 ${UI}!important;letter-spacing:.16em!important;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+${N} main .g>.c .cbuy{flex:none!important;min-height:0!important;padding:9px 0 9px 14px!important;margin:-9px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 ${UI}!important;letter-spacing:.16em!important;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 @media (max-width:700px){${N} main .g>.c .ct{font-size:17px!important}}
 `;
 // The rest of the site in the same look (owner, 2 Dec 2026: "continue making everything perfect"): the hubs' chips and
@@ -571,7 +579,7 @@ const baseCss = site => `
 ${N} .sub-row{gap:4px 26px!important}
 ${N} .sub-chip{min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:450 13.5px/1.2 ${UI}!important}
 ${N} .sub-chip:is([aria-pressed="true"],[aria-current="page"]){color:var(--ink)!important;text-decoration:underline;text-underline-offset:6px}
-${N} .sub-chip .sub-n{font-size:12px!important;color:var(--muted)!important;opacity:.8}
+${N} .sub-chip .sub-n{font-size:12px!important;color:var(--muted)!important;opacity:1}
 @media (hover:hover){${N} .sub-chip:hover{color:var(--ink)!important}}
 ${N} #af-row{gap:4px 22px!important;margin:6px 0 10px!important}
 /* a hub before the app has started: the row of chosen filters keeps the height it will have here (28.2px: one line of
@@ -834,7 +842,8 @@ a.brand::after,header.h .w>a:first-child::after{content:"${site.name}";font:400 
 ${N} .masthead,${N} header.h{border-bottom:0!important;background:var(--ground)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 ${N} .mast-row{position:relative;padding-block:22px!important}
 ${N} header.h .w{position:relative;height:72px!important}
-${N} :is(.v9-nl,.v9-nav .tools-btn,header.h nav>a,header.h nav .tools-nav>a,header.h nav .tools-btn){height:auto!important;min-height:0!important;padding:6px 0!important;margin-right:28px;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:450!important;opacity:.6;transition:opacity .15s ease!important}
+/* quiet words are ink at .68: on the paper that is 5.4 to 1 (at .6 it was 4.2, under the 4.5 small text needs) */
+${N} :is(.v9-nl,.v9-nav .tools-btn,header.h nav>a,header.h nav .tools-nav>a,header.h nav .tools-btn){height:auto!important;min-height:0!important;padding:6px 0!important;margin-right:28px;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:450!important;opacity:.68;transition:opacity .15s ease!important}
 ${N} :is(.v9-nl,header.h nav>a):is(:hover,[aria-current="page"]){opacity:1;background:none!important}
 ${N} .nl-pill{display:none!important}
 ${N} :is(.v9-nav,header.h nav) .tools-nav,${N} #tools-btn{background:none!important}
@@ -914,7 +923,7 @@ ${N} .v9-cats{padding:26px 0 8px!important;margin:0!important}
 ${N} .v9-cat-row{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px 34px!important;overflow:visible!important;padding:0!important;margin:0!important}
 ${N} .v9-cat{flex:none!important;width:auto!important;min-width:0!important;padding:6px 0!important;gap:0!important}
 ${N} .v9-cat-ic{display:none!important}
-${N} .v9-cat-l{font:500 11.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--ink)!important;opacity:.62;transition:opacity .15s ease}
+${N} .v9-cat-l{font:500 11.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--ink)!important;opacity:.68;transition:opacity .15s ease}
 ${N} .v9-cat:is(:hover,.is-on) .v9-cat-l{opacity:1}
 ${N} .v9-cat.is-on .v9-cat-l{text-decoration:underline;text-underline-offset:6px}
 @media (max-width:640px){${N} .v9-cat-row{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto!important;gap:26px!important;padding:0 16px!important;scrollbar-width:none}${N} .v9-cat-row::-webkit-scrollbar{display:none}}
@@ -956,7 +965,7 @@ ${N} ${G}>.card .price-row{display:block!important;margin:2px 0 0!important}
 ${N} ${G}>.card .price{font:450 14px/1 Inter,system-ui,sans-serif!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
 ${N} ${G}>.card :is(.cat,.starcount){display:none!important}
 ${N} ${G}>.card .card-acts{display:block!important;margin:0!important;padding:0!important;position:static!important}
-${N} ${G}>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.6;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
+${N} ${G}>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.68;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
 ${N} ${G}>.card .buy-pill:hover{opacity:1;text-decoration-color:currentColor}
 @media (max-width:700px){${N} ${G}>.card a.title{font-size:17px!important}}
 html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}

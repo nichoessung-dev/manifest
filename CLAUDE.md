@@ -281,6 +281,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   server page needs the same care: `node scripts/niche_crawl.mjs <key> <address>` reads every page type of a running
   site (a local server or the live one) and must end with no find from outside the group and no link to a page the
   site does not have.
+  Reading and tapping (2 Dec 2026, an axe-core check of pages and of what opens over them, phone and desktop, light and
+  dark: 0 left): quiet words are ink at .68 (5.4 to 1 on the paper; .6 was 4.2, under the 4.5 small text needs), the
+  sign-up card's small words and the type counts are the muted colour at full strength, the card's error is
+  `--om-err` (a lighter red on the navy), the small Buy of a server card and the links of a best-finds table are
+  targets of 24px and more. The same check found that a guide's finds, one sliding row on phones, had its first cards
+  squeezed to nothing by the tile columns: a rule for `main .g` must leave `.ga-finds .g` its own columns up to 760px.
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
