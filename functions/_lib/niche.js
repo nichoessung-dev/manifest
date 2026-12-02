@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n17";
+export const NICHE_VER = "n18";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -968,6 +968,11 @@ ${N} ${G}>.card .card-acts{display:block!important;margin:0!important;padding:0!
 ${N} ${G}>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.68;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
 ${N} ${G}>.card .buy-pill:hover{opacity:1;text-decoration-color:currentColor}
 @media (max-width:700px){${N} ${G}>.card a.title{font-size:17px!important}}
+/* a tile that waits for its photo (a find opened early, more finds loading) is the site's tile, not the main site's grey.
+   The app sets --sk-tile on cut-outs with a selector list that holds an id, so the dark rule lists the same parts */
+html[data-niche]{--sk-tile:var(--well);--sk-band:rgba(255,255,255,.5)}
+html:root[data-theme="dark"][data-niche],html:root[data-theme="dark"][data-niche] :is(.pc-cut,.sk-card .sk-im,#drawer .sim-skel .sim-thumb,#drawer .gmain.pc-wait,#drawer .thumbs .pc-sk,#grid>.card .thumb){--sk-tile:${site.cut};--sk-band:rgba(255,255,255,.06)}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche],html:root:not([data-theme="light"])[data-niche] :is(.pc-cut,.sk-card .sk-im,#drawer .sim-skel .sim-thumb,#drawer .gmain.pc-wait,#drawer .thumbs .pc-sk,#grid>.card .thumb){--sk-tile:${site.cut};--sk-band:rgba(255,255,255,.06)}}
 html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg,.thumbs>a,.thumbs>button,.thumbs .qcthumb-btn).pc-cut{--well:${site.cut};--sk-tile:${site.cut};background:${site.cut}!important}
 @media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg,.thumbs>a,.thumbs>button,.thumbs .qcthumb-btn).pc-cut{--well:${site.cut};--sk-tile:${site.cut};background:${site.cut}!important}}
 /* the find: one ink button */
