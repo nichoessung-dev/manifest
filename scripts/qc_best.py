@@ -24,7 +24,10 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["best"],
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--max", type=int, default=120); ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
-    bank = (json.load(open(BANK, encoding="utf-8")).get("items") or {})
+    bj = json.load(open(BANK, encoding="utf-8")); bank = bj.get("items") or {}
+    # ver (2 Dec 2026): a find whose stored photos were replaced in place (scripts/qc_bank.py) has a higher number: its
+    # pick is made again (the signature carries it) from the new photos (?b= reads past cached copies)
+    ver = bj.get("ver") or {}
     try: out = json.load(open(OUT, encoding="utf-8"))
     except (OSError, ValueError): out = {}
     items = out.setdefault("items", {}); sig = out.setdefault("sig", {})
@@ -32,17 +35,18 @@ def main():
     for p in catalog():
         key = "%s/%s" % (p.get("platform"), str(p.get("itemId") or p.get("id")).lstrip("0"))
         e = bank.get(key); n = min(5, int(e[1])) if e and len(e) > 1 and int(e[1] or 0) > 0 else 0
-        pid = str(p["id"])
-        if n < 2 or (pid in items and sig.get(pid) == n and not a.redo):
+        pid = str(p["id"]); vv = int(ver.get(key, 3)); sg = n if vv == 3 else "%d/v%d" % (n, vv)
+        if n < 2 or (pid in items and sig.get(pid) == sg and not a.redo):
             continue
         plat, iid = key.split("/", 1)
-        todo.append((p, [SB + "qc/%s-%s-%d.webp" % (plat, iid, k) for k in range(n)], n))
+        todo.append((p, [SB + "qc/%s-%s-%d.webp" % (plat, iid, k) + ("?b=%d" % vv if vv != 3 else "") for k in range(n)], sg))
     print("finds to pick a best QC photo for: %d (at most %d this run)" % (len(todo), a.max))
     if not todo: return
     import anthropic
     client = anthropic.Anthropic(max_retries=4, timeout=120.0)
     done = 0
-    for p, urls, n in todo[:a.max]:
+    for p, urls, sg in todo[:a.max]:
+        n = len(urls)
         imgs = [photo(u) for u in urls]
         if not all(imgs):
             print("  skip %s (a photo did not load)" % p["id"]); continue
@@ -56,7 +60,7 @@ def main():
             print("  skip %s (%s)" % (p["id"], str(e)[:120])); continue
         if not 0 <= best < n:
             continue
-        items[str(p["id"])] = best; sig[str(p["id"])] = n; done += 1
+        items[str(p["id"])] = best; sig[str(p["id"])] = sg; done += 1
         print("  %s: photo %d of %d" % (p["id"], best, n))
     out["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     json.dump(out, open(OUT, "w", encoding="utf-8"), indent=0, sort_keys=True)

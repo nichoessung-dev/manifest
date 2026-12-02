@@ -21,13 +21,16 @@ sitemap (indexable) and is not hidden, most viewed first: their pages show the b
 Sources, in order: Oopbuy (scripts/oopbuy_qc.py, when its keys are set), repsapi.pl (scripts/repsapi_qc.py, REPSAPI_KEY,
 2,000 a day free; owner 28 Nov 2026), then qualit.ly with what is left of its monthly quota.
 Needs QUALITLY_KEY (qualit.ly API key) and SUPABASE_SERVICE_KEY (storage upload), both GitHub secrets.
-data/qc_bank.json: {"updated": ..., "items": {"weidian/123456": [qc_count, stored_thumbs], ...}}. [n, 0] means qualit.ly
+data/qc_bank.json: {"updated": ..., "items": {"weidian/123456": [qc_count, stored_thumbs], ...}, "ver": {key: 4, ...}}.
+"ver" (2 Dec 2026): a find whose stored photos were replaced in place gets a higher number; the photo links carry it as
+?b= (3 when a find has none), so a copy of an old photo kept by /api/img or a browser is never shown for the new one. [n, 0] means qualit.ly
 had no usable photos; such finds are not looked up again for 90 days ("checked" dates).
 The photos are at SUPA/storage/v1/object/public/products/qc/<storefront>-<id>-<k>.webp, k = 0 .. stored_thumbs-1.
 """
 import io, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BANK = os.path.join(ROOT, "data", "qc_bank.json")
@@ -139,32 +142,94 @@ def mark(im):
         print("   pill not added: %s" % str(e)[:80]); return im
 
 
+# Repeats (2 Dec 2026): the first top-up to 20 skipped the photos stored before by their place in repsapi.pl's list, but a
+# QC run that came in since moves every photo down the list, so some finds got the same photo twice and never the new
+# run's photos. Photos are now told apart by what they show: a 16x16 difference hash, blind to the top-right corner
+# where our pill and the sources' badges sit. The same photo stored again differs by at most 8 of 256 bits, two
+# different photos of one find by 39 or more (80 finds measured, 2 Dec 2026), so NEAR is 20.
+NEAR = 20
+HASHES = {}   # file name base -> the hashes of its stored photos, k = 0..n-1 (filled by store() and stored_hashes())
+
+
+def qhash(im):
+    g = im.convert("L").resize((136, 128), Image.BILINEAR)
+    ImageDraw.Draw(g).rectangle((int(136 * 0.55), 0, 135, int(128 * 0.18)), fill=128)
+    px = g.resize((17, 16), Image.LANCZOS).tobytes(); b = 0
+    for y in range(16):
+        for x in range(16): b = (b << 1) | (px[y * 17 + x] > px[y * 17 + x + 1])
+    return b
+
+
+def near(h, hs):
+    return any(bin(h ^ x).count("1") <= NEAR for x in hs)
+
+
+def stored_hashes(name, n):
+    """The hashes of a find's stored photos (k = 0..n-1), read fresh (not a cached copy); None when one cannot be read."""
+    if name in HASHES and len(HASHES[name]) == n: return HASHES[name]
+    def one(k):
+        for t in range(4):
+            try:
+                b = get(SUPA + "/storage/v1/object/public/products/qc/%s-%d.webp?dd=%d" % (name, k, int(time.time())), timeout=30)
+                return qhash(Image.open(io.BytesIO(b)))
+            except urllib.error.HTTPError as e:
+                if e.code in (400, 404): return None
+            except Exception:
+                pass
+            time.sleep(1 + t)
+        return None
+    with ThreadPoolExecutor(6) as ex: hs = list(ex.map(one, range(n)))
+    if any(h is None for h in hs): print("   %s: a stored photo could not be read, left as it is" % name); return None
+    HASHES[name] = hs
+    return hs
+
+
 def repsapi_qc_clean(u):
     return clean_link(u)
 
 
-def store(key, thumbs, badge=True, pill=False, start=0):
-    """Download, shrink and upload up to MAX_THUMBS photos; returns how many were stored (in order, k = 0..n-1).
-    start: the first `start` usable photos are stored already (k = 0..start-1, same source and order): only the ones
-    after them are uploaded, numbered on from there (the top-up to 20, 1 Dec 2026).
+def store(key, thumbs, badge=True, pill=False, start=0, seen=None):
+    """Download, shrink and upload up to MAX_THUMBS photos; returns how many are stored now (k = 0..n-1).
+    start: photos k = 0..start-1 are stored already: the new ones are numbered on from there, and a photo that shows one
+    of them is left out wherever it is in the list (seen: their hashes, read from storage when not given; 2 Dec 2026,
+    the place in the list was not enough). A photo that comes twice in the source's QC runs is stored once.
     badge: swap qualit.ly's corner badge for ours (only qualit.ly's own photos; another source's photos stay as sent).
     pill: our puroclassico.com pill on the photos that came clean (repsapi.pl Pro links); a photo with the source's own
     badge keeps it (owner, 29 Nov 2026; repsapi.pl's free plan badge is theirs, the clean photo is what Pro pays for)."""
-    n = 0; name = key.replace("/", "-")
-    for u in thumbs:
+    n = start; name = key.replace("/", "-")
+    if seen is None: seen = stored_hashes(name, start) if start else []
+    if seen is None: return start   # the stored photos could not be read: nothing added, the next run tries again
+    seen = list(seen)
+    def fetch(u):
+        try: return Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB"), None
+        except Exception as e: return None, e
+    ex = ThreadPoolExecutor(8)   # the photos are fetched 8 at a time, in their order; stored one by one
+    for u, (im, err) in ((u, r) for i in range(0, len(thumbs), 8) if n < MAX_THUMBS
+                         for u, r in zip(thumbs[i:i + 8], ex.map(fetch, thumbs[i:i + 8]))):
         if n >= MAX_THUMBS: break
+        if im is None: print("   skipped a photo: %s" % str(err)[:80]); continue
         try:
-            im = Image.open(io.BytesIO(get(u, timeout=20))).convert("RGB")
             if max(im.size) < MIN_SIDE: print("   left out a small photo (%dx%d)" % im.size); continue
-            if n < start: n += 1; continue   # stored before
+            h = qhash(im)
+            if near(h, seen): continue   # stored already
             im.thumbnail((900, 900))
             if badge: im = rebadge(im)
             if pill and clean_link(u): im = mark(im)
             buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
-            upload("%s-%d.webp" % (name, n), buf.getvalue()); n += 1
+            upload("%s-%d.webp" % (name, n), buf.getvalue()); n += 1; seen.append(h)
         except Exception as e:
             print("   skipped a photo: %s" % str(e)[:80])
+    ex.shutdown(wait=False, cancel_futures=True)
+    HASHES[name] = seen
     return n
+
+
+def remove_files(names):
+    key = os.environ["SUPABASE_SERVICE_KEY"]
+    req = urllib.request.Request(SUPA + "/storage/v1/object/products", method="DELETE",
+                                 data=json.dumps({"prefixes": ["qc/" + n for n in names]}).encode(),
+                                 headers={**UA, "Authorization": "Bearer " + key, "apikey": key, "Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=60).read()
 
 
 def ingest_live(items, checked, now):
@@ -203,8 +268,8 @@ def main():
     mx, reserve, per_run, dry = arg("--max", 300), arg("--reserve", 150), arg("--per-run", 120), "--dry" in sys.argv
     try: bank = json.load(open(BANK, encoding="utf-8"))
     except Exception: bank = {}
-    items, checked = bank.setdefault("items", {}), bank.setdefault("checked", {})
-    now = datetime.now(timezone.utc); old = (now - timedelta(days=RECHECK_DAYS)).date().isoformat()
+    items, checked, ver = bank.setdefault("items", {}), bank.setdefault("checked", {}), bank.setdefault("ver", {})
+    now = datetime.now(timezone.utc); today = now.date().isoformat(); old = (now - timedelta(days=RECHECK_DAYS)).date().isoformat()
     if not dry:
         try: ingest_live(items, checked, now); save(bank, now)
         except Exception as e: print("visitors' saved lookups not read: %s" % str(e)[:120])
@@ -272,6 +337,41 @@ def main():
             # a time budget (Pro, 29 Nov 2026: thousands of lookups a run): the lookups stop after --repsapi-minutes and the
             # clean-photo redo below gets 45 more, so the bank is always saved and committed inside the job's time limit
             rmin, t_rep = arg("--repsapi-minutes", 0), time.time()
+            vk = {}
+            for pid, key, qc in catalogue(True): vk[key] = max(vk.get(key, 0), v.get(pid, 0))
+            # repeats (2 Dec 2026), before the new lookups, as a find's repeats show on its page now: each find the first
+            # top-up added to ("top:" marks) is read once ("dd:"); from its first repeated photo on it is stored again,
+            # without repeats and with the photos it lacked, and its photo links change (ver), which also makes
+            # scripts/qc_best.py pick its best QC photo again
+            rep = [k for k, x in items.items() if x[1] > 1 and checked.get("top:" + k) and not checked.get("dd:" + k)]
+            rep.sort(key=lambda k: -vk.get(k, 0))
+            read = fixed = 0
+            for key in rep:
+                if time.time() - t_rep > 50 * 60: print("repsapi.pl: the repeats check's time is used (50 min); the next run goes on"); break
+                had = items[key][1]; name = key.replace("/", "-")
+                hs = stored_hashes(name, had); read += 1
+                if hs is None: continue
+                s = next((j for j in range(1, had) if near(hs[j], hs[:j])), None)
+                if s is None: checked["dd:" + key] = today; continue
+                uniq = sum(1 for j in range(had) if not near(hs[j], hs[:j]))
+                sf, sid = key.split("/")
+                rst, total, ph = repsapi_qc.photos(sf, sid)
+                if rst == 429: print("repsapi.pl: allowance used up during the repeats check"); break
+                time.sleep(repsapi_qc.PAUSE)
+                if not (rst == 200 and ph and all(map(repsapi_qc_clean, ph))): continue
+                n = store(key, ph, badge=False, pill=True, start=s, seen=hs[:s])
+                ver[key] = ver.get(key, 3) + 1
+                if n < uniq:   # fewer photos than before (a download failed): the old ones after n stay, the next run checks again
+                    items[key] = [max(total, had), had]; HASHES.pop(name, None)
+                    print("%-28s repeats from photo %d: stored again up to %d, checked again next run" % (key, s + 1, n)); continue
+                if n < had:
+                    try: remove_files(["%s-%d.webp" % (name, k) for k in range(n, had)])
+                    except Exception as e: print("   %s: extra photos not deleted (%s)" % (key, str(e)[:60]))
+                items[key] = [max(total, n), n]; checked["dd:" + key] = checked["top2:" + key] = today; fixed += 1
+                print("%-28s repeats from photo %d: %d stored without repeats (was %d with %d repeated)" % (key, s + 1, n, had, had - uniq))
+                if fixed % 50 == 0: save(bank, now)
+            save(bank, now)
+            print("QC repeats: %d finds read, %d stored again without repeats (%d left)" % (read, fixed, max(0, len(rep) - read)))
             seen = {k for k, x in items.items() if x[1] > 0}
             allf = [t for t in ([("fr:" + k, k, 1) for k in sorted(fkeys)] + catalogue(True))
                     if t[1] not in seen and checked.get("rep:" + t[1], "") < old]
@@ -316,7 +416,7 @@ def main():
                         if rst == 429: print("repsapi.pl: allowance used up during the refresh"); break
                         if rst == 200 and ph and all(map(repsapi_qc_clean, ph)):
                             n = store(key, ph, badge=False, pill=True)
-                            if n: items[key] = [max(total, n), n]; checked["repsrc:" + key] = "clean"; redone += 1
+                            if n: items[key] = [max(total, n), n]; checked["repsrc:" + key] = "clean"; ver[key] = ver.get(key, 3) + 1; redone += 1
                         time.sleep(repsapi_qc.PAUSE)
                         if redone and redone % 50 == 0: save(bank, now)
                     save(bank, now)
@@ -325,12 +425,12 @@ def main():
                     print("repsapi.pl: %d finds carry the free plan's badge; they are stored again with our pill once the key is on Pro" % len(old_free))
             # up to 20 per find (owner, 1 Dec 2026: "yes do 20 but make it so that you have to click in on them for all of
             # them to show"): a find banked from repsapi.pl with fewer than 20 while its listing has more is asked again
-            # and the photos after the stored ones are added (k numbered on), most viewed first, --repsapi-topup-max a run
+            # and the photos it lacks are added (k numbered on, the stored ones told apart by what they show), most viewed
+            # first, --repsapi-topup-max a run. "top2:" marks (2 Dec 2026): the first top-up stopped at 12 photos a find
+            # (repsapi_qc.photos took 12) and placed photos by their place in the list.
             tmax = arg("--repsapi-topup-max", 700)
             top = [k for k, x in items.items() if 0 < x[1] < MAX_THUMBS and x[0] > x[1] and checked.get("repsrc:" + k) == "clean"
-                   and checked.get("top:" + k, "") < old]
-            vk = {}
-            for pid, key, qc in catalogue(True): vk[key] = max(vk.get(key, 0), v.get(pid, 0))
+                   and checked.get("top2:" + k, "") < old and (checked.get("dd:" + k) or not checked.get("top:" + k))]
             top.sort(key=lambda k: -vk.get(k, 0))
             added = 0
             for key in top[:tmax]:
@@ -338,7 +438,7 @@ def main():
                 sf, sid = key.split("/")
                 rst, total, ph = repsapi_qc.photos(sf, sid)
                 if rst == 429: print("repsapi.pl: allowance used up during the top-up"); break
-                checked["top:" + key] = now.date().isoformat()
+                checked["top2:" + key] = today
                 if rst == 200 and ph and all(map(repsapi_qc_clean, ph)):
                     had = items[key][1]
                     n = store(key, ph, badge=False, pill=True, start=had)

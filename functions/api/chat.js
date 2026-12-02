@@ -231,11 +231,12 @@ const forModel = (p, cur, partial) => {
 // and photo addresses as functions/api/qc.js (data/qc_bank.json, products/qc/<platform>-<item id>-<k>.webp?b=3 through the
 // image proxy), read once per isolate for 10 minutes. Only banked photos: nothing here spends a QC lookup.
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
-let BANK = null, bankAt = 0;
+let BANK = null, BVER = {}, bankAt = 0;   // BVER: the photo version per find (?b=, as in functions/api/qc.js)
 async function loadBank(env, origin) {
   if (BANK && Date.now() - bankAt < 600000) return;
   const r = await env.ASSETS.fetch(new Request(origin + "/data/qc_bank.json"));
-  BANK = r.ok ? ((await r.json()).items || {}) : {}; bankAt = Date.now();
+  const j = r.ok ? await r.json() : {};
+  BANK = j.items || {}; BVER = j.ver || {}; bankAt = Date.now();
 }
 function qcPhotos(p, max = 6) {
   if (!BANK || !p) return [];
@@ -246,7 +247,7 @@ function qcPhotos(p, max = 6) {
   const key = keys.find(k => BANK[k] && BANK[k][1] > 0);
   if (!key) return [];
   const e = BANK[key], name = key.replace("/", "-"), out = [];
-  for (let k = 0; k < Math.min(e[1], max); k++) out.push("/api/img?u=" + encodeURIComponent(BANK_PHOTO + name + "-" + k + ".webp?b=3"));
+  for (let k = 0; k < Math.min(e[1], max); k++) out.push("/api/img?u=" + encodeURIComponent(BANK_PHOTO + name + "-" + k + ".webp?b=" + (BVER[key] || 3)));
   return out;
 }
 const forQc = p => ({ id: String(p.id), title: p.title, url: "/product/" + encodeURIComponent(p.id) + "#qc", photos: qcPhotos(p) });

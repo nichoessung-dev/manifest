@@ -234,7 +234,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
   (owner, 1 Dec 2026: "yes do 20 but make it so that you have to click in on them for all of them to show"; it was 5):
   `MAX_THUMBS` 20, and finds banked from repsapi.pl with fewer while the listing has more are topped up (photos after the
-  stored ones, `--repsapi-topup-max` a run). Product pages show the first 5 (`QC_SHOW` in pages.js) and a "+N more" tile;
+  stored ones, `--repsapi-topup-max` a run). Repeats (2 Dec 2026): the first top-up placed photos by their place in
+  repsapi.pl's list, a newer QC run shifted it, so some finds got photos twice (64 in 80 finds) and it stopped at 12
+  (`repsapi_qc.photos` limit, now 40). Photos are now told apart by what they show (`qhash()`, a corner-blind 16x16
+  difference hash, `NEAR` 20); each find the first top-up touched is read once ("dd:") and stored again from its first
+  repeat; a find whose photos were replaced in place gets a higher `ver` in qc_bank.json, carried as `?b=` by
+  functions/api/qc.js and chat.js (3 without), and qc_best.py picks its best photo again. Product pages show the first 5 (`QC_SHOW` in pages.js) and a "+N more" tile;
   the heading then says "Real QC photos (N)". The corner
   badge on QC photos is swapped for our QR code by `scripts/qc_badge.py`. Photo links carry `?b=3` (b=2 until 30 Nov 2026,
   when the bank was tidied). Small photos never show (owner, 30 Nov 2026: "the quality here is terrible"): repsapi.pl has some

@@ -90,22 +90,25 @@ async function liveOnly(urls) {
 }
 
 
-// data/qc_bank.json, read once per isolate for 10 minutes: { items: { "weidian/123": [qc_count, stored_thumbs] } }
+// data/qc_bank.json, read once per isolate for 10 minutes: { items: { "weidian/123": [qc_count, stored_thumbs] },
+// ver: { "weidian/123": 4 } }. ver (2 Dec 2026): a find whose stored photos were replaced in place (scripts/qc_bank.py)
+// has a higher number, carried as ?b=, so a copy of an old photo kept by /api/img or a browser is not shown; 3 without one.
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
-let bank = null, bankAt = 0;
+let bank = null, bankVer = {}, bankAt = 0;
 // findId: the find this listing belongs to (find_id in the answer, so Haul Helper can link the find's page). Answers
 // without photos carry it too: Haul Helper links a page only when the site has one for the item.
 async function fromBank(context, url, storefront, id, findId) {
   try {
     if (!bank || Date.now() - bankAt > 600000) {
       const r = await context.env.ASSETS.fetch(new Request(url.origin + "/data/qc_bank.json"));
-      bank = r.ok ? ((await r.json()).items || {}) : {}; bankAt = Date.now();
+      const j = r.ok ? await r.json() : {};
+      bank = j.items || {}; bankVer = j.ver || {}; bankAt = Date.now();
     }
-    const e = bank[storefront + "/" + id];
+    const e = bank[storefront + "/" + id], b = bankVer[storefront + "/" + id] || 3;
     if (!e) return null;
     if (!e[1]) return json(Object.assign({ error: "upstream error", status: 404 }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "public, max-age=86400" });   // looked up: no photos
     const thumbs = [];
-    for (let k = 0; k < e[1]; k++) thumbs.push(url.origin + "/api/img?u=" + encodeURIComponent(`${BANK_PHOTO}${storefront}-${id}-${k}.webp?b=3`));
+    for (let k = 0; k < e[1]; k++) thumbs.push(url.origin + "/api/img?u=" + encodeURIComponent(`${BANK_PHOTO}${storefront}-${id}-${k}.webp?b=${b}`));
     const out = { storefront, listing_id: id, qc_count: e[0] || e[1], thumbnails: thumbs, banked: true };
     if (findId) out.find_id = String(findId);
     return json(out, 200, { "cache-control": "public, max-age=86400" });

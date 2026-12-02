@@ -31,8 +31,10 @@ def sized(u, w=1080):
     return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path, urllib.parse.urlencode(q), ""))
 
 
-def photos(storefront, item_id, limit=12):
-    """(status, total QC photos on record, [photo links, newest QC run first]). status 0: no answer."""
+def photos(storefront, item_id, limit=40):
+    """(status, total QC photos on record, [photo links, newest QC run first]). status 0: no answer.
+    limit 40 (2 Dec 2026; it was 12, which stopped the top-up to 20 at 12): scripts/qc_bank.py keeps up to 20 and leaves
+    out small photos and repeats, so it gets more than it keeps."""
     url = API + "?" + urllib.parse.urlencode({"platform": storefront, "id": str(item_id)})
     req = urllib.request.Request(url, headers={**UA, "Authorization": "Bearer " + os.environ["REPSAPI_KEY"]})
     try:
