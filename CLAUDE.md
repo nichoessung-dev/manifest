@@ -143,9 +143,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   His site has no theme switch: its palette is the same in light and dark (archive.js hides .pref-theme and the globe's .hseg).
 - Product pages (owner, 1 Dec 2026, picked from before/after pictures): on phones the name, price and Buy come right under
   the photo and thumbnails, before the QC photos; the breadcrumb is one sliding line; the chosen thumbnail has a soft ring
-  (the end of ds.css). The photo strips there (`.qcs`, `.thumbs`) need `align-self:stretch`: with `.pd-media` as
-  display:contents they took `.pd`'s align-items:start and grew as wide as all their photos, so until 2 Dec 2026 they
-  could not scroll on phones. No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
+  (the end of ds.css). That phone column needs `align-items:stretch` on `.pd`: it keeps align-items:start from the
+  desktop grid, and with `.pd-media` as display:contents every item then took the width of its content, so a QC row grew
+  as wide as all its photos (a 1300px page on a 390px phone) and could not slide (2 Dec 2026). QC photos reach a page two
+  ways: in the HTML, or inside `.qc-load` after "Show buyer QC photos" (when the cached lookup fails at render). Check both
+  after a layout change: a first fix that stretched only `.qcs` and `.thumbs` missed the second.
+  No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
   the app's product view and the product pages; the About text still names the listed options). Not picked: a tighter desktop photo, a "Price checked" badge, a QC count heading (only with more
   QC photos stored).
 - Niche sites look nothing like puroclassico.com and stay extremely clean (owner, 1 Dec 2026, on the first Old Money Sheet,

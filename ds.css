@@ -1635,15 +1635,17 @@ h2.az-h{margin:32px 0 8px}
    the photo and its thumbnails, before the QC photos ("1. Name and price first"); the breadcrumb is one line that slides
    ("2. One-line breadcrumb"); the chosen thumbnail has a soft ring instead of a thick black one (idea 5, "softer ring") */
 @media (max-width:900px){
-  .pd{display:flex;flex-direction:column;gap:0}
+  /* align-items:stretch (2 Dec 2026): .pd keeps align-items:start from its desktop grid, and in a column that makes every
+     item as wide as its content. A QC row was then as wide as all its photos (a 1300px page on a 390px phone), with
+     nothing to slide and the rest cut off. Stretched, every item is as wide as the screen and the photo rows slide inside
+     it: the rows right under .pd-media and the one in .qc-load (photos loaded by "Show buyer QC photos", which a first
+     fix on the two rows alone did not reach). The photo and the name, price and Buy column keep one width too. */
+  .pd{display:flex;flex-direction:column;gap:0;align-items:stretch}
   .pd-media{display:contents}
   .pd-media > *{order:4}
   .pd-media > .pimg{order:1}
   .pd-media > .thumbs{order:2}
   .pd > .pd-info{order:3;margin-top:18px}
-  /* the photo strips fill the width and scroll (2 Dec 2026: with .pd-media as contents they took .pd's align-items:start
-     and grew as wide as all their photos, so on phones the photos past the screen could not be reached) */
-  .pd-media > :is(.qcs,.thumbs){align-self:stretch;min-width:0}
   .pd-media > .qc-h{margin-top:28px}
   .bc:has(+ .pd){flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
   .bc:has(+ .pd)::-webkit-scrollbar{display:none}
