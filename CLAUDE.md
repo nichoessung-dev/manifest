@@ -518,11 +518,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (`scripts/check_links.py` `shop_state()`, two answers must agree) puts them in `closed` and `dead` of data/link_health.json,
   so everything that hides dead finds hides them; they come back when the shop opens again. His store's and swapped finds
   never go into `closed`. 257 were found by the original sellers check of 1 Dec 2026.
-- Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`. Behind a code on
-  puroclassico.com only (owner, 2 Dec 2026): `functions/_lib/stats_gate.js`, the code is the Cloudflare Pages secret
-  `STATS_CODE` (never write it in this public repo), a right code sets an HttpOnly cookie for 30 days, 8 wrong codes a
-  network in 15 minutes lock the form. His site's /stats stays open. The numbers files (data/dashboard.json,
-  data/email_stats.json) are still public in this repo and under /data/.
+- Stats: `/stats` (`stats.html`, data from the stats workflow), visits through `/api/visit`. Public (owner, 2 Dec 2026:
+  "puroclassico.com/stats public"; it was behind a code for a few hours that day). The numbers files (data/dashboard.json,
+  data/email_stats.json) are public in this repo and under /data/ too.
   Automated browsers (navigator.webdriver: our Playwright checks) are not counted (track.js v8, 29 Nov 2026).
 - Creator links (29 Nov 2026, paying TikTok creators per result): `functions/_lib/creators.js` (code, name, landing page,
   start day). `/r/<code>` opens the landing page (Grishism: the homepage) with `src=<code>` and the 30-day `pc_ref` cookie

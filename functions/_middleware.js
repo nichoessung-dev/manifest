@@ -1,6 +1,5 @@
 // Routes the server-rendered SEO pages (hubs, guides, sitemaps) and turns the SPA's catch-all
 // "200 + homepage" for unknown paths into a real 404, so Google doesn't see soft-404 duplicates.
-import { statsGate } from "./_lib/stats_gate.js";
 import { notFound, ensureStats, statsLoaded, BRAND_ALIAS, slug, idx, DISCORD_INVITE, BUILT, liveCopy, newest, FINDS_PLUS, QC_PLUS, AGENT_NAMES_ALL } from "./_lib/site.js";
 import { renderBrand, renderCategory, renderAgent, renderAgentBrand, renderOldMoney, renderBrands, renderAbout, renderGuides, renderGuide, renderModels, renderModel, renderTools, renderTool,
   sitemapIndex, sitemapPages, sitemapProducts, mergedBest, hubSpec, hubParts, hubList, appCards, appPager, APP_CARDS, PRODUCT_TPL, renderPlat, fitTitle, renderNew, newFindsHtml, NEW_LINKS, HX_CSS } from "./_lib/pages.js";
@@ -129,9 +128,6 @@ export async function onRequest(ctx) {
   const nb = nicheBare(u0);
   if (nb) return Response.redirect(nb.origin + u0.pathname + u0.search, 301);   // one address per site
   const niche = arch ? null : nicheOf(u0);
-  // /stats behind a code on puroclassico.com only (owner, 2 Dec 2026; functions/_lib/stats_gate.js): signed in, the page
-  // as before; else the code form
-  if (!arch && !niche && /^\/stats(\.html)?\/?$/.test(u0.pathname)) { const g = await statsGate(ctx); if (g) return g; }
   if (niche) {
     const to = nicheRedirect(niche, u0.pathname);
     if (to) return Response.redirect(/^https?:\/\//.test(to) ? to : u0.origin + to, 302);
