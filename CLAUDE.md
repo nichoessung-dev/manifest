@@ -127,7 +127,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   His site has no theme switch: its palette is the same in light and dark (archive.js hides .pref-theme and the globe's .hseg).
 - Product pages (owner, 1 Dec 2026, picked from before/after pictures): on phones the name, price and Buy come right under
   the photo and thumbnails, before the QC photos; the breadcrumb is one sliding line; the chosen thumbnail has a soft ring
-  (the end of ds.css). No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
+  (the end of ds.css). The photo strips there (`.qcs`, `.thumbs`) need `align-self:stretch`: with `.pd-media` as
+  display:contents they took `.pd`'s align-items:start and grew as wide as all their photos, so until 2 Dec 2026 they
+  could not scroll on phones. No Variants / Options chips on any product (owner, 1 Dec 2026: "remove variants from all products";
   the app's product view and the product pages; the About text still names the listed options). Not picked: a tighter desktop photo, a "Price checked" badge, a QC count heading (only with more
   QC photos stored).
 - Niche sites look nothing like puroclassico.com and stay extremely clean (owner, 1 Dec 2026, on the first Old Money Sheet,
@@ -239,7 +241,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (`repsapi_qc.photos` limit, now 40). Photos are now told apart by what they show (`qhash()`, a corner-blind 16x16
   difference hash, `NEAR` 20); each find the first top-up touched is read once ("dd:") and stored again from its first
   repeat; a find whose photos were replaced in place gets a higher `ver` in qc_bank.json, carried as `?b=` by
-  functions/api/qc.js and chat.js (3 without), and qc_best.py picks its best photo again. Product pages show the first 5 (`QC_SHOW` in pages.js) and a "+N more" tile;
+  functions/api/qc.js and chat.js (3 without), and qc_best.py picks its best photo again. Product pages show the first 5 (`QC_SHOW` in pages.js) and a "+N more" tile (`qcThumbs()` keeps 20, it kept 8
+  until 2 Dec 2026; `.qcs a[hidden]{display:none}` in ds.css, as `.qcs a{display:block}` beat the hidden attribute);
   the heading then says "Real QC photos (N)". The corner
   badge on QC photos is swapped for our QR code by `scripts/qc_badge.py`. Photo links carry `?b=3` (b=2 until 30 Nov 2026,
   when the bank was tidied). Small photos never show (owner, 30 Nov 2026: "the quality here is terrible"): repsapi.pl has some
