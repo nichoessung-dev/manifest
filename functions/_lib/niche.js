@@ -15,7 +15,7 @@ import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a n
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n7";
+export const NICHE_VER = "n8";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -604,7 +604,7 @@ ${MN} :is(.ic-tile,.tk-hero-ic,.tk-ic,.tk-arrow){display:none!important}
 ${MN} :is(.ga-facts,.tk-trust,.ic-row.tight){display:flex!important;flex-wrap:wrap;gap:2px 0!important;margin:16px 0 0!important;padding:0!important;list-style:none}
 ${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>*{display:inline!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font:400 13px/1.6 ${UI}!important;color:var(--muted)!important}
 ${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>* .ic{display:none!important}
-${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>*+*::before{content:"\\00B7";margin:0 8px}
+${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>*:not(:last-child)::after{content:"\\00B7";margin:0 8px}   /* after, so a wrapped line never starts with the dot */
 /* headings and text */
 ${MN} .w>h1,${MN} .ga-hero h1,${MN} .tk-hero h1{font-size:clamp(34px,3.4vw,52px)!important;line-height:1.04!important;margin:0 0 14px!important}
 ${MN} :is(.w>h2,.prose h2,.ga-main h2,.gl>h2,.tk-below h2,.faq>h2,h2.h-ic){margin:52px 0 16px!important;padding-top:30px!important;border-top:1px solid var(--line)!important;font-size:28px!important;line-height:1.12!important;gap:0!important}
@@ -651,7 +651,8 @@ ${MN} .tk-seg,${MN} .tk-toggle{background:none!important;border:1px solid var(--
 ${MN} :is(.tk-seg,.tk-toggle)>[aria-pressed="true"],${MN} :is(.tk-seg,.tk-toggle)>.on,${MN} :is(.tk-seg,.tk-toggle)>[aria-selected="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
 ${MN} .tk-hc h2,${MN} .tk-hc h3,${MN} .tk-name{font-family:${SERIF}!important;font-weight:400!important}
 ${MN} .tk-related a{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
-${MN} .tk-hc{display:flex!important;flex-direction:column!important;gap:6px!important;padding:20px!important}
+${MN} .tk-hc{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:20px!important;text-align:left!important}
+${MN} .tk-hc>details.more>summary{justify-content:flex-start!important}
 ${MN} .tk-hc>:is(h2,.one,.long){padding:0!important;margin:0!important}
 ${MN} .tk-hc>.ic-row.tight{flex-wrap:wrap!important;overflow:visible!important;margin:6px 0 0!important}
 ${MN} .tk-hc>details.more{margin:4px 0 0!important}
