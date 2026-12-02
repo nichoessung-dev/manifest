@@ -1647,6 +1647,8 @@ h2.az-h{margin:32px 0 8px}
 @media (hover:hover){.thumbs > a:hover,.thumbs > button:hover{opacity:1}}
 /* QC photos (owner, 1 Dec 2026: up to 20, "you have to click in on them for all of them to show"): the first 5 show, a
    "+N more" tile shows the rest (functions/_lib/pages.js QC_SHOW) */
+/* the photos after QC_SHOW wait behind "+N more" (2 Dec 2026: .qcs a's display:block beat [hidden]) */
+.qcs a[hidden]{display:none}
 .qcs .qc-all{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:72px;height:72px;padding:0;border:0;border-radius:var(--r-md);background:var(--surface-2);color:var(--ink);font:700 16px/1 inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
 .qcs .qc-all small{font-size:11px;font-weight:500;color:var(--muted)}
 @media (hover:hover){.qcs .qc-all:hover{background:color-mix(in srgb,var(--ink) 8%,var(--surface-2))}}
