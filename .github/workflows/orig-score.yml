@@ -1,0 +1,54 @@
+name: Originals photo scoring
+# The fourth originals pass (owner, 2 Dec 2026: "can we speed this up somehow ... using multiple agents"): CLIP similarity
+# between each find's photo and its photo search answers (scripts/orig_score.py), spread over 10 runners. Input: the
+# Originals photo search run's artifacts (run_id) and data/orig_score_todo.txt (the answers' keys still to score). Each
+# runner uploads its scores as an artifact (orig-score-<n>, kept 3 days); nothing is committed. His finds and swapped finds
+# are never in the search list (hard rule, owner 2 Dec 2026).
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the Originals photo search run"
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: orig-score
+  cancel-in-progress: false
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/orig_score.py
+            data/orig_score_todo.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          pattern: orig-search-*
+          path: found
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Packages
+        run: pip install -q onnxruntime numpy pillow huggingface_hub
+      - name: Score
+        run: python scripts/orig_score.py found data/orig_score_todo.txt ${{ matrix.part }} 10 "scored_${{ matrix.part }}.jsonl" "qemb_${{ matrix.part }}.npz"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orig-score-${{ matrix.part }}
+          path: |
+            scored_*.jsonl
+            qemb_*.npz
+          retention-days: 3
