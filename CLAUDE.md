@@ -406,7 +406,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   block a move. apply_originals.py writes the old listing as the row's "qs" ("weidian/<id>"), gen_catalog.py puts it
   in ROWS r[16], and every QC reader takes it first: the app (`p._qcSrc`), site.js (`p.qcSrc`, also for loadQcN), the
   chat's qcPhotos, qc_bank.py (banks the old listing for that find), apply_qc_counts.py, gen_signals.py, qc_best.py,
-  drops_common.py, mailer.py and products.json. Only the material rule of 1 Dec 2026 still keeps a find on its listing.
+  drops_common.py, mailer.py and products.json. Only the material rule of 1 Dec 2026 still keeps a find on its listing. Result (2 Dec 2026): 1,545 pairs checked by eye by
+  helper agents (one sheet a page: site photo, Weidian listing, 1688 candidate), 736 moved (1,563 in data/originals.json),
+  median price now half of before; 450 stay unsure (our photo shows another colour or item than the listing, or two finds
+  on one original), 57 kept for the material rule; Taobao matches still wait (coded ids).
 - Partner portal `/partner` feel (owner, 1 Dec 2026: "make /partner just a nicer place to be, animation like we have on the
   site, nice skeletons, fast loading times"): tiles use the photo copies (`small()`: /img/r/400, the sheet /img/r/720, the
   original as fallback), every data file and the database pages load at once (`pre()`, `pages()`), skeleton tiles while a
