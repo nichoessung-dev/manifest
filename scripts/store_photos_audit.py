@@ -7,6 +7,12 @@ no label/logo/tag scans, no faded or broken cut-outs, no props or lifestyle shot
 Results go to data/store_photos_audit.json (nothing on the live site changes; the apply step reads it later).
 
   python scripts/store_photos_audit.py --max-usd 25 --workers 8
+
+Saving (2 Dec 2026): a run that started from an older commit put its file on top of newer checks with a rebase, which
+failed on a conflict and lost 2.5 hours of checks. The workflow now merges by find instead:
+  python scripts/store_photos_audit.py --merge BASE OURS
+BASE is the file at checkout, OURS the file after this run; the finds this run checked (changed from BASE) go into
+the file on disk (the latest main), the rest stays as it is there, and this run's spend is added to spent_usd.
 """
 import argparse, io, json, os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -136,7 +142,26 @@ def audit(fid, rec, p, prev=None, call=None):
             "why": str(ans.get("why") or ans.get("note") or "")[:300], "cost": round(cost, 5), "at": sp.now()}
 
 
+def merge(base_p, ours_p):
+    """Put this run's checks (OURS changed from BASE) into the file on disk, keep everything else there."""
+    empty = {"items": {}, "spent_usd": 0.0}
+    base, ours, out = load_json(base_p, empty) or empty, load_json(ours_p, empty) or empty, load_json(OUT, empty) or empty
+    bi, items = base.get("items") or {}, out.setdefault("items", {})
+    n = 0
+    for k, v in (ours.get("items") or {}).items():
+        if bi.get(k) != v: items[k] = v; n += 1
+    spent = max(0.0, float(ours.get("spent_usd") or 0) - float(base.get("spent_usd") or 0))
+    out["spent_usd"] = round(float(out.get("spent_usd") or 0) + spent, 4)
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True); f.write("\n")
+    os.replace(tmp, OUT)
+    print(f"merged {n} checks of this run into {len(items)} in all; {spent:.2f} USD this run, {out['spent_usd']:.2f} USD in total", flush=True)
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--merge":
+        return merge(sys.argv[2], sys.argv[3])
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-usd", type=float, default=25.0)
     ap.add_argument("--workers", type=int, default=8)

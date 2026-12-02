@@ -42,7 +42,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      # The latest main, not the commit at dispatch: a run waits here while the one before it finishes, and from the
+      # dispatch commit it would check again every find that run just checked (2 Dec 2026: 5,370 finds twice).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -60,11 +64,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           [ -e data/store_photos_audit.json ] || exit 0
-          git add data/store_photos_audit.json
-          git diff --cached --quiet && exit 0
-          git commit -q -m "data: store photos audit (review before applying)"
+          git diff --quiet -- data/store_photos_audit.json && exit 0
+          # Merge by find, never a rebase of the whole file (2 Dec 2026: a conflict lost a whole run's checks).
+          cp data/store_photos_audit.json "$RUNNER_TEMP/audit_ours.json"
+          git show HEAD:data/store_photos_audit.json > "$RUNNER_TEMP/audit_base.json" 2>/dev/null || echo '{"items": {}, "spent_usd": 0}' > "$RUNNER_TEMP/audit_base.json"
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            if git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME" \
+               && python scripts/store_photos_audit.py --merge "$RUNNER_TEMP/audit_base.json" "$RUNNER_TEMP/audit_ours.json"; then
+              git add data/store_photos_audit.json
+              git diff --cached --quiet && exit 0
+              git commit -q -m "data: store photos audit (review before applying)"
+              git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            fi
             sleep $((RANDOM % 20 + 5))
           done
           exit 1
