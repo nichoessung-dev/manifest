@@ -4485,6 +4485,9 @@ fetch("/data/qc_counts.json").then(r=>r.ok?r.json():null).then(j=>{   /* the sli
   /* qcN: how many photos are stored, what the product view shows (calm loading: its QC tab and skeleton strip are drawn
      from it before the photos are in) */
   ALL.forEach(p=>{ if(p.qc>0&&!B.has(pcQcKey(p))){ p.qcAll=p.qc; p.qc=0; } else if(p.qc>0) p.qcN=B.get(pcQcKey(p)); });
+  /* a find opened before this file came in: its stat row gets the QC photos it shows (qcN) now */
+  try{ const d=document.getElementById("drawer"), q=d&&d.__pid&&BY_ID[d.__pid], st=q&&d.querySelector(".pstats");
+    if(q&&typeof statRow==="function"){ const h=statRow(q); if(st&&h) st.outerHTML=h; } }catch(e){}
   document.querySelectorAll('a.qcb[href*="/product/"],a.qc-pill[href*="/product/"]').forEach(a=>{
     const m=(a.getAttribute("href")||"").match(/\/product\/([^#?]+)/), q=m&&BY_ID[decodeURIComponent(m[1])]; if(q&&!(q.qc>0)) a.remove(); });
 }).catch(()=>{}).then(pcQcReady,pcQcReady);
