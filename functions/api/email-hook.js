@@ -25,6 +25,8 @@ import { sb, mailbox, dbFor, PURO_DB } from "../_lib/email.js";
 // Archive Finds (29 Nov 2026): his Plunk project's workflows POST to https://www.archive-finds.com/api/email-hook (same
 // secret); dbFor() sends those events to his tables (archive_email_sends, archive_email_events, archive_members). The
 // suppression list is shared: an address that bounced on one site gets no email from the other either.
+// A niche site with a list of its own (1 Dec 2026, Old Money Sheet): its Plunk project's workflows POST to
+// https://www.oldmoneysheet.com/api/email-hook (same secret) and dbFor() sends those events to its tables (oldmoney_*).
 
 const MAX_BODY = 65536;
 const TYPES = { "email.bounce": "bounce", bounce: "bounce", "email.complaint": "complaint", complaint: "complaint",

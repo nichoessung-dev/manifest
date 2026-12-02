@@ -138,6 +138,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   row of words, then photo tiles without frames, in two colours (`nicheCss` in functions/_lib/niche.js). No rows of
   cards, pills, badges, agent logos or boxes on its pages, and its Buy button is ink, not the agent's colours. The
   women's site gets a different look of its own: show him pictures before building it.
+- Old Money Sheet has its own sign-up, email and product pages (owner, 1 Dec 2026: "we need a custom signup process, custom
+  mail system and custom product pages"; he chose "Coupons and weekly edit", "All steps like Puro", "Own list and sender",
+  "I buy oldmoneysheet.com"). The card offers Oopbuy's coupons and the weekly old money edit; sign-in is a 6-digit code from
+  its own domain; the tour has every step but "What's your style?", in the site's look (no agent logos, no video, "How
+  ordering works" as four numbered lines); a find's page is a photo tile, the name in the serif, the facts as words, one
+  ink Buy button with square corners and a sheet of labelled rows under it. Its email texts are drafts he reads first.
 - KakoBuy item links (1 Dec 2026): `https://kakobuy.com/item/details?url=...&affcode=...` without www. www.kakobuy.com/item/details
   answers 451 "Unavailable For Legal Reasons" to everyone; the bare domain forwards to its new item host and keeps the code.
 - Size advice without a size chart: the member's usual size; one up only when the listing says Asian sizing.
@@ -186,6 +192,23 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   land on puroclassico.com); Google's own button shows only once the origin is in the OAuth client and in `HOSTS` in
   index.html (until then Google sign-in goes through the redirect). A new site: one entry in SITES and NICHE_HOSTS, its
   icons, a test run, a preview branch.
+  Accounts and email of their own (2 Dec 2026): a site with `mail` in niche_hosts.js keeps its own list, like Wishifinds.
+  Tables `<key>_members`, `<key>_saves`, `<key>_email_sends`, `<key>_email_events`, `<key>_email_state`
+  (`scripts/oldmoney_accounts.sql`; `python scripts/niche_mailer.py <key> sql` prints them for a new site). Sign-in codes:
+  `functions/api/niche-auth.js` through the site's own Plunk project (`<KEY>_PLUNK_API_KEY` in Cloudflare Pages and as a
+  GitHub secret, sender `<KEY>_FROM` or `mail.from`). Emails: `scripts/niche_mailer.py <key> run` (mailer.py's engine with
+  the site's tables, look and templates; `.github/workflows/niche-email.yml` every 15 minutes; W0 the coupons, W1 to W3,
+  saved-find alerts for partner finds, the weekly edit on Sundays, win-back; Puro Classico's one-off emails never go to
+  it; `preview DIR` writes every email as a file). Unsubscribe, the /e/ tracker and the Plunk webhook pick the list by
+  host (`dbFor()` in `_lib/email.js`; the unsubscribe key is HMAC of "<key>:" + id). niche.js `nicheAccounts()`: the
+  account parts switch themselves on when the key and the tables exist. Before that the real domain shows no sign-in,
+  stars or tour (nobody joins Puro Classico's list from it), and a preview or local host, or `?acct=1`, shows them for
+  looking (asking for a code then answers "not set up yet"). The app with accounts is `/app.js?...&a=1` (`appAcct`:
+  Wishifinds' `appAccounts` and `acctJs` from archive.js on the site's tables; the card's words are `acct` in SITES).
+  The looks live in niche.js: `acctCss` (card, code form), `tourCss` (the tour; its video and the four steps are patched
+  in APP_PATCHES) and `findCss` (the app's find view and the /product/ pages; `data-pg` on <html> names the page, the
+  Details list gets `open`, server cards `.g>.c` are the sheet's tiles). Tests: `node scripts/test_niche_mail.mjs`
+  (stand-ins for Supabase and Plunk). To switch a site's email on: the steps in the workflow's header.
 - Community channels (1 Dec 2026, owner chose all four: better daily posts, Telegram on, a rebuilt Discord, more members).
   Daily posts: `scripts/drops_common.py` picks the day's 10 finds for `discord_drops.py` and `telegram_drops.py` (only
   finds the site shows, partner finds first, then views, saves and stored QC photos; one per model, at most 2 a brand and
@@ -395,7 +418,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   map `T`) on his tables with his templates (W0 his codes, W1 how to order on KakoBuy, W2 old money edit, W3 picked for
   you, weekly edit on Thursdays, saved-find alerts, win-back), `.github/workflows/archive-email.yml` every 15 minutes,
   secret `ARCHIVE_PLUNK_API_KEY`. Unsubscribe, /e/ tracker and the Plunk webhook pick the list by host (`dbFor()` in
-  `_lib/email.js`; his unsubscribe key is HMAC of "archive:" + id). Suppression is shared. His /stats shows members
+  `_lib/email.js`; his unsubscribe key is HMAC of "archive:" + id). Suppression is shared. Puro Classico's one-off
+  emails never go to his list (`M.stream_best` is switched off in archive_mailer.py, 2 Dec 2026: the best sellers email of
+  1 to 22 Dec would have gone out with Puro Classico's header and codes). His /stats shows members
   and email. Email copy to his members is a draft the owner reviews (`archive_mailer.py preview DIR`).
   Sign-up flow (owner, 29 Nov 2026: "the same as on puroclassico.com ... tailored to this store"): with his accounts on, the
   sign-up card opens like Puro's (after a find is opened, or on the next page) and then the same tour, patched by

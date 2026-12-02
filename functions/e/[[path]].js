@@ -13,13 +13,22 @@
 // Raw facts are stored (user agent, network number, country, age of the email, a daily-salted network hash); whether
 // a click was a person or a mail scanner is decided later, by scripts/email_stats.py, which sees every click of a send.
 // Env (Cloudflare Pages): UNSUB_SECRET, SUPABASE_SERVICE_KEY. Table: public.email_events (scripts/email_v2.sql).
+import { nicheKey, nicheMail, nicheHome } from "../_lib/niche_hosts.js";   // the niche sites (1 Dec 2026)
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const HOME = "https://www.puroclassico.com/";
 const OWN = /^(www\.|fb\.)?puroclassico\.com$|^(www\.)?archive-finds\.com$/i;
 // Archive Finds (29 Nov 2026): his emails' links go through his host; their clicks go to his own table
 // (archive_email_events, scripts/archive_accounts.sql) and a bad link lands on his homepage.
 const ARCH_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
-const siteOf = url => ARCH_HOST.test(url.hostname) ? { home: "https://www.archive-finds.com/", table: "archive_email_events" } : { home: HOME, table: "email_events" };
+// A niche site with a list of its own (1 Dec 2026, `mail` in niche_hosts.js: Old Money Sheet): the same again. The links of
+// its emails go through its host, their clicks go to its own table (<key>_email_events, scripts/<key>_accounts.sql) and a bad
+// link lands on its homepage. The niche hosts are our own pages too (the campaign tags) and allowed destinations.
+const siteOf = url => {
+  if (ARCH_HOST.test(url.hostname)) return { home: "https://www.archive-finds.com/", table: "archive_email_events" };
+  const n = nicheMail(url.hostname);
+  return n ? { home: nicheHome(n, url) + "/", table: n.key + "_email_events" } : { home: HOME, table: "email_events" };
+};
+const isNiche = hostname => !!nicheKey(hostname);
 const ALLOW = /^(www\.)?archive-finds\.com$|^(www\.)?tiktok\.com$|^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|fb\.)?puroclassico\.com$|^(m\.)?mycnbox\.com$|^ikako\.vip$|^(www\.)?(kakobuy|oopbuy|lovegobuy|sugargoo|litbuy|hipobuy|boonbuy|joyagoo|usfans|gtbuy|itaobuy|cssbuy|hubbuy|bbdbuy|bbdbuyeu|superbuy|fishgoo)\.com$/i;   // bbdbuyeu: BBDBuy's sign-up link
 const SLUG = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const GIF = Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), c => c.charCodeAt(0));
@@ -48,7 +57,7 @@ const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for
 // Our own pages get the campaign tags (unless the link already has its own), so site visits and buy clicks count per email.
 function tagged(dest, campaign, link) {
   const u = new URL(dest);
-  if (OWN.test(u.hostname) && !u.searchParams.has("utm_source")) {
+  if ((OWN.test(u.hostname) || isNiche(u.hostname)) && !u.searchParams.has("utm_source")) {
     u.searchParams.set("utm_source", "email"); u.searchParams.set("utm_medium", "email");
     u.searchParams.set("utm_campaign", campaign); u.searchParams.set("utm_content", link);
   }
@@ -105,7 +114,7 @@ export async function onRequest(ctx) {
   const send = sendOf(sid);
   const dest = url.searchParams.get("u") || "";
   let target = null;
-  try { const d = new URL(dest); if (d.protocol === "https:" && ALLOW.test(d.hostname)) target = d.toString(); } catch (e) {}
+  try { const d = new URL(dest); if (d.protocol === "https:" && (ALLOW.test(d.hostname) || isNiche(d.hostname))) target = d.toString(); } catch (e) {}
   if (!send || !SLUG.test(campaign || "") || !SLUG.test(link || "") || !target) return go(site.home);
   // A wrong signature means the link was changed: no logging, and only a destination on the allow list is honoured.
   const good = secret ? same(url.searchParams.get("h") || "", await hmac(secret, `${sid}|${campaign}|${link}|${dest}`)) : false;

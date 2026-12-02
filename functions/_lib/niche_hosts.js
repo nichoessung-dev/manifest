@@ -3,8 +3,12 @@
 // loading the catalogue.
 //   host: the site's own domain, its preview (the branch of that name: `git push -f origin HEAD:<branch>`) and a local
 //         name for `wrangler pages dev`; bare: the domain without www (redirected to origin); origin: the one address.
+//   mail: the site has its own member list and sender (see "Their own accounts and email" below): the name its emails
+//         carry and the address they come from. scripts/niche_mailer.py reads bare, origin, mail.name and mail.from from
+//         this file, so keep them plain strings on the entry's own lines.
 export const NICHE_HOSTS = [
-  { key: "oldmoney", host: /^(www\.)?oldmoneysheet\.com$|^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com" },
+  { key: "oldmoney", host: /^(www\.)?oldmoneysheet\.com$|^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
+    mail: { name: "Old Money Sheet", from: "hello@oldmoneysheet.com" } },
 ];
 export const nicheKey = hostname => { const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };
 // Counting (functions/api/visit.js and click.js): a niche site's visits and Buy clicks go into Puro Classico's tables with
@@ -13,3 +17,19 @@ export const nicheKey = hostname => { const s = NICHE_HOSTS.find(x => x.host.tes
 export const nicheTag = hostname => { const k = nicheKey(hostname); return k ? "@" + k : ""; };
 // The APIs take requests from a niche site's own pages (their ORIGIN lists name Puro Classico's hosts).
 export const nicheOrigin = o => { try { return !!nicheKey(new URL(o).hostname); } catch (e) { return false; } };
+
+// Their own accounts and email (owner, 1 Dec 2026: "its own list and sender", like Wishifinds'). A site with `mail` keeps
+// its members, saved finds and email log in tables named after its key (scripts/<key>_accounts.sql: <key>_members,
+// <key>_saves, <key>_email_sends, <key>_email_events, <key>_email_state), signs members in with a code sent through its
+// own Plunk project (functions/api/niche-auth.js; the project's key is <KEY>_PLUNK_API_KEY in Cloudflare Pages, the
+// sender <KEY>_FROM or mail.from) and has its own unsubscribe key ("<key>:" + member id), so a link from one site never
+// works on another's list. Its emails: scripts/niche_mailer.py <key> (.github/workflows/niche-email.yml).
+// A site without `mail` has no list of its own.
+export const nicheMail = hostname => NICHE_HOSTS.find(s => s.mail && s.host.test(hostname)) || null;
+export const nicheDb = s => ({ key: s.key, members: s.key + "_members", saves: s.key + "_saves", sends: s.key + "_email_sends",
+  events: s.key + "_email_events", state: s.key + "_email_state", salt: s.key + ":", name: s.mail.name });
+// A site's own setting in Cloudflare Pages: nicheVar(env, site, "PLUNK_API_KEY") reads OLDMONEY_PLUNK_API_KEY.
+export const nicheVar = (env, s, name) => String((env && env[s.key.toUpperCase() + "_" + name]) || "").trim();
+// The address a site's own links use: the request's own on a preview or local host (the domain may not be live), else
+// the site's one address.
+export const nicheHome = (s, url) => /\.pages\.dev$|\.localhost$/i.test(url.hostname) ? url.origin : s.origin;

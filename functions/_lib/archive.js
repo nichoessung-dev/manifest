@@ -632,7 +632,9 @@ html[data-site] #gate-email-send,html[data-site] #afx-code-go{background:#F1DFC1
 </style>`;
 // The code form, the link in the code email (#afx-otp=...), his list choice at sign-in, the nudge after a first save
 // and "Delete my data" in the account menu. Uses the app's own supabase client (sb), member (ME) and sign-up card.
-const ACCT_JS = `<script>(function(){
+// (1 Dec 2026: a function of the few things that differ per site, so the owner's niche sites, functions/_lib/niche.js, run
+// the same script on their own tables; ACCT_JS below is his, exactly as before)
+export const acctJs = o => `<script>(function(){
 var D=document,LS;try{LS=localStorage}catch(e){LS=null}
 function $(s,r){return (r||D).querySelector(s)}
 function cl(){try{return typeof sb!=="undefined"&&sb?sb:null}catch(e){return null}}
@@ -644,8 +646,8 @@ var tt=0;function toast(html,btn,fn,ms){var o=$(".afx-toast");if(o)o.remove();va
 function ready(fn,n){n=n||0;if(cl())return fn(cl());if(n<60)setTimeout(function(){ready(fn,n+1)},250)}
 async function join(u,p){var c=cl();if(!c||!u)return;var row={id:u.id,email:u.email||null,auth_provider:(u.app_metadata&&u.app_metadata.provider)||"email",updated_at:new Date().toISOString(),source:(p&&p.where)||"signin"};
  if(p&&p.optin===true)row.marketing_opt_in=true;
- try{await c.from("archive_members").upsert(row,{onConflict:"id",ignoreDuplicates:true})}catch(e){}
- if(p&&p.optin===true){try{await c.from("archive_members").update({marketing_opt_in:true,updated_at:row.updated_at}).eq("id",u.id)}catch(e){}}}
+ try{await c.from("${o.members}").upsert(row,{onConflict:"id",ignoreDuplicates:true})}catch(e){}
+ if(p&&p.optin===true){try{await c.from("${o.members}").update({marketing_opt_in:true,updated_at:row.updated_at}).eq("id",u.id)}catch(e){}}}
 function closeAll(){try{var g=$("#gate");if(g&&!g.hidden&&typeof gateSignedIn==="function")gateSignedIn()}catch(e){}try{var m=$("#auth-modal");if(m)m.hidden=true}catch(e){}}
 async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still loading. Try again in a second.";st.classList.add("err")}return false}
  p=p||get("afx.pending");if(!p||!p.email){if(st){st.textContent="Send a new code first.";st.classList.add("err")}return false}
@@ -653,7 +655,7 @@ async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still 
  var r;try{r=await c.auth.verifyOtp({email:p.email,token:String(code).trim(),type:"email"})}catch(e){r={error:e}}
  if(r.error||!r.data||!r.data.session){if(st){st.textContent=/expired|invalid|not found/i.test((r.error&&r.error.message)||"")?"That code is wrong or has expired. Check the email, or send a new one.":"We couldn't sign you in. Try again.";st.classList.add("err")}return false}
  await join(r.data.user||r.data.session.user,p);put("afx.pending",null);closeAll();
- toast(p.optin===true?"You're in. ${WHOSE === "the" ? "The" : WHOSE} codes are on their way to your inbox.":"You're in. Your saves now follow you to every device.");return true}
+ toast(p.optin===true?"${o.joined}":"You're in. Your saves now follow you to every device.");return true}
 function codeUI(where,email,st){var L=((get("afx.pending")||{}).len)||8;var box=where==="gate"?$("#gate-email-form"):($("#auth-email")&&$("#auth-email").parentNode);if(!box)return;
  if(!box.__afx)box.__afx=box.innerHTML;
  var wrap=D.createElement("div");wrap.className="afx-code";wrap.innerHTML='<p class="afx-code-l">We sent a code to <b>'+esc(email)+'</b></p><input id="afx-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="Code from the email" placeholder="'+"0".repeat(L)+'"><button type="button" id="afx-code-go">Sign in</button><div class="afx-code-more"><button type="button" id="afx-code-again">Send a new code</button><button type="button" id="afx-code-back">Use another email</button></div>';
@@ -666,7 +668,7 @@ function codeUI(where,email,st){var L=((get("afx.pending")||{}).len)||8;var box=
  $("#afx-code-back",wrap).onclick=function(){if(where==="gate"){box.innerHTML=box.__afx;var e2=$("#gate-email-input");if(e2){e2.value=email;e2.focus()}}else{wrap.remove();var i2=$("#auth-email"),s2=$("#auth-send");if(i2){i2.style.display="";i2.focus()}if(s2)s2.style.display=""}if(st){st.textContent="";st.classList.remove("err")}};
  setTimeout(function(){try{inp.focus()}catch(e){}},50)}
 window.afxSendCode=async function(email,where,optin,st){if(st){st.classList.remove("err");st.textContent="Sending your code\\u2026"}
- try{var r=await fetch("/api/archive-auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email,optin:!!optin})});var d={};try{d=await r.json()}catch(e){}
+ try{var r=await fetch("${o.api}",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email,optin:!!optin})});var d={};try{d=await r.json()}catch(e){}
   if(!r.ok){if(st){st.textContent=d.error||"Something went wrong. Try again.";st.classList.add("err")}return}
   put("afx.pending",{email:email,where:where,optin:optin===true?true:null,len:(+d.len>=6&&+d.len<=10)?+d.len:null,at:Date.now()});try{if(where==="gate"&&LS){LS.setItem("pc.optin",optin?"1":"0");LS.setItem("pc.optin.asked","1")}}catch(e){}codeUI(where,email,st);if(st){st.textContent="It can take a minute. Check spam too.";st.classList.remove("err")}
  }catch(e){if(st){st.textContent="No connection. Try again.";st.classList.add("err")}}};
@@ -677,14 +679,17 @@ try{var h=location.hash;if(/^#afx-otp=/.test(h)){var q=new URLSearchParams(h.sli
 ready(function(c){try{c.auth.onAuthStateChange(function(ev,s){if(ev!=="SIGNED_IN"||!s||!s.user)return;var g=$("#gate"),oc=$("#gate-optin");var opt=!!(g&&!g.hidden&&oc&&oc.checked);setTimeout(function(){join(s.user,{where:"signin",optin:opt?true:null})},0)})}catch(e){}});
 // a first save without an account: keep it on every device
 D.addEventListener("click",function(e){var f=e.target&&e.target.closest&&e.target.closest("[data-fav],.d-fav");if(!f||me())return;setTimeout(function(){if(f.getAttribute("aria-pressed")!=="true")return;try{if(sessionStorage.getItem("afx.nudge"))return;sessionStorage.setItem("afx.nudge","1")}catch(e){}
- toast("Saved on this device. Sign up free to keep your saves everywhere and get up to $410 in KakoBuy coupons.","Sign up free",function(){try{showGate()}catch(e){}},9000)},60)},true);
+ toast("${o.nudge}","Sign up free",function(){try{showGate()}catch(e){}},9000)},60)},true);
 // "Delete my data" in the account menu: two taps, then his member row and saves go (archive_delete_me)
 function addDel(){var m=$("#acct-menu");if(!m||m.hidden||$("#m-del",m)||!$("#m-out",m))return;var b=D.createElement("button");b.id="m-del";b.type="button";b.textContent="Delete my data";m.appendChild(b);var armed=0;
- b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("archive_delete_me");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your ${SITE_NAME} data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
+ b.addEventListener("click",async function(e){e.stopPropagation();if(!armed){armed=1;b.textContent="Tap again to delete";return}b.textContent="Deleting\\u2026";var c=cl();try{var r=await c.rpc("${o.del}");if(r.error)throw r.error;try{await c.auth.signOut()}catch(_){}m.hidden=true;toast("Your ${o.name} data is deleted.");setTimeout(function(){location.reload()},1800)}catch(err){b.textContent="Couldn't delete. Try again.";armed=0}})}
 var am=$("#acct-menu");if(am&&window.MutationObserver)new MutationObserver(addDel).observe(am,{childList:true,attributes:true});
 // his codes in the tour's KakoBuy step: copy, counted like the codes copied on his homepage (his /stats)
 D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-afx-copy]");if(!b)return;e.preventDefault();var c=b.getAttribute("data-afx-copy"),d=function(){if(b.classList.contains("on"))return;b.textContent="Copied";b.classList.add("on");setTimeout(function(){b.textContent="Copy";b.classList.remove("on")},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}try{navigator.sendBeacon("/api/click",new Blob([JSON.stringify({a:"code",c:c,pg:location.pathname})],{type:"application/json"}))}catch(x){}});
 })()</script>`;
+const ACCT_JS = acctJs({ api: "/api/archive-auth", members: "archive_members", del: "archive_delete_me", name: SITE_NAME,
+  joined: `You're in. ${WHOSE === "the" ? "The" : WHOSE} codes are on their way to your inbox.`,
+  nudge: "Saved on this device. Sign up free to keep your saves everywhere and get up to $410 in KakoBuy coupons." });
 // Puro Classico's words about its 17 agents and MyCNBox, left in the pages his site borrows (the platform, KakoBuy, brand,
 // category, "best" and "new" pages, product pages): in their text, titles, descriptions and structured data. His site is
 // KakoBuy only (owner, 29 Nov 2026, after a Puro Classico page showed up on his site: "make sure other stuff like this

@@ -18,6 +18,10 @@ import { checkToken, readProfile, unsubscribeMember, sb, logEvent, later, emailP
 // requests).
 const ARCH_DISCORD = '<a href="https://discord.com/invite/baSN9mVhj8" rel="noopener">Wishi\'s Discord</a>';
 const discordOf = db => db.key === "archive" ? ARCH_DISCORD : PURO_DISCORD;
+// A niche site with a list of its own (1 Dec 2026, Old Money Sheet): dbFor() gives its tables and its key too. It has no
+// community of its own yet, so its pages point at Puro Classico's Discord (/discord works on its host), and its weekly
+// email is "the weekly edit", as on Wishifinds.
+const weeklyOf = db => db.key === "puro" ? "our weekly picks" : "the weekly edit";
 
 const STATUS = { ok: 200, invalid: 400, error: 500 };
 const SUPPRESSED = db => `Our emails to this address bounced or were reported as spam, so we stopped sending to it and can't turn them back on here. Message us on ${discordOf(db)} and we will look at it.`;
@@ -37,7 +41,7 @@ function donePage(db, uid, token, email, note = "") {
 }
 
 const onPage = (db, email) => emailPage({ path: "/unsubscribe", title: "Emails are back on", body:
-  `<h1>Emails are back on</h1>${who(email)}<div class="em-card"><p>You'll get ${db.key === "archive" ? "the weekly edit" : "our weekly picks"} and saved-find alerts again. Every email has an unsubscribe link at the bottom.</p></div>${back}` });
+  `<h1>Emails are back on</h1>${who(email)}<div class="em-card"><p>You'll get ${weeklyOf(db)} and saved-find alerts again. Every email has an unsubscribe link at the bottom.</p></div>${back}` });
 
 function askPage(db, uid, token, email) {
   return emailPage({ path: "/unsubscribe", title: "Unsubscribe", body:

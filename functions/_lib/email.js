@@ -7,6 +7,7 @@
 // The page changes nothing on a GET (mail scanners open every link in an email); only a POST (a button) does.
 import { header, THEME_HEAD, PAGE_JS, DS_VER, esc, ic } from "./site.js";
 import { SITE_NAME as ARCH_NAME } from "./archive.js";   // his site's name (Wishifinds, 29 Nov 2026)
+import { nicheMail, nicheDb } from "./niche_hosts.js";   // the niche sites with a list of their own (1 Dec 2026)
 
 export const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 export { esc };
@@ -19,7 +20,16 @@ export const PURO_DB = { key: "puro", members: "profiles", sends: "email_sends",
   what: "our weekly picks, saved-find alerts and other emails" };
 export const ARCH_DB = { key: "archive", members: "archive_members", sends: "archive_email_sends", events: "archive_email_events", salt: "archive:", name: ARCH_NAME,
   what: `the weekly edit, saved-find alerts and other ${ARCH_NAME} emails` };
-export const dbFor = url => { try { return ARCH_HOSTS.test(new URL(url).hostname) ? ARCH_DB : PURO_DB; } catch (e) { return PURO_DB; } };
+// The owner's niche sites with a list of their own (1 Dec 2026, `mail` in niche_hosts.js: Old Money Sheet): the same
+// again, in tables named after the site's key (scripts/<key>_accounts.sql) and with the key "<key>:" + member id.
+const NICHE_DBS = new Map();
+function nicheDbFor(hostname) {
+  const s = nicheMail(hostname);
+  if (!s) return null;
+  if (!NICHE_DBS.has(s.key)) NICHE_DBS.set(s.key, { ...nicheDb(s), what: `the weekly edit, saved-find alerts and other ${s.mail.name} emails` });
+  return NICHE_DBS.get(s.key);
+}
+export const dbFor = url => { try { const h = new URL(url).hostname; return ARCH_HOSTS.test(h) ? ARCH_DB : nicheDbFor(h) || PURO_DB; } catch (e) { return PURO_DB; } };
 
 export async function hmacHex(secret, msg) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

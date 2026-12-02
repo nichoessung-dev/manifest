@@ -1,0 +1,99 @@
+name: Niche site email
+# Niche site email (1 Dec 2026, Old Money Sheet first): scripts/niche_mailer.py (Puro Classico's email engine on the
+# site's own tables and with its own templates) every 15 minutes: W0 (the coupons) to new members, the welcome series,
+# saved-find alerts, the weekly edit on Sundays, win-back and the sunset flag. The site's own members only
+# (oldmoney_members): Puro Classico's and Wishifinds' lists are never touched.
+# Until it is set up, each run says what is missing and sends nothing (a green run of a few seconds):
+#   secrets    OLDMONEY_PLUNK_API_KEY (the Plunk project of oldmoneysheet.com), plus SUPABASE_SERVICE_KEY and UNSUB_SECRET
+#              (shared with the Email workflow)
+#   variables  OLDMONEY_FROM (default hello@oldmoneysheet.com: its domain must be verified in that Plunk project),
+#              OLDMONEY_REPLY_TO (optional), FOOTER_ADDRESS (shared), OLDMONEY_EMAIL=off pauses the timer,
+#              OLDMONEY_STOP_LINES_OFF_UNTIL (a date: restarts marketing email after a stop line, once the cause is checked)
+#   Supabase   scripts/oldmoney_accounts.sql (the site's tables)
+# Another niche site with a list of its own: a copy of the job below with that site's key.
+on:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  # GitHub's own timer is unreliable: start with the Finds carousel, which the owner's Supabase timer starts every 15 minutes
+  workflow_run:
+    workflows: ["Finds carousel"]
+    types: [requested]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'run (as the timer does), backfill (W0 for members of the last 14 days who got none), preview (HTML files, nothing sent), test (to test_email only)'
+        type: choice
+        options: [run, backfill, preview, test]
+        default: run
+      test_email:
+        description: 'test: the address to send to'
+        required: false
+        default: ''
+      template:
+        description: 'test: all, a template (w0, w0-late, w1, w2, w3, picks, alert, wb1, wb2) or a preview name (w0-b, w1-kakobuy, picks-b ...)'
+        required: false
+        default: 'all'
+# One run at a time: two overlapping runs could both see a member as not yet emailed.
+concurrency:
+  group: niche-email-oldmoney
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  oldmoney:
+    if: ${{ vars.OLDMONEY_EMAIL != 'off' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: oldmoney
+      MODE: ${{ github.event.inputs.mode || 'run' }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      UNSUB_SECRET: ${{ secrets.UNSUB_SECRET }}
+      PLUNK_API_KEY: ${{ secrets.OLDMONEY_PLUNK_API_KEY }}
+      PROVIDER_AUTOMATED: plunk
+      PROVIDER_NEWS: plunk
+      NICHE_FROM: ${{ vars.OLDMONEY_FROM }}
+      NICHE_REPLY_TO: ${{ vars.OLDMONEY_REPLY_TO }}
+      FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS }}
+      EMAIL_LOGOS: ${{ vars.EMAIL_LOGOS }}
+      STOP_LINES_OFF_UNTIL: ${{ vars.OLDMONEY_STOP_LINES_OFF_UNTIL }}
+    steps:
+      # Without the site's Plunk key there is nothing to do: say so and stop here, before anything is installed.
+      - name: Plunk key
+        id: key
+        run: |
+          if [ -n "$PLUNK_API_KEY" ] || [ "$MODE" = "preview" ]; then
+            echo "have=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::OLDMONEY_PLUNK_API_KEY is not set, so Old Money Sheet email is not switched on yet and nothing was sent. Add it under Settings, Secrets and variables, Actions."
+          fi
+      - uses: actions/checkout@v4
+        if: ${{ steps.key.outputs.have == '1' }}
+      - uses: actions/setup-python@v5
+        if: ${{ steps.key.outputs.have == '1' }}
+        with:
+          python-version: '3.11'
+      - run: pip install pillow   # the square product pictures in its emails (email/oldmoney/<id>.jpg)
+        if: ${{ steps.key.outputs.have == '1' }}
+      - name: Send
+        id: send
+        if: ${{ steps.key.outputs.have == '1' }}
+        run: python scripts/niche_mailer.py "$SITE" "$MODE"
+        env:
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TEST_TEMPLATE: ${{ github.event.inputs.template }}
+          PREVIEW_DIR: niche_email_preview
+      - name: Tables missing
+        if: ${{ steps.send.outputs.nosql == '1' }}
+        run: echo "The site's tables are not in Supabase yet, so no email went out. Run scripts/oldmoney_accounts.sql in the Supabase SQL editor."
+      - name: Stop line hit
+        if: ${{ steps.send.outputs.stopline != '' }}
+        run: echo "Marketing email is stopped ($STOPLINE). Check the cause, then set the OLDMONEY_STOP_LINES_OFF_UNTIL variable to a date."
+        env:
+          STOPLINE: ${{ steps.send.outputs.stopline }}
+      - name: Preview files
+        if: ${{ github.event.inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: niche-email-preview
+          path: niche_email_preview

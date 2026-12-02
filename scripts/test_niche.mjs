@@ -26,10 +26,19 @@ let n = 0;
 for (const p of P) for (const k of Object.keys(STYLES)) { assert.equal(styleMatch(p, k), ctx.pcStyleMatch(p, k), `${p.id} ${k}: styleMatch agrees with the app`); n++; }
 
 // 2. every line niche.js patches is still in the app
-const [photos, tour] = APP_PATCHES;
+const [photos, tour, video, how] = APP_PATCHES;
+assert.equal(APP_PATCHES.length, 4);
 assert.ok(html.includes(photos[0]), "index.html: cdnOf's host test");
 assert.ok(pcs.includes(photos[0]), "pcs.js: the search thumbnails' host test");
 assert.ok(html.includes(tour[0]), "index.html: the welcome tour's skip rule");
+assert.equal(html.split(video[0]).length, 2, "index.html: the tour's video card, once");
+assert.equal(html.split(how[0]).length, 2, "index.html: the tour's four steps, once");
+assert.equal((how[1].match(/<small>/g) || []).length, 4, "each step has its sentence");
+// ... and the account parts: the card's words, the tour's parts the site restyles, the calls Wishifinds' patches move
+for (const k of ["gate_h", "gate_sub", "send_link", "gate_optin", "cont_guest", "magic_title", "magic_sub"]) assert.ok(html.includes(`data-i18n="${k}"`), `index.html: the ${k} line of the sign-up card`);
+for (const s of ['id="gate-email-form"', 'id="gate-email-input"', 'id="gate-email-send"', 'id="gate-optin"', 'id="gate-guest"', 'class="gate-logo-img"', 'id="auth-btn"', 'id="acct-menu"',
+  'class="tw-how"', 'class="tw-tix-amt"', 'class="tw-tix-code"', 'id="tw-ag"', 'id="tw-cu"', 'class="tw-sum"', 'data-go="${go}"', 'data-act="next"', 'class="tw-btn tw-ghost"', '.from("profiles")', '.from("favorites")', "signInWithOtp"])
+  assert.ok(html.includes(s), `index.html still has ${s}`);
 assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's words go in front of, once");
 for (const s of ['<meta charset="utf-8">', '<div class="masthead"', '<h1 class="hero-h v9-hero-h"', '<p class="hero-sub v9-hero-sub"', '<section id="seo" aria-label=', '<span data-i18n="footer_line">',
   '<nav class="seo-links" aria-label="Explore">', '<p class="wrap seo-disc">', '<link rel="canonical" href="https://www.puroclassico.com/">', '{"@context":"https://schema.org","@graph":'])
@@ -53,7 +62,7 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   assert.equal(nicheRows(site, [{ brand: "Polo", title: "x" }, { brand: "Nike", title: "Dunk Low" }]).length, 1, "a merged brand spelling (Polo) is tested under its real name");
   const c = nicheCounts(site);
   assert.match(c.plus, /^[\d,]+\+$/);
-  for (const t of [site.name, site.title(c), site.desc(c), site.h1, site.sub(c), site.line, site.hint, site.about(c), ...site.faq.flat(), ...Object.values(site.words)]) {
+  for (const t of [site.name, site.title(c), site.desc(c), site.h1, site.sub(c), site.line, site.hint, site.about(c), ...site.faq.flat(), ...Object.values(site.words), ...Object.values(site.acct), site.joined, site.nudge, how[1]]) {
     assert.ok(!/[\u2013\u2014]/.test(t), `no dashes: ${t.slice(0, 60)}`);
     assert.ok(!/replica|\bfake\b|1:1/i.test(t), `copy rules: ${t.slice(0, 60)}`);
   }

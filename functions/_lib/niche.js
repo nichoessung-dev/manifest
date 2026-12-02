@@ -13,8 +13,9 @@ import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_AL
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
+import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n3";
+export const NICHE_VER = "n4";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -84,6 +85,12 @@ const SITES = [{
     ["Is the spreadsheet free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
   ],
   hint: "Try Ralph Lauren or loafers",
+  // the sign-up card and sign-in sheet (owner, 1 Dec 2026: "Coupons and weekly edit"; "All steps like Puro"; its own list and sender)
+  acct: { gate_h: "Get up to \u00a53,500 in coupons", gate_sub: "Sign up free. We email you Oopbuy's new-user coupons, worth up to \u00a53,500, and the best new old money finds every week.",
+    send_link: "Email me a code", gate_optin: "Email me the weekly edit", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
+    check_email: "Check your inbox for the code." },
+  joined: "You're in. Your Oopbuy coupons are on their way to your inbox.",
+  nudge: "Saved on this device. Sign up free to keep your saves everywhere and get up to \u00a53,500 in Oopbuy coupons.",
   words: { v9_row_tops: "Knits & tops", v9_row_jackets: "Jackets & coats", v9_row_shoes: "Loafers & sneakers", v9_all_p: "Every old money find, filtered your way." },
   trend: [["Ralph Lauren", "Ralph Lauren"], ["Cable knit", "cable knit"], ["Quarter zip", "quarter zip"], ["Loafers", "loafer"], ["Loro Piana", "Loro Piana"], ["Polo", "polo"], ["Moncler", "Moncler"], ["Cashmere", "cashmere"]],
   theme: { light: "#FAF7F0", dark: "#0F1726" },
@@ -136,6 +143,72 @@ function nicheBrands(site) {
   return [...byBrand].filter(([b]) => site.brandOk(b) && brandSlug.has(b)).map(([b, l]) => [b, brandSlug.get(b), l.length]).sort((a, z) => z[2] - a[2]);
 }
 
+// ---------------------------------------------------------------- accounts (1 Dec 2026)
+// Owner: "we need a custom signup process, custom mail system"; its own member list and sender, like Wishifinds. The app's
+// account parts (the sign-up card, the tour, the account menu, the stars, saved finds) on the site's own tables
+// (scripts/<key>_accounts.sql: <key>_members, <key>_saves) with sign-in by a 6-digit code from the site's own domain
+// (functions/api/niche-auth.js). They switch themselves on when the site's Plunk key (<KEY>_PLUNK_API_KEY in Cloudflare
+// Pages) and its tables are there. Until then the site has no sign-in at all, so nobody joins Puro Classico's list from
+// it; on a preview or local host, or with ?acct=1, the account parts show so they can be looked at (sending a code then
+// answers "not set up yet").
+const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
+const _tab = new Map();
+async function tablesReady(env, site) {
+  if (!env || !env.SUPABASE_SERVICE_KEY) return false;
+  const t = _tab.get(site.key);
+  if (t && Date.now() - t.at < (t.ok ? 3600e3 : 300e3)) return t.ok;
+  let ok = false;
+  try { ok = (await fetch(`${SUPA}/rest/v1/${site.key}_members?select=id&limit=1`, { headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY } })).ok; } catch (e) {}
+  _tab.set(site.key, { ok, at: Date.now() });
+  return ok;
+}
+export async function nicheAccounts(env, url, site) {
+  const live = !!(env && env[site.key.toUpperCase() + "_PLUNK_API_KEY"] && env.SUPABASE_SERVICE_KEY) && await tablesReady(env, site);
+  const look = /\.pages\.dev$|\.localhost$/i.test(url.hostname) || url.searchParams.get("acct") === "1";
+  return { on: live || look, live };
+}
+// The app's script with accounts on (/app.js?...&a=1): Wishifinds' patches (the member and saves tables, the code
+// sign-in in place of Supabase's Puro Classico email, no Google redirect) on this site's tables.
+const TOUR_VIDEO = '<div class="tw-vwrap"><button type="button" class="tw-vcard" data-act="video" aria-label="Play the video, 0:56"><img src="${vid.poster}" alt="" loading="lazy" decoding="async"><span class="tw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><span class="tw-vmeta" aria-hidden="true"><span>Watch how it works</span><span class="tw-vdur">0:56</span></span></button></div>';
+function appAcct(body, site) {
+  return appAccounts(body, false).split("archive_saves").join(site.key + "_saves").split("archive_members").join(site.key + "_members");
+}
+// Before the first paint. Accounts off: the sign-up card and the tour never open (their marks are set). On: a browser
+// that was here while they were off gets them once.
+const acctHead = on => `<script>try{var l=localStorage;l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");` +
+  (on ? `if(l.getItem("nx.off")==="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.removeItem("nx.off")}`
+      : `l.setItem("pc.gate","1");l.setItem("pc.tut.seen","1");l.setItem("nx.off","1")`) + `}catch(e){}</script>`;
+const ACCT_OFF_CSS = `<style id="niche-acct-off">#auth-btn,.hauth,#acct-menu,#gate,button.fav,[data-fav],.d-fav,#saved-chip,#pp-saved,.pp-fav{display:none!important}</style>`;
+const acctCss = site => `<style id="niche-acct-css">
+/* the sign-up card and the sign-in sheet: paper, a hairline, square corners, one ink button */
+${N} :is(#gate .gate-card,#auth-modal .sheet){border-radius:4px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 40px 90px -40px rgba(10,16,30,.45)!important}
+${N} #gate .gate-card{padding:44px 40px 30px!important;max-width:440px!important}
+${N} #gate .gate-logo{margin:0 0 22px!important}
+${N} #gate .gate-logo-img{display:block!important;width:auto!important;height:auto!important;background:none!important;-webkit-mask:none!important;mask:none!important}
+${N} #gate .gate-logo-img::after{content:"${site.name}";font:400 22px/1 ${SERIF};color:var(--ink);letter-spacing:-.005em}
+${N} #gate h2{font-size:34px!important;line-height:1.06!important;margin:0 0 12px!important}
+${N} #gate .gate-card>p[data-i18n="gate_sub"]{margin:0 0 26px!important;font-size:15px!important;line-height:1.55!important;color:var(--muted)!important}
+${N} :is(#gate-google,#gate-discord,#auth-google,#auth-discord,.gis-slot,#gate .ordiv,#auth-modal .ordiv,#m-ref){display:none!important}
+${N} #gate .gate-email{display:grid!important;grid-template-columns:1fr;gap:14px!important}
+${N} :is(#gate-email-input,#auth-email){width:100%!important;height:48px!important;padding:0 2px!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:16px!important;color:var(--ink)!important;outline:0!important}
+${N} :is(#gate-email-send,#auth-send,#afx-code-go){width:100%;height:50px!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;border:1px solid var(--fill)!important;box-shadow:none!important;font:500 15px/1 Inter,system-ui,sans-serif!important;letter-spacing:.01em!important}
+${N} #gate .gate-optin{margin-top:16px!important;font-size:13px!important;color:var(--muted)!important;justify-content:center;align-items:center;gap:8px}
+${N} #gate .gate-optin input{width:15px!important;height:15px!important;margin:0!important;accent-color:var(--fill)}
+${N} #gate .gate-guest{margin-top:10px!important;font-size:13.5px!important;color:var(--muted)!important;background:none!important;border:0!important;text-decoration:underline;text-underline-offset:4px}
+${N} :is(#gate-email-status,#auth-status){font-size:13.5px!important;color:var(--muted)!important}
+${N} :is(#gate-email-status,#auth-status).err{color:#A33A2B!important}
+.afx-code-l{margin:2px 0 12px;font:400 14.5px/1.5 Inter,system-ui,sans-serif;color:var(--muted);text-align:center}
+.afx-code-l b{color:var(--ink);font-weight:600}
+${N} #afx-code{box-sizing:border-box!important;width:100%!important;height:60px!important;text-align:center!important;font:400 34px/1 ${SERIF}!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.3em!important;color:var(--ink)!important;background:none!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;padding:0 0 0 .3em!important;outline:0!important;box-shadow:none!important}
+${N} #afx-code::placeholder{color:var(--line-2)!important;opacity:1}
+#afx-code-go{margin-top:14px;cursor:pointer}
+.afx-code-more{display:flex;justify-content:center;gap:20px;margin-top:14px}
+.afx-code-more button{background:none;border:0;padding:6px 2px;font:450 13px/1.2 Inter,system-ui,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.afx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:14px 12px 14px 18px;background:var(--fill);color:var(--fill-ink);border-radius:2px;box-shadow:0 20px 50px -20px rgba(10,16,30,.5);font:450 14.5px/1.45 Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center}
+.afx-toast>span{flex:1;min-width:0}.afx-toast button{flex:none;background:var(--fill-ink);color:var(--fill);border:0;border-radius:2px;padding:9px 14px;font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.afx-toast .afx-x{background:transparent;color:var(--fill-ink);padding:6px;font-size:18px;line-height:1}
+</style>`;
+
 // ---------------------------------------------------------------- pages this site does not have
 // A path's new address on a niche host, or null to serve it. Lists of every find (pages 2 and up of a hub, /new, /best)
 // are Puro Classico's: here the first page is the app, which holds only the site's finds.
@@ -166,6 +239,281 @@ export function nicheRedirect(site, path) {
 // as a row of words, then only photos: soft tiles without frames, the name in serif, the price, a small Buy. No pills,
 // badges, rows of cards, logos or buttons on the way. Two colours (paper and ink), light and dark.
 const N = "html[data-niche] body";
+const G = ":is(#grid,#pp-grid)";   // the sheet's tiles, and the same sheet under an open find
+// The welcome tour in the site's look (owner, 1 Dec 2026: "All steps like Puro", in the old money look): paper, hairlines,
+// square corners, words in place of pills, no agent logos, one ink button a step.
+const TW = `${N} #tut-pop`;
+const tourCss = `
+/* the welcome tour */
+${TW} .tw-card{border-radius:4px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 40px 90px -40px rgba(10,16,30,.45)!important}
+@media (max-width:640px){${TW} .tw-card{border-radius:4px 4px 0 0!important;border-bottom:0!important}}
+${TW} .tw-prog{height:2px!important;background:var(--line)!important}
+${TW} .tw-prog i{background:var(--ink)!important;border-radius:0!important}
+${TW} .tw-x{border-radius:2px!important}
+${TW} .tw-confetti{display:none!important}
+${TW} .tw-step h2{font-size:34px!important;line-height:1.06!important;margin:0 40px 12px 0!important}
+${TW} .tw-lead{margin:0 0 26px!important;font-size:15px!important;line-height:1.55!important;color:var(--muted)!important}
+${TW} .tw-lab{margin:0 0 12px!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--muted)!important}
+${TW} .tw-lab small{font:inherit!important;letter-spacing:.06em!important;text-transform:none}
+${TW} .tw-note{color:var(--muted)!important}
+${TW} .tw-btn{min-height:50px!important;min-width:132px;padding:0 26px!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;border:1px solid var(--fill)!important;box-shadow:none!important;font:500 15px/1 Inter,system-ui,sans-serif!important;letter-spacing:.01em!important}
+${TW} :is(.tw-btn.tw-ghost,.tw-text,.tw-unit,.tw-chg,.tw-toggle){min-width:0!important;padding-inline:4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-weight:450!important;text-decoration:underline;text-underline-offset:4px}
+${TW} :is(.tw-btn.tw-ghost,.tw-text,.tw-unit,.tw-chg,.tw-toggle):hover{color:var(--ink)!important}
+${TW} .tw-foot .tw-text:first-child{margin-left:-4px!important}
+${TW} .tw-foot.end [data-act="next"]{min-height:54px!important}
+/* how ordering works: four numbered lines */
+${TW} .tw-how{display:block!important;margin:0!important;border-top:1px solid var(--line)}
+${TW} .tw-how li{display:grid!important;grid-template-columns:40px minmax(0,1fr);align-items:baseline;gap:0!important;padding:15px 0!important;border-bottom:1px solid var(--line);text-align:left!important;font:500 15.5px/1.3 Inter,system-ui,sans-serif!important;color:var(--ink)!important}
+${TW} .tw-how .ic-t{display:contents!important}
+${TW} .tw-how :is(.ic-t svg,.tw-arr){display:none!important}
+${TW} .tw-how .tw-num{position:static!important;grid-row:1/span 2;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font:400 24px/1 ${SERIF}!important;text-align:left!important}
+${TW} .tw-how li small{grid-column:2;display:block;margin-top:5px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:var(--muted)}
+/* your size */
+${TW} .tw-hw{gap:28px!important}
+${TW} .tw-fld{gap:0!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--muted)!important}
+${TW} .tw-inb{height:46px!important;padding:0!important;border:0!important;border-bottom:1px solid var(--line-2)!important;border-radius:0!important;background:none!important}
+${TW} .tw-inb:focus-within{border-bottom-color:var(--ink)!important}
+${TW} .tw-inb input{font-weight:400!important;font-size:17px!important}
+${TW} .tw-inb i{font-size:13px;letter-spacing:0;text-transform:none}
+${TW} .tw-opts{margin-top:14px!important}
+${TW} .tw-seg{gap:22px!important;padding:0!important;border-radius:0!important;background:none!important}
+${TW} .tw-seg button{min-height:40px!important;padding:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font-weight:450!important}
+${TW} .tw-seg button[aria-pressed="true"]{color:var(--ink)!important;font-weight:500!important;text-decoration:underline;text-underline-offset:6px}
+${TW} .tw-res{margin:14px 0 26px!important;padding:12px 0!important;border-radius:0!important;background:none!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+${TW} .tw-res .sz{border-radius:2px!important;font:400 22px/1 ${SERIF}!important}
+${TW} .tw-res.empty .sz{border:1px dashed var(--line-2)!important}
+${TW} .tw-ch{border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;box-shadow:none!important;font-weight:500!important}
+@media (hover:hover){${TW} .tw-ch:hover{border-color:var(--ink)!important}}
+${TW} .tw-ch[aria-pressed="true"]{background:var(--fill)!important;border-color:var(--fill)!important;color:var(--fill-ink)!important}
+/* agent and currency: names in hairline boxes, the chosen one in an ink frame */
+${TW} .tw-grid{gap:8px!important}
+${TW} .tw-t{min-height:54px!important;padding:8px 10px!important;gap:6px!important;border-radius:2px!important;border:1px solid var(--line-2)!important;background:none!important;box-shadow:none!important;font:500 14.5px/1.2 Inter,system-ui,sans-serif!important;color:var(--ink)!important}
+${TW} .tw-t:hover{background:none!important}
+@media (hover:hover){${TW} .tw-t:hover{border-color:var(--ink)!important}}
+${TW} .tw-t.on{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
+${TW} .tw-t.on::before,${TW} .tw-t.on::after{display:none!important}
+${TW} #tw-ag img{display:none!important}
+${TW} #tw-ag .tw-t.tw-feat{min-height:0!important;margin-top:8px;padding:24px 56px 22px 20px!important;justify-content:flex-start!important;text-align:left!important}
+${TW} #tw-ag .tw-t.tw-feat .tw-ft{gap:7px!important}
+${TW} #tw-ag .tw-t.tw-feat .tw-ft b{font:400 28px/1 ${SERIF}!important;letter-spacing:-.005em!important}
+${TW} #tw-ag .tw-t.tw-feat .tw-ft small{font:400 14px/1.4 Inter,system-ui,sans-serif!important;color:var(--muted)!important}
+${TW} #tw-ag .tw-t.tw-feat .tw-badge{top:-8px!important;left:14px!important;padding:0 8px!important;border-radius:0!important;background:var(--ground)!important;color:var(--ink)!important;font:500 10.5px/16px Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase}
+${TW} #tw-ag .tw-t.tw-feat.on::before{display:block!important;top:50%!important;right:20px!important;width:18px!important;height:18px!important;margin-top:-9px!important;background:var(--ink)!important;-webkit-mask-size:18px 18px!important;mask-size:18px 18px!important}
+${TW} .tw-cur .tw-t{min-height:66px!important}
+${TW} .tw-cur .tw-t b{font:400 21px/1 ${SERIF}!important}
+${TW} .tw-cur .tw-t span{font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.14em;color:var(--muted)}
+/* the agent account: the offer as a card of paper, not a coloured ticket */
+${TW} .tw-tix{margin:0 0 16px!important;padding:22px 22px 18px!important;border-radius:2px!important;background:none!important;border:1px solid var(--ink);color:var(--ink)!important;box-shadow:none!important;--fg:var(--ink)!important;--cut:var(--line-2)!important}
+${TW} .tw-tix::after,${TW} .tw-tix-logo,${TW} .tw-tix-cut::before,${TW} .tw-tix-cut::after{display:none!important}
+${TW} .tw-tix-name{font:400 21px/1 ${SERIF}!important;letter-spacing:0!important}
+${TW} .tw-tix-tag{padding:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important}
+${TW} .tw-tix-amt{margin:16px 0 0!important;font:400 62px/1 ${SERIF}!important;letter-spacing:-.02em!important}
+${TW} .tw-tix-amt small{font:400 15px/1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--muted)}
+${TW} .tw-tix-sub{margin:8px 0 0!important;font:400 14.5px/1.45 Inter,system-ui,sans-serif!important}
+${TW} .tw-tix-sub span{color:var(--muted)}
+${TW} .tw-tix-cut{height:1px!important;margin:18px 0 14px!important;background:repeating-linear-gradient(90deg,var(--line-2) 0 6px,transparent 6px 11px)!important}
+${TW} .tw-tix-code small{font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;color:var(--muted)}
+${TW} .tw-tix-code b{font:600 18px/1 Inter,system-ui,sans-serif!important;letter-spacing:.12em!important;font-feature-settings:"zero" 1,"tnum" 1!important}
+${TW} .tw-tix-copy{min-height:38px!important;border-radius:2px!important;background:none!important;color:var(--ink)!important;border:1px solid var(--ink)!important;font-weight:500!important}
+${TW} .tw-su-go{min-height:52px!important;margin:0 0 16px!important}
+${TW} .tw-su-steps{gap:9px!important}
+${TW} .tw-su-steps li{color:var(--muted)!important}
+${TW} .tw-su-steps li::before{width:18px!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:400 17px/1 ${SERIF}!important;place-items:center start!important}
+${TW} .tw-su-steps b{color:var(--ink)}
+/* all set */
+${TW} .tw-ok{display:none!important}
+${TW} .tw-end-hd{align-items:flex-start!important;text-align:left!important;padding-top:0!important}
+${TW} .tw-end-hd h2{margin:0 40px 12px 0!important}
+${TW} .tw-end-hd .tw-lead{margin:0 0 20px!important}
+${TW} .tw-sum{margin:0 0 22px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+${TW} .tw-sum li{padding:6px 0!important;border-top:0!important;border-bottom:1px solid var(--line)}
+${TW} .tw-sum li:has([data-go="1"]){display:none!important}
+${TW} .tw-sum .k{width:92px!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase}
+${TW} .tw-sum .v{font-weight:500!important}
+${TW} .tw-sum .v>img{display:none!important}
+${TW} .tw-pf img{border-radius:0!important;outline:0!important;background:var(--well)!important}
+`;
+// A find's page in the site's look (owner, 1 Dec 2026: "custom product pages"): the photo on a quiet tile, the name in
+// the serif, facts as plain lines, one ink Buy button with square corners, and under it a sheet of labelled rows with
+// hairlines between them. One look for the app's find view (#drawer) and the server's /product/ pages (data-pg).
+const FD = `${N} #drawer`, FP = `html[data-niche][data-pg="product"] body`, FW = `${FP} main>.w`;
+const UI = "Inter,system-ui,sans-serif";
+// a rule for the light theme only (chosen, or the system's when none is chosen)
+const LIGHT = (sel, css) => `html[data-niche][data-theme="light"] body ${sel}{${css}}\n@media (prefers-color-scheme:light){html[data-niche]:not([data-theme="dark"]) body ${sel}{${css}}}`;
+const LABEL = `font:500 10.5px/1.4 ${UI}!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--muted)!important`;
+const WORD = `height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:450 13.5px/1.2 ${UI}!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)`;
+const findCss = site => `
+/* a find: the app's view */
+${FD} .pp-bar{border:0!important;background:var(--ground)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+${FD} .pp-bar::after{content:"${site.name}";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 22px/1 ${SERIF};letter-spacing:-.005em;color:var(--ink);white-space:nowrap;pointer-events:none}
+${FD} .pp-search{visibility:hidden!important}
+${FD} .p-back{height:auto!important;min-height:40px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:450 13.5px/1 ${UI}!important}
+${FD} .dshare{border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
+${FD} .d-grid{gap:clamp(28px,5vw,76px)!important;align-items:start!important}
+${FD} .gmain{border:0!important;border-radius:0!important;box-shadow:none!important}
+${FD} .gallery-fav{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+${FD} .thumbs{gap:8px!important}
+${FD} .qcthumb-btn{border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;opacity:.5;transition:opacity .15s ease}
+${FD} .qcthumb-btn.on{opacity:1;box-shadow:inset 0 -2px 0 var(--ink)!important}
+@media (hover:hover){${FD} .qcthumb-btn:hover{opacity:1}}
+${FD} .qcthumb-btn img{border-radius:0!important}
+${FD} .gtabs{gap:24px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
+${FD} .gtab{height:auto!important;min-height:38px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font:450 13.5px/1 ${UI}!important}
+${FD} .gtab[aria-pressed="true"]{color:var(--ink)!important;text-decoration:underline;text-underline-offset:6px}
+${FD} .d-titlerow{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:14px!important;margin:0!important}
+${FD} .d-brand{order:-1!important;margin:0!important;${LABEL}}
+${FD} h1.d-title{margin:0!important;font-size:clamp(32px,3vw,48px)!important;line-height:1.04!important}
+${FD} .d-price{margin:20px 0 0!important;padding:0!important}
+${FD} .d-price .p{font:400 34px/1 ${SERIF}!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+${FD} .buy-block{margin:26px 0 0!important;padding:26px 0 0!important;border-top:1px solid var(--line)!important}
+${FD} .buy-block>.sec-label{display:none!important}
+${FD} .buy-dd[data-ag]{min-height:56px;border-radius:2px!important;box-shadow:none!important}
+${FD} .buy-dd[data-ag]::before{border-radius:2px!important;background:var(--fill)!important}
+${FD} .buy-dd[data-ag] .agent.primary{min-height:56px!important;padding:0 20px!important;border-radius:2px 0 0 2px!important;gap:12px!important;color:var(--fill-ink)!important;font:500 15px/1 ${UI}!important;letter-spacing:.01em!important}
+${FD} .buy-dd[data-ag] .agent.primary:only-child{border-radius:2px!important}
+${FD} .buy-dd .agent-ic{display:none!important}
+${FD} .buy-dd[data-ag] .agent.primary .agent-badge{padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--fill-ink)!important;opacity:.66;font:400 13px/1 ${UI}!important;letter-spacing:0!important}
+${FD} .buy-dd[data-ag] .buy-dd-caret{flex:0 0 56px!important;align-self:stretch!important;width:56px!important;height:auto!important;margin:0!important;border:0!important;border-left:1px solid color-mix(in srgb,var(--fill-ink) 22%,transparent)!important;border-radius:0 2px 2px 0!important;background:none!important;color:var(--fill-ink)!important}
+${FD} .buy-dd .buy-dd-menu{padding:0!important;border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
+${FD} .buy-dd-item{padding:14px 18px!important;font:450 14px/1.2 ${UI}!important}
+${FD} .buy-dd-more{font:450 13.5px/1.2 ${UI}!important}
+${FD} .buy-hint{padding:0!important;margin-top:12px!important;color:var(--muted)!important;font:400 13px/1.45 ${UI}!important}
+${FD} .report-row{margin-top:22px!important}
+${FD} .report-link{${WORD};color:var(--muted)!important;font-size:13px!important}
+${FD} .report-link svg{display:none!important}
+${FD} .rw-opt{border-radius:2px!important}
+${FD} .similar-wrap{margin-top:56px!important;padding-top:34px!important;border-top:1px solid var(--line)!important}
+${FD} :is(.sim-head .sec-label,.pp-allh){font:400 30px/1.1 ${SERIF}!important;letter-spacing:-.008em!important;color:var(--ink)!important}
+${FD} .v9-arr{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
+${FD} .sim-card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left!important}
+${FD} .sim-thumb{border:0!important;border-radius:0!important;box-shadow:none!important}
+${FD} .sim-t{margin-top:12px!important;font:400 17px/1.2 ${SERIF}!important;color:var(--ink)!important}
+${FD} .sim-p{font:450 13.5px/1 ${UI}!important;color:var(--ink)!important}
+${FD} :is(.pp-allh .ic-tile,.pp-all-p svg){display:none!important}
+${FD} #pp-browse{margin-top:56px!important;padding-top:34px!important;border-top:1px solid var(--line)!important}
+${LIGHT(":is(#drawer .gmain,#drawer .qcthumb-btn,#drawer .sim-thumb,main .pimg,main .thumbs>a,main .thumbs>button,main .g>.c .ci)", "background:var(--well)!important")}
+/* the facts under the name, as words (the labels the icons carry) */
+${N} :is(#drawer,.pd-info) .pstats{display:block!important;margin:14px 0 0!important;padding:0!important;white-space:normal!important;overflow:visible!important}
+${N} :is(#drawer,.pd-info) .pst{display:inline!important;padding:0!important;border:0!important;background:none!important;font-size:0!important;white-space:normal!important}
+${N} :is(#drawer,.pd-info) .pst svg{display:none!important}
+${N} :is(#drawer,.pd-info) .pst::after{content:attr(aria-label);font:400 13.5px/1.55 ${UI};color:var(--muted)}
+${N} :is(#drawer,.pd-info) .pst+.pst::before{content:"\\00B7";margin:0 8px;font:400 13.5px/1.55 ${UI};color:var(--muted)}
+/* the bar with the price and Buy that stays on phones */
+${N} :is(.d-buybar,.buybar){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 20px 50px -24px rgba(10,16,30,.4)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+${N} :is(.d-buybar,.buybar) .bb-buy{border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:500 15px/1 ${UI}!important}
+${N} :is(.d-buybar,.buybar) .bb-price{font:400 24px/1.1 ${SERIF}!important;letter-spacing:-.01em!important}
+/* a find: the /product/ page */
+${FP} .bc{margin:0 0 26px!important;font-size:12.5px!important}
+${FP} .pd{gap:clamp(28px,5vw,76px)!important}
+${FP} .pimg{border-radius:0!important}
+${FP} .thumbs{gap:8px!important;margin:10px 0 0!important;padding:0!important}
+${FP} .thumbs>:is(a,button){width:64px!important;height:64px!important;border-radius:0!important;outline:0!important;box-shadow:none!important;opacity:.5!important}
+${FP} .thumbs>.on{opacity:1!important;outline:0!important;box-shadow:inset 0 -2px 0 var(--ink)!important}
+@media (hover:hover){${FP} .thumbs>:is(a,button):hover{opacity:1!important}}
+${FP} .thumbs img{border-radius:0!important}
+${FP} .qc-load{margin:18px 0 0!important}
+${FP} .qc-load .btn{${WORD}}
+${FP} .qc-load .btn svg{display:none!important}
+${FP} .qc-h{margin:26px 0 0!important;${LABEL}}
+${FP} .qc-n{font:inherit!important;color:inherit!important}
+${FP} .qcs a{border-radius:0!important;box-shadow:none!important}
+${FP} .qcs a.on{box-shadow:inset 0 -2px 0 var(--ink)!important}
+${FP} .qcs .qc-all{border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 1px var(--line-2)!important;font:400 22px/1 ${SERIF}!important}
+${FP} .qcs .qc-all small{font:400 11.5px/1 ${UI}!important}
+${FP} :is(.qc-tool,.pd-bl,.pd-hubs,.ic-row,main .note){display:none!important}
+${FP} .pd-brand{display:block!important;margin:0 0 14px!important;${LABEL}}
+${FP} .pd-info h1{margin:0!important;font-size:clamp(32px,3vw,48px)!important;line-height:1.04!important}
+${FP} .pd-info .price{margin:20px 0 0!important;font:400 34px/1 ${SERIF}!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+${FP} .pd-info .price small{margin-left:12px!important;font:400 13px/1 ${UI}!important;letter-spacing:0!important;color:var(--muted)!important}
+${FP} .pcrec-w{margin:18px 0 0!important}
+${FP} .buybox{margin:26px 0 0!important;padding:26px 0 0!important;border-top:1px solid var(--line)}
+${FP} .buy-split[data-ag]{border-radius:2px!important;box-shadow:none!important}
+${FP} .buy-split[data-ag]::before{border-radius:2px!important;background:var(--fill)!important}
+${FP} .buy-split[data-ag] .buy-main a{min-height:56px!important;padding:0 20px!important;border-radius:2px 0 0 2px!important;gap:12px!important;color:var(--fill-ink)!important;font:500 15px/1 ${UI}!important;letter-spacing:.01em!important}
+${FP} .buy-split[data-ag] .buy-main a small{padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--fill-ink)!important;opacity:.66;font:400 13px/1 ${UI}!important}
+@media (min-width:641px){${FP} .buy-split[data-ag] .buy-main a small{display:inline!important}}
+${FP} .buy-split[data-ag] .buy-more>summary{align-self:stretch!important;width:56px!important;height:auto!important;min-height:56px!important;margin:0!important;border-left:1px solid color-mix(in srgb,var(--fill-ink) 22%,transparent)!important;border-radius:0 2px 2px 0!important;background:none!important;color:var(--fill-ink)!important}
+${FP} .buy-menu{padding:6px 0!important;border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
+${FP} .buy-menu .buy-or{margin:0!important;padding:12px 18px 6px!important;${LABEL}}
+${FP} .buy-menu .buy-alt{display:block!important}
+${FP} .buy-menu .buy-alt a{display:block;min-height:0!important;padding:12px 18px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 14px/1.2 ${UI}!important;text-align:left!important;text-decoration:none!important}
+${FP} .buy-menu .buy-alt a:hover{background:var(--surface-2)!important}
+${FP} .buy-menu :is(button,.buy-all){${WORD};margin:6px 18px 8px!important;color:var(--muted)!important}
+${FP} .buy-hint{padding:0!important;margin-top:12px!important;color:var(--muted)!important;font:400 13px/1.45 ${UI}!important}
+/* under the photo: a sheet of rows, the label on the left */
+${FW}>h2,${FW}>.sh h2,${FW} .pd-more::before{margin:0;font:400 28px/1.12 ${SERIF}!important;letter-spacing:-.008em!important;color:var(--ink)!important}
+${FW}>:is(p,.prose,.ic-list,.ic-steps,details.more){max-width:none!important;margin-top:0;margin-bottom:0;padding-right:max(0px,calc(100% - 66ch))}
+${FW} .prose p,${FW}>p{margin-top:0!important;margin-bottom:12px!important;font-size:15px!important;line-height:1.65!important;color:var(--ink-2)}
+${FW} .prose p:last-child{margin-bottom:0!important}
+${FW} details.more>summary{${WORD}}
+${FW} details.more>summary svg{display:none!important}
+${FW} .pd-more{margin-bottom:0!important}
+${FW} .pd-more::before{content:"Details";display:block}
+${FW} details.dcard{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${FW} details.dmore>summary{display:none!important}
+${FW} dl.kv{max-width:760px;grid-template-columns:190px minmax(0,1fr)!important;font-size:14.5px!important}
+${FW} dl.kv dt{padding:13px 20px 13px 0!important;border-top:1px solid var(--line)!important;${LABEL};line-height:1.6!important}
+${FW} dl.kv dd{padding:12px 0!important;border-top:1px solid var(--line)!important;line-height:1.55!important}
+${FW} dl.kv :is(dt:first-of-type,dt:first-of-type+dd){border-top:0!important;padding-top:0!important}
+${FW} dl.kv dt svg{display:none!important}
+${FW} dl.kv dd>a{min-height:0!important}
+${FW} .pd-more p.more{margin:18px 0 0!important}
+${FW} .pd-more p.more a{${WORD}}
+${FW} .pd-more p.more svg{display:none!important}
+${FW} .ic-list{margin-bottom:14px}
+${FW} .ic-list li{max-width:66ch;margin:0!important;padding:11px 0!important;border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--ink)}
+${FW} .ic-list li:last-child{border-bottom:1px solid var(--line)}
+${FW} .ic-list li svg{display:none!important}
+${FW} .ic-steps{display:flex!important;flex-wrap:wrap;gap:10px 40px!important;counter-reset:s}
+${FW} .ic-steps li{padding:0!important;border:0!important;border-radius:0!important;background:none!important;gap:12px!important;font:450 15px/1.4 ${UI}!important;color:var(--ink)!important}
+${FW} .ic-steps li .ic-tile{display:none!important}
+${FW} .ic-steps li::after{position:static!important;order:-1;min-width:0!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:400 24px/1 ${SERIF}!important}
+${FW} .steps{max-width:66ch}
+${FW}>.sh{margin:72px 0 0!important;padding:34px 0 0!important;border-top:1px solid var(--line);align-items:baseline}
+${FW}>.sh .vm{${WORD};color:var(--muted)!important}
+${FW}>.sh .vm svg{display:none!important}
+${FW}>aside.sx{display:none!important}
+${FW}>:is(h2,.pd-more){margin-top:44px!important;padding-top:30px!important;border-top:1px solid var(--line)}
+@media (min-width:901px){
+  ${FW}{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);column-gap:0;align-items:start}
+  ${FW}>*{grid-column:2;min-width:0}
+  ${FW}>:is(.bc,.pd,.sh,.g,.pd-more,.buybar,aside,script,style){grid-column:1/-1}
+  ${FW}>h2{grid-column:1;align-self:stretch;padding-right:32px}
+  ${FW}>:is(h2+*,h2+.ic-row+*){margin-top:44px!important;padding-top:30px!important;border-top:1px solid var(--line)}
+  ${FW}>:is(.prose,.ic-list,.ic-steps,p)+:is(p,details.more,.ic-list){margin-top:14px!important}
+  ${FW}>.pd{margin-bottom:28px}
+  ${FW}>.pd-more{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);align-items:start}
+  ${FW}>.pd-more::before{grid-column:1;grid-row:1/span 3;padding-right:32px}
+  ${FW}>.pd-more>*{grid-column:2}
+}
+@media (max-width:900px){
+  /* phones: the parts of the top are as wide as the screen, so the QC photos slide inside their own row (as a column
+     with align-items:start the row grew as wide as all its photos and the page cut it off) */
+  ${FP} .pd{align-items:stretch!important}
+  ${FW}>h2,${FW} .pd-more::before{margin-bottom:14px!important}
+  ${FW}>:is(.prose,.ic-list,.ic-steps,p)+:is(p,details.more,.ic-list){margin-top:12px!important}
+  ${FW} dl.kv{grid-template-columns:1fr!important}
+  ${FW} dl.kv dt{padding:12px 0 0!important}
+  ${FW} dl.kv dd{border-top:0!important;padding:3px 0 12px!important}
+  ${FW} dl.kv dt:first-of-type+dd{padding-top:3px!important}
+}
+/* cards the server draws (more from the brand, similar finds): the same quiet tiles as the sheet */
+${N} main .g{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:52px 26px!important;margin:30px 0 0!important}
+@media (max-width:1100px){${N} main .g{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:44px 20px!important}}
+@media (max-width:700px){${N} main .g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:30px 12px!important;margin-top:22px!important}}
+${N} main .g>.c{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${N} main .g>.c .cl{border-radius:0!important}
+${N} main .g>.c .ci{aspect-ratio:4/5!important;border-radius:0!important}
+${N} main .g>.c .ci img{box-sizing:border-box;padding:11%!important;object-fit:contain!important;border-radius:0!important;transition:transform .5s cubic-bezier(.22,1,.36,1)!important}
+${N} main .g>.c .cb{padding:14px 0 0!important;gap:6px!important}
+${N} main .g>.c .cbr{${LABEL}}
+${N} main .g>.c .ct{font:400 20px/1.18 ${SERIF}!important;letter-spacing:-.004em!important;color:var(--ink)!important}
+${N} main .g>.c .cq{display:none!important}
+${N} main .g>.c .ca{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important;padding:8px 0 0!important}
+${N} main .g>.c .cp{margin:0!important;padding:0!important;font:450 14px/1 ${UI}!important;color:var(--ink)!important}
+${N} main .g>.c .cbuy{flex:none!important;min-height:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 ${UI}!important;letter-spacing:.16em!important;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+@media (max-width:700px){${N} main .g>.c .ct{font-size:17px!important}}
+`;
 const nicheCss = site => `<style id="niche-css">
 :root,:root[data-theme="light"]{${site.light}}
 :root[data-theme="dark"]{${site.dark}}
@@ -253,34 +601,34 @@ ${N} .filters-row .saved-chip svg{display:none!important}
 ${N} .filters-row :is(.fsel:has(#f-color),.fsel:has(#f-gender),.fsel:has(#f-source),.pc-dens,.pc-div){display:none!important}
 ${N} .filters-row .count{font:450 13.5px/1 Inter,system-ui,sans-serif!important;color:var(--muted)!important}
 /* the finds: soft tiles, no frames */
-${N} #grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:52px 26px!important;padding-top:34px!important}
-@media (max-width:1100px){${N} #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:44px 20px!important}}
-@media (max-width:700px){${N} #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:30px 12px!important;padding-top:22px!important}}
-${N} #grid#grid>.card.card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important}
-${N} #grid>.card .thumb{aspect-ratio:4/5!important;border:0!important;border-radius:0!important;background:var(--well)!important;overflow:hidden}
-${N} #grid>.card .thumb img.pimg{box-sizing:border-box;width:100%!important;height:100%!important;padding:11%!important;object-fit:contain!important;border-radius:0!important;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-@media (hover:hover){${N} #grid>.card:hover .thumb img.pimg{transform:scale(1.035)}}
-${N} #grid>.card .tbadges{display:none!important}
-${N} #grid>.card .fav{top:8px!important;right:8px!important;width:32px!important;height:32px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;opacity:.32}
-${N} #grid>.card .fav[aria-pressed="true"]{opacity:1}
-@media (hover:hover){${N} #grid>.card .fav{opacity:0;transition:opacity .15s ease}${N} #grid>.card:hover .fav,${N} #grid>.card .fav:is(:focus-visible,[aria-pressed="true"]){opacity:.9}}
-${N} #grid>.card :is(.body,.price-row,.card-acts,.thumb)::before,${N} #grid>.card :is(.body,.price-row,.card-acts)::after,${N} #grid>.card::before,${N} #grid>.card::after{content:none!important}
-${N} #grid>.card :is(.body,.price-row,.card-acts){border:0!important;box-shadow:none!important;background:none!important}
-${N} #grid>.card .body{display:grid!important;grid-template-columns:1fr auto;gap:5px 12px!important;padding:14px 0 0!important;align-items:baseline}
-${N} #grid>.card .brand-line{grid-column:1/-1;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--muted)!important}
-${N} #grid>.card a.title{grid-column:1/-1;font:400 20px/1.18 ${SERIF}!important;letter-spacing:-.004em!important;color:var(--ink)!important;min-height:0!important;margin:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-${N} #grid>.card .price-row{display:block!important;margin:2px 0 0!important}
-${N} #grid>.card .price{font:450 14px/1 Inter,system-ui,sans-serif!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
-${N} #grid>.card :is(.cat,.starcount){display:none!important}
-${N} #grid>.card .card-acts{display:block!important;margin:0!important;padding:0!important;position:static!important}
-${N} #grid>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.6;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
-${N} #grid>.card .buy-pill:hover{opacity:1;text-decoration-color:currentColor}
-@media (max-width:700px){${N} #grid>.card a.title{font-size:17px!important}}
+${N} ${G}{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:52px 26px!important;padding-top:34px!important}
+@media (max-width:1100px){${N} ${G}{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:44px 20px!important}}
+@media (max-width:700px){${N} ${G}{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:30px 12px!important;padding-top:22px!important}}
+${N} ${G}${G}>.card.card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+${N} ${G}>.card .thumb{aspect-ratio:4/5!important;border:0!important;border-radius:0!important;background:var(--well)!important;overflow:hidden}
+${N} ${G}>.card .thumb img.pimg{box-sizing:border-box;width:100%!important;height:100%!important;padding:11%!important;object-fit:contain!important;border-radius:0!important;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){${N} ${G}>.card:hover .thumb img.pimg{transform:scale(1.035)}}
+${N} ${G}>.card .tbadges{display:none!important}
+${N} ${G}>.card .fav{top:8px!important;right:8px!important;width:32px!important;height:32px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;opacity:.32}
+${N} ${G}>.card .fav[aria-pressed="true"]{opacity:1}
+@media (hover:hover){${N} ${G}>.card .fav{opacity:0;transition:opacity .15s ease}${N} ${G}>.card:hover .fav,${N} ${G}>.card .fav:is(:focus-visible,[aria-pressed="true"]){opacity:.9}}
+${N} ${G}>.card :is(.body,.price-row,.card-acts,.thumb)::before,${N} ${G}>.card :is(.body,.price-row,.card-acts)::after,${N} ${G}>.card::before,${N} ${G}>.card::after{content:none!important}
+${N} ${G}>.card :is(.body,.price-row,.card-acts){border:0!important;box-shadow:none!important;background:none!important}
+${N} ${G}>.card .body{display:grid!important;grid-template-columns:1fr auto;gap:5px 12px!important;padding:14px 0 0!important;align-items:baseline}
+${N} ${G}>.card .brand-line{grid-column:1/-1;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--muted)!important}
+${N} ${G}>.card a.title{grid-column:1/-1;font:400 20px/1.18 ${SERIF}!important;letter-spacing:-.004em!important;color:var(--ink)!important;min-height:0!important;margin:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+${N} ${G}>.card .price-row{display:block!important;margin:2px 0 0!important}
+${N} ${G}>.card .price{font:450 14px/1 Inter,system-ui,sans-serif!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+${N} ${G}>.card :is(.cat,.starcount){display:none!important}
+${N} ${G}>.card .card-acts{display:block!important;margin:0!important;padding:0!important;position:static!important}
+${N} ${G}>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.6;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
+${N} ${G}>.card .buy-pill:hover{opacity:1;text-decoration-color:currentColor}
+@media (max-width:700px){${N} ${G}>.card a.title{font-size:17px!important}}
 html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}
 @media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}}
 /* the find: one ink button */
 html[data-niche] [data-ag]{--ag1:var(--fill)!important;--ag2:var(--fill)!important;--agi:var(--fill-ink)!important}
-/* the footer */
+${tourCss}${findCss(site)}/* the footer */
 .niche-foot{margin:18px 0 0;font:400 13.5px/1.6 Inter,system-ui,sans-serif;color:var(--muted)}
 .niche-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>`;
@@ -288,7 +636,7 @@ html[data-niche] [data-ag]{--ag1:var(--fill)!important;--ag2:var(--fill)!importa
 const nicheHead = site => `<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin.woff2) format("woff2")}` +
   `@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic-latin.woff2) format("woff2")}</style>` +
-  `<script>document.documentElement.setAttribute("data-niche","${site.key}")</script>`;
+  `<script>(function(e){e.setAttribute("data-niche","${site.key}");e.setAttribute("data-pg",location.pathname.split("/")[1]||"home")})(document.documentElement)</script>`;
 
 // ---------------------------------------------------------------- the rewrite
 const BRAND_RE = /https?:\/\/(?:www\.)?puroclassico\.com|(?<![@.\w-])puroclassico\.com|Puro Classico|Puro classico|puro classico|PURO CLASSICO|PuroClassico/g;
@@ -331,15 +679,24 @@ function footLinks(site) {
 }
 const PART_OF = site => `${esc(site.name)} is part of <a href="${MAIN}/">Puro Classico</a>, an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.`;
 
-function page(s, url, site, c) {
+function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
-  s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site));
-  const css = nicheCss(site);
+  s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
+  const css = nicheCss(site) + (acct.on ? acctCss(site) : ACCT_OFF_CSS);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<div class="masthead"/, css + '<div class="masthead"');   // index.html has no </head>
   // no assistant here: it answers from every find of Puro Classico
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "").replace(/<script id="pc-chat-boot">[\s\S]*?<\/script>/g, "");
   // the site's own scripts under their own addresses: Cloudflare keeps /app.js and the static scripts by address
   s = s.replace(/(\b(?:src|href)="\/(?:app|pcs|track)\.js\?v=[^"&]+)"/g, `$1&nv=${site.key}-${NICHE_VER}"`);
+  if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
+  if (acct.on) {
+    // the app with this site's account calls (the script and its preload under the same address), the card's words in the
+    // HTML itself so Puro Classico's never flash, and the code form at the end of the page
+    s = s.replace(/(\b(?:src|href)="\/app\.js\?v=[^"]+)"/g, `$1&a=1"`)
+      .replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(site.acct[k]));
+    const tail = acctJs({ api: "/api/niche-auth", members: site.key + "_members", del: site.key + "_delete_me", name: site.name, joined: site.joined, nudge: site.nudge });
+    s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
+  }
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${site.icons.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${site.icons.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, `<meta name="theme-color" content="${site.theme.light}">`);
   if (home) {
@@ -403,10 +760,15 @@ export const APP_PATCHES = [
   ['/(^|\\.)(puroclassico|archive-finds)\\.com$/.test(location.hostname)', "true"],
   // the welcome tour has no "What's your style?" step: the whole site is one style
   ["const skip=k=>(k===3&&LOCKED)||(k===4&&!suOf());", "const skip=k=>k===1||(k===3&&LOCKED)||(k===4&&!suOf());"],
+  // ... nor Puro Classico's video, which shows its own site
+  [TOUR_VIDEO, ""],
+  // ... and "How ordering works" is four lines with a short sentence each (this look has no icons to carry them)
+  ['const how=[["cart","Tap Buy"],["store","Agent buys it"],["camera","Check QC photos"],["truck","Ships to you"]];',
+   'const how=[["cart","Tap Buy<small>The find opens at your shopping agent.</small>"],["store","The agent buys it<small>It reaches the agent\'s warehouse in a few days.</small>"],["camera","Check the QC photos<small>Real photos of your item. Not right? Send it back.</small>"],["truck","It ships to you<small>Pick a shipping line and it comes to your door.</small>"]];'],
 ];
 // The app's own words on this site (the T table in index.html, every language): put in right before a known line of the app.
 export const T_ANCHOR = "/* 12 Nov 2026: the Recommended pill on partner-swapped finds */";
-const tPatch = site => `;(function(){try{var o=${JSON.stringify({ ...site.words, footer_line: site.line })};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
+const tPatch = (site, acct) => `;(function(){try{var o=${JSON.stringify({ ...site.words, footer_line: site.line, ...(acct ? site.acct : {}) })};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
 export async function nicheRewrite(ctx, res, url, site) {
   if (res.headers.get("x-niche-done")) { const r = new Response(res.body, res); r.headers.delete("x-niche-done"); return r; }   // kept, already rewritten
   const type = res.headers.get("content-type") || "";
@@ -415,11 +777,11 @@ export async function nicheRewrite(ctx, res, url, site) {
   const html = /html/i.test(type), js = /javascript/i.test(type);
   if (!html && !js && !/^\/(search-index\.json|data\/dashboard\.json)$/.test(url.pathname)) return res;
   if (js && !/^\/(app|pcs|track|size|also|buy1|feedback)\.js$/.test(url.pathname)) return res;
-  const cacheable = !html && url.searchParams.has("v");
+  const cacheable = !html && url.searchParams.has("v") && !url.hostname.endsWith(".localhost");   // a local test server keeps nothing
   const short = !cacheable && (res.status === 200 || (res.status === 404 && html)) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);
   const key = cacheable ? new Request(`https://ssr-cache.internal/niche/${site.key}/${NICHE_VER}/${url.host}${url.pathname}${url.search}`) : short ? shortKey(site, url) : null;
   if (key && !short) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
-  const [rep, raw] = await Promise.all([reportedIds(ctx.env, url.origin), res.text()]);
+  const [rep, raw, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(), html ? nicheAccounts(ctx.env, url, site) : null]);
   setHidden(rep);   // so the counts leave out the hidden finds
   const c = nicheCounts(site);
   let body;
@@ -427,10 +789,14 @@ export async function nicheRewrite(ctx, res, url, site) {
   else if (url.pathname === "/data/dashboard.json") body = dashboard(raw, site);
   else {
     body = swap(raw, url.origin, url.host, site, c);
-    if (html) body = page(body, url, site, c);
+    if (html) body = page(body, url, site, c, acct);
     else if (url.pathname === "/app.js" || url.pathname === "/pcs.js") {
       for (const [from, to] of APP_PATCHES) body = body.split(from).join(to);
-      if (url.pathname === "/app.js") body = body.replace(T_ANCHOR, m => tPatch(site) + m);
+      if (url.pathname === "/app.js") {
+        const a = url.searchParams.get("a") === "1";   // set by page() when the site's accounts are on
+        if (a) body = appAcct(body, site);
+        body = body.replace(T_ANCHOR, m => tPatch(site, a) + m);
+      }
     }
   }
   const out = new Response(body, res);
