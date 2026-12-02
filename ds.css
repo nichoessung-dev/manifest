@@ -843,7 +843,8 @@ h2.h-ic + .gl{margin-top:12px}
 .tk-out[data-state="empty"] .tk-empty{min-height:120px;justify-content:center}
 
 /* shipping calculator: inputs left, sticky result right inside one wide card */
-.tk-ship{display:grid;gap:24px}
+/* one column that may be narrower than its widest line (2 Dec 2026: on a 360px phone the column grew to its content, 333px in a 298px card, and the page slid 4px sideways) */
+.tk-ship{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 @media (min-width:900px){
   .tk-ship{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
   .tk-ship-out{position:static;margin-top:0}
