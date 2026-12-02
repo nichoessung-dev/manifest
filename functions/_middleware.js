@@ -534,7 +534,9 @@ async function route(ctx) {
     const fresh = isArchive(url) ? newFindsHtml(newest(400, null, await reportedIds(ctx.env, url.origin)).filter(archiveShow).slice(0, NEW_LINKS), "New finds")
       : nsite ? newFindsHtml(newest(1500, null, await reportedIds(ctx.env, url.origin)).filter(nsite.keep).slice(0, NEW_LINKS), "New finds")
       : newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
-    const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null)).cards, fresh));
+    // a niche site's home has its grid right under a short hero, like a hub: its first photos are the largest paint, so
+    // they load first (off 0); the main site's home keeps them behind the rows above its grid (off 8)
+    const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null, nsite ? 0 : 8)).cards, fresh));
     return path === "/" ? keep(home) : home;   // homepage from the same edge cache as the hubs (~0.22 s -> ~0.11 s TTFB)
   }
   // /spreadsheet (owner, 24 Nov 2026): the spreadsheet alone, for the guides and hubs to send visitors to. The homepage
