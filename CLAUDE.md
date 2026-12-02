@@ -74,7 +74,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - His less-seen finds get seen (owner chose "Show more of his finds", 1 Dec 2026: 84% of his finds had under 10 views in 30
   days and his sales follow views): `swFresh`, `swDaily`, `swFreshMix` in index.html. In the popular order every 4th place of
   a list's partner block, and 4 of the 16 in Recommended finds, go to his finds with under 10 views, a clean cut-out photo
-  and a real price, in a daily order. Not in a text search, a price sort or the saved list.
+  and a real price, in a daily order. Not in a text search, a price sort or the saved list. Only brands that sold in his
+  store (owner, 2 Dec 2026, chose "Brands that sell": an Onitsuka Tiger shoe with 1 view, a brand he never sold, held 4th
+  place): `SW_SELLS` in index.html (brand -> lift, written by `python scripts/partner_sells.py sync`, and by every new
+  export run), and the daily order leans on his best sellers (`swDailyW`, a weighted draw, weight the lift up to 4).
 - Oopbuy (owner, 1 Dec 2026): a coupon box under the subtitle of the default agent's hub (`promo` in the pages.js agent
   spec, placed by the middleware after p.hero-sub; Wishifinds strips it), and the best shopping agent guide recommends Oopbuy.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix

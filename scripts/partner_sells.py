@@ -11,6 +11,10 @@ items is not trusted like one with 60; lift = rate / average (1 = average, 2 = t
 through the site's find for it: his own listing, or a find swapped to it (data/link_swaps.json).
 
   python scripts/partner_sells.py <export.xls>
+  python scripts/partner_sells.py sync      only write the SW_SELLS block of index.html from data/partner_sells.json
+
+index.html gets the brands with a sale (SW_SELLS, folded name -> lift): only his unseen finds of those brands get the
+fresh places of the lists, best sellers first (owner, 2 Dec 2026, chose "Brands that sell"). Bump PRODUCT_TPL after a sync.
 """
 import collections, json, os, re, sys, time
 
@@ -35,7 +39,22 @@ def export_rows(path):
         if m: yield m.group(1).lstrip("0"), max(0, q)
 
 
+def sync_index():
+    """Write the brands that sold (folded name -> lift) into index.html's SW_SELLS block."""
+    doc = json.load(open(OUT, encoding="utf-8"))
+    sells = {k: v[0] for k, v in sorted(doc.get("brand", {}).items()) if k and len(v) > 2 and v[2] > 0}
+    path = os.path.join(ROOT, "index.html")
+    html = open(path, encoding="utf-8").read()
+    a, b = "/* SW_SELLS start */\n", "/* SW_SELLS end */"
+    i, j = html.find(a), html.find(b)
+    if i < 0 or j < i: sys.exit("index.html has no SW_SELLS block")
+    new = html[:i + len(a)] + "const SW_SELLS=" + json.dumps(sells, separators=(",", ":")) + ";\n" + html[j:]
+    if new != html: open(path, "w", encoding="utf-8").write(new)
+    print("index.html SW_SELLS: %d brands with a sale%s" % (len(sells), "" if new != html else " (no change)"))
+
+
 def main():
+    if sys.argv[1:2] == ["sync"]: return sync_index()
     if len(sys.argv) < 2: sys.exit(__doc__)
     sales = dict(export_rows(sys.argv[1]))
     cat = load_catalog(os.path.join(ROOT, "index.html"))[1]
@@ -67,6 +86,7 @@ def main():
     json.dump(doc, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1); open(OUT, "a").write("\n")
     top = lambda k: ", ".join("%s %.2f" % (n, v[0]) for n, v in sorted(doc[k].items(), key=lambda kv: -kv[1][0])[:8])
     print("%d of his items on the site, %d units, %.3f a item | brands: %s | types: %s" % (items, units, base, top("brand"), top("type")))
+    sync_index()
 
 
 if __name__ == "__main__":

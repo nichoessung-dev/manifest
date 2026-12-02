@@ -5305,15 +5305,28 @@ function arFirst(l){ const x=[], y=[]; for(const p of l)(p.ar?x:y).push(p); retu
    with a clean cut-out photo and a real price; swDaily() orders a list the same way all day and anew the next day;
    swFreshMix() gives every 4th place of a partner block to one of them (the others keep their order). Only with the view
    stats in, in the popular order, never in a text search, a price sort or the saved list. */
+/* only brands that sold in his store (owner, 2 Dec 2026, chose "Brands that sell": an Onitsuka Tiger shoe with 1 view, a
+   brand he never sold, held 4th place on the homepage): SW_SELLS is his shop's export by brand, folded name -> lift (1 = his
+   average), brands with a sale only; swSellW() is a find's lift (0 = no sale), swFold() = archive_names.py fold() */
+/* SW_SELLS start */
+const SW_SELLS={"acne studios":9.66,"adidas":0.09,"alo":1.85,"ami":0.87,"amiri":0.58,"ap":1.78,"arcteryx":6.81,"bape":0.74,"birkenstock":1.41,"brazil":0.64,"burberry":2.68,"calvin klein":1.36,"carhartt":1.27,"cartier":1.22,"christian louboutin":1.31,"chrome hearts":2.09,"comme des garcons":1.26,"corteiz":1.09,"cp company":1.18,"crocs":1.72,"dior":0.73,"essentials":1.78,"fendi":0.76,"gallery dept":0.8,"golden goose":1.61,"goyard":1.53,"gucci":0.37,"hermes":1.59,"jordan":1.36,"lacoste":1.15,"louis vuitton":0.5,"maison margiela":3.11,"mm6 maison margiela":1.22,"moncler":1.24,"nike":0.92,"palm angels":1.46,"pampeano":2.3,"patagonia":2.3,"patek philippe":1.41,"prada":1.34,"ralph lauren":3.76,"replay":1.36,"richard mille":1.41,"rimowa":1.72,"rolex":1.98,"saint laurent":2.42,"stone island":1.49,"stussy":1.02,"supreme":1.15,"the north face":1.15,"timberland":1.78,"tom ford":1.22,"under armour":1.0};
+/* SW_SELLS end */
+function swFold(s){ return String(s||"").normalize("NFKD").replace(/[^\x00-\x7f]/g,"").toLowerCase().replace(/'/g,"").replace(/\./g," ").replace(/[^a-z0-9+]+/g," ").trim(); }
+function swSellW(p){ if(p._swW!==undefined) return p._swW; return (p._swW=SW_SELLS[swFold(p.brand)]||0); }
 function swFresh(p){ if(p._swF!==undefined) return p._swF;   /* worked out once, after the view stats are in (callers check) */
-  let v=false; try{ v=(p.views||0)<10&&!!p.img&&!!pcCut(p)&&(p.pq||0)<0.3&&!isPH(p.price); }catch(e){} return (p._swF=v); }
-function swDaily(list){ const d=new Date().toISOString().slice(0,10), h=s=>{ let x=2166136261; for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619); } return x>>>0; };
-  return list.map(p=>[h(d+":"+p.id),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+  let v=false; try{ v=(p.views||0)<10&&!!p.img&&!!pcCut(p)&&(p.pq||0)<0.3&&!isPH(p.price)&&swSellW(p)>0; }catch(e){} return (p._swF=v); }
+const swHash=s=>{ let x=2166136261; for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619); } return x>>>0; };
+function swDaily(list){ const d=new Date().toISOString().slice(0,10);
+  return list.map(p=>[swHash(d+":"+p.id),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+/* the fresh picks in a daily order that leans on his best sellers: a weighted draw (key -ln(u)/w), w = the brand's lift,
+   at most 4 so one brand never takes every place */
+function swDailyW(list){ const d=new Date().toISOString().slice(0,10);
+  return list.map(p=>[-Math.log((swHash(d+":"+p.id)+1)/4294967297)/Math.min(4,Math.max(0.2,swSellW(p)||0.2)),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
 function swFreshMix(a){
   if(!window.__pcStatsIn||a.length<8) return a;
   const fr=[], rest=[]; for(const p of a)(swFresh(p)?fr:rest).push(p);
   if(!fr.length||!rest.length) return a;
-  const f=swDaily(fr), out=[]; let i=0, j=0;
+  const f=swDailyW(fr), out=[]; let i=0, j=0;
   while(i<rest.length||j<f.length){ if((out.length+1)%4===0&&j<f.length) out.push(f[j++]); else if(i<rest.length) out.push(rest[i++]); else out.push(f[j++]); }
   return out;
 }
@@ -8610,7 +8623,7 @@ function wirePPFilters(){
            of his finds"; swFresh and swDaily sit by swapFirst) */
         if (w.__pcStatsIn && typeof swDaily === "function") {
           var inRow = {}; items.forEach(function (p) { inRow[p.id] = 1; inRow["m:" + railModel(p)] = 1; inRow["l:" + pcListKey(p)] = 1; });
-          var fr = swDaily(sw2.filter(function (p) { return !inRow[p.id] && !inRow["m:" + railModel(p)] && !inRow["l:" + pcListKey(p)] && swFresh(p); }));
+          var fr = (typeof swDailyW === "function" ? swDailyW : swDaily)(sw2.filter(function (p) { return !inRow[p.id] && !inRow["m:" + railModel(p)] && !inRow["l:" + pcListKey(p)] && swFresh(p); }));
           fr = fr.filter(function (p) { var l = "l:" + pcListKey(p); if (inRow[l]) return false; inRow[l] = 1; return true; });
           [3, 7, 11, 15].forEach(function (k) { if (fr.length && k <= items.length) items.splice(k, 0, fr.shift()); });
           items = items.slice(0, PER);
