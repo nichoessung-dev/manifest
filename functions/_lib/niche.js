@@ -9,13 +9,13 @@
 // A new site is one entry in SITES (name, hosts, keep, look, words). Change NICHE_VER after editing anything here (it
 // keys the kept copies). The anchors this file patches in the app's script are checked by scripts/test_niche.mjs.
 import { OLD_MONEY } from "./content.js";
-import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid } from "./site.js";
+import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid, score, money, productUrl } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n12";
+export const NICHE_VER = "n13";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1125,6 +1125,22 @@ function dropSection(s, id) {
   const li = new RegExp(`<li><a href="#${id}">[\\s\\S]*?</a></li>`, "g"), n = (s.match(li) || []).length;
   return n ? s.replace(li, "").replace(/(\d+)( sections)/g, (m, k, t) => (k - 1) + t) : s;
 }
+// The QC tool's "Finds with the most buyer QC photos" (pages.js qcFinderExtra: the 12 of the whole catalogue): the site's
+// own 12, written the same way. When the photo counts are not loaded the lines of outside finds just go, and with
+// fewer than four lines the block goes. Its sentence about the main site's QC spreadsheet and count ends earlier.
+function ownQcList(s, site) {
+  const at = s.indexOf("Finds with the most buyer QC photos</h2>"); if (at < 0) return s;
+  const a = s.lastIndexOf('<section class="prose">', at), b = a < 0 ? -1 : elEnd(s, a); if (b < 0) return s;
+  const { byId, all } = idx(), mine = mineOf(site);
+  const most = all.filter(p => p.qc >= 1 && p.qcN >= 1 && p.img && shown(p) && mine(p)).sort((x, y) => y.qcN - x.qcN || score(y) - score(x)).slice(0, 12);
+  let sec = s.slice(a, b).replace(/, or browse all [\d,]+ finds with QC photos in the (?:<a\b[^>]*>)?QC spreadsheet(?:<\/a>)?/, "");
+  const lines = most.length >= 4
+    ? most.map(p => `<li><a href="${productUrl(p)}#qc">${p.brand && !p.title.toLowerCase().startsWith(p.brand.toLowerCase()) ? esc(p.brand) + " " : ""}${esc(p.title)}</a>: ${p.qcN.toLocaleString("en-US")} QC photos on its page, ${money(p.cny)}</li>`)
+    : (sec.match(/<li>[\s\S]*?<\/li>/g) || []).filter(li => { try { return mine(byId.get(decodeURIComponent((li.match(/href="\/product\/([^"#?]+)/) || [])[1] || ""))); } catch (e) { return false; } });
+  if (lines.length < 4) return s.slice(0, a) + s.slice(b);
+  sec = sec.replace(/<ul>[\s\S]*<\/ul>/, () => "<ul>" + lines.join("") + "</ul>");
+  return s.slice(0, a) + sec + s.slice(b);
+}
 // Links to pages this site does not have (other brands, /best, /new, a category without its finds: nicheRedirect). A list
 // line or a chip that is only such a link goes, with its group when nothing is left; so does the link beside a heading
 // ("See all new finds") and a button. Inside a sentence the words stay, without the link. A page that lives on the main
@@ -1133,7 +1149,10 @@ function ownLinks(s, site) {
   const to = h => { const p = h.replace(/[?#].*$/, ""); return /^\/(?!\/)/.test(p) && !/^\/(product|img|api|go|e|r|c|fonts)\//.test(p) ? nicheRedirect(site, p) : null; };
   const out = h => { const t = to(h); return !!t && !/^https?:/.test(t); };
   const A = /<a\b([^>]*)\bhref="([^"]+)"([^>]*)>((?:(?!<\/a>)[\s\S])*)<\/a>/g;
+  const { byId } = idx(), mine = mineOf(site), foreign = id => { try { const p = byId.get(decodeURIComponent(id)); return !!p && !mine(p); } catch (e) { return false; } };
   const fix = t => {
+    // a list line that opens with a find from outside the group ("AP Royal Oak Watch: 20 QC photos on its page")
+    t = t.replace(/<li>\s*<a\b[^>]*\bhref="\/product\/([^"#?]+)[^"]*"[^>]*>(?:(?!<\/li>)[\s\S])*<\/li>/g, (m, id) => foreign(id) ? "" : m);
     t = t.replace(/<li>\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>\s*<\/li>/g, (m, h) => out(h) ? "" : m);
     t = t.replace(/<div class="hx-group"><h3>[^<]*<\/h3><ul class="hx-links[^"]*"><\/ul><\/div>/g, "");
     t = t.replace(/<div class="hx-chips">([\s\S]*?)<\/div>/g, (m, inner) => { const kept = inner.replace(A, (x, a, h) => out(h) ? "" : x); return kept.trim() ? `<div class="hx-chips">${kept}</div>` : ""; });
@@ -1159,6 +1178,9 @@ function ownExamples(s, site) {
   });
 }
 
+// for scripts/test_niche.mjs: the steps that keep a server page to the site's own finds and pages
+export const nicheParts = { elEnd, ownGuideFinds, dropSection, ownProductRows, ownQcList, ownLinks, ownExamples };
+
 function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
   s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
@@ -1173,6 +1195,7 @@ function page(s, url, site, c, acct = { on: false }) {
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
   if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
   if (s.includes('class="tk-qcs"')) s = ownExamples(s, site);
+  if (url.pathname.startsWith("/tools/")) s = ownQcList(s, site);
   if (url.pathname.startsWith("/guides/")) {
     s = ownGuideFinds(s, url, site, c);
     // the explainer's two sections of the main site's numbers (its count per category, this week's new finds) are not this site's

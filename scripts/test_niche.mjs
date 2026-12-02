@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName, mineOf } from "../functions/_lib/niche.js";
+import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName, mineOf, nicheParts } from "../functions/_lib/niche.js";
 import { P, shown } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
@@ -120,6 +120,48 @@ assert.ok(siteJs.includes('export const grid = (list, eager = 0) => `<div class=
   assert.ok(w.about.some(a => / on the spreadsheet, in numbers$/.test(a[0])) && !nw.about.some(a => / in numbers$|^New /.test(a[0])), "a marketplace hub here has no numbers of the main site");
   const b = hubSpec("/brand/ralph-lauren"), nb = nicheSpec(om, b, hubList(b).list);
   assert.ok(nb.about.some(a => / on the spreadsheet, in numbers$/.test(a[0])), "a brand's own numbers stay"); }
+//    the steps that clean a server page, on small pages written the way pages.js writes them
+{ const { ownLinks, dropSection, ownQcList, ownProductRows, ownGuideFinds, elEnd } = nicheParts, mine = mineOf(om);
+  const own = P.filter(p => shown(p) && mine(p)), out = P.filter(p => shown(p) && !mine(p) && p.brand), U1 = new URL("https://www.oldmoneysheet.com/"), c = nicheCounts(om);
+  const li = p => `<li><a href="/product/${encodeURIComponent(p.id)}#qc">${p.title}</a>: 20 QC photos on its page, $9</li>`;
+  { const t = '<div class="g"><div class="c">a</div><div class="c">b</div></div><p>x</p>'; assert.equal(elEnd(t, 0), t.indexOf("<p>x</p>"), "an element ends at its own closing tag, not at a card's"); }
+  // links: a list line, a group left empty, chips, the link beside a heading, a row with dots, a sentence, About, a script
+  const page = '<div class="hx-group"><h3>Top brands</h3><ul class="hx-links two"><li><a href="/brand/ralph-lauren">Ralph Lauren</a></li><li><a href="/brand/nike">Nike</a></li></ul></div>' +
+    '<div class="hx-group"><h3>Best reps by model</h3><ul class="hx-links"><li><a href="/best/zip-hoodie">Best Zip Hoodie reps</a></li></ul></div>' +
+    '<nav class="hx-row open" aria-label="Related pages"><div class="hx-chips"><a href="/best/x"><svg class="ic sm"></svg>Best X reps</a></div></nav>' +
+    '<div class="hx-new-top"><h2 id="n" class="hx-h2">New finds</h2><a href="/new">See all new finds<svg></svg></a></div>' +
+    '<p><a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a> · <a href="/cnfans-spreadsheet">CNFans spreadsheet</a> · <a href="/qc-spreadsheet">QC spreadsheet</a> (finds with buyer QC photos)</p>' +
+    '<p>Brands like <a href="/brand/corteiz">Corteiz</a> run big. <a class="btn" href="/qc-spreadsheet">QC photos spreadsheet</a></p><footer><a href="/about">About</a></footer>' +
+    `<ul>${li(own[0])}${li(out[0])}</ul><script>var x = '<li><a href="/brand/nike">Nike</a></li>';</script>`;
+  const done = ownLinks(page, om);
+  assert.ok(done.includes('<li><a href="/brand/ralph-lauren">Ralph Lauren</a></li>') && !/href="\/brand\/nike">Nike<\/a><\/li><\/ul>/.test(done), "a list line to another brand goes, the site's own stays");
+  assert.ok(!done.includes("Best reps by model") && !done.includes("hx-chips") && !done.includes("hx-row"), "a group, a chip row and its nav go when nothing is left");
+  assert.ok(done.includes('class="hx-h2">New finds</h2></div>'), "the link beside a heading goes");
+  assert.ok(done.includes('<p><a href="/oopbuy-spreadsheet">Oopbuy spreadsheet</a></p>'), "a row of links with dots loses the missing ones, dot and note with them: " + done.match(/<p><a href="\/oopbuy[^]*?<\/p>/));
+  assert.ok(done.includes("Brands like Corteiz run big. </p>"), "inside a sentence the words stay, a button goes");
+  assert.ok(done.includes('<a href="https://www.puroclassico.com/about">About</a>'), "About links to the main site");
+  assert.ok(done.includes(li(own[0])) && !done.includes(li(out[0])), "a list line of a find from outside the group goes");
+  assert.ok(done.includes(`<script>var x = '<li><a href="/brand/nike">Nike</a></li>';</script>`), "scripts are left alone");
+  // a guide's section and its lines in the lists of sections
+  const g = '<ul><li><a href="#a">A</a></li><li><a href="#b"><svg></svg>B</a></li></ul><span>3 sections</span><h2 id="a">A</h2><p>1</p><h2 id="b" class="h-ic">B</h2><p>2</p><h2 id="c">C</h2><p>3</p>';
+  assert.equal(dropSection(g, "b"), '<ul><li><a href="#a">A</a></li></ul><span>2 sections</span><h2 id="a">A</h2><p>1</p><h2 id="c">C</h2><p>3</p>');
+  // the QC tool's list: with fewer than four of the site's own it goes, with four or more only they stay
+  const qc = l => `<section class="prose"><h2 class="h-ic">Finds with the most buyer QC photos</h2><p>Open one and tap QC to see them, or browse all 1,389 finds with QC photos in the <a href="/qc-spreadsheet">QC spreadsheet</a>.</p><ul>${l.map(li).join("")}</ul></section><p>after</p>`;
+  assert.equal(ownQcList(qc([own[0], out[0], out[1], own[1]]), om), "<p>after</p>");
+  const q5 = ownQcList(qc([own[0], out[0], own[1], own[2], out[1], own[3], own[4]]), om);
+  assert.ok(!q5.includes("QC spreadsheet") && q5.includes("tap QC to see them.</p>") && own.slice(0, 5).every(p => q5.includes(li(p))) && !q5.includes(li(out[0])) && q5.endsWith("</section><p>after</p>"), "the QC tool's list keeps the site's own");
+  // the rows under a find: the site's own stay and the row is filled up from the same category
+  const open = own.find(p => own.filter(x => x.cat === p.cat).length > 30), same = own.filter(p => p.cat === open.cat && p.id !== open.id), card = p => `<div class="c rc"><a class="cl" href="/product/${encodeURIComponent(p.id)}">x</a></div>`;
+  const row = (h, l) => `<div class="sh"><h2>${h}</h2><a class="vm" href="/category/tops">All</a></div><div class="g">${l.map(card).join("")}</div>`;
+  const pp = ownProductRows(row("Similar tops", [same[0], out[0], out[1], same[1], out[2], out[3], out[4], same[2]]) + "<p>end</p>", new URL("/product/" + encodeURIComponent(open.id), U1), om, c);
+  const got = [...pp.matchAll(/<a class="cl" href="\/product\/([^"]+)"/g)].map(m => decodeURIComponent(m[1]));
+  assert.ok(got.length === 8 && new Set(got).size === 8 && !got.includes(String(open.id)) && got.every(id => mine(P.find(p => String(p.id) === id))) && pp.endsWith("<p>end</p>"), "the row under a find holds 8 of the site's own: " + got.length);
+  assert.equal(ownProductRows(row("Similar tops", [same[0], same[1], same[2], same[3]]) + "<p>end</p>", new URL("/product/" + encodeURIComponent(open.id), U1), om, c), row("Similar tops", [same[0], same[1], same[2], same[3]]) + "<p>end</p>", "a row of the site's own is left as it is");
+  // a guide's popular finds: the site's own, and the site's count in the link
+  const gf = ownGuideFinds(`<section class="ga-finds" aria-labelledby="h"><div class="ga-sh"><h2 id="h">Popular 1688 finds</h2><a href="/1688-spreadsheet">Open the 1688 spreadsheet: 3,210 finds<svg></svg></a></div><p>x</p><div class="g">${[out[0], own[0]].map(card).join("")}</div></section><p>end</p>`, U1, om, c);
+  const n1688 = own.filter(p => p.platform === "1688").length, gids = [...gf.matchAll(/<a class="cl" href="[^"]*\/product\/([^"]+)"/g)].map(m => decodeURIComponent(m[1]));
+  if (n1688 >= 4) assert.ok(gf.includes(`Open the 1688 spreadsheet: ${n1688.toLocaleString("en-US")} finds`) && gids.length === Math.min(8, n1688) && gids.every(id => { const p = P.find(x => String(x.id) === id); return mine(p) && p.platform === "1688"; }) && gf.endsWith("</section><p>end</p>"), "a guide's finds are the site's own of that marketplace, with the site's count");
+  else assert.equal(gf, "<p>end</p>"); }
 assert.equal(nicheRedirect(om, "/category/toys"), "/spreadsheet");
 assert.equal(nicheRedirect(om, "/category/tops/jerseys"), "/category/tops");
 assert.equal(nicheRedirect(om, "/category/tops"), null);
