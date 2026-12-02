@@ -236,6 +236,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   in APP_PATCHES) and `findCss` (the app's find view and the /product/ pages; `data-pg` on <html> names the page, the
   Details list gets `open`, server cards `.g>.c` are the sheet's tiles). Tests: `node scripts/test_niche_mail.mjs`
   (stand-ins for Supabase and Plunk). To switch a site's email on: the steps in the workflow's header.
+  The owner reads a site's email drafts on a private page, not as files (2 Dec 2026): `python scripts/niche_mail_review.py
+  <key> DIR` builds it (every email in the order a member gets it, when and to whom, sender, subject and preview line, a
+  phone picture in light and dark, the text to copy, a "read" mark per email); a session publishes DIR/emails.html with
+  the Artifact tool as his page "Old Money Sheet emails". After a change to an email, build it again and publish to that
+  same page (the Artifact list finds it), never into this public repository.
   Every other page too (2 Dec 2026, owner: "continue making everything perfect", "dont ask me anything"): `baseCss` in
   niche.js gives the design system's parts the site's look on niche hosts (square ink buttons, labels in place of pill
   badges, no icon tiles, hairline boxes, chips and filters as words, search and menus as paper with a hairline), so
