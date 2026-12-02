@@ -53,13 +53,15 @@ MBOX = ["gmail", "outlook", "yahoo", "icloud", "other"]
 MBOX_COLS = ["delivered", "bounces", "soft", "complaints", "unsubs"]
 # Warning and stop lines in % (research report): complaints over the last 30 days, hard bounces and unsubscribes in one
 # send (or over the last 7 days, which covers the small daily welcome sends), and the machine share of clicks (30 days).
-ALARM = {"complaints": (0.05, 0.1), "bounces": (1.0, 2.0), "unsubs": (None, 1.0), "machine": (35.0, 50.0),
+# machine clicks: a warning only, from CLICKS_MIN clicks (owner, 2 Dec 2026, chose "Make it a warning": two mailboxes
+# behind a link scanner, which opens every link of an email, made 36 of the first 53 clicks and showed a red Stop)
+ALARM = {"complaints": (0.05, 0.1), "bounces": (1.0, 2.0), "unsubs": (None, 1.0), "machine": (35.0, None),
          "delivered": (98.0, 95.0)}   # delivered out of sent: a warning under 98%, stop under 95% (only with delivery reports)
 DELIVERY_WAIT_H = 2         # emails younger than this are left out of the delivered share (their reports may still come)
 COMPLAINTS_SEND_WARN = 2    # 2 complaints in one send: a warning whatever the rate
 COMPLAINTS_24H_STOP = 3     # Plunk's new-project limit warns at 3 complaints in 24 hours and switches the project off at 7
 SEND_MIN = 100              # per-send lines only for sends of this many emails (one complaint in 30 emails says little)
-CLICKS_MIN = 20             # the machine share only from this many clicks in 30 days
+CLICKS_MIN = 100            # the machine share only from this many clicks in 30 days (20 until 2 Dec 2026)
 
 FAST_S, QUICK_S, BURST_S, BOT_AT = 5, 30, 2, 3
 # Check these against your own clicks (select asn, count(*) from email_events where type = 'click' group by 1) and add to them.
