@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a76";
+export const ARCH_VER = "a77";   // a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -991,14 +991,22 @@ h1{margin:0;font:600 42px/1.05 "Playfair Display",Georgia,serif;letter-spacing:.
 .copy{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid rgba(241,223,193,.45);background:transparent;color:var(--c);font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .copy:hover{background:var(--g3)}.copy.on{background:var(--c);color:var(--g)}
 footer{margin:30px 0 0;color:var(--m);font-size:12px;line-height:1.6}footer a{color:var(--c2)}
-@media (prefers-reduced-motion:reduce){.btn,.soc a{transition:none}}
+/* his Discord stands out (owner, 2 Dec 2026: "make the discord on /links more noticeble"): filled in Discord's colour, a Join tag and a
+   soft shine every few seconds; the icon under the bio in the same colour */
+.btn.dcb{position:relative;overflow:hidden;background:#5865F2;border-color:#5865F2;color:#fff;box-shadow:0 12px 30px rgba(88,101,242,.32)}
+.btn.dcb:hover{background:#4E5AE6}.btn.dcb .i.dc{background:rgba(255,255,255,.16)}.btn.dcb .s{opacity:.92}
+.join{flex:none;padding:10px 14px;background:#fff;color:#4752C4;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.btn.dcb::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:afx-shine 5s ease-in-out 1s infinite;pointer-events:none}
+@keyframes afx-shine{0%{left:-60%}30%,100%{left:130%}}
+.soc a.dc{background:#5865F2;border-color:#5865F2;color:#fff}.soc a.dc:hover{background:#4E5AE6}
+@media (prefers-reduced-motion:reduce){.btn,.soc a{transition:none}.btn.dcb::after{animation:none;display:none}}
 </style></head><body><main>
 <a class="av" href="${TT.url || "/"}"${TT.url ? ' target="_blank" rel="noopener"' : ""} aria-label="${name}${TT.url ? " on TikTok" : ""}"><img src="${av}" alt="${name}" width="116" height="116"></a>
 <h1>${name}</h1>
 ${CREATOR ? `<p class="hd"><a href="${TT.url}" target="_blank" rel="noopener">@${esc(TT.handle)}</a>${stats}</p>` : ""}<p class="bio">${esc(BIO)}</p>
-<nav class="soc" aria-label="${name} elsewhere">${CREATOR ? `<a href="${TT.url}" target="_blank" rel="noopener" aria-label="TikTok">${LINK_ICONS.tiktok}</a>` : ""}${disc ? `<a href="${esc(disc)}" target="_blank" rel="noopener" aria-label="Discord">${LINK_ICONS.discord.replace('fill="#fff"', 'fill="currentColor"')}</a>` : ""}</nav>
+<nav class="soc" aria-label="${name} elsewhere">${CREATOR ? `<a href="${TT.url}" target="_blank" rel="noopener" aria-label="TikTok">${LINK_ICONS.tiktok}</a>` : ""}${disc ? `<a class="dc" href="${esc(disc)}" target="_blank" rel="noopener" aria-label="Discord">${LINK_ICONS.discord.replace('fill="#fff"', 'fill="currentColor"')}</a>` : ""}</nav>
 ${btn(" main", "/spreadsheet", collage, `The ${name} spreadsheet`, `${esc(c.plus)} finds, my picks first, with QC photos`)}
-${disc ? btn("", disc, `<span class="i dc">${LINK_ICONS.discord}</span>`, CREATOR ? `${esc(WHOSE)} Reps Discord` : "The Discord", "Join the server", "noopener") : ""}
+${disc ? `<a class="btn dcb" href="${esc(disc)}" target="_blank" rel="noopener"><span class="i dc">${LINK_ICONS.discord}</span><span class="x"><span class="t">${CREATOR ? `${esc(WHOSE)} Reps Discord` : "The Discord"}</span><span class="s">Join the server, it's free</span></span><span class="join">Join</span></a>` : ""}
 ${kako ? btn("", kako.u, `<span class="i kb">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="40" height="40"')}</span>`, esc(kako.t), esc(kako.s), "sponsored noopener") : ""}
 ${COUPONS.length ? `<section class="codes" aria-label="Codes"><h2>My <em>codes</em></h2>${COUPONS.map(([code, d]) => `<div class="cp"><div><b>${esc(code)}</b><span>${esc(d)} your order</span></div><button type="button" class="copy" data-copy="${esc(code)}" aria-label="Copy code ${esc(code)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</section>` : ""}
 <footer><a href="/">${esc(url.host.replace(/^www\./, ""))}</a><br>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${name}</footer>
