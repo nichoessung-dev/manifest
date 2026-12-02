@@ -1637,6 +1637,9 @@ h2.az-h{margin:32px 0 8px}
   .pd-media > .pimg{order:1}
   .pd-media > .thumbs{order:2}
   .pd > .pd-info{order:3;margin-top:18px}
+  /* the photo strips fill the width and scroll (2 Dec 2026: with .pd-media as contents they took .pd's align-items:start
+     and grew as wide as all their photos, so on phones the photos past the screen could not be reached) */
+  .pd-media > :is(.qcs,.thumbs){align-self:stretch;min-width:0}
   .pd-media > .qc-h{margin-top:28px}
   .bc:has(+ .pd){flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
   .bc:has(+ .pd)::-webkit-scrollbar{display:none}
