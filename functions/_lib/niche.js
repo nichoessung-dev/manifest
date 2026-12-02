@@ -15,7 +15,7 @@ import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a n
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n6";
+export const NICHE_VER = "n7";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -92,7 +92,7 @@ const SITES = [{
   joined: "You're in. Your Oopbuy coupons are on their way to your inbox.",
   nudge: "Saved on this device. Sign up free to keep your saves everywhere and get up to \u00a53,500 in Oopbuy coupons.",
   words: { v9_row_tops: "Knits & tops", v9_row_jackets: "Jackets & coats", v9_row_shoes: "Loafers & sneakers", v9_all_p: "Every old money find, filtered your way." },
-  trend: [["Ralph Lauren", "Ralph Lauren"], ["Cable knit", "cable knit"], ["Quarter zip", "quarter zip"], ["Loafers", "loafer"], ["Loro Piana", "Loro Piana"], ["Polo", "polo"], ["Moncler", "Moncler"], ["Cashmere", "cashmere"]],
+  trend: [["Ralph Lauren", "Ralph Lauren"], ["Cable knit", "cable knit"], ["Quarter zip", "quarter zip"], ["Loafers", "loafer"], ["Loro Piana", "Loro Piana"], ["Polo", "polo"], ["Moncler", "Moncler"], ["Cardigans", "cardigan"]],
   theme: { light: "#FAF7F0", dark: "#0F1726" },
   icons: { fav: "/img/niche/oldmoney-favicon.png", apple: "/img/niche/oldmoney-180.png", i192: "/img/niche/oldmoney-192.png", i512: "/img/niche/oldmoney-512.png", og: "/img/niche/oldmoney-og.png" },
   light: `--ground:#FAF7F0;--surface:#FFFDF8;--surface-2:#F1ECE0;--muted-bg:#F1ECE0;--ink:#14213D;--ink-2:#33405B;--muted:#6A6558;--faint:#6A6558;
@@ -175,8 +175,9 @@ async function tablesReady(env, site) {
 }
 export async function nicheAccounts(env, url, site) {
   const live = !!(env && env[site.key.toUpperCase() + "_PLUNK_API_KEY"] && env.SUPABASE_SERVICE_KEY) && await tablesReady(env, site);
-  const look = /\.pages\.dev$|\.localhost$/i.test(url.hostname) || url.searchParams.get("acct") === "1";
-  return { on: live || look, live };
+  const q = url.searchParams.get("acct");   // ?acct=1 shows the account parts anywhere, ?acct=0 the state without them
+  const look = q !== "0" && (/\.pages\.dev$|\.localhost$/i.test(url.hostname) || q === "1");
+  return { on: q !== "0" && (live || look), live };
 }
 // The app's script with accounts on (/app.js?...&a=1): Wishifinds' patches (the member and saves tables, the code
 // sign-in in place of Supabase's Puro Classico email, no Google redirect) on this site's tables.
@@ -189,7 +190,7 @@ function appAcct(body, site) {
 const acctHead = on => `<script>try{var l=localStorage;l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");` +
   (on ? `if(l.getItem("nx.off")==="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.removeItem("nx.off")}`
       : `l.setItem("pc.gate","1");l.setItem("pc.tut.seen","1");l.setItem("nx.off","1")`) + `}catch(e){}</script>`;
-const ACCT_OFF_CSS = `<style id="niche-acct-off">#auth-btn,.hauth,#acct-menu,#gate,button.fav,[data-fav],.d-fav,#saved-chip,#pp-saved,.pp-fav{display:none!important}</style>`;
+const ACCT_OFF_CSS = `<style id="niche-acct-off">#auth-btn,.hauth,#acct-menu,#gate,button.fav,[data-fav],.d-fav,#saved-chip,#pp-saved,.pp-fav,.pcrec-ask,.fs-row[data-r="saved"]{display:none!important}</style>`;
 const acctCss = site => `<style id="niche-acct-css">
 /* the sign-up card and the sign-in sheet: paper, a hairline, square corners, one ink button */
 ${N} :is(#gate .gate-card,#auth-modal .sheet){border-radius:4px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 40px 90px -40px rgba(10,16,30,.45)!important}
@@ -563,6 +564,27 @@ ${N} .hub-promo .hp-t span{font:400 13.5px/1.45 ${UI}!important;color:var(--mute
 ${N} .hub-promo .hp-code{min-height:44px!important;padding:0 14px!important;border-radius:2px!important;border:1px dashed var(--line-2)!important;background:none!important;color:var(--ink)!important;font:450 13px/1 ${UI}!important}
 ${N} .hub-promo .hp-code b{font:600 14px/1 ${UI}!important;letter-spacing:.1em!important;font-feature-settings:"zero" 1,"tnum" 1!important}
 ${N} .hub-promo .hp-go{min-height:44px!important;padding:0 22px!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:500 14.5px/1 ${UI}!important}
+/* nothing found, nothing saved: one serif line, then words to pick */
+${N} .empty b{margin-bottom:10px!important;font:400 30px/1.1 ${SERIF}!important;letter-spacing:-.008em!important;color:var(--ink)!important}
+${N} #empty-x .ex-h{${LABEL}}
+${N} #empty-x .ex-row{gap:4px 22px!important}
+${N} .ex-pop{height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:450 14.5px/1.3 ${UI}!important;text-decoration:underline;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+${N} #empty #empty-clear{height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font:450 13.5px/1.2 ${UI}!important;text-decoration:underline;text-underline-offset:4px}
+/* the about block under the sheet (the homepage and every hub): text on the page, a hairline above, words to pick */
+${N} #seo{margin-top:72px!important;background:none!important;border:0!important}
+${N} #seo>.wrap{max-width:var(--maxw,1280px)!important;padding-block:0 28px!important}
+${N} #seo .seo-in>h2{margin:0 0 16px!important;padding-top:44px!important;border-top:1px solid var(--line)!important;font:400 34px/1.08 ${SERIF}!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+${N} #seo .seo-p1{max-width:66ch!important;margin:0 0 6px!important;font-size:15.5px!important;line-height:1.65!important;color:var(--muted)!important}
+${N} #seo .seo-p1 strong{color:var(--ink);font-weight:500}
+${N} #seo .seo-lbl{margin:26px 0 6px!important;${LABEL}}
+${N} #seo .seo-chips{gap:2px 24px!important}
+${N} #seo .seo-chips a{min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 14.5px/1.3 ${UI}!important}
+@media (hover:hover){${N} #seo .seo-chips a:hover{text-decoration:underline;text-underline-offset:5px}}
+${N} #seo .seo-qs{display:block!important;max-width:760px;margin:34px 0 0!important;border-top:1px solid var(--line)}
+${N} #seo details.seo-q{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important}
+${N} #seo details.seo-q>summary{min-height:0!important;padding:15px 0!important;background:none!important}
+${N} #seo details.seo-q>summary h3{font:450 15.5px/1.4 ${UI}!important;color:var(--ink)!important}
+${N} #seo details.seo-q p{padding:0 0 16px!important;max-width:62ch;color:var(--muted)!important}
 /* a missing page: one quiet line */
 ${N} .pc-miss{display:block!important;margin:0 auto 22px!important;padding:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:400 14px/1.5 ${UI}!important;text-align:center}
 /* buttons */
@@ -652,7 +674,7 @@ ${MN} aside.sx :is(.sx-e,.sx-f,.sx-r){display:none!important}
 ${MN} aside.sx .sx-h{font:400 28px/1.12 ${SERIF}!important;color:var(--ink)!important}
 ${MN} aside.sx .sx-p{color:var(--muted)!important}
 /* what opens over the page (menus, the settings, the filters' boxes): paper, a hairline, square corners */
-${N} :is(.menu,.tools-menu,.cselmenu,.price-pop,#acct-menu,.v9-prefs,.ex-pop){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
+${N} :is(.menu,.tools-menu,.cselmenu,.price-pop,#acct-menu,.v9-prefs){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
 ${N} :is(.cselitem,.tools-menu a,.tools-menu button,#acct-menu>*){border-radius:0!important;font:450 14px/1.3 ${UI}!important}
 ${N} .cselitem.sel{background:none!important;font-weight:500!important}
 @media (hover:hover){${N} :is(.cselitem,.tools-menu a,#acct-menu>*):hover{background:var(--surface-2)!important}}
@@ -862,6 +884,9 @@ html[data-niche] [data-ag]{--ag1:var(--fill)!important;--ag2:var(--fill)!importa
 ${tourCss}${findCss(site)}${baseCss(site)}/* the footer */
 .niche-foot{margin:18px 0 0;font:400 13.5px/1.6 Inter,system-ui,sans-serif;color:var(--muted)}
 .niche-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* the footer's last line is one paragraph with a link in it (the footer's rows are flex rows, which broke it in three) */
+${N} footer .seo-disc{display:block!important}
+${N} footer .seo-disc a{display:inline!important;color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 </style>`;
 // In the head before the first paint: the serif, the site mark on <html> (the styles above hang on it) and the theme colour.
 const nicheHead = site => `<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>` +
