@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR } from "../functions/_lib/niche.js";
+import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName } from "../functions/_lib/niche.js";
 import { P, shown } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
@@ -88,6 +88,17 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   assert.ok(own > 0 && own < list.length);
   assert.ok(ns.sub.includes(own.toLocaleString("en-US")) && !ns.sub.includes(list.length.toLocaleString("en-US")), `the category hub says ${own} finds: ${ns.sub}`);
 }
+// 4. the pages the site rewrites by naming their words (2 Dec 2026): its own How to order page, the plain names of the
+//    brand and tool indexes, the email words of the privacy page, the plain hub names
+const howPage = read("how-to-order.html"), priv = read("privacy.html"), pagesJs = read("functions/_lib/pages.js");
+assert.equal(howPage.split("<main").length, 2, "how-to-order.html has one <main>"); assert.ok(howPage.includes("</main>"));
+assert.ok(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4/.test(howPage), "how-to-order.html: the video player's script, by its file name");
+for (const t of ["<title>", '<meta name="description" content="', '<meta property="og:title" content="', '<meta property="og:description" content="']) assert.ok(howPage.includes(t), `how-to-order.html still has ${t}`);
+assert.ok(priv.includes('"Email me new drops &amp; deals"') && priv.includes("weekly picks, saved-find alerts"), "privacy.html: the email words the site replaces");
+assert.ok(pagesJs.includes("Rep brands A to Z") && pagesJs.includes("Free Rep Tools") && pagesJs.includes("How to order (video)"), "pages.js: the index names the site makes plain");
+assert.deepEqual(["Rep Tops: Hoodies, T-Shirts, Sweaters & Knitwear", "Rep Sweatshirts", "Ralph Lauren Reps", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"].map(hubName), ["Tops", "Sweatshirts", "Ralph Lauren", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"]);
+{ const spec = hubSpec("/category/tops"), ns = nicheSpec(om, spec, hubList(spec).list);
+  assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Old Money Sheet$/); }
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren"), null);
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren/2"), "/brand/ralph-lauren");
 assert.equal(nicheRedirect(om, "/old-money"), "/");

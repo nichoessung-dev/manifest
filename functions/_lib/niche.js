@@ -9,13 +9,13 @@
 // A new site is one entry in SITES (name, hosts, keep, look, words). Change NICHE_VER after editing anything here (it
 // keys the kept copies). The anchors this file patches in the app's script are checked by scripts/test_niche.mjs.
 import { OLD_MONEY } from "./content.js";
-import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS } from "./site.js";
+import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n5";
+export const NICHE_VER = "n6";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -121,12 +121,23 @@ export const nicheList = (site, list) => list.filter(site.keep);
 
 // A hub's words on a niche host: its count of finds is the site's own ("880 finds", not Puro Classico's "4,323").
 export function nicheSpec(site, spec, list) {
-  const a = list.length, b = nicheList(site, list).length;
-  if (a === b) return spec;
-  const nf = n => n.toLocaleString("en-US"), re = new RegExp(`(?<![\\d,.])${nf(a)}(?![\\d,])`, "g"), out = { ...spec };
-  for (const k of ["title", "desc", "sub", "h"]) if (typeof out[k] === "string") out[k] = out[k].replace(re, nf(b));
+  const a = list.length, b = nicheList(site, list).length, out = { ...spec };
+  if (a !== b) {
+    const nf = n => n.toLocaleString("en-US"), re = new RegExp(`(?<![\\d,.])${nf(a)}(?![\\d,])`, "g");
+    for (const k of ["title", "desc", "sub", "h"]) if (typeof out[k] === "string") out[k] = out[k].replace(re, nf(b));
+  }
+  // The plain name as the page's one serif line: "Tops", "Sweatshirts", "Ralph Lauren" (the main site's search titles,
+  // "Rep Tops: Hoodies, T-Shirts, Sweaters & Knitwear", stay there: these pages point at it with their canonical).
+  if (typeof out.h === "string") {
+    out.h = hubName(out.h);
+    if (typeof out.title === "string") {   // the title keeps the count it already names ("881 Finds", "2,400+ Finds")
+      const n = (out.title.match(/(\d[\d,]*\+?)\s+(?:Rep\s+)?Finds\b/i) || [])[1];
+      out.title = `${out.h}${n ? `: ${n} finds` : ""} | ${site.name}`;
+    }
+  }
   return out;
 }
+export const hubName = h => String(h).replace(/^Rep\s+/, "").replace(/:.*$/, "").replace(/\s+Reps$/, "").trim() || String(h);
 const plus = n => n < 100 ? String(n) : (Math.floor(n / 100) * 100).toLocaleString("en-US") + "+";
 const _cnt = new Map();
 export function nicheCounts(site) {
@@ -391,7 +402,7 @@ ${FD} .sim-t{margin-top:12px!important;font:400 17px/1.2 ${SERIF}!important;colo
 ${FD} .sim-p{font:450 13.5px/1 ${UI}!important;color:var(--ink)!important}
 ${FD} :is(.pp-allh .ic-tile,.pp-all-p svg){display:none!important}
 ${FD} #pp-browse{margin-top:56px!important;padding-top:34px!important;border-top:1px solid var(--line)!important}
-${LIGHT(":is(#drawer .gmain,#drawer .qcthumb-btn,#drawer .sim-thumb,main .pimg,main .thumbs>a,main .thumbs>button,main .g>.c .ci,main .psim-t .ci)", "background:var(--well)!important")}
+${LIGHT(":is(#drawer .gmain,#drawer .qcthumb-btn,#drawer .sim-thumb,main .pd-media>.pimg,main .pd-media>.thumbs>a,main .pd-media>.thumbs>button,main .g>.c .ci,main .psim-t .ci)", "background:var(--well)!important")}
 /* the facts under the name, as words (the labels the icons carry) */
 ${N} :is(#drawer,.pd-info) .pstats{display:block!important;margin:14px 0 0!important;padding:0!important;white-space:normal!important;overflow:visible!important}
 ${N} :is(#drawer,.pd-info) .pst{display:inline!important;padding:0!important;border:0!important;background:none!important;font-size:0!important;white-space:normal!important}
@@ -525,6 +536,215 @@ ${N} main .g>.c .cp{margin:0!important;padding:0!important;font:450 14px/1 ${UI}
 ${N} main .g>.c .cbuy{flex:none!important;min-height:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 ${UI}!important;letter-spacing:.16em!important;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 @media (max-width:700px){${N} main .g>.c .ct{font-size:17px!important}}
 `;
+// The rest of the site in the same look (owner, 2 Dec 2026: "continue making everything perfect"): the hubs' chips and
+// boxes, and the pages the server builds from the design system (guides, tools, the brand index, the legal pages). The
+// same rules everywhere: words in place of pills, labels in place of badges, no icon tiles, square corners, hairlines,
+// one ink button.
+const MN = `${N} main`;
+const baseCss = site => `
+/* hubs: the types and the chosen filters as words */
+${N} .sub-row{gap:4px 26px!important}
+${N} .sub-chip{min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:450 13.5px/1.2 ${UI}!important}
+${N} .sub-chip:is([aria-pressed="true"],[aria-current="page"]){color:var(--ink)!important;text-decoration:underline;text-underline-offset:6px}
+${N} .sub-chip .sub-n{font-size:12px!important;color:var(--muted)!important;opacity:.8}
+@media (hover:hover){${N} .sub-chip:hover{color:var(--ink)!important}}
+${N} #af-row{gap:4px 22px!important;margin:6px 0 10px!important}
+${N} :is(#af-row,#empty-x) .af-chip{height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 13.5px/1.2 ${UI}!important}
+${N} :is(#af-row,#empty-x) .af-chip svg{opacity:.55}
+${N} #af-row .af-clear{height:auto!important;min-height:0!important;padding:6px 0!important;color:var(--muted)!important;font:450 13.5px/1.2 ${UI}!important}
+${N} .pc-fbtn .pc-fbadge{position:static!important;min-width:0!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font:450 13.5px/1 ${UI}!important}
+${N} .pc-fbtn .pc-fbadge::before{content:"("}
+${N} .pc-fbtn .pc-fbadge::after{content:")"}
+/* the default agent's offer on its hub: paper and ink, not the agent's colours */
+${N} .hub-promo{margin:22px 0 6px!important;padding:16px 18px!important;border-radius:2px!important;background:none!important;border:1px solid var(--ink)!important;box-shadow:none!important;color:var(--ink)!important;gap:12px 20px!important;max-width:760px}
+${N} .hub-promo img{display:none!important}
+${N} .hub-promo .hp-t b{font:400 22px/1.15 ${SERIF}!important;color:var(--ink)!important}
+${N} .hub-promo .hp-t span{font:400 13.5px/1.45 ${UI}!important;color:var(--muted)!important}
+${N} .hub-promo .hp-code{min-height:44px!important;padding:0 14px!important;border-radius:2px!important;border:1px dashed var(--line-2)!important;background:none!important;color:var(--ink)!important;font:450 13px/1 ${UI}!important}
+${N} .hub-promo .hp-code b{font:600 14px/1 ${UI}!important;letter-spacing:.1em!important;font-feature-settings:"zero" 1,"tnum" 1!important}
+${N} .hub-promo .hp-go{min-height:44px!important;padding:0 22px!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:500 14.5px/1 ${UI}!important}
+/* a missing page: one quiet line */
+${N} .pc-miss{display:block!important;margin:0 auto 22px!important;padding:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:400 14px/1.5 ${UI}!important;text-align:center}
+/* buttons */
+${N} .btn{min-height:46px!important;padding:0 22px!important;border-radius:2px!important;border:1px solid var(--line-2)!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 14.5px/1.2 ${UI}!important;letter-spacing:.01em}
+${N} .btn.lg{min-height:50px!important;padding:0 26px!important}
+${N} .btn.sm{min-height:40px!important;padding:0 16px!important;font-size:13.5px!important}
+${N} .btn:is(.primary,.light,.red){background:var(--fill)!important;border-color:var(--fill)!important;color:var(--fill-ink)!important}
+${N} .btn:is(.ghost,.secondary){border-color:var(--line-2)!important}
+@media (hover:hover){${N} .btn:not(.primary):hover{border-color:var(--ink)!important;background:none!important}${N} .btn.primary:hover{opacity:.9}}
+${N} .btn .ic{color:inherit!important}
+${N} header.h .hcta{display:none!important}
+${N} .skip-link{border-radius:2px!important}
+/* labels, facts, icon tiles */
+${N} :is(.eyebrow.pill,article.prose>.eyebrow:first-child){display:block!important;min-height:0!important;margin:0 0 14px!important;padding:0!important;border-radius:0!important;background:none!important;${LABEL}}
+${N} .eyebrow.pill .ic{display:none!important}
+${MN} :is(.ic-tile,.tk-hero-ic,.tk-ic,.tk-arrow){display:none!important}
+${MN} :is(.ga-facts,.tk-trust,.ic-row.tight){display:flex!important;flex-wrap:wrap;gap:2px 0!important;margin:16px 0 0!important;padding:0!important;list-style:none}
+${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>*{display:inline!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font:400 13px/1.6 ${UI}!important;color:var(--muted)!important}
+${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>* .ic{display:none!important}
+${MN} :is(.ga-facts,.tk-trust,.ic-row.tight)>*+*::before{content:"\\00B7";margin:0 8px}
+/* headings and text */
+${MN} .w>h1,${MN} .ga-hero h1,${MN} .tk-hero h1{font-size:clamp(34px,3.4vw,52px)!important;line-height:1.04!important;margin:0 0 14px!important}
+${MN} :is(.w>h2,.prose h2,.ga-main h2,.gl>h2,.tk-below h2,.faq>h2,h2.h-ic){margin:52px 0 16px!important;padding-top:30px!important;border-top:1px solid var(--line)!important;font-size:28px!important;line-height:1.12!important;gap:0!important}
+${MN} .lead{color:var(--muted)!important;font-size:16px!important;line-height:1.6!important}
+/* link lists (the guides) */
+${MN} .gl-list{gap:0 34px!important}
+${MN} .gl a{min-height:0!important;padding:14px 0!important;gap:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important}
+${MN} .gl a .gl-t{font:450 15px/1.35 ${UI}!important;color:var(--ink)!important}
+${MN} .gl a .gl-d{font:400 13.5px/1.45 ${UI}!important;color:var(--muted)!important}
+${MN} .gl a>.ic{display:none!important}
+@media (hover:hover){${MN} .gl a:hover .gl-t{text-decoration:underline;text-underline-offset:4px}}
+/* chips that are links: words */
+${MN} .chips{gap:6px 26px!important}
+${MN} .chips a,${MN} .chips>span{min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 14.5px/1.3 ${UI}!important}
+${MN} .chips a .ic{display:none!important}
+${MN} .chips a span{font-size:12.5px!important;color:var(--muted)!important}
+${MN} .chips a.hot{text-decoration:underline;text-underline-offset:5px}
+@media (hover:hover){${MN} .chips a:hover{text-decoration:underline;text-underline-offset:5px}}
+/* a guide: the side list, the note and the closing block as plain parts */
+${MN} :is(.ga-toc,.toc){padding:0 0 0 22px!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${MN} :is(.ga-toc,.toc) .eyebrow{margin:0 0 10px!important;${LABEL}}
+${MN} :is(.ga-toc,.toc) .eyebrow .ic,${MN} :is(.ga-toc,.toc) a .ic{display:none!important}
+${MN} :is(.ga-toc,.toc) a{padding:6px 0!important;border-radius:0!important;background:none!important;font:400 13.5px/1.4 ${UI}!important;color:var(--muted)!important}
+@media (hover:hover){${MN} :is(.ga-toc,.toc) a:hover{color:var(--ink)!important}}
+${MN} .ga-card{display:none!important}
+${MN} details.ga-toc-m{border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${MN} .ga-how{padding:22px 0 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${MN} .ga-how>.ic,${MN} .ga-how .ic-tile{display:none!important}
+${MN} .ga-end{margin-top:52px!important;padding:34px 0 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
+${MN} .ga-end h2{margin:0 0 10px!important;padding:0!important;border:0!important;color:var(--ink)!important}
+${MN} .ga-end p{color:var(--muted)!important}
+${MN} .ga-end .btn.primary{background:var(--fill)!important;border-color:var(--fill)!important;color:var(--fill-ink)!important}
+${MN} .ga-end .btn:not(.primary){background:none!important;border-color:var(--line-2)!important;color:var(--ink)!important}
+${MN} .ga-more .gl-list a,${MN} .ga-more>.gl a{border:0!important;border-bottom:1px solid var(--line)!important}
+${MN} .faq details{border-radius:0!important;background:none!important}
+${MN} .faq summary{font:450 15px/1.4 ${UI}!important}
+${MN} .steps>li,${MN} .ic-steps-list>li{border-radius:0!important;background:none!important}
+${MN} .ga-qc-r a,${MN} .ga-qc-r>*,${MN} .tk-qcs-r a,${MN} .tk-qcs-r img{border-radius:0!important}
+/* the tools: hairline boxes and square fields */
+${MN} :is(.tk-card,.tk-hc,.tk-out,.tk-empty,.tk-haul,.tk-det,.tk-recent,.tk-flow-tip,.tk-sumbar){border-radius:2px!important;box-shadow:none!important;background:none!important;border-color:var(--line-2)!important}
+${MN} :is(.tk-in,.tk-inwrap,.tk-unitwrap,.tk-field select,.tk-field input,.tk-seg,.tk-seg>*,.tk-toggle,.tk-toggle>*,.tk-chip,.tk-kbd,.tk-x,.tk-copy,.tk-related a,.tk-add,.tk-unit){border-radius:2px!important;box-shadow:none!important}
+${MN} .tk-chip{background:none!important;border:1px solid var(--line-2)!important;font-weight:450!important}
+${MN} .tk-seg,${MN} .tk-toggle{background:none!important;border:1px solid var(--line-2)!important}
+${MN} :is(.tk-seg,.tk-toggle)>[aria-pressed="true"],${MN} :is(.tk-seg,.tk-toggle)>.on,${MN} :is(.tk-seg,.tk-toggle)>[aria-selected="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
+${MN} .tk-hc h2,${MN} .tk-hc h3,${MN} .tk-name{font-family:${SERIF}!important;font-weight:400!important}
+${MN} .tk-related a{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+${MN} .tk-hc{display:flex!important;flex-direction:column!important;gap:6px!important;padding:20px!important}
+${MN} .tk-hc>:is(h2,.one,.long){padding:0!important;margin:0!important}
+${MN} .tk-hc>.ic-row.tight{flex-wrap:wrap!important;overflow:visible!important;margin:6px 0 0!important}
+${MN} .tk-hc>details.more{margin:4px 0 0!important}
+${MN} .tk-hc>details.more>summary{padding-left:0!important}
+${MN} .btn>.ic:first-child{display:none!important}
+/* the brand index: a letter, then its brands as words */
+html[data-niche][data-pg="brands"] body main .az-h{margin:0!important;padding:22px 0 0!important;border-top:1px solid var(--line)!important;font:400 26px/1 ${SERIF}!important;color:var(--muted)!important}
+html[data-niche][data-pg="brands"] body main .az-h+.chips{margin:0!important;padding:18px 0 22px!important;border-top:1px solid var(--line)}
+html[data-niche][data-pg="brands"] body main .chips a{font-size:15.5px!important}
+@media (max-width:700px){html[data-niche][data-pg="brands"] body main .az-h+.chips{border-top:0!important;padding-top:10px!important}}
+@media (min-width:701px){
+  html[data-niche][data-pg="brands"] body main .w{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:0;align-items:start}
+  html[data-niche][data-pg="brands"] body main .w>*{grid-column:1/-1}
+  html[data-niche][data-pg="brands"] body main .w>.az-h{grid-column:1;align-self:stretch}
+  html[data-niche][data-pg="brands"] body main .w>.az-h+.chips{grid-column:2}
+}
+/* the block that points back at the sheet under a page: one line of words */
+${MN} aside.sx{margin:64px 0 0!important;padding:30px 0 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${MN} aside.sx :is(.sx-e,.sx-f,.sx-r){display:none!important}
+${MN} aside.sx .sx-h{font:400 28px/1.12 ${SERIF}!important;color:var(--ink)!important}
+${MN} aside.sx .sx-p{color:var(--muted)!important}
+/* what opens over the page (menus, the settings, the filters' boxes): paper, a hairline, square corners */
+${N} :is(.menu,.tools-menu,.cselmenu,.price-pop,#acct-menu,.v9-prefs,.ex-pop){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
+${N} :is(.cselitem,.tools-menu a,.tools-menu button,#acct-menu>*){border-radius:0!important;font:450 14px/1.3 ${UI}!important}
+${N} .cselitem.sel{background:none!important;font-weight:500!important}
+@media (hover:hover){${N} :is(.cselitem,.tools-menu a,#acct-menu>*):hover{background:var(--surface-2)!important}}
+${N} .masthead .mast-tools .v9-prefs .selwrap .cselbtn,${N} .v9-prefs :is(.cselbtn,select.mini){border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;box-shadow:none!important}
+${N} .masthead .v9-prefs .v9-theme-seg{padding:0!important;border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;overflow:hidden}
+${N} .masthead .v9-prefs .v9-theme-seg button{border-radius:0!important;box-shadow:none!important;background:none!important}
+${N} .masthead .v9-prefs .v9-theme-seg button[aria-pressed="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
+/* the phone menu: the site's own pages (the main site's bonus and affiliate boxes are not this site's) */
+${N} .tools-menu :is(a[href="#welcome-bonus"],a[href="#affiliate"]),${N} .tools-menu .tools-sep:not(.v9-mob){display:none!important}
+${N} .v9-prefs :is(.cselbtn,.cselitem) img{display:none!important}
+${N} .v9-prefs .hseg{padding:0!important;border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;overflow:hidden}
+${N} .v9-prefs .hseg button{border-radius:0!important;box-shadow:none!important}
+${N} .v9-prefs .hseg button[aria-pressed="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
+${N} .cselmenu .ms-s{border:0!important;border-bottom:1px solid var(--line-2)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+${N} .cselmenu .ms-ck{border-radius:2px!important}
+${N} .cselmenu .ms-done,${N} .price-pop .pp-show,${N} .fs-show{border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:500 14.5px/1 ${UI}!important;box-shadow:none!important}
+${N} .fs-clear{border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;font:500 14.5px/1 ${UI}!important}
+${N} .price-pop .pp-box{border-radius:2px!important;background:none!important;box-shadow:none!important}
+${N} .price-pop .pp-presets>*{border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important}
+${N} .price-pop .pp-hist i{border-radius:0!important}
+${N} .toolbar .subdeck.fs-on{border-radius:4px 4px 0 0!important;background:var(--ground)!important}
+${N} .fs-foot{background:var(--ground)!important}
+/* search: a line to type on, words to pick */
+${N} .pcs-dlg{background:var(--ground)!important}
+${N} .pcs-ov.is-pal .pcs-dlg{border-radius:4px!important;border:1px solid var(--line-2)!important;box-shadow:0 40px 90px -40px rgba(10,16,30,.45)!important}
+${N} .pcs-ov .pcs-top{padding:14px 18px 6px!important;gap:6px!important}
+${N} .pcs-ov .pcs-fld{height:50px!important;padding:0!important;border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important}
+${N} .pcs-ov .pcs-fld>svg{display:none!important}
+${N} .pcs-ov .pcs-oi{font-size:16px!important;outline:0!important;box-shadow:none!important}
+${N} .pcs-ov :is(.pcs-back,.pcs-oclr,.pcs-x){border-radius:2px!important;background:none!important}
+${N} .pcs-ov .pcs-panel{padding:6px 18px 14px!important;background:var(--ground)!important;border-radius:0 0 4px 4px!important}
+${N} .pcs-ov .pcs-h{margin:16px 0 6px!important;padding:0!important}
+${N} .pcs-ov .pcs-h>span{${LABEL}}
+${N} .pcs-ov .pcs-chips{gap:4px 22px!important;padding:0!important}
+${N} .pcs-ov .pcs-chip{height:auto!important;padding:6px 0!important;gap:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 14.5px/1.3 ${UI}!important}
+${N} .pcs-ov .pcs-chip.is-act,${N} .pcs-ov .pcs-tile.is-act{background:none!important;text-decoration:underline;text-underline-offset:5px}
+@media (hover:hover){${N} .pcs-ov :is(.pcs-chip,.pcs-tile):hover{text-decoration:underline;text-underline-offset:5px}}
+${N} .pcs-ov :is(.pcs-bt,.pcs-cph){display:none!important}
+${N} .pcs-ov .pcs-tile{min-height:0!important;padding:6px 0!important;margin-right:22px;border-radius:0!important;font:450 14.5px/1.3 ${UI}!important}
+${N} .pcs-ov .pcs-row{min-height:0!important;margin:0 -8px!important;padding:8px!important;border-radius:0!important}
+${N} .pcs-ov .pcs-row.is-act{background:var(--surface-2)!important}
+${N} .pcs-ov .pcs-row .pcs-n{font:400 12.5px/1 ${UI}!important;color:var(--muted)!important}
+${N} .pcs-ov .pcs-well,${N} .pcs-ov .pcs-well img{border-radius:0!important}
+${N} .pcs-ov .pcs-qc{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:500 9.5px/1 ${UI}!important;letter-spacing:.14em!important}
+${N} .pcs-ov .pcs-qc svg{display:none!important}
+${N} .pcs-ov .pcs-all{margin:10px -18px -14px!important;padding:0 18px!important;border-radius:0!important;background:var(--ground)!important;font:450 14px/1 ${UI}!important}
+${N} .pcs-ov.is-sheet .pcs-all{min-height:48px!important;margin:14px 0 0!important;border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;box-shadow:none!important}
+${N} .pcs-kbd{border-radius:2px!important}
+/* numbered lists: a serif numeral, then the line */
+${MN} .steps li{min-height:0!important;margin:0 0 14px!important;padding-left:40px!important}
+${MN} .steps li::before{top:-3px!important;left:0!important;display:block!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:400 24px/1.15 ${SERIF}!important}
+${MN} .tk-flow{gap:0 34px!important}
+${MN} .tk-flow a{padding:14px 0 14px 40px!important;border-radius:0!important;background:none!important;border-top:1px solid var(--line)}
+${MN} .tk-flow a::before{top:11px!important;left:0!important;display:block!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--muted)!important;font:400 24px/1.15 ${SERIF}!important}
+${MN} .tk-flow b{font:450 15px/1.3 ${UI}!important}
+${MN} .ga-finds{border-bottom:0!important}
+${MN} .ga-finds .ga-sh h2{margin:0!important;padding:0!important;border:0!important}
+/* how to order: five numbered lines and the agent's offer */
+${N} main.nh{padding-top:40px!important}
+${N} .nh .nh-k{margin:0 0 14px!important;${LABEL}}
+${N} .nh h1{max-width:15ch;margin:0 0 18px!important;font-size:clamp(38px,4.4vw,64px)!important;line-height:1.0!important}
+${N} .nh .nh-lead{max-width:52ch;margin:0!important;font:400 16.5px/1.6 ${UI};color:var(--muted)}
+${N} .nh .nh-grid{display:grid;grid-template-columns:minmax(0,680px) 380px;justify-content:space-between;gap:clamp(32px,7vw,104px);align-items:start;margin:54px 0 0}
+${N} .nh .nh-steps{counter-reset:nh;border-top:1px solid var(--line)}
+${N} .nh .nh-step{counter-increment:nh;display:grid;grid-template-columns:56px minmax(0,1fr);padding:22px 0;border-bottom:1px solid var(--line)}
+${N} .nh .nh-step::before{content:counter(nh);grid-row:1/span 2;font:400 34px/1 ${SERIF};color:var(--muted)}
+${N} .nh .nh-step b{font:500 16.5px/1.3 ${UI};color:var(--ink)}
+${N} .nh .nh-step span{grid-column:2;margin-top:6px;font:400 14.5px/1.55 ${UI};color:var(--muted)}
+${N} .nh .nh-offer{position:sticky;top:24px;padding:26px 26px 22px;border:1px solid var(--ink);border-radius:2px}
+${N} .nh .nh-ag{display:block;font:400 22px/1 ${SERIF};color:var(--ink)}
+${N} .nh .nh-amt{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;font:400 62px/1 ${SERIF};letter-spacing:-.02em;color:var(--ink)}
+${N} .nh .nh-amt small{font:400 15px/1 ${UI};letter-spacing:0;color:var(--muted)}
+${N} .nh .nh-sub{margin:8px 0 0;font:400 14.5px/1.5 ${UI};color:var(--muted)}
+${N} .nh .nh-code{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 16px;padding:16px 0 0;border-top:1px dashed var(--line-2)}
+${N} .nh .nh-code small{display:block;${LABEL}}
+${N} .nh .nh-code b{font:600 18px/1.4 ${UI};letter-spacing:.12em;font-feature-settings:"zero" 1,"tnum" 1;color:var(--ink)}
+${N} .nh .nh-code button{min-height:38px;padding:0 16px;border:1px solid var(--ink);border-radius:2px;background:none;color:var(--ink);font:500 13.5px/1 ${UI};cursor:pointer}
+${N} .nh .nh-offer .btn{width:100%;box-sizing:border-box}
+${N} .nh .nh-note{margin:14px 0 0;font:400 12.5px/1.5 ${UI};color:var(--muted)}
+${N} .nh .nh-faq{max-width:680px;margin:76px 0 0}
+${N} .nh .nh-faq h2{margin:0 0 6px!important;padding:30px 0 0!important;border-top:1px solid var(--line)!important;font-size:28px!important;line-height:1.12!important}
+${N} .nh .nh-faq details{border-bottom:1px solid var(--line)}
+${N} .nh .nh-faq summary{padding:16px 0;font:450 15.5px/1.4 ${UI};color:var(--ink);cursor:pointer;list-style:none}
+${N} .nh .nh-faq summary::-webkit-details-marker{display:none}
+${N} .nh .nh-faq details p{max-width:62ch;margin:0 0 18px;font:400 14.5px/1.6 ${UI};color:var(--muted)}
+${N} .nh .nh-next{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin:44px 0 0}
+${N} .nh .nh-next a:not(.btn){${WORD}}
+@media (max-width:900px){${N} .nh .nh-grid{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:34px}${N} .nh .nh-offer{position:static;order:-1}${N} .nh .nh-faq{margin-top:52px}}
+/* the legal pages: text on the page, no box */
+html[data-niche]:is([data-pg="privacy"],[data-pg="terms"]) body .card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html[data-niche]:is([data-pg="privacy"],[data-pg="terms"]) body .card h2{margin:34px 0 10px!important;font-size:22px!important}
+`;
 const nicheCss = site => `<style id="niche-css">
 :root,:root[data-theme="light"]{${site.light}}
 :root[data-theme="dark"]{${site.dark}}
@@ -639,7 +859,7 @@ html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.fti
 @media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}}
 /* the find: one ink button */
 html[data-niche] [data-ag]{--ag1:var(--fill)!important;--ag2:var(--fill)!important;--agi:var(--fill-ink)!important}
-${tourCss}${findCss(site)}/* the footer */
+${tourCss}${findCss(site)}${baseCss(site)}/* the footer */
 .niche-foot{margin:18px 0 0;font:400 13.5px/1.6 Inter,system-ui,sans-serif;color:var(--muted)}
 .niche-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>`;
@@ -667,6 +887,46 @@ function homeLd(site, c) {
     { "@type": "CollectionPage", "@id": o + "/#page", name: site.title(c), url: o + "/", description: site.desc(c), isPartOf: { "@id": o + "/#website" } },
     { "@type": "FAQPage", "@id": o + "/#faq", mainEntity: site.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
 }
+// The site's own "How to order" page (2 Dec 2026): the main site's page is about MyCNBox and plays its video, which shows
+// that site. Here: the default agent's five steps as numbered lines (the tour's and the welcome email's words), its
+// new-user offer with our link, four questions. No video.
+function howToMain(site) {
+  const a = SIGNUP[DEFAULT_AGENT] || { name: "your agent", url: "/spreadsheet", offer: "", code: "" }, A = esc(a.name);
+  const steps = [
+    [`Make your ${A} account`, "Use our link, so the new-user coupons land in your account."],
+    ["Find a piece", "Search the sheet or browse by category. Open the QC photos: real photos from people who bought it."],
+    ["Tap Buy", `The exact listing opens on ${A}, ready to order. Pick your size and colour, then pay for the item.`],
+    ["Check your QC photos", `${A} photographs your item at its warehouse. Look at the stitching, the colour and the logo before you approve it.`],
+    ["Ship it home", "Put a few pieces in one parcel and pick a shipping line. Most parcels arrive in one to three weeks."]];
+  const faq = [
+    ["Do I pay shipping when I buy the item?", `No. At checkout you pay for the item and its delivery to the ${A} warehouse in China. You pay international shipping later, when you send your parcel.`],
+    ["How long does delivery take?", "Most parcels arrive in one to three weeks, depending on the shipping line and your country."],
+    ["What are QC photos?", "Real photos of your own item, taken at the warehouse before it ships. If something is wrong you can usually ask for a return or an exchange."],
+    ["Can I use another agent?", "Yes. Every find opens on the other agents too: use the arrow next to the Buy button. The steps are the same."]];
+  return `<main class="wrap nh" id="main"><p class="nh-k">How to order</p><h1>Your first order in five steps</h1>` +
+    `<p class="nh-lead">An agent buys the find for you in China, sends you photos to check, then ships it home. The first time takes about ten minutes.</p>` +
+    `<div class="nh-grid"><div class="nh-steps" role="list">${steps.map(([t, d]) => `<div class="nh-step" role="listitem"><b>${t}</b><span>${d}</span></div>`).join("")}</div>` +
+    `<aside class="nh-offer" aria-label="${A} new-user offer"><p class="nh-k">New-user offer</p><b class="nh-ag">${A}</b>` +
+    (a.offer ? `<p class="nh-amt"><small>Up to</small>${esc(a.offer)}</p><p class="nh-sub">in new-user coupons when you join with our link.</p>` : "") +
+    (a.code ? `<div class="nh-code"><span><small>Invite code</small><b>${esc(a.code)}</b></span><button type="button" data-copy="${esc(a.code)}">Copy</button></div>` : "") +
+    `<a class="btn primary" href="${esc(a.url)}" target="_blank" rel="sponsored noopener">Create my ${A} account</a>` +
+    `<p class="nh-note">Sign-up offers are set by ${A} and can change. Our agent links are affiliate links: we may earn a commission at no extra cost to you.</p></aside></div>` +
+    `<section class="nh-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<details><summary>${q}</summary><p>${t}</p></details>`).join("")}</section>` +
+    `<p class="nh-next"><a class="btn primary" href="/spreadsheet">Open the sheet</a><a href="/guides/how-to-qc">How to read QC photos</a><a href="/guides/sizing">Sizing guide</a></p>` +
+    `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;var c=b.getAttribute("data-copy"),d=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}})</script></main>`;
+}
+function howTo(s, site) {
+  const a = SIGNUP[DEFAULT_AGENT] || { name: "your agent" };
+  const title = `How to order | ${site.name}`, desc = `Your first order in five steps: make your ${a.name} account, find a piece, tap Buy, check the QC photos and ship it home.`;
+  return s.replace(/<main[\s\S]*?<\/main>/, () => howToMain(site))
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (m, x, y) => x + esc(title) + y)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
+    .replace(/<meta property="og:type" content="video\.other">/, '<meta property="og:type" content="website">')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")   // the main site's video and its steps
+    .replace(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4(?:(?!<\/script>)[\s\S])*<\/script>/g, "");   // ... and its player
+}
 function aboutHtml(site, c) {
   const brands = nicheBrands(site).slice(0, 18), cats = [["Tops", "/category/tops"], ["Jackets", "/category/jackets"], ["Shoes", "/category/sneakers"], ["Pants", "/category/pants"], ["Shorts", "/category/shorts"], ["Bags", "/category/bags"], ["Accessories", "/category/accessories"], ["Hats", "/category/hats"]];
   return `<section id="seo" aria-label="About ${esc(site.name)}"><div class="wrap seo-in">${site.about(c)}` +
@@ -684,7 +944,7 @@ function footLinks(site) {
     col("Categories", [["Tops", "/category/tops"], ["Jackets & outerwear", "/category/jackets"], ["Sneakers & shoes", "/category/sneakers"], ["Pants & jeans", "/category/pants"], ["Shorts", "/category/shorts"], ["Bags", "/category/bags"], ["Accessories", "/category/accessories"], ["Hats", "/category/hats"]]),
     col("Brands", brands.map(([b, s]) => [b, "/brand/" + s]).concat([["All brands", "/brands"]])),
     col("Spreadsheets", [["Old money spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["Litbuy spreadsheet", "/litbuy-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"]]),
-    col("Guides", [["How to order (video)", "/how-to-order"], ["How to read QC photos", "/guides/how-to-qc"], ["Sizing guide", "/guides/sizing"], ["Best shopping agent", "/guides/best-shopping-agent"], ["Oopbuy coupon code", "/guides/oopbuy-coupon-code"], ["All guides", "/guides"]]),
+    col("Guides", [["How to order", "/how-to-order"], ["How to read QC photos", "/guides/how-to-qc"], ["Sizing guide", "/guides/sizing"], ["Best shopping agent", "/guides/best-shopping-agent"], ["Oopbuy coupon code", "/guides/oopbuy-coupon-code"], ["All guides", "/guides"]]),
     col("Tools", [["Link Converter", "/tools/link-converter"], ["QC Finder", "/tools/qc-checker"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]]),
   ];
 }
@@ -700,6 +960,13 @@ function page(s, url, site, c, acct = { on: false }) {
   // the site's own scripts under their own addresses: Cloudflare keeps /app.js and the static scripts by address
   s = s.replace(/(\b(?:src|href)="\/(?:app|pcs|track)\.js\?v=[^"&]+)"/g, `$1&nv=${site.key}-${NICHE_VER}"`);
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
+  if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
+  // this site's page has no video, and its indexes carry plain names
+  s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
+  if (/^\/brands\/?$/.test(url.pathname)) s = s.replace(/<h1>Rep brands A to Z<\/h1>/, "<h1>Brands</h1>").replace(/<title>[^<]*<\/title>/, () => `<title>Brands | ${esc(site.name)}</title>`);
+  if (/^\/tools\/?$/.test(url.pathname)) s = s.replace(/<h1>Free Rep Tools<\/h1>/, "<h1>Tools</h1>");
+  // the privacy page names this site's own emails and the box on its sign-up card
+  if (/^\/privacy\/?$/.test(url.pathname) && site.acct) s = s.split('"Email me new drops &amp; deals"').join(`"${esc(site.acct.gate_optin)}"`).split("weekly picks, saved-find alerts").join("the weekly edit, saved-find alerts");
   if (acct.on) {
     // the app with this site's account calls (the script and its preload under the same address), the card's words in the
     // HTML itself so Puro Classico's never flash, and the code form at the end of the page
