@@ -44,6 +44,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Helper agents cannot push. They prepare a patch (`git format-patch -1 --stdout > file.patch`); the main session
   applies it with `git apply --3way`, bumps versions, pushes and verifies. Never commit another agent's unfinished
   work. `.claude/` is local only.
+- Cloudflare builds (2 Dec 2026): a deployment can fail on Cloudflare's side while its Workers are degraded
+  (cloudflarestatus.com): "Failed to publish your Function. Got error: Unknown internal error occurred", or a build stuck
+  in "initialize". The site keeps serving the last good deployment. Look at
+  `accounts/<id>/pages/projects/manifest/deployments` (the Cloudflare API works from a session), try again with
+  `POST .../deployments/<deployment id>/retry` a few minutes apart, and do not push other commits just to trigger a
+  build while it lasts.
 
 ## Copy rules
 - Avoid the words "replica", "fake" and "1:1" in site copy, emails and subjects.
