@@ -357,10 +357,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Priority top 4,000 (owner, 29 Nov 2026: "good photos and titles for the next 2-4k finds on priority ... automatically go
   live on the site once they are swapped"): `data/store_photos_targets.txt` (rank_priority.py rank) drives the store
   photo pipeline (store-photos.yml with ids_file=data/store_photos_targets.txt: name, Serper search, pick; then
-  store-photos-audit.yml; budget STORE_PHOTOS_TOTAL_USD); `scripts/priority_titles.py` (priority-titles.yml,
+  store-photos-audit.yml, which starts from the latest main and saves by merging its checks by find, 2 Dec 2026; budget
+  STORE_PHOTOS_TOTAL_USD); `scripts/priority_titles.py` (priority-titles.yml,
   claude-sonnet-5-5, cap 40 USD in all) writes checked titles to data/priority_titles.json. A title goes live when he
   swaps the find; photo sets go live for EVERY find the site shows once the AI check passed them (owner chose "All finds
-  right away", 1 Dec 2026): the Swaps workflow (every 15 min) runs `scripts/apply_on_swap.py` (title via
+  right away", 1 Dec 2026): the Swaps workflow (every 15 min: GitHub ran its schedule twice in 24 hours, so since 2 Dec
+  2026 it also starts with the Finds carousel, which is started every 15 minutes from outside, like the email jobs; a
+  tracked file it changes but does not commit stops its push, so apply_on_swap.py writes apply_catalog_ai.py's report to
+  a temp file) runs `scripts/apply_on_swap.py` (title via
   catalog_ai_review.json + apply_catalog_ai.py; photos via `apply_store_photos.py --ids --merge`, additive, only sets
   picked from 29 Nov 2026 on, only sets that change something). All finds (1 Dec 2026, owner: "gather perfect images for
   all finds"): `data/store_photos_all_ids.txt` (his finds first, then the Priority ones not done, then by views) with
