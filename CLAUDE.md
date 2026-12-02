@@ -230,6 +230,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   in APP_PATCHES) and `findCss` (the app's find view and the /product/ pages; `data-pg` on <html> names the page, the
   Details list gets `open`, server cards `.g>.c` are the sheet's tiles). Tests: `node scripts/test_niche_mail.mjs`
   (stand-ins for Supabase and Plunk). To switch a site's email on: the steps in the workflow's header.
+  Every other page too (2 Dec 2026, owner: "continue making everything perfect", "dont ask me anything"): `baseCss` in
+  niche.js gives the design system's parts the site's look on niche hosts (square ink buttons, labels in place of pill
+  badges, no icon tiles, hairline boxes, chips and filters as words, search and menus as paper with a hairline), so
+  guides, tools, the brand index and the legal pages match. Hubs carry the plain name (`hubName`: "Tops", "Ralph
+  Lauren"; the search titles stay on the main site). /how-to-order is the site's own page (`howToMain`: the default
+  agent's five steps, its offer with our link, four questions; no video). A light-mode tile rule must name a box, never
+  `.pimg` alone: in the app `img.pimg` is the photo, and a photo with the tile's colour multiplies with the tile under
+  it (the tiles turned darker for a day). To check a change: pictures of every page type, phone and desktop, light and
+  dark, then the same pages of Puro Classico and Wishifinds from a clean copy of main must come out byte for byte the same.
 - Community channels (1 Dec 2026, owner chose all four: better daily posts, Telegram on, a rebuilt Discord, more members).
   Daily posts: `scripts/drops_common.py` picks the day's 10 finds for `discord_drops.py` and `telegram_drops.py` (only
   finds the site shows, partner finds first, then views, saves and stored QC photos; one per model, at most 2 a brand and
