@@ -17,6 +17,8 @@ BRAND_ALIAS = {
     "Comme Des Garcons": "Comme des Garcons", "Comme des Garçons": "Comme des Garcons", "Ami Paris": "Ami",
     "Alo": "Alo Yoga", "Purple": "Purple Brand", "Carhart": "Carhartt", "Merta": "Mertra", "Aime": "Aime Leon Dore",
     "PROJECT G/R": "Project GR", "Parajumper": "Parajumpers", "ERD": "Enfants Riches Déprimés", "Polo": "Ralph Lauren",
+    # the same brand in another letter case (2 Dec 2026: checked titles write "AMI", "LOEWE", "adidas")
+    "adidas": "Adidas", "AMIRI": "Amiri", "ASICS": "Asics", "AMI": "Ami", "LOEWE": "Loewe", "lululemon": "Lululemon", "VLONE": "Vlone", "DSQUARED2": "Dsquared2", "NBA": "Nba", "KENZO": "Kenzo", "GHD": "Ghd", "doyourthing": "Doyourthing", "KROEN": "Kroen",
 }
 # "<brand> <prefix>" titles where the model name already carries the brand -> drop the leading brand
 DOUBLED = [("Jordan", "Air Jordan "), ("Yeezy", "Air Yeezy "), ("Dior", "Christian Dior ")]

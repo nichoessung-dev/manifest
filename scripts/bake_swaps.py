@@ -51,7 +51,9 @@ USD_RATE = 0.1394      # catalogue rate, used when the find has no usd/cny of it
 BRAND_ALIAS = {"Essential": "Essentials", "Arcteryx": "Arc'teryx", "Cp": "CP Company", "Cdg": "Comme des Garcons",
                "Comme Des Garcons": "Comme des Garcons", "Comme des Garçons": "Comme des Garcons", "Ami Paris": "Ami", "Alo": "Alo Yoga",
                "Purple": "Purple Brand", "Carhart": "Carhartt", "Merta": "Mertra", "Aime": "Aime Leon Dore", "PROJECT G/R": "Project GR",
-               "Parajumper": "Parajumpers", "ERD": "Enfants Riches Déprimés", "Polo": "Ralph Lauren"}
+               "Parajumper": "Parajumpers", "ERD": "Enfants Riches Déprimés", "Polo": "Ralph Lauren",
+               # the same brand in another letter case (2 Dec 2026); the group keys are lower case, so nothing moves here
+               "adidas": "Adidas", "AMIRI": "Amiri", "ASICS": "Asics", "AMI": "Ami", "LOEWE": "Loewe", "lululemon": "Lululemon", "VLONE": "Vlone", "DSQUARED2": "Dsquared2", "NBA": "Nba", "KENZO": "Kenzo", "GHD": "Ghd", "doyourthing": "Doyourthing", "KROEN": "Kroen"}
 
 
 def norm(p):

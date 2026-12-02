@@ -30,7 +30,11 @@ export { BUILT };
 export const BRAND_ALIAS = { "Essential": "Essentials", "Arcteryx": "Arc'teryx", "Cp": "CP Company", "Cdg": "Comme des Garcons",
   "Comme Des Garcons": "Comme des Garcons", "Comme des Garçons": "Comme des Garcons", "Ami Paris": "Ami", "Alo": "Alo Yoga",
   "Purple": "Purple Brand", "Carhart": "Carhartt", "Merta": "Mertra", "Aime": "Aime Leon Dore", "PROJECT G/R": "Project GR",
-  "Parajumper": "Parajumpers", "ERD": "Enfants Riches Déprimés", "Polo": "Ralph Lauren" };
+  "Parajumper": "Parajumpers", "ERD": "Enfants Riches Déprimés", "Polo": "Ralph Lauren",
+  // the same brand in another letter case (2 Dec 2026: the checked titles of swapped Priority finds write a brand the way
+  // the brand does, "AMI", "LOEWE", "adidas"; 43 finds, 41 of them his, stood outside their brand's hub and as a second
+  // brand in the filters). The titles stay as they are.
+  "adidas": "Adidas", "AMIRI": "Amiri", "ASICS": "Asics", "AMI": "Ami", "LOEWE": "Loewe", "lululemon": "Lululemon", "VLONE": "Vlone", "DSQUARED2": "Dsquared2", "NBA": "Nba", "KENZO": "Kenzo", "GHD": "Ghd", "doyourthing": "Doyourthing", "KROEN": "Kroen" };
 function normBrand(p) {
   if (p.brand === "Uncategorized") { p.brand = ""; p.title = String(p.title).replace(/^Uncategorized\s+/, ""); }
   const nb = BRAND_ALIAS[p.brand];
