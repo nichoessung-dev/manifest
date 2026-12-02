@@ -49,8 +49,10 @@ export function sameText(a, b) {
 // "ok", "invalid" (a bad or incomplete link: the visitor's side) or "error" (missing settings: ours). Only "error" may
 // answer 5xx, so the daily health check (a deliberately bad token on /unsubscribe) stays green while a real failure shows.
 export async function checkToken(env, uid, token, db = PURO_DB) {
-  if (!env || !env.UNSUB_SECRET || !env.SUPABASE_SERVICE_KEY) return "error";
+  // an incomplete link is the visitor's side whatever our settings are (2 Dec 2026: a preview deployment has no
+  // settings, and its bare /unsubscribe answered 500); a link with both parts still shows missing settings as "error"
   if (!uid || !token || uid.length > 64 || token.length > 128) return "invalid";
+  if (!env || !env.UNSUB_SECRET || !env.SUPABASE_SERVICE_KEY) return "error";
   return sameText(String(token).toLowerCase(), await hmacHex(env.UNSUB_SECRET, db.salt + uid)) ? "ok" : "invalid";
 }
 
