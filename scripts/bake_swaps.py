@@ -219,12 +219,19 @@ def bake(swaps, items, old, checked=None):
 # what my friend store / what he has swapped"): data/dupes.json from scripts/find_dupes.py. Applied here, with the swaps in
 # force, so they reach everything the look-alikes reach (site.js SWAP_HIDE, the app, counts, emails, similar finds).
 DUPES = "data/dupes.json"
+COPIES = "data/reseller_copies.json"
 
 
 def dupes_of(root, swaps, hide_of):
     try:
         d = json.load(open(os.path.join(root, DUPES), encoding="utf-8")).get("dupe_of") or {}
     except (OSError, ValueError):
+        d = {}
+    try:   # reseller copies of a find the site has on the original listing (data/reseller_copies.json, 2 Dec 2026)
+        d = {**(json.load(open(os.path.join(root, COPIES), encoding="utf-8")).get("copy_of") or {}), **d}
+    except (OSError, ValueError):
+        pass
+    if not d:
         return {}
     try:
         friend = set(map(str, json.load(open(os.path.join(root, "data", "friend_finds.json"), encoding="utf-8")).get("ids") or []))
