@@ -63,6 +63,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
   keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
+- Photo viewer (owner, 2 Dec 2026): a full-size photo steps left and right through the view's photos (QC or listing) with
+  round arrows, the arrow keys and a swipe, and a "3 / 12" count (`__pcLB(url, {list, idx, step})` in index.html).
+- Photo shadows (owner, 2 Dec 2026: shadows crossing the photo's border "looks really wierd"): the soft drop shadow only
+  under cut-outs (`.pc-cut`), never along a photo with its own background, and cut-outs keep a margin for it in the
+  Similar finds tiles, the product view's main photo and the server tiles (index.html, ds.css).
+- One find per model (owner, 2 Dec 2026: "way too many similar / dupliaces"): `pcModelKey()` (index.html) and `mkey()`
+  (pages.js) take the title's words in any order without colours and words that name no model (sneakers, shoes,
+  trainers, retro); Similar finds and the rows under a product page show each model once, never the open find's own.
 - Sign-up card only for Oopbuy visitors (owner, 1 Dec 2026: "dont make the popup apear for people that choose something else
   than oopbuy"): never on another agent's hub (LOCK_AGENT) nor after a visitor picked another agent (`otherAgent()` in the gate
   block); Wishifinds keeps his card.
@@ -333,6 +341,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   is the original seller's (`CONF` in rank_priority.py, codes in data/partner_orig.json: o moved to the original or a 1688
   listing, k kept for more QC photos, c shop checked clean, s some signs, a cheaper copy found, r reseller shop; unknown
   0.75), and finds that are original seller AND have QC photos AND a clean photo come first ("sure": 1; 358 on 1 Dec 2026).
+  Finds of reseller shops with no original found (code r) come last of all, in Priority and in All finds (above the
+  swapped ones there; owner, 2 Dec 2026: "rank the reseller the lowest on /partner on priority and all finds"; "rs": 1).
   Tiles say "Original seller", "Maybe a reseller" or "Cheaper copy found". His sales (30 Nov 2026): our site's views predict them (items
   with 200+ views sold 53% of the time, items with none 0.5%). Facts in data/partner_priority_facts.json, the
   list in data/partner_priority_ranked.json; `.github/workflows/rank-priority.yml` (nightly 06:41 UTC) fills the missing
