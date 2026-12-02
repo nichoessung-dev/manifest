@@ -290,6 +290,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `--om-err` (a lighter red on the navy), the small Buy of a server card and the links of a best-finds table are
   targets of 24px and more. The same check found that a guide's finds, one sliding row on phones, had its first cards
   squeezed to nothing by the tile columns: a rule for `main .g` must leave `.ga-finds .g` its own columns up to 760px.
+  Counts and first photos (2 Dec 2026): a site writes its own two counts in place of the main site's (finds, and finds
+  with QC photos) in one pass (`swapCounts` in site.js, also for Wishifinds): done one after the other, the main site's
+  QC count, which had reached "2,400+", was the very string of this site's number of finds, and the search line said
+  "Search 300+ finds". The crawl checks that the home page's search line and the line under its title agree. A niche
+  home page has its grid right under the hero, so its first 8 photos are eager and the first 4 high, like a hub's
+  (`serverCards(..., nsite ? 0 : 8)` in the middleware): largest paint on a slow phone 5.3 s to 2.8 s.
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap

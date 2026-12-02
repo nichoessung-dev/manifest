@@ -6,7 +6,7 @@
 // Exit 1 when it finds one. Run it after a change to a server page's lists of finds or links (pages.js, site.js), and
 // for a new site before the owner sees it. Needs no keys: it reads pages and tests them against this checkout's rules.
 import http from "node:http";
-import { idx, CATS } from "../functions/_lib/site.js";
+import { idx, CATS, FINDS_PLUS } from "../functions/_lib/site.js";
 import { nicheOf, nicheRedirect, mineOf } from "../functions/_lib/niche.js";
 
 const [key, base = "http://127.0.0.1:8788"] = process.argv.slice(2);
@@ -37,6 +37,12 @@ while (queue.length && pages < 140) {
   finds += ids.length; links += hrefs.length;
   if (out.length) { bad++; console.log(`${p}: ${out.length} of ${ids.length} finds are not the site's: ${out.slice(0, 4).map(id => { const q = byId.get(decodeURIComponent(id)); return `${q.brand} ${String(q.title).slice(0, 24)}`; }).join("; ")}`); }
   if (gone.length) { bad++; console.log(`${p}: ${gone.length} links to pages the site does not have: ${gone.slice(0, 8).join(" ")}`); }
+  // the home page names one number of finds: its search line and the line under its title agree, and neither is the main site's
+  if (p === "/") {
+    const ph = (body.match(/placeholder="Search ([\d,]+\+?) finds"/) || [])[1], sub = (body.match(/<p class="hero-sub[^>]*>([\d,]+\+?) /) || [])[1];
+    if (ph && sub && ph !== sub) { bad++; console.log(`/: the search line says ${ph} finds, the line under the title ${sub}`); }
+    if (body.includes(`Search ${FINDS_PLUS} finds`)) { bad++; console.log(`/: the main site's count (${FINDS_PLUS}) is on the page`); }
+  }
   // more pages to read: every guide and tool, and a few brands, types, agent and brand pages and finds
   const add = (kind, rx) => { for (const m of body.matchAll(rx)) { if (more[kind] >= CAP[kind]) break; if (!seen.has(m[1]) && !queue.includes(m[1]) && !turned(m[1])) { queue.push(m[1]); more[kind]++; } } };
   if (/^\/(guides|tools)$/.test(p)) for (const m of body.matchAll(/href="(\/(?:guides|tools)\/[a-z0-9-]+)"/g)) if (!seen.has(m[1]) && !turned(m[1])) queue.push(m[1]);
