@@ -15,7 +15,7 @@ import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a n
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n4";
+export const NICHE_VER = "n5";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -391,7 +391,7 @@ ${FD} .sim-t{margin-top:12px!important;font:400 17px/1.2 ${SERIF}!important;colo
 ${FD} .sim-p{font:450 13.5px/1 ${UI}!important;color:var(--ink)!important}
 ${FD} :is(.pp-allh .ic-tile,.pp-all-p svg){display:none!important}
 ${FD} #pp-browse{margin-top:56px!important;padding-top:34px!important;border-top:1px solid var(--line)!important}
-${LIGHT(":is(#drawer .gmain,#drawer .qcthumb-btn,#drawer .sim-thumb,main .pimg,main .thumbs>a,main .thumbs>button,main .g>.c .ci)", "background:var(--well)!important")}
+${LIGHT(":is(#drawer .gmain,#drawer .qcthumb-btn,#drawer .sim-thumb,main .pimg,main .thumbs>a,main .thumbs>button,main .g>.c .ci,main .psim-t .ci)", "background:var(--well)!important")}
 /* the facts under the name, as words (the labels the icons carry) */
 ${N} :is(#drawer,.pd-info) .pstats{display:block!important;margin:14px 0 0!important;padding:0!important;white-space:normal!important;overflow:visible!important}
 ${N} :is(#drawer,.pd-info) .pst{display:inline!important;padding:0!important;border:0!important;background:none!important;font-size:0!important;white-space:normal!important}
@@ -473,11 +473,22 @@ ${FW}>.sh{margin:72px 0 0!important;padding:34px 0 0!important;border-top:1px so
 ${FW}>.sh .vm{${WORD};color:var(--muted)!important}
 ${FW}>.sh .vm svg{display:none!important}
 ${FW}>aside.sx{display:none!important}
+/* "People also liked" (the row the server adds from members' saves): a full row of the same tiles */
+${FW}>section.psim{margin:44px 0 0!important;padding:30px 0 0!important;border-top:1px solid var(--line)}
+${FW}>section.psim>h2{margin:0 0 24px!important;font:400 28px/1.12 ${SERIF}!important;letter-spacing:-.008em!important;color:var(--ink)!important}
+${FW} .psim-r{grid-auto-columns:minmax(170px,1fr)!important;gap:18px!important;padding:0!important}
+${FW} .psim-t{gap:0!important}
+${FW} .psim-t .ci{aspect-ratio:4/5!important;border-radius:0!important}
+${FW} .psim-t .ci img{box-sizing:border-box;padding:11%!important;object-fit:contain!important;border-radius:0!important}
+${FW} .psim-n{margin-top:12px;font:400 17px/1.2 ${SERIF}!important;color:var(--ink)!important}
+${FW} .psim-p{margin-top:6px;font:450 13.5px/1 ${UI}!important;color:var(--ink)!important}
+${FW} .psim-t:hover .psim-n{text-decoration:none!important}
+@media (max-width:700px){${FW} .psim-r{grid-auto-columns:44%!important;gap:12px!important}}
 ${FW}>:is(h2,.pd-more){margin-top:44px!important;padding-top:30px!important;border-top:1px solid var(--line)}
 @media (min-width:901px){
   ${FW}{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);column-gap:0;align-items:start}
   ${FW}>*{grid-column:2;min-width:0}
-  ${FW}>:is(.bc,.pd,.sh,.g,.pd-more,.buybar,aside,script,style){grid-column:1/-1}
+  ${FW}>:is(.bc,.pd,.sh,.g,.pd-more,.psim,.buybar,aside,script,style){grid-column:1/-1}
   ${FW}>h2{grid-column:1;align-self:stretch;padding-right:32px}
   ${FW}>:is(h2+*,h2+.ic-row+*){margin-top:44px!important;padding-top:30px!important;border-top:1px solid var(--line)}
   ${FW}>:is(.prose,.ic-list,.ic-steps,p)+:is(p,details.more,.ic-list){margin-top:14px!important}
