@@ -51,6 +51,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - English is the default language and USD the default currency. Each changes only when the visitor picks one.
 
 ## Owner decisions (do not change unless the owner asks)
+- HARD RULE (owner, 2 Dec 2026: "never touch my friends finds this is a hard rule"): his store's finds
+  (data/friend_finds.json) and every swapped find are never moved, hidden, retitled or re-photographed by our checks and
+  passes; only his own actions on /partner change them. `scripts/apply_originals.py` refuses them in code. The 161
+  swapped finds in data/originals.json were moved while they were ordinary finds and swapped by him later (checked commit by
+  commit on 2 Dec 2026: none was his or swapped at the time of a move).
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,

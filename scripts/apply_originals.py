@@ -65,6 +65,22 @@ def switched(row, plat, item, cny):
     return out
 
 
+def his_finds():
+    """The partner's finds: his store's (data/friend_finds.json) and every swapped one (data/link_swaps.json). A hard rule
+    (owner, 2 Dec 2026: "never touch my friends finds this is a hard rule"): this script never changes their rows."""
+    out = set()
+    try:
+        d = json.load(open(os.path.join(ROOT, "data", "friend_finds.json"), encoding="utf-8"))
+        out |= set(map(str, (d.get("ids") or d.get("items") or d) if isinstance(d, dict) else d))
+    except (OSError, ValueError):
+        sys.exit("data/friend_finds.json could not be read: nothing switched (his finds must be known)")
+    try:
+        out |= set(map(str, (json.load(open(os.path.join(ROOT, "data", "link_swaps.json"), encoding="utf-8")).get("swaps") or {})))
+    except (OSError, ValueError):
+        sys.exit("data/link_swaps.json could not be read: nothing switched (his swaps must be known)")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true")
@@ -74,9 +90,11 @@ def main():
     raw = html[s:e]
     by_id = {p["id"]: p for p in items}
     done, skip = [], {}
+    his = his_finds()
     for pid, (plat, item, cny, sim) in sorted(finds.items()):
         p = by_id.get(pid)
-        why = ("not in the catalogue" if not p else "already switched" if p.get("platform") != "weidian" else
+        why = ("not in the catalogue" if not p else "his find or swapped (never touched)" if str(pid) in his else
+               "already switched" if p.get("platform") != "weidian" else
                "unknown platform" if plat not in SELLER else "bad item id" if not re.fullmatch(r"\d{6,20}", str(item)) else
                "price out of range" if not 5 <= float(cny) < 99999 else None)
         if why:
