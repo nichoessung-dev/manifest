@@ -656,6 +656,14 @@ body.pp-open .toolbar{display:none!important}
 .gmain .pimg{cursor:zoom-in}
 .pc-qclb img{max-width:96vw;max-height:92vh;max-height:92dvh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .pc-qclb-x{position:fixed;top:14px;right:18px;width:38px;height:38px;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:24px;border-radius:10px;cursor:pointer;line-height:1}
+/* left and right through the photos (owner, 2 Dec 2026: "make it possible to go to the left and right photo with arrows") */
+.pc-qclb-nav{position:fixed;top:50%;width:46px;height:46px;margin-top:-23px;border:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background-color .15s var(--ease)}
+.pc-qclb-nav:hover{background:rgba(255,255,255,.26)}
+.pc-qclb-nav svg{width:22px;height:22px}
+.pc-qclb-prev{left:16px}.pc-qclb-next{right:16px}
+.pc-qclb-n{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 11px;border-radius:999px;background:rgba(0,0,0,.42);color:rgba(255,255,255,.9);font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}
+.pc-qclb:not(.multi) :is(.pc-qclb-nav,.pc-qclb-n){display:none}
+@media(max-width:640px){.pc-qclb-nav{width:40px;height:40px;margin-top:-20px;background:rgba(0,0,0,.38)}.pc-qclb-prev{left:8px}.pc-qclb-next{right:8px}}
 /* ---- mobile polish (added) ---- */
 @media(max-width:560px){
   /* Masthead: MyCNBox CTA drops to its own full-width row so the tools row isn't crowded */
@@ -5861,17 +5869,38 @@ function ppToResults(){
 }
 /* ============ live QC photos (qualit.ly via /api/qc proxy) ============ */
 const QC_CACHE={};
-function __pcLB(url){
+/* the full-size photo viewer. opt (optional): {list: the photos in order, idx: the one opened, step(i): called when the
+   visitor moves to photo i, so the product view shows the same photo after closing}. With 2+ photos it has arrows, the
+   arrow keys, a swipe and a "3 / 12" count; the ends wrap around like the product view's own photo. */
+function __pcLB(url,opt){
   var lb=document.getElementById("pc-qclb");
+  var chev=function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?"M15 18l-6-6 6-6":"M9 6l6 6-6 6")+'"/></svg>'; };
   if(!lb){
     lb=document.createElement("div"); lb.id="pc-qclb"; lb.className="pc-qclb";
-    lb.innerHTML='<button type="button" class="pc-qclb-x" aria-label="Close">\u00d7</button><img alt="QC photo">';
+    lb.innerHTML='<button type="button" class="pc-qclb-x" aria-label="Close">\u00d7</button><button type="button" class="pc-qclb-nav pc-qclb-prev" aria-label="Previous photo">'+chev(-1)+'</button><img alt="QC photo"><button type="button" class="pc-qclb-nav pc-qclb-next" aria-label="Next photo">'+chev(1)+'</button><div class="pc-qclb-n" aria-live="polite"></div>';
     document.body.appendChild(lb);
     var close=function(){ lb.classList.remove("on"); };
-    lb.addEventListener("click",function(e){ if(e.target===lb||e.target.classList.contains("pc-qclb-x")) close(); });
-    document.addEventListener("keydown",function(e){ if(e.key==="Escape") close(); });
+    lb.__go=function(d){ var o=lb.__o; if(!o||!o.list||o.list.length<2) return;
+      var n=o.list.length, i=((o.idx+d)%n+n)%n; o.idx=i; lb.__show(); try{ if(o.step) o.step(i); }catch(e){} };
+    lb.__show=function(){ var o=lb.__o||{}, L=o.list||[], img=lb.querySelector("img");
+      img.src=L.length?L[o.idx]:o.url; lb.classList.toggle("multi",L.length>1);
+      lb.querySelector(".pc-qclb-n").textContent=L.length>1?(o.idx+1)+" / "+L.length:"";
+      [o.idx-1,o.idx+1].forEach(function(k){ if(L.length>1){ var u=L[(k%L.length+L.length)%L.length]; if(u){ var im=new Image(); im.decoding="async"; im.src=u; } } }); };
+    lb.addEventListener("click",function(e){
+      var nv=e.target.closest&&e.target.closest(".pc-qclb-nav"); if(nv){ lb.__go(nv.classList.contains("pc-qclb-prev")?-1:1); return; }
+      if(e.target===lb||e.target.classList.contains("pc-qclb-x")) close(); });
+    document.addEventListener("keydown",function(e){ if(!lb.classList.contains("on")) return;
+      if(e.key==="Escape") close(); else if(e.key==="ArrowLeft"){ e.preventDefault(); lb.__go(-1); } else if(e.key==="ArrowRight"){ e.preventDefault(); lb.__go(1); } });
+    var x0=null,y0=0;
+    lb.addEventListener("touchstart",function(e){ var t=e.touches[0]; x0=e.touches.length===1?t.clientX:null; y0=t.clientY; },{passive:true});
+    lb.addEventListener("touchend",function(e){ if(x0===null) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+      if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)) lb.__go(dx<0?1:-1); },{passive:true});
   }
-  lb.querySelector("img").src=url;
+  var L=(opt&&Array.isArray(opt.list))?opt.list.filter(Boolean):[], i=L.length?Math.max(0,L.indexOf(url)):0;
+  if(L.length&&opt&&typeof opt.idx==="number"&&L[opt.idx]===url) i=opt.idx;
+  if(L.length&&L[i]!==url){ L=[]; i=0; }   /* the photo on show is not in the list: just that photo */
+  lb.__o={url:url,list:L,idx:i,step:opt&&opt.step};
+  lb.__show();
   lb.classList.add("on");
 }
 /* QC photos come from qualit.ly, 1,000 lookups a month (22 Oct 2026): opening a find reads only what /api/qc already has
@@ -6240,7 +6269,10 @@ function openDetail(p,fromHash){
       if(mode.m==="qc"&&QCIMG.arr&&QCIMG.arr.length>1){ gc.__dir=dx<0?"next":"prev"; gal((QCIMG.idx||0)+(dx<0?1:-1)); }
       else if(mode.m==="listing"&&LST.arr.length>1){ gc.__dir=dx<0?"next":"prev"; gal((LST.idx||0)+(dx<0?1:-1)); }
     },{passive:true});
-    gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(im&&im.src) __pcLB(im.src); });
+    gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;
+      /* the full-size viewer gets the photos of this view (QC or listing) to step through, in step with this view */
+      const isqc=mode.m==="qc", list=isqc?(QCIMG.arr||[]).slice():LST.arr.map(bigL), idx=isqc?(QCIMG.idx||0):(LST.idx||0);
+      __pcLB(list[idx]||im.src,{list:list,idx:idx,step:i=>{ if(live()) gal(i); }}); });
   })();
   $$(".gtab",drawer).forEach(tb=>tb.addEventListener("click",()=>{if(tb.dataset.mode==="listing"&&drawer.__listingBroken)return;mode.m=tb.dataset.mode;$$(".gtab",drawer).forEach(x=>x.setAttribute("aria-pressed",String(x===tb)));{const gm=drawer.querySelector(".gmain");if(gm)gm.classList.toggle("is-qc",mode.m==="qc");}gal(0);}));
   $("#close",drawer).addEventListener("click",()=>closeDetail());
