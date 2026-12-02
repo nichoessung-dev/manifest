@@ -445,7 +445,7 @@ let DIFF={};   /* data/swap_diff.json (scripts/swap_diff.py, nightly): the old l
 /* the data files, each fetched once and at once (owner, 1 Dec 2026: "fast loading times"); fresh=true reads one again */
 const PRE={};
 const pre=(u,fresh)=>{ if(fresh||!PRE[u]) PRE[u]=fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null); return PRE[u]; };
-let PRIO_OK=false;
+let PRIO_OK=false, RESELL=new Set();   /* finds of reseller shops with no original found ("rs" in the Priority file): last in All finds (owner, 2 Dec 2026) */
 /* the database hands out 1,000 rows a call: the pages are asked together (as many as last time), then one by one if more */
 function pgGuess(k){ try{ return Math.min(8,Math.max(1,+(localStorage.getItem("pc.partner.pg."+k)||4))); }catch(e){ return 4; } }
 async function pages(fn,args,k){
@@ -511,7 +511,7 @@ async function loadPriority(){
   try{ const lk=await pre("/data/partner_like_live.json"); LIKE=(lk&&lk.items)||{}; }catch(e){ LIKE={}; }
   /* finds the owner took off /partner (data/partner_priority_drop.json, listing keys): off Priority and All finds */
   try{ const dd=await pre("/data/partner_priority_drop.json"); DROP=new Set(Object.keys((dd&&dd.items)||{})); }catch(e){ DROP=new Set(); }
-  PRIO=ranked; PRIO2=[]; QBY={}; PRIO.forEach(e=>{ if(!e.s){ const d=QUEUE[e.pid]; if(d&&d.length){ e.qt=d[0]; e.qb=d[1]; e.qc=d[2]; e.qi=d[3]; } e.k2=[e.n,e.qt,e.qb,e.id].join(" ").toLowerCase(); QBY[e.pid]=e; } });
+  PRIO=ranked; PRIO2=[]; QBY={}; RESELL=new Set(ranked.filter(e=>e.s&&e.rs).map(e=>String(e.pid))); PRIO.forEach(e=>{ if(!e.s){ const d=QUEUE[e.pid]; if(d&&d.length){ e.qt=d[0]; e.qb=d[1]; e.qc=d[2]; e.qi=d[3]; } e.k2=[e.n,e.qt,e.qb,e.id].join(" ").toLowerCase(); QBY[e.pid]=e; } });
   /* All finds shows unique finds only (owner, 28 Nov 2026): the repeats of the same item in data/partner_hide.json are left
      out there; a swapped or friend-store find is never on that list, and the public site keeps every find */
   try{ const h=await pre("/data/partner_hide.json"); HIDE=new Set(((h&&h.hide)||[]).map(String)); }catch(e){ HIDE=new Set(); }
@@ -722,6 +722,9 @@ function render(reset,o){
   else if(so==="dsm"||so==="dbg"){ const k=p=>{ const x=diffOf(p); return x?Math.abs(x.pct):null; };   /* the size of the difference, up or down (owner, 1 Dec 2026: "smallest to biggest"); finds with no old link last */
     LIST.sort((a,b)=>{ const x=k(a), y=k(b); if(x==null&&y==null) return b.pop-a.pop; if(x==null) return 1; if(y==null) return -1; return (so==="dbg"?y-x:x-y)||(b.pop-a.pop); }); }
   else { LIST.sort((a,b)=>b.pop-a.pop||a.n-b.n); LIST=uniqFirst(LIST,modelKey); }   /* Most popular: unique items first (29 Nov 2026) */
+  /* finds of reseller shops with no original found: the lowest of the finds he can still swap (owner, 2 Dec 2026: "rank the
+     reseller the lowest on /partner on priority and all finds"); then the swapped finds, as before */
+  if(TAB==="all"&&RESELL.size&&so!=="dsm"&&so!=="dbg") LIST=LIST.filter(p=>!RESELL.has(String(p.id))).concat(LIST.filter(p=>RESELL.has(String(p.id))));
   if(so!=="dsm"&&so!=="dbg") LIST=LIST.filter(p=>!LIVE[p.id]).concat(LIST.filter(p=>LIVE[p.id]));   /* swapped finds at the bottom (owner, 28 Nov 2026); not in a difference sort */
   put($("grid"),LIST.length?LIST.slice(0,SHOWN).map(p=>({k:p.id,h:TAB==="store"?tile(p):cell(tile(p),p)})):[{k:"__empty",h:`<div class="empty" style="grid-column:1/-1">${esc(tr("No finds match these filters"))}</div>`}],o);
   $("count").innerHTML=LANG==="zh"?"<b>"+LIST.length.toLocaleString("en-US")+"</b> 个商品":"<b>"+LIST.length.toLocaleString("en-US")+"</b> finds";

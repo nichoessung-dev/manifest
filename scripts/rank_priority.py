@@ -512,7 +512,7 @@ def stage_rank():
         if pq and (pq.get("status") in BAD_PHOTO or pq.get("photo") in BAD_PHOTO):
             score *= 0.3; why.insert(0, "No clean photo")
         clean = not (pq and (pq.get("status") in BAD_PHOTO or pq.get("photo") in BAD_PHOTO))
-        rows.append({"x": x, "score": score, "why": why, "sure": oc == "o" and (q or 0) > 0 and clean,
+        rows.append({"x": x, "score": score, "why": why, "sure": oc == "o" and (q or 0) > 0 and clean, "oc": oc,
                      "f": {"u": round(uniq, 2), "s": round(sls, 2), "d": round(dem, 2), "q": q, "m": m[0] if m else None, "r": round(r, 2) if r else None}})
     rows.sort(key=lambda r: -r["score"])
     # the same item twice: the lower one drops far down (a photo twin, or the same brand and name: swapping the higher
@@ -530,12 +530,15 @@ def stage_rank():
         elif lk: r["score"] *= 0.4; r["why"] = ["Like a higher item"] + r["why"]; r["twin"] = lk[0]; r["sure"] = False
         placed[x["key"]] = x["pid"]; placed_pid.add(x["pid"])
         if nm: names.setdefault(nm, x["pid"])
-    rows.sort(key=lambda r: (0 if r.get("sure") else 1, -r["score"]))
+    # finds of reseller shops with no original found go last of all (owner, 2 Dec 2026: "rank the reseller the lowest on
+    # /partner on priority and all finds"); "rs" tells /partner's All finds the same
+    rows.sort(key=lambda r: (2 if r.get("oc") == "r" else 0 if r.get("sure") else 1, -r["score"]))
     out = []
     for n, r in enumerate(rows, 1):
         x = r["x"]
         o = {"key": x["key"], "pid": x["pid"], "s": x["s"], "rank": n, "score": round(r["score"], 1), "why": r["why"][:4]}
         if r.get("sure"): o["sure"] = 1
+        if r.get("oc") == "r": o["rs"] = 1
         if not x["s"]:
             o.update({"pl": x.get("pl"), "n": x.get("n") or "", "img": x.get("img") or "", "cny": x.get("cny") or 0})
             if x.get("id"): o["id"] = str(x["id"])
