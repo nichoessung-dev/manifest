@@ -939,11 +939,12 @@ const btFind = (p, a) => `<a href="${productUrl(p)}">${esc(btName(p))}</a><br><s
 const BT_MONTH = (d => isNaN(d) ? "" : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }))(new Date(BUILT + "T00:00:00Z"));
 const BT_NOTE = `<p style="font-size:13px;color:var(--muted)">Picked by numbers, not opinion: views on Puro Classico in the last 30 days, buyer QC photos on record, a clean product photo and a normal price for the category. Prices are the sellers' listed prices from the catalogue update on ${BUILT_DAY}, before shipping, so check the price before you pay.</p>`;
 // Agent spreadsheets: one row per category.
-export function agentBestHtml(key) {
+// keep: only these finds (a niche site's own group, functions/_lib/niche.js nicheSpec); without it every find.
+export function agentBestHtml(key, keep = null) {
   const a = AGENTS[key]; if (!a) return "";
   const rot = Math.max(0, Object.keys(AGENT_INTRO).indexOf(key)), used = new Set(), { byCat } = idx();
   const rows = Object.keys(CATS).filter(c => CATS[c].slug !== "toys" && byCat.has(c)).map(c => {
-    const [x, y] = btPicks(btCands(byCat.get(c)), catMed(c), rot, used);
+    const [x, y] = btPicks(btCands(keep ? byCat.get(c).filter(keep) : byCat.get(c)), catMed(c), rot, used);
     return x ? [CATS[c].name, `/category/${CATS[c].slug}`, x, y] : null; }).filter(Boolean);
   if (rows.length < 3) return "";
   return `<p>The best ${esc(a.name)} finds on the spreadsheet right now, one per category, with a cheaper pick next to it. Every find opens on ${esc(a.name)} in one tap.</p>` + btTable("Category", rows, key) + BT_NOTE;

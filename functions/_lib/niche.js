@@ -9,13 +9,13 @@
 // A new site is one entry in SITES (name, hosts, keep, look, words). Change NICHE_VER after editing anything here (it
 // keys the kept copies). The anchors this file patches in the app's script are checked by scripts/test_niche.mjs.
 import { OLD_MONEY } from "./content.js";
-import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT } from "./site.js";
+import { P, shown, esc, FINDS_PLUS, QC_PLUS, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid } from "./site.js";
 import { reportedIds } from "./reported.js";
-import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a new page template starts fresh
+import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n10";
+export const NICHE_VER = "n11";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -135,8 +135,18 @@ export function nicheSpec(site, spec, list) {
       out.title = `${out.h}${n ? `: ${n} finds` : ""} | ${site.name}`;
     }
   }
+  // The About columns: nothing picked or counted from the whole catalogue. An agent page's "best finds by category" is
+  // made again from this site's finds; "New finds this week" goes (the site has no /new page and the list is every
+  // site's); "... on the spreadsheet, in numbers" goes where the numbers are the main site's (a brand's own stay).
+  if (Array.isArray(out.about)) {
+    const agent = spec.preset && spec.preset.agent, brand = spec.preset && spec.preset.brand, mine = mineOf(site);
+    out.about = out.about.map(([t, h]) => agent && t === agentBestTitle(agent) ? [t, agentBestHtml(agent, mine)] : [t, h])
+      .filter(([t, h]) => h && !/^New .*finds this week$/.test(t) && (brand || !/ on the spreadsheet, in numbers$/.test(t)));
+  }
   return out;
 }
+// Is this find one of the site's own? (as nicheRows: tested under the brand's merged name)
+export const mineOf = site => p => { const nb = p && BRAND_ALIAS[p.brand]; return !!p && !!site.keep(nb ? { ...p, brand: nb } : p); };
 export const hubName = h => String(h).replace(/^Rep\s+/, "").replace(/:.*$/, "").replace(/\s+Reps$/, "").trim() || String(h);
 const plus = n => n < 100 ? String(n) : (Math.floor(n / 100) * 100).toLocaleString("en-US") + "+";
 const _cnt = new Map();
@@ -243,7 +253,19 @@ export function nicheRedirect(site, path) {
     const b = idx().slugBrand.get(m[2]);
     return b && site.brandOk(b) ? null : "/" + m[1];
   }
+  // a category or a type with almost none of this site's finds (toys: 0, jerseys: 2 of 674) is not a page of this site
+  if ((m = path.match(/^\/category\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/))) {
+    const n = ownCount(site, path.replace(/\/$/, ""));
+    if (n >= 0 && n < MIN_HUB) return m[2] ? "/category/" + m[1] : "/spreadsheet";
+  }
   return null;
+}
+const MIN_HUB = 4, _own = new Map(); let _ownIdx = null;
+function ownCount(site, path) {   // this site's finds in a hub, counted once per catalogue; -1: no such hub
+  if (_ownIdx !== idx()) { _own.clear(); _ownIdx = idx(); }
+  const k = site.key + path; if (_own.has(k)) return _own.get(k);
+  let n = -1; try { const spec = hubSpec(path); if (spec) n = hubList(spec).list.filter(mineOf(site)).length; } catch (e) {}
+  _own.set(k, n); return n;
 }
 
 // ---------------------------------------------------------------- the look
@@ -1035,16 +1057,72 @@ function footLinks(site) {
 }
 const PART_OF = site => `${esc(site.name)} is part of <a href="${MAIN}/">Puro Classico</a>, an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.`;
 
+// The end of the element that starts at i: its own tag name is counted, so the cards inside a grid do not end it.
+function elEnd(s, i) {
+  const tag = (s.slice(i, i + 24).match(/^<([a-z0-9]+)/i) || [])[1]; if (!tag) return -1;
+  const re = new RegExp(`<${tag}\\b|</${tag}>`, "gi"); re.lastIndex = i;
+  for (let depth = 0, m; (m = re.exec(s));) { if (m[0][1] === "/") { if (--depth === 0) return m.index + m[0].length; } else depth++; }
+  return -1;
+}
+// A guide's "Popular finds" (pages.js renderGuide: the 8 most viewed finds of the whole catalogue, of one marketplace, one
+// category or with QC photos): here the site's own most viewed finds under the same rule, and the count in its link is
+// the site's. With fewer than four the block goes.
+function ownGuideFinds(s, url, site, c) {
+  const at = s.indexOf('class="ga-finds"'); if (at < 0) return s;
+  const a = s.lastIndexOf("<", at), b = elEnd(s, a); if (b < 0) return s;
+  const box = s.slice(a, b), g0 = box.indexOf('<div class="g">'), g1 = g0 < 0 ? -1 : elEnd(box, g0); if (g1 < 0) return s;
+  const { byId, all } = idx(), mine = mineOf(site), nf = n => n.toLocaleString("en-US");
+  const was = [...box.slice(g0, g1).matchAll(/<a class="cl" href="\/product\/([^"#?]+)"/g)].map(m => { try { return byId.get(decodeURIComponent(m[1])); } catch (e) { return null; } }).filter(Boolean);
+  const head = box.slice(0, g0);
+  const plat = (head.match(/href="\/(weidian|taobao|1688)-spreadsheet"/) || [])[1] || "";
+  const qc = /href="\/qc-spreadsheet"/.test(head) && was.length ? Math.max(1, Math.min(...was.map(p => p.qc || 0))) : 0;
+  const cat = /href="\/category\//.test(head) && was.length && was.every(p => p.cat === was[0].cat) ? was[0].cat : "";
+  const pool = all.filter(p => shown(p) && mine(p) && (!plat || p.platform === plat) && (!qc || p.qc >= qc) && (!cat || p.cat === cat));
+  // the number in the block's own link ("Open the Weidian spreadsheet: 10,332 finds", "All 4,351 tops") and in the button
+  // right after a bare grid ("Open all 11,402 finds") is this site's
+  // (the last number of the link's words: "Open the 1688 spreadsheet: 3,210 finds" keeps its 1688)
+  const own = t => t.replace(/(<a [^>]*href="\/[^"]*"[^>]*>[^<]*?)\d[\d,]*(?=[^<\d]*<)/, (m, x) => x + nf(pool.length));
+  if (pool.length < 4) return s.slice(0, a) + s.slice(b);
+  const tail = s.slice(b), next = /<a /.test(head) ? tail : tail.replace(/^(\s*<p>)(<a class="btn" href="\/spreadsheet">[^<]*<)/, (m, x, y) => x + own(y));
+  return s.slice(0, a) + own(head) + swap(grid(pool.slice(0, 8)), url.origin, url.host, site, c) + box.slice(g1) + next;
+}
+// A section of a guide (from its h2 to the next one) and its lines in the "On this page" lists.
+function dropSection(s, id) {
+  const a = s.indexOf(`<h2 id="${id}"`); if (a < 0) return s;
+  const b = s.indexOf("<h2 ", a + 4); if (b < 0) return s;
+  s = s.slice(0, a) + s.slice(b);
+  const li = new RegExp(`<li><a href="#${id}">[\\s\\S]*?</a></li>`, "g"), n = (s.match(li) || []).length;
+  return n ? s.replace(li, "").replace(/(\d+)( sections)/g, (m, k, t) => (k - 1) + t) : s;
+}
+// Links to pages this site does not have (other brands, /best, /new, a category without its finds: nicheRedirect). A list
+// line or a chip that is only such a link goes, with its group when nothing is left; so does the link beside a heading
+// ("See all new finds") and a button. Inside a sentence the words stay, without the link. A page that lives on the main
+// site (About) is linked there directly. Scripts are left as they are.
+function ownLinks(s, site) {
+  const to = h => { const p = h.replace(/[?#].*$/, ""); return /^\/(?!\/)/.test(p) && !/^\/(product|img|api|go|e|r|c|fonts)\//.test(p) ? nicheRedirect(site, p) : null; };
+  const out = h => { const t = to(h); return !!t && !/^https?:/.test(t); };
+  const A = /<a\b([^>]*)\bhref="([^"]+)"([^>]*)>((?:(?!<\/a>)[\s\S])*)<\/a>/g;
+  const fix = t => {
+    t = t.replace(/<li>\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>\s*<\/li>/g, (m, h) => out(h) ? "" : m);
+    t = t.replace(/<div class="hx-group"><h3>[^<]*<\/h3><ul class="hx-links[^"]*"><\/ul><\/div>/g, "");
+    t = t.replace(/<div class="hx-chips">([\s\S]*?)<\/div>/g, (m, inner) => { const kept = inner.replace(A, (x, a, h) => out(h) ? "" : x); return kept.trim() ? `<div class="hx-chips">${kept}</div>` : ""; });
+    t = t.replace(/<nav class="hx-row[^"]*"[^>]*>\s*<\/nav>/g, "");
+    t = t.replace(/(<\/h[23]>)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g, (m, end, h) => out(h) ? end : m);
+    // one of a row of links with dots between them ("Litbuy spreadsheet · CNFans spreadsheet"): the link, its dot and a note in brackets after it
+    t = t.replace(/\s*(?:·|&middot;)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?/g, (m, h) => out(h) ? "" : m);
+    t = t.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?\s*(?:·|&middot;)\s*/g, (m, h) => out(h) ? "" : m);
+    return t.replace(A, (m, a, h, b, inner) => { const d = to(h); return !d ? m : /^https?:/.test(d) ? `<a${a}href="${d}"${b}>${inner}</a>` : /\bclass="[^"]*\bbtn\b/.test(a + b) ? "" : inner; });
+  };
+  return s.split(/(<script\b[\s\S]*?<\/script>)/).map((part, i) => i % 2 ? part : fix(part)).join("");
+}
 // The QC tool opens with a row of example photos picked for the main site (pages.js QC_STRIP): here only the ones that
 // are this site's finds stay, and with fewer than four the row goes.
 function ownExamples(s, site) {
   return s.replace(/<section class="tk-qcs"[\s\S]*?<\/section>/, sec => {
     const { byId } = idx();
-    const mine = (sec.match(/<li>[\s\S]*?<\/li>/g) || []).filter(li => {
+    const own = mineOf(site), mine = (sec.match(/<li>[\s\S]*?<\/li>/g) || []).filter(li => {
       const id = (li.match(/href="\/product\/([^"#?]+)/) || [])[1];
-      let p = null; try { p = id && byId.get(decodeURIComponent(id)); } catch (e) {}
-      const nb = p && BRAND_ALIAS[p.brand];
-      return !!p && site.keep(nb ? { ...p, brand: nb } : p);
+      try { return own(id && byId.get(decodeURIComponent(id))); } catch (e) { return false; }
     });
     return mine.length >= 4 ? sec.replace(/(<ul class="tk-qcs-r">)[\s\S]*?(<\/ul>)/, (m, x, y) => x + mine.join("") + y) : "";
   });
@@ -1064,6 +1142,12 @@ function page(s, url, site, c, acct = { on: false }) {
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
   if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
   if (s.includes('class="tk-qcs"')) s = ownExamples(s, site);
+  if (url.pathname.startsWith("/guides/")) {
+    s = ownGuideFinds(s, url, site, c);
+    // the explainer's two sections of the main site's numbers (its count per category, this week's new finds) are not this site's
+    if (url.pathname === "/guides/what-is-a-rep-spreadsheet") s = dropSection(dropSection(s, "what-is-in-this-rep-spreadsheet"), "new-finds-this-week");
+  }
+  s = ownLinks(s, site);
   // this site's page has no video, and its indexes carry plain names
   s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
   if (/^\/brands\/?$/.test(url.pathname)) s = s.replace(/<h1>Rep brands A to Z<\/h1>/, "<h1>Brands</h1>").replace(/<title>[^<]*<\/title>/, () => `<title>Brands | ${esc(site.name)}</title>`);

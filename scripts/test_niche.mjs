@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName } from "../functions/_lib/niche.js";
+import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, APP_PATCHES, T_ANCHOR, hubName, mineOf } from "../functions/_lib/niche.js";
 import { P, shown } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
@@ -106,6 +106,24 @@ assert.ok(html.includes("html.af-pre #af-row[hidden]{") && html.includes('class=
 assert.deepEqual(["Rep Tops: Hoodies, T-Shirts, Sweaters & Knitwear", "Rep Sweatshirts", "Ralph Lauren Reps", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"].map(hubName), ["Tops", "Sweatshirts", "Ralph Lauren", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"]);
 { const spec = hubSpec("/category/tops"), ns = nicheSpec(om, spec, hubList(spec).list);
   assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Old Money Sheet$/); }
+//    only the site's own finds and pages (2 Dec 2026): the markup niche.js looks for on the server pages, a hub's About
+//    columns without the main site's lists, and the pages the site does not have
+for (const t of ['<section class="ga-finds"', '<div class="ga-finds">', '<div class="hx-group"><h3>', '<ul class="hx-links', '<div class="hx-chips">', '<nav class="hx-row open"', '<section class="tk-qcs"', '<ul class="tk-qcs-r">'])
+  assert.ok(pagesJs.includes(t), `pages.js still writes ${t}`);
+assert.ok(siteJs.includes('export const grid = (list, eager = 0) => `<div class="g">'), "site.js: the grid of server cards");
+{ const mine = mineOf(om), spec = hubSpec("/kakobuy-spreadsheet"), ns = nicheSpec(om, spec, hubList(spec).list), titles = ns.about.map(a => a[0]);
+  assert.ok(spec.about.some(a => /^New .*finds this week$/.test(a[0])) && spec.about[0][0].startsWith("Best KakoBuy finds by category"), "pages.js: the agent hub's About columns as niche.js expects them");
+  assert.ok(!titles.some(t => /^New .*finds this week$/.test(t)), "an agent hub here has no 'New finds this week'");
+  const ids = [...ns.about[0][1].matchAll(/href="\/product\/([^"#?]+)/g)].map(m => decodeURIComponent(m[1])), byId = new Map(P.map(p => [String(p.id), p]));
+  assert.ok(ids.length >= 6 && ids.every(id => mine(byId.get(id))), "the agent hub's best finds are the site's own");
+  const w = hubSpec("/weidian-spreadsheet"), nw = nicheSpec(om, w, hubList(w).list);
+  assert.ok(w.about.some(a => / on the spreadsheet, in numbers$/.test(a[0])) && !nw.about.some(a => / in numbers$|^New /.test(a[0])), "a marketplace hub here has no numbers of the main site");
+  const b = hubSpec("/brand/ralph-lauren"), nb = nicheSpec(om, b, hubList(b).list);
+  assert.ok(nb.about.some(a => / on the spreadsheet, in numbers$/.test(a[0])), "a brand's own numbers stay"); }
+assert.equal(nicheRedirect(om, "/category/toys"), "/spreadsheet");
+assert.equal(nicheRedirect(om, "/category/tops/jerseys"), "/category/tops");
+assert.equal(nicheRedirect(om, "/category/tops"), null);
+assert.equal(nicheRedirect(om, "/category/tops/sweatshirts"), null);
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren"), null);
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren/2"), "/brand/ralph-lauren");
 assert.equal(nicheRedirect(om, "/old-money"), "/");
