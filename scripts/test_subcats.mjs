@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { SUB_DATA, subOf, subsIn, subMeta } from "../functions/_lib/subcats.js";
 import { WT_DATA, itemTypeOf } from "../functions/_lib/weights.js";
 import { CATS, P, idx, shown } from "../functions/_lib/site.js";
-import { hubSpec, hubList, hubParts, sitemapPages } from "../functions/_lib/pages.js";
+import { hubSpec, hubList, hubParts, sitemapPages, SUB_CANON } from "../functions/_lib/pages.js";
 
 // the table
 const labels = new Set([...WT_DATA.types.map(t => t[0]).filter(Boolean), ...Object.values(WT_DATA.catType)]);
@@ -35,7 +35,7 @@ for (const p of P) { const s = subOf(p); if (s) { assert.equal(subMeta(s).cat, p
 
 // hubs and sitemap
 const { byCat } = idx();
-let n = 0;
+let n = 0, twins = 0;   // twins: the hubs with a /best page for the same search (SUB_CANON, 1 Dec 2026)
 for (const [cat, meta] of Object.entries(CATS)) {
   const list = (byCat.get(cat) || []).filter(shown), subs = subsIn(cat, list), spec = hubSpec("/category/" + meta.slug);
   assert.equal((spec.subs ? spec.subs.list : []).length, subs.length, `${cat}: the hub's chip row`);
@@ -47,10 +47,15 @@ for (const [cat, meta] of Object.entries(CATS)) {
     assert.equal(hubList(sp).list.length, x.n, `${path}: its finds`);
     assert.ok(sp.desc.length <= 160 && !/replica|fake|1:1/i.test(sp.title + sp.desc + sp.h), `${path}: title and description`);
     assert.match(hubParts(sp).head, new RegExp(`"subcat":"${x.slug}"`));
+    // a hub with a /best twin keeps working, points at that page with its canonical and stays out of the sitemap
+    if (SUB_CANON[path]) { twins++; assert.equal(sp.canonical, SUB_CANON[path], `${path}: its canonical is the /best page`); }
+    else assert.ok(!sp.canonical, `${path}: no canonical of another page`);
   }
   assert.equal(hubSpec(`/category/${meta.slug}/nope`), null, "an unknown subcategory is a 404");
 }
 assert.ok(n >= 20, `${n} subcategory hubs`);
 const sm = await sitemapPages().text();
-assert.equal((sm.match(/\/category\/[a-z0-9-]+\/[a-z][a-z0-9-]*<\/loc>/g) || []).length, n, "every subcategory hub is in the sitemap");
-console.log(`subcategories ok: ${slugs.length} in the table, ${n} hubs`);
+const inMap = sm.match(/\/category\/[a-z0-9-]+\/[a-z][a-z0-9-]*<\/loc>/g) || [];
+assert.equal(inMap.length, n - twins, "every subcategory hub without a /best twin is in the sitemap");
+for (const u of Object.keys(SUB_CANON)) { assert.ok(!sm.includes(u + "</loc>"), `${u} is not in the sitemap`); assert.ok(sm.includes(SUB_CANON[u] + "</loc>"), `${SUB_CANON[u]} is in the sitemap`); }
+console.log(`subcategories ok: ${slugs.length} in the table, ${n} hubs (${twins} with a /best twin)`);

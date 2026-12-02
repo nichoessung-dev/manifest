@@ -180,9 +180,14 @@ assert one(5000, complaints=3)["complaints"]["state"] == "stop", "3 in 24 hours:
 assert one(2500, complaints=1)["complaints"]["state"] == "ok"      # 0.04% over 30 days
 assert one(2000, complaints=1)["complaints"]["state"] == "warn"    # 0.05%: the warning line
 assert one(900, complaints=1)["complaints"]["state"] == "stop"     # 0.11%: one complaint on a small list is already the stop line
-assert one(1000, clicks=40, bots=10)["machine"]["state"] == "ok"
-assert one(1000, clicks=40, bots=15)["machine"]["state"] == "warn"
-assert one(1000, clicks=40, bots=20)["machine"]["state"] == "stop"
+# machine clicks (owner, 2 Dec 2026, "Make it a warning"): judged only from CLICKS_MIN (100) clicks in 30 days, a warning from
+# 35%, never a stop
+assert one(1000, clicks=40, bots=20)["machine"]["state"] is None       # half of 40 clicks: too few to judge
+assert one(1000, clicks=99, bots=60)["machine"]["state"] is None
+assert one(1000, clicks=100, bots=34)["machine"]["state"] == "ok"
+assert one(1000, clicks=100, bots=35)["machine"]["state"] == "warn"
+m = one(1000, clicks=200, bots=190)["machine"]
+assert m["state"] == "warn" and m["stop"] is None, "95% machine clicks is still a warning"
 assert empty["ready"] and empty["since"] is None and empty["templates"] == [] and empty["warmup"]["day"] == 0 and empty["warmup"]["cap"] == 150
 
 # ------------------------------------------------------------------ main(): fake Supabase, public output

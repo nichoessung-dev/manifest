@@ -134,6 +134,8 @@ def sandbox():
     tmp = tempfile.mkdtemp()
     old = (IS.LIST, dict(IA.SETS["murphy"]), urllib.request.urlopen, time.sleep, os.environ.get("ANTHROPIC_API_KEY"), IS.DETAILS)
     IS.LIST, IS.DETAILS = os.path.join(tmp, "list.json"), os.path.join(tmp, "details.json")
+    # main() picks the list by --set since 29 Nov 2026 (use_set reads CONF), so the set's own paths point at the temp files too
+    conf = dict(IS.CONF["murphy"]); IS.CONF["murphy"].update(list=IS.LIST, details=IS.DETAILS)
     json.dump({"source": "test", "items": LIST}, open(IS.LIST, "w"), ensure_ascii=False)
     IA.SETS["murphy"].update(stage=os.path.join(tmp, "stage"), photos=os.path.join(tmp, "photos"))
     urllib.request.urlopen = fake_urlopen; time.sleep = lambda s: None
@@ -142,6 +144,7 @@ def sandbox():
         yield tmp
     finally:
         IS.LIST, urllib.request.urlopen, time.sleep, IS.DETAILS = old[0], old[2], old[3], old[5]
+        IS.CONF["murphy"].clear(); IS.CONF["murphy"].update(conf)
         IA.SETS["murphy"].clear(); IA.SETS["murphy"].update(old[1])
         if old[4] is None: os.environ.pop("ANTHROPIC_API_KEY", None)
         else: os.environ["ANTHROPIC_API_KEY"] = old[4]

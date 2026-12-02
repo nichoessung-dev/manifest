@@ -1,5 +1,16 @@
 // jsc test for /also.js (macOS): jsc -e "var ALSO_JSON='<data/also.json>', ALSO_JS='<also.js>'" scripts/test_also_js.js
 // Stubs the browser bits also.js touches, loads a real also.json and checks get() and scoreFor() against its format.
+// Node, on any system (2 Dec 2026): node scripts/test_also_js.js [also.json] [also.js]   (this checkout's files by default)
+if (typeof readFile === "undefined" && typeof process !== "undefined" && typeof require === "function") (function () {
+  var fs = require("fs"), vm = require("vm"), path = require("path"), root = path.join(__dirname, "..");
+  globalThis.readFile = function (f) { return fs.readFileSync(f, "utf8"); };
+  globalThis.load = function (f) { vm.runInThisContext(fs.readFileSync(f, "utf8"), { filename: f }); };
+  globalThis.print = function (m) { console.log(m); if (/^FAIL |failures$/.test(m)) process.exitCode = 1; };
+  globalThis.ALSO_JSON = process.argv[2] || path.join(root, "data/also.json");
+  globalThis.ALSO_JS = process.argv[3] || path.join(root, "also.js");
+  globalThis.window = globalThis;
+  Object.defineProperty(globalThis, "navigator", { value: {}, writable: true, configurable: true });   // Node's own is read-only
+})();
 var DATA = JSON.parse(readFile(ALSO_JSON)), fetched = 0, events = 0, fails = 0;
 var window = globalThis;
 globalThis.document = { readyState: "complete" };

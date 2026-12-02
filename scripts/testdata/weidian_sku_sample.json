@@ -1,0 +1,110 @@
+{
+ "_about": "A made-up answer in the shape of Weidian's getItemSkuInfo, for scripts/test_seller_photos.py (ParseCandidates): one main picture with a resize query, three option pictures (one shared by two SKUs, one protocol-relative, one http and without a size in its name), one picture only a SKU has, one other listing picture, and what must be left out: the shop's logo and the seller's avatar (by their keys) and a picture on another host. Written 2 Dec 2026 from the test's own expectations; the file the test was written with was never added to the repository.",
+ "status": {
+  "code": 0,
+  "message": "OK",
+  "description": ""
+ },
+ "result": {
+  "itemId": "1234567890",
+  "itemTitle": "连帽卫衣 加绒 四色",
+  "itemMainPic": "https://si.geilicdn.com/pcitem1234567890-1a2b0000018f2c3d4e5f0a20b2c3_1279_1706.jpg?w=640&h=640",
+  "itemPics": [
+   "https://si.geilicdn.com/pcitem1234567890-1a2b0000018f2c3d4e5f0a20b2c3_1279_1706.jpg?w=1080&h=1080",
+   "https://example.com/pcitem1234567890-other_800_800.jpg"
+  ],
+  "shopLogo": "https://si.geilicdn.com/shoplogo-0000_200_200.jpg",
+  "sellerInfo": {
+   "avatar": "https://si.geilicdn.com/avatar-0000_120_120.jpg",
+   "name": "测试店铺"
+  },
+  "attrList": [
+   {
+    "attrTitle": "颜色",
+    "attrValues": [
+     {
+      "attrId": 1,
+      "attrValue": "黑色",
+      "img": "https://si.geilicdn.com/pcitem1234567890-black0000_1440_1920.jpg"
+     },
+     {
+      "attrId": 2,
+      "attrValue": "白色",
+      "img": "//si.geilicdn.com/pcitem1234567890-white0000_640_853.jpg"
+     },
+     {
+      "attrId": 3,
+      "attrValue": "灰色",
+      "img": "http://si.geilicdn.com/pcitem1234567890-grey0000.png"
+     },
+     {
+      "attrId": 4,
+      "attrValue": "蓝色",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "attrTitle": "尺码",
+    "attrValues": [
+     {
+      "attrId": 11,
+      "attrValue": "M"
+     },
+     {
+      "attrId": 12,
+      "attrValue": "L"
+     }
+    ]
+   }
+  ],
+  "skuInfos": [
+   {
+    "attrIds": [
+     1,
+     11
+    ],
+    "skuInfo": {
+     "id": 9001,
+     "title": "黑色;M",
+     "img": "https://si.geilicdn.com/pcitem1234567890-black0000_1440_1920.jpg?w=320&h=320",
+     "originalPrice": 18900,
+     "discountPrice": 18900,
+     "stock": 12
+    }
+   },
+   {
+    "attrIds": [
+     1,
+     12
+    ],
+    "skuInfo": {
+     "id": 9002,
+     "title": "黑色;L",
+     "img": "https://si.geilicdn.com/pcitem1234567890-black0000_1440_1920.jpg",
+     "originalPrice": 18900,
+     "discountPrice": 18900,
+     "stock": 7
+    }
+   },
+   {
+    "attrIds": [
+     4,
+     11
+    ],
+    "skuInfo": {
+     "id": 9003,
+     "title": "蓝色;M",
+     "img": "https://si.geilicdn.com/pcitem1234567890-blue0000_1080_1080.webp",
+     "originalPrice": 19900,
+     "discountPrice": 19900,
+     "stock": 3
+    }
+   }
+  ],
+  "detailPics": [
+   "https://si.geilicdn.com/pcitem1234567890-detail0000_1200_1600.jpg"
+  ],
+  "itemUrl": "https://weidian.com/item.html?itemID=1234567890"
+ }
+}
