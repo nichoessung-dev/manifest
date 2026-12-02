@@ -259,6 +259,28 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   inline in each page on purpose (about 13 KB compressed): one request less on a first visit, and a stylesheet that
   failed to load would leave the site in Puro Classico's look. A polish loop wakes this work up again by a reminder
   held outside the container (`send_later`, one pending at a time), until the owner's setup is verified.
+  The phone header is one row (2 Dec 2026): at 360px the globe wrapped under the name, in Norwegian from 375px, in French
+  from 390px, and on a first visit the header jumped when the serif arrived (layout shift 0.35). The name keeps its width
+  whatever font shows it, the search takes the free room, and "Sign in" (or a member's name) becomes a figure when its
+  words do not fit: `FIT_JS` after the header measures it (html.nx-tight or .nx-roomy; under 358px the figure before the
+  script runs); under 340px Menu is three lines. Check a header change at 320, 340, 360, 375, 390 and 430px and in all
+  ten languages of the app, on an app page and a server page, with accounts on and off: one size alone hid this for a day.
+  A hub before the app has started keeps the height of its row of chosen filters (28.2px here, 32px on the main site)
+  and its filters wait unseen until they are built, so nothing moves when the app starts.
+  Only the site's own finds, numbers and pages (2 Dec 2026, the owner's rule for these sites: finds from one group):
+  the catalogue rows and the app's lists were filtered from the start, the server pages were not. Now a guide's Popular
+  finds are the site's own most viewed under the same rule (`ownGuideFinds`, with the site's count in its link), the
+  explainer guide loses its two sections of the main site's numbers (`dropSection`), an agent page's best finds by
+  category are made from the site's finds (`agentBestHtml(key, keep)` in pages.js, called from `nicheSpec`, which also
+  drops "New finds this week" and a marketplace's or type's "in numbers"), the QC tool's example row keeps the site's
+  own (`ownExamples`), a category or type with under 4 of the site's finds is not a page here (`MIN_HUB` in
+  `nicheRedirect`: toys, jerseys), and `ownLinks` takes out every link to a page the site does not have (a list line,
+  a chip or a group goes; inside a sentence the words stay; About goes to the main site directly), and the rows under a
+  find's page keep the site's own and are filled up from them (`ownProductRows`: "Similar <category>", the also-liked
+  tiles, and "More <brand> finds" of a brand the site keeps only some finds of). A new section of finds or links on a
+  server page needs the same care: `node scripts/niche_crawl.mjs <key> <address>` reads every page type of a running
+  site (a local server or the live one) and must end with no find from outside the group and no link to a page the
+  site does not have.
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap

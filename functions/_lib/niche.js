@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n11";
+export const NICHE_VER = "n12";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1086,6 +1086,37 @@ function ownGuideFinds(s, url, site, c) {
   const tail = s.slice(b), next = /<a /.test(head) ? tail : tail.replace(/^(\s*<p>)(<a class="btn" href="\/spreadsheet">[^<]*<)/, (m, x, y) => x + own(y));
   return s.slice(0, a) + own(head) + swap(grid(pool.slice(0, 8)), url.origin, url.host, site, c) + box.slice(g1) + next;
 }
+// The rows under a find's page are picked from the whole catalogue: "Similar <category>" (3 to 6 of 8 from outside the
+// group), the also-liked tiles, and "More <brand> finds" for a brand the site keeps only some finds of (a Patagonia
+// fleece is here, the brand's other finds are not). The site's own stay, and a row is filled up with the site's most
+// viewed finds of that brand or category (not the open find, none already on the page, two a brand at most among the
+// similar ones). With fewer than four a row goes, heading and all.
+function ownProductRows(s, url, site, c) {
+  const { byId, byCat, byBrand } = idx(), mine = mineOf(site), find = id => { try { return byId.get(decodeURIComponent(id)); } catch (e) { return null; } };
+  const open = find(url.pathname.split("/")[2] || "");
+  s = s.replace(/<section class="psim">[\s\S]*?<\/section>/, sec => {
+    const tiles = sec.match(/<a class="psim-t"[\s\S]*?<\/a>/g) || [], own = tiles.filter(t => mine(find((t.match(/href="\/product\/([^"#?]+)/) || [])[1] || "")));
+    return own.length === tiles.length ? sec : own.length >= 4 ? sec.replace(/(<div class="psim-r">)[\s\S]*(<\/div>\s*<\/section>)$/, (m, x, y) => x + own.join("") + y) : "";
+  });
+  if (!open) return s;
+  for (const [head, pool, cap] of [[/<div class="sh"><h2>More [^<]* finds<\/h2>/, byBrand.get(open.brand) || [], 99], [/<div class="sh"><h2>Similar /, byCat.get(open.cat) || [], 2]]) {
+    const at = s.search(head), g0 = at < 0 ? -1 : s.indexOf('<div class="g">', at), g1 = g0 < 0 || g0 - at > 1500 ? -1 : elEnd(s, g0);
+    if (g1 < 0) continue;
+    const was = [...s.slice(g0, g1).matchAll(/<a class="cl" href="\/product\/([^"#?]+)"/g)].map(m => find(m[1])).filter(Boolean);
+    if (was.every(mine)) continue;
+    const onPage = new Set([...s.matchAll(/href="\/product\/([^"#?]+)"/g)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } })).add(String(open.id));
+    const keep = was.filter(mine), names = new Set(keep.map(p => p.brand + "|" + p.title)), per = new Map();
+    for (const p of keep) per.set(p.brand, (per.get(p.brand) || 0) + 1);
+    for (const p of pool) {
+      if (keep.length >= was.length) break;
+      const k = p.brand + "|" + p.title;
+      if (!shown(p) || !mine(p) || onPage.has(String(p.id)) || names.has(k) || (per.get(p.brand) || 0) >= cap) continue;
+      keep.push(p); names.add(k); per.set(p.brand, (per.get(p.brand) || 0) + 1);
+    }
+    s = keep.length >= 4 ? s.slice(0, g0) + swap(grid(keep), url.origin, url.host, site, c) + s.slice(g1) : s.slice(0, at) + s.slice(g1);
+  }
+  return s;
+}
 // A section of a guide (from its h2 to the next one) and its lines in the "On this page" lists.
 function dropSection(s, id) {
   const a = s.indexOf(`<h2 id="${id}"`); if (a < 0) return s;
@@ -1147,6 +1178,7 @@ function page(s, url, site, c, acct = { on: false }) {
     // the explainer's two sections of the main site's numbers (its count per category, this week's new finds) are not this site's
     if (url.pathname === "/guides/what-is-a-rep-spreadsheet") s = dropSection(dropSection(s, "what-is-in-this-rep-spreadsheet"), "new-finds-this-week");
   }
+  if (url.pathname.startsWith("/product/")) s = ownProductRows(s, url, site, c);
   s = ownLinks(s, site);
   // this site's page has no video, and its indexes carry plain names
   s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
