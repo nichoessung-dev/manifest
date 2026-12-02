@@ -15,7 +15,7 @@ import { PRODUCT_TPL } from "./pages.js";   // in the key of the kept pages: a n
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n8";
+export const NICHE_VER = "n9";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -190,7 +190,9 @@ function appAcct(body, site) {
 const acctHead = on => `<script>try{var l=localStorage;l.setItem("pc.wbpop.seen","1");l.setItem("pc.welcome","3");` +
   (on ? `if(l.getItem("nx.off")==="1"){l.removeItem("pc.gate");l.removeItem("pc.tut.seen");l.removeItem("nx.off")}`
       : `l.setItem("pc.gate","1");l.setItem("pc.tut.seen","1");l.setItem("nx.off","1")`) + `}catch(e){}</script>`;
-const ACCT_OFF_CSS = `<style id="niche-acct-off">#auth-btn,.hauth,#acct-menu,#gate,button.fav,[data-fav],.d-fav,#saved-chip,#pp-saved,.pp-fav,.pcrec-ask,.fs-row[data-r="saved"]{display:none!important}</style>`;
+const ACCT_OFF_CSS = `<style id="niche-acct-off">#auth-btn,.hauth,#acct-menu,#gate,button.fav,[data-fav],.d-fav,#saved-chip,#pp-saved,.pp-fav,.pcrec-ask,.fs-row[data-r="saved"]{display:none!important}` +
+  // the phone header without "Sign in": Menu sits next to the globe
+  `@media (max-width:560px){html[data-niche][data-pg] body :is(.v9-nav,header.h nav){margin-right:0!important}}</style>`;
 const acctCss = site => `<style id="niche-acct-css">
 /* the sign-up card and the sign-in sheet: paper, a hairline, square corners, one ink button */
 ${N} :is(#gate .gate-card,#auth-modal .sheet){border-radius:4px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 40px 90px -40px rgba(10,16,30,.45)!important}
@@ -550,6 +552,12 @@ ${N} .sub-chip:is([aria-pressed="true"],[aria-current="page"]){color:var(--ink)!
 ${N} .sub-chip .sub-n{font-size:12px!important;color:var(--muted)!important;opacity:.8}
 @media (hover:hover){${N} .sub-chip:hover{color:var(--ink)!important}}
 ${N} #af-row{gap:4px 22px!important;margin:6px 0 10px!important}
+/* a hub before the app has started: the row of chosen filters keeps the height it will have here (28.2px: one line of
+   13.5px words; the main site's chips are 32px, so the finds jumped up 4px), and the filters wait unseen until they are
+   built (their words slid sideways when the labels arrived) */
+html.af-pre[data-niche] body #af-row[hidden]{min-height:28.2px!important}
+${N} .filters-row:not(.pp-filters){transition:opacity .2s ease}
+${N} .filters-row:not(.pp-filters):not(:has(.csel)){opacity:0}
 ${N} :is(#af-row,#empty-x) .af-chip{height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font:450 13.5px/1.2 ${UI}!important}
 ${N} :is(#af-row,#empty-x) .af-chip svg{opacity:.55}
 ${N} #af-row .af-clear{height:auto!important;min-height:0!important;padding:6px 0!important;color:var(--muted)!important;font:450 13.5px/1.2 ${UI}!important}
@@ -675,7 +683,7 @@ ${MN} aside.sx :is(.sx-e,.sx-f,.sx-r){display:none!important}
 ${MN} aside.sx .sx-h{font:400 28px/1.12 ${SERIF}!important;color:var(--ink)!important}
 ${MN} aside.sx .sx-p{color:var(--muted)!important}
 /* what opens over the page (menus, the settings, the filters' boxes): paper, a hairline, square corners */
-${N} :is(.menu,.tools-menu,.cselmenu,.price-pop,#acct-menu,.v9-prefs){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
+${N} :is(.menu,.tools-menu,.cselmenu,.price-pop,#acct-menu,.v9-prefs,.hprefs){border-radius:2px!important;background:var(--ground)!important;border:1px solid var(--line-2)!important;box-shadow:0 30px 60px -30px rgba(10,16,30,.35)!important}
 ${N} :is(.cselitem,.tools-menu a,.tools-menu button,#acct-menu>*){border-radius:0!important;font:450 14px/1.3 ${UI}!important}
 ${N} .cselitem.sel{background:none!important;font-weight:500!important}
 @media (hover:hover){${N} :is(.cselitem,.tools-menu a,#acct-menu>*):hover{background:var(--surface-2)!important}}
@@ -686,9 +694,10 @@ ${N} .masthead .v9-prefs .v9-theme-seg button[aria-pressed="true"]{background:va
 /* the phone menu: the site's own pages (the main site's bonus and affiliate boxes are not this site's) */
 ${N} .tools-menu :is(a[href="#welcome-bonus"],a[href="#affiliate"]),${N} .tools-menu .tools-sep:not(.v9-mob){display:none!important}
 ${N} .v9-prefs :is(.cselbtn,.cselitem) img{display:none!important}
-${N} .v9-prefs .hseg{padding:0!important;border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;overflow:hidden}
-${N} .v9-prefs .hseg button{border-radius:0!important;box-shadow:none!important}
-${N} .v9-prefs .hseg button[aria-pressed="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
+${N} :is(.v9-prefs,.hprefs) .hseg{padding:0!important;border-radius:2px!important;background:none!important;border:1px solid var(--line-2)!important;overflow:hidden}
+${N} :is(.v9-prefs,.hprefs) .hseg button{border-radius:0!important;box-shadow:none!important}
+${N} :is(.v9-prefs,.hprefs) .hseg button[aria-pressed="true"]{background:var(--fill)!important;color:var(--fill-ink)!important}
+${N} .hprefs .hprefs-l{border-radius:0!important;background:none!important;font:450 14px/1.3 ${UI}!important;text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:1px!important}
 ${N} .cselmenu .ms-s{border:0!important;border-bottom:1px solid var(--line-2)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 ${N} .cselmenu .ms-ck{border-radius:2px!important}
 ${N} .cselmenu .ms-done,${N} .price-pop .pp-show,${N} .fs-show{border-radius:2px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:500 14.5px/1 ${UI}!important;box-shadow:none!important}
@@ -768,6 +777,22 @@ ${N} .nh .nh-next a:not(.btn){${WORD}}
 html[data-niche]:is([data-pg="privacy"],[data-pg="terms"]) body .card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 html[data-niche]:is([data-pg="privacy"],[data-pg="terms"]) body .card h2{margin:34px 0 10px!important;font-size:22px!important}
 `;
+// The phone header's two drawings (the app's own line icons, as masks so they take the ink colour) and "Sign in" as a figure.
+const NP = "html[data-niche][data-pg] body";   // as N, one attribute stronger
+const lineIcon = d => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E${d}%3C/svg%3E")`;
+const USER_ICON = lineIcon("%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E");
+const MENU_ICON = lineIcon("%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E");
+const figure = pre => `${pre} #auth-btn{position:relative;flex:none!important;width:36px!important;padding:0!important;font-size:0!important;color:transparent!important}
+  ${pre} #auth-btn::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:var(--ink);-webkit-mask:${USER_ICON} center/contain no-repeat;mask:${USER_ICON} center/contain no-repeat}
+  ${pre} :is(.v9-nav,header.h nav){margin-right:6px!important}
+  ${pre} #set-btn{margin-left:-6px!important}`;
+// After the header, before the first paint of what follows: do the words of "Sign in" (or the member's name) fit in the
+// phone header's one row? html.nx-roomy when they do, html.nx-tight when they do not (then it shows as a figure). Measured
+// again when the window, the fonts, the language or the member changes.
+const FIT_JS = `<script>(function(){var d=document,h=d.documentElement,a=d.getElementById("auth-btn"),q=window.matchMedia&&matchMedia("(max-width:560px)");if(!a||!q)return;` +
+  `function fit(){var c=h.classList;if(!q.matches){c.remove("nx-tight","nx-roomy");return}c.remove("nx-tight");c.add("nx-roomy");var t=a.scrollWidth>a.clientWidth;c.toggle("nx-tight",t);c.toggle("nx-roomy",!t)}` +
+  `fit();addEventListener("resize",fit);addEventListener("load",fit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit);` +
+  `try{new MutationObserver(fit).observe(a,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["data-in"]})}catch(e){}})()</script>`;
 const nicheCss = site => `<style id="niche-css">
 :root,:root[data-theme="light"]{${site.light}}
 :root[data-theme="dark"]{${site.dark}}
@@ -787,9 +812,11 @@ a.brand::after,header.h .w>a:first-child::after{content:"${site.name}";font:400 
 ${N} .masthead,${N} header.h{border-bottom:0!important;background:var(--ground)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 ${N} .mast-row{position:relative;padding-block:22px!important}
 ${N} header.h .w{position:relative;height:72px!important}
-${N} :is(.v9-nl,.v9-nav .tools-btn,header.h nav>a,header.h nav .tools-nav>a){height:auto!important;min-height:0!important;padding:6px 0!important;margin-right:28px;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:450!important;opacity:.6;transition:opacity .15s ease!important}
+${N} :is(.v9-nl,.v9-nav .tools-btn,header.h nav>a,header.h nav .tools-nav>a,header.h nav .tools-btn){height:auto!important;min-height:0!important;padding:6px 0!important;margin-right:28px;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:450!important;opacity:.6;transition:opacity .15s ease!important}
 ${N} :is(.v9-nl,header.h nav>a):is(:hover,[aria-current="page"]){opacity:1;background:none!important}
 ${N} .nl-pill{display:none!important}
+${N} :is(.v9-nav,header.h nav) .tools-nav,${N} #tools-btn{background:none!important}
+${N} #tools-btn[aria-expanded="true"]{opacity:1!important}
 ${N} .mast-div{display:none!important}
 ${N} :is(.mast-tools .auth-btn,header.h .hauth){height:auto!important;min-height:0!important;padding:6px 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:450!important}
 ${N} :is(.mast-tools .set-btn,header.h .hset,.pcs-hb){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
@@ -804,6 +831,37 @@ ${N} :is(.mast-tools .set-btn,header.h .hset,.pcs-hb){background:none!important;
   ${N} .mast-tools,${N} header.h .hr{gap:22px!important;margin-left:22px!important}
 }
 @media (max-width:999px){a.brand::after,header.h .w>a:first-child::after{font-size:22px}${N} .mast-row{padding-block:14px!important}}
+/* the name keeps its width whatever font shows it: its fallback serif is wider and moved everything after it when the
+   real one arrived */
+@media (max-width:999px){${N} .mast-row>a.brand::after,${N} header.h .w>a:first-child::after{display:block;width:5.63em}}
+/* phones: one row at every width and in every language (2 Dec 2026: on a 360px screen the globe wrapped under the name,
+   in Norwegian from 375px and in French from 390px, and for a moment on every first visit while the serif loaded, a
+   layout shift of 0.35). The search takes the free room, and "Sign in" (or the member's name) becomes a figure when the
+   words do not fit: FIT_JS after the header measures it (html.nx-tight or html.nx-roomy); under 358px it is the figure
+   before that script has run. Under 340px the name is a little smaller and Menu is three lines. */
+@media (max-width:560px){
+  ${N} .masthead,${N} header.h{overflow-x:clip}
+  ${N} .mast-row,${N} header.h .w{flex-wrap:nowrap!important;column-gap:0!important;row-gap:0!important;align-items:center!important}
+  ${N} header.h .w{padding-top:0!important;padding-bottom:0!important}
+  ${N} .mast-row>a.brand,${N} header.h .w>a:first-child{flex:none!important;margin-right:0!important}
+  ${N} .pcs-hd{order:1!important;flex:1 1 0!important;min-width:44px!important;display:flex!important;justify-content:flex-end!important;margin:0!important}
+  ${N} :is(.v9-nav,header.h nav){order:2!important;flex:none!important;margin:0 14px 0 2px!important}
+  ${N} #tools-btn{height:44px!important;margin:0!important;padding:0!important}
+  ${N} #auth-btn{order:3!important;display:block;flex:0 1 auto!important;min-width:0!important;max-width:none!important;height:44px!important;line-height:44px!important;padding-block:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis;text-align:center}
+  ${N} #set-btn{order:4!important;flex:none!important;margin:0 -12px 0 2px!important}
+  ${figure("html.nx-tight[data-niche] body")}
+}
+@media (max-width:357.98px){
+  ${figure("html[data-niche]:not(.nx-roomy) body")}
+}
+@media (max-width:339.98px){
+  a.brand::after,header.h .w>a:first-child::after{font-size:20px}
+  ${NP} :is(.v9-nav,header.h nav){margin:0 2px 0 -2px!important}
+  ${NP} #set-btn{margin-left:0!important}
+  ${N} #tools-btn{position:relative;width:40px!important;opacity:1!important}
+  ${N} #tools-btn>*{display:none!important}
+  ${N} #tools-btn::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:var(--ink);-webkit-mask:${MENU_ICON} center/contain no-repeat;mask:${MENU_ICON} center/contain no-repeat}
+}
 /* the homepage: one line, one search line */
 ${N} .hero{background:none!important}
 html:not(.hub)[data-niche] body .hero .v9-hero-in{padding:clamp(56px,10vh,128px) var(--_gut,24px) 40px!important;gap:0!important;text-align:center}
@@ -981,6 +1039,8 @@ function page(s, url, site, c, acct = { on: false }) {
   s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
   const css = nicheCss(site) + (acct.on ? acctCss(site) : ACCT_OFF_CSS);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<div class="masthead"/, css + '<div class="masthead"');   // index.html has no </head>
+  // the phone header's fit check, right after the header (the app's masthead ends with the account menu)
+  s = s.includes('id="acct-menu" hidden></div>') ? s.replace('id="acct-menu" hidden></div>', m => m + FIT_JS) : s.replace("</header>", m => m + FIT_JS);
   // no assistant here: it answers from every find of Puro Classico
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "").replace(/<script id="pc-chat-boot">[\s\S]*?<\/script>/g, "");
   // the site's own scripts under their own addresses: Cloudflare keeps /app.js and the static scripts by address

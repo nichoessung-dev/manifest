@@ -96,6 +96,13 @@ assert.ok(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4/.test(howPag
 for (const t of ["<title>", '<meta name="description" content="', '<meta property="og:title" content="', '<meta property="og:description" content="']) assert.ok(howPage.includes(t), `how-to-order.html still has ${t}`);
 assert.ok(priv.includes('"Email me new drops &amp; deals"') && priv.includes("weekly picks, saved-find alerts"), "privacy.html: the email words the site replaces");
 assert.ok(pagesJs.includes("Rep brands A to Z") && pagesJs.includes("Free Rep Tools") && pagesJs.includes("How to order (video)"), "pages.js: the index names the site makes plain");
+//    the phone header's one row: the parts its rules name, in the app and on the server pages, and where the fit check goes in
+const siteJs = read("functions/_lib/site.js");
+for (const t of ['id="acct-menu" hidden></div>', 'id="pcs-hd"', 'id="tools-btn"', 'class="tb-l"', 'id="auth-btn"', 'id="set-btn"', 'class="wrap mast-row"', 'class="v9-nav"'])
+  assert.ok(html.includes(t), `index.html: the header still has ${t}`);
+for (const t of ["</header>", 'id="pcs-hd"', 'id="tools-btn"', 'class="tb-l"', 'id="auth-btn"', 'id="set-btn"']) assert.ok(siteJs.includes(t), `site.js: the server header still has ${t}`);
+//    a hub before the app has started: the app's own placeholder for the row of chosen filters, and the built filters' class
+assert.ok(html.includes("html.af-pre #af-row[hidden]{") && html.includes('class="wrap filters-row"') && html.includes('host.className="csel"'), "index.html: the hub's placeholder row, the filters row and the built filters' class");
 assert.deepEqual(["Rep Tops: Hoodies, T-Shirts, Sweaters & Knitwear", "Rep Sweatshirts", "Ralph Lauren Reps", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"].map(hubName), ["Tops", "Sweatshirts", "Ralph Lauren", "Oopbuy Spreadsheet", "Ralph Lauren on KakoBuy"]);
 { const spec = hubSpec("/category/tops"), ns = nicheSpec(om, spec, hubList(spec).list);
   assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Old Money Sheet$/); }
