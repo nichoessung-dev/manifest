@@ -5351,12 +5351,16 @@ function swFreshMix(a){
    or the saved list. */
 const SPREAD_GAP=48;
 const _COLW=/\b(black|white|grey|gray|navy|blue|red|green|brown|beige|cream|pink|purple|yellow|orange|tan|khaki|olive|silver|gold|multi|multicolou?r|light|dark|washed|camel|burgundy|maroon|charcoal)\b/g;
+/* the words in any order, and without words that name no model (owner, 2 Dec 2026, "way too many similar / dupliaces":
+   "2002R Grey Sneakers", "2002R Sneakers Grey" and "Grey 2002R Sneakers" were three models) */
+const _MNOISE=/^(sneakers?|shoes?|trainers?|retro)$/;
 function pcModelKey(p){ if(p._mk!==undefined) return p._mk;
   const b=String(p.brand||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let t=" "+String(p.title||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
   if(b) t=t.split(" "+b+" ").join(" ");
   t=t.replace(_COLW," ").replace(/\s+/g," ").trim();
-  return (p._mk=t?b+"|"+t:""); }
+  const w=[...new Set(t.split(" ").filter(x=>x&&!_MNOISE.test(x)).map(x=>x.length>3?x.replace(/s$/,""):x))].sort();
+  return (p._mk=w.length?b+"|"+w.join(" "):""); }
 /* the listing a find's Buy buttons open, after the swaps (p.platform and p.itemId follow a swap): several of our finds can
    go to one of his listings (one listing, several colours), and they are one product (owner, 1 Dec 2026: "the exact same
    sweater 3 times in the same frame") */
@@ -8030,9 +8034,11 @@ function renderSimilar(p){
   /* r9: "also liked" finds of the same category lead; ones from other categories (a watch next to a suitcase) get at most
      the last 2 places, after the same-type finds, so the row stays similar */
   const alS=al.filter(x=>x.cat===p.cat), alO=al.filter(x=>x.cat!==p.cat);
-  const seen={}, seenT={}, seenL={}, seenI={}; let pool=[];
-  const add=(arr,max)=>{ for(const x of arr){ if(pool.length>=max) break; const l=pcListKey(x), im=x.img||"";
-    if(seen[x.id]||seenT[tk(x)]||seenL[l]||(im&&seenI[im])) continue; seen[x.id]=seenT[tk(x)]=seenL[l]=1; if(im) seenI[im]=1; pool.push(x); } };
+  /* one find per model, and none of the open find's own model (owner, 2 Dec 2026: "way too many similar / dupliaces", the
+     same 2002R twice next to a 610T): pcModelKey() leaves out colours and the word order */
+  const seen={}, seenT={}, seenL={}, seenI={}, pM=pcModelKey(p), seenM={}; if(pM) seenM[pM]=1; let pool=[];
+  const add=(arr,max)=>{ for(const x of arr){ if(pool.length>=max) break; const l=pcListKey(x), im=x.img||"", m=pcModelKey(x);
+    if(seen[x.id]||seenT[tk(x)]||seenL[l]||(im&&seenI[im])||(m&&seenM[m])) continue; seen[x.id]=seenT[tk(x)]=seenL[l]=1; if(im) seenI[im]=1; if(m) seenM[m]=1; pool.push(x); } };
   /* partner swaps first (12 Nov 2026), the ones most like this find first (30 Nov 2026: they came in the order they were
      swapped, so every find of a category showed the same 8 of his; 84% of his finds had under 10 views in 30 days, and his
      sales follow views): same brand, then garment type, colour, price and popularity (near) */
@@ -8502,7 +8508,7 @@ function wirePPFilters(){
     var caps = {}; Object.keys(B).forEach(function (k) { caps[k] = 5; });
     return { list: list, caps: caps };
   }
-  var RAIL_COLOURS = /^(black|white|grey|gray|navy|blue|red|green|brown|tan|beige|cream|ivory|pink|purple|yellow|orange|olive|khaki|silver|gold|camel|burgundy|charcoal|light|dark|multi|multicolor|multicolour|off|and|with|the)$/;
+  var RAIL_COLOURS = /^(black|white|grey|gray|navy|blue|red|green|brown|tan|beige|cream|ivory|pink|purple|yellow|orange|olive|khaki|silver|gold|camel|burgundy|charcoal|light|dark|multi|multicolor|multicolour|off|and|with|the|sneakers?|shoes?|trainers?|retro)$/;   /* and words that name no model (2 Dec 2026) */
   function railModel(p) {
     if (p._rm && p._rmT === p.title) return p._rm;
     var b = (p.brand || "").toLowerCase(), bw = {};
