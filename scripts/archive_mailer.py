@@ -68,6 +68,10 @@ M.ALLOW = re.compile(r"^(www\.)?archive-finds\.com$|^(www\.)?kakobuy\.com$|^ikak
 for _t, _c in (("w0", "welcome"), ("w0-late", "welcome"), ("w1", "ordering"), ("w2", "edit"), ("w3", "edit"),
                ("picks", "weekly"), ("alert", "saved"), ("wb1", "winback"), ("wb2", "winback")):
     M.TEMPLATES[_t]["campaign"] = _c
+# Puro Classico's one-off emails never go to his members (2 Dec 2026): the best sellers email (mailer.stream_best, 1 to
+# 22 Dec 2026) carries Puro Classico's header, codes and agent links, was never read for his list, and its oopbuy.com
+# links are not in ALLOW above, so it would stop his run. No such email went out before this line.
+M.stream_best = lambda *a, **k: None
 
 
 def token(uid):
