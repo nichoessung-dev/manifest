@@ -131,7 +131,7 @@ const typicalPrices = l => { const u = l.map(p => p.cny).filter(x => !isPH(x)).s
 // changes, so without this a change to the product page's HTML could stay hidden behind cached copies for up to a day.
 // Give it a new value (w1 -> w2 ...) in the same deploy as any change to the product page that must show at once.
 const MODEL_COLW = /\b(black|white|grey|gray|navy|blue|red|green|brown|beige|cream|pink|purple|yellow|orange|tan|khaki|olive|silver|gold|multi|multicolou?r|light|dark|washed|camel|burgundy|maroon|charcoal)\b/g;   // index.html _COLW
-export const PRODUCT_TPL = "w280";   // w280: chat.js v12, the assistant answers with the size the visitor gave the site and the size note of the find on screen (2 Dec 2026); w279: a brand written in another letter case (AMI, LOEWE, adidas) is the same brand: 43 finds, 41 of them his, are back in their brand's hub and filter (BRAND_ALIAS, 2 Dec 2026); w278: on phones every part of a find's page is as wide as the screen, so QC photos loaded by "Show buyer QC photos" slide too (ds.css 54, 2 Dec 2026); w277: one find per model in Similar finds and the rows under a find, never its own model; titles in any word order (2 Dec 2026); w276: the soft shadow only under cut-outs, with room for it in Similar finds and the main photo (ds.css 53, 2 Dec 2026); w275: the photo viewer steps left and right through the photos (arrows, keys, swipe, a count; 2 Dec 2026); w274: his fresh places only for brands that sold in his store, best sellers first (2 Dec 2026); w273: on phones the QC and listing photo strips scroll again (ds.css 52, 2 Dec 2026); w272: QC photos after the first 5 stay hidden until "+N more" (ds.css 51, 2 Dec 2026); w271: product pages list up to 20 QC photos, not 8 (2 Dec 2026); w270: a find opened before the swaps came in gets its Similar finds row again when it shows its own listing (1 Dec 2026); w269: one find per listing in Similar finds, the rows and the grid spread, never the open find's own listing (1 Dec 2026); w268: QC photos: the first 5 and a "+N more" tile, up to 20 (1 Dec 2026); w267: no Variants / Options chips on products (1 Dec 2026); w266: product pages on phones: name, price and Buy under the photo, one-line breadcrumb; soft thumbnail ring (1 Dec 2026); w265: a softer coupon line, only on the first find; the same model spread apart in lists (1 Dec 2026); w264: the Buy pill brightens as one on hover, the agent menu glides open (1 Dec 2026); w263: closed-shop finds noindex like dead ones (signals.js), finds count 11,300+ (1 Dec 2026); w262: 257 finds in closed Weidian shops hidden (link check "closed"), 1 Dec 2026; w261: the agent menu is a round button at the end of the Buy pill, 160 more finds on their original 1688 listing (1 Dec 2026); w260: 918 finds keep their cleaned cut-out as main, the store photo leads their angles (1 Dec 2026); w259: checked store photo sets live for 2,672 finds, 921 new main photos (1 Dec 2026); w258: the razor blade long sleeve is Corteiz (1 Dec 2026); w257: 6 Corteiz photos without the printed colour, the Acne Studios 1996 hoodie title (1 Dec 2026); w256: agent offers re-read on their sites, buy1.js v5 (1 Dec 2026); w255: no code chip under Buy, no sign-up card on another agent, soft keyboard-only focus rings (1 Dec 2026); w254: KakoBuy links on kakobuy.com, www answers 451 (1 Dec 2026); w253: Buy buttons in the agent's colours, the coupon line only on a visitor's first 3 finds (1 Dec 2026); w252: the phone menu button says Menu, main pages first (1 Dec 2026); w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
+export const PRODUCT_TPL = "w281";   // w281: QC numbers are the photos the site shows (p.qcN), never the count at the source (2 Dec 2026); w280: chat.js v12, the assistant answers with the size the visitor gave the site and the size note of the find on screen (2 Dec 2026); w279: a brand written in another letter case (AMI, LOEWE, adidas) is the same brand: 43 finds, 41 of them his, are back in their brand's hub and filter (BRAND_ALIAS, 2 Dec 2026); w278: on phones every part of a find's page is as wide as the screen, so QC photos loaded by "Show buyer QC photos" slide too (ds.css 54, 2 Dec 2026); w277: one find per model in Similar finds and the rows under a find, never its own model; titles in any word order (2 Dec 2026); w276: the soft shadow only under cut-outs, with room for it in Similar finds and the main photo (ds.css 53, 2 Dec 2026); w275: the photo viewer steps left and right through the photos (arrows, keys, swipe, a count; 2 Dec 2026); w274: his fresh places only for brands that sold in his store, best sellers first (2 Dec 2026); w273: on phones the QC and listing photo strips scroll again (ds.css 52, 2 Dec 2026); w272: QC photos after the first 5 stay hidden until "+N more" (ds.css 51, 2 Dec 2026); w271: product pages list up to 20 QC photos, not 8 (2 Dec 2026); w270: a find opened before the swaps came in gets its Similar finds row again when it shows its own listing (1 Dec 2026); w269: one find per listing in Similar finds, the rows and the grid spread, never the open find's own listing (1 Dec 2026); w268: QC photos: the first 5 and a "+N more" tile, up to 20 (1 Dec 2026); w267: no Variants / Options chips on products (1 Dec 2026); w266: product pages on phones: name, price and Buy under the photo, one-line breadcrumb; soft thumbnail ring (1 Dec 2026); w265: a softer coupon line, only on the first find; the same model spread apart in lists (1 Dec 2026); w264: the Buy pill brightens as one on hover, the agent menu glides open (1 Dec 2026); w263: closed-shop finds noindex like dead ones (signals.js), finds count 11,300+ (1 Dec 2026); w262: 257 finds in closed Weidian shops hidden (link check "closed"), 1 Dec 2026; w261: the agent menu is a round button at the end of the Buy pill, 160 more finds on their original 1688 listing (1 Dec 2026); w260: 918 finds keep their cleaned cut-out as main, the store photo leads their angles (1 Dec 2026); w259: checked store photo sets live for 2,672 finds, 921 new main photos (1 Dec 2026); w258: the razor blade long sleeve is Corteiz (1 Dec 2026); w257: 6 Corteiz photos without the printed colour, the Acne Studios 1996 hoodie title (1 Dec 2026); w256: agent offers re-read on their sites, buy1.js v5 (1 Dec 2026); w255: no code chip under Buy, no sign-up card on another agent, soft keyboard-only focus rings (1 Dec 2026); w254: KakoBuy links on kakobuy.com, www answers 451 (1 Dec 2026); w253: Buy buttons in the agent's colours, the coupon line only on a visitor's first 3 finds (1 Dec 2026); w252: the phone menu button says Menu, main pages first (1 Dec 2026); w251: long shipping line names wrap in the agent tables (1 Dec 2026); w250: the Litbuy spreadsheet (/litbuy-spreadsheet) and its links (1 Dec 2026);
 // w249: the QC tab label also after the photos load (1 Dec 2026); w248: the product view's QC tab says "QC photos 5" (1 Dec 2026);
 // w247: titles name the coming year from 26 Dec (yearRoll), best agent guide title lists Oopbuy first (1 Dec 2026);
 // w246: the Oopbuy review opens with Claim and Copy code (1 Dec 2026);
@@ -784,7 +784,7 @@ export function weightOf(p) {
 // then the estimated weight. Short visible text, the full sentence in title / aria-label. Not in JSON-LD (an estimate).
 function statRow(p) {
   const w = weightOf(p), out = [];
-  if (p.qc >= 2) { const l = `${nf(p.qc)} buyer QC photos on record`; out.push(`<span class="pst" role="img" title="${l}" aria-label="${l}">${ic("camera", "sm")}${nf(p.qc)}</span>`); }
+  if (p.qcN >= 1) { const l = `${nf(p.qcN)} buyer QC photos on this page`; out.push(`<span class="pst" role="img" title="${l}" aria-label="${l}">${ic("camera", "sm")}${nf(p.qcN)}</span>`); }   // the photos the site shows (p.qcN), never the count at the source (owner, 2 Dec 2026)
   { const fv = 0; if (fv >= 2) { const l = `Saved by ${nf(fv)} members`; out.push(`<span class="pst" role="img" title="${l}" aria-label="${l}">${ic("star", "sm")}${nf(fv)}</span>`); } }   // owner, 9 Nov 2026: favourite count public
   if (w) { const l = `Estimated weight, about ${w.long}${w.box ? ` (${w.box.long} with the box)` : ""}`; out.push(`<span class="pst" role="img" title="${l}" aria-label="${l}">${ic("bag", "sm")}${w.short}</span>`); }
   return out.length ? `<div class="pstats">${out.join("")}</div>` : "";
@@ -817,11 +817,11 @@ function brandPicks(list, types, priced, priceDoubt, lowDoubt, vw) {
   if (wk.length && !wk.some(p => top30.includes(p))) add(shown(wk), 3, joint("Most viewed this week", wk.length), `${nf(v7(wk[0]))} views in the last 7 days${level(wk.length)}`);
   const saved = leaders(list, sv, PICK_SAVES);
   if (saved.length) add(shown(saved), 4, joint("Most saved", saved.length), `saved ${nf(sv(saved[0]))} times${level(saved.length)}`);
-  const qTops = leaders(list, p => p.qc, 2);   // a real photo count, never the flag value 1
-  if (qTops.length) add(shown(qTops), 5, joint("Most QC photos on record", qTops.length), `${nf(qTops[0].qc)} buyer QC photos${level(qTops.length)}`);
+  const qTops = leaders(list, p => p.qcN || 0, 2);   // the QC photos the site shows (p.qcN, owner 2 Dec 2026)
+  if (qTops.length) add(shown(qTops), 5, joint("Most QC photos", qTops.length), `${nf(qTops[0].qcN)} buyer QC photos on its page${level(qTops.length)}`);
   // Cheapest among the finds that carry a photo count. Named only when that price is believable (lowDoubt): if the
   // cheapest one is priced far below the rest, there is no pick, because naming the next one "lowest" would not be true.
-  const counted = priced.filter(p => p.qc >= 2);
+  const counted = priced.filter(p => p.qcN >= 1);
   if (counted.length >= 2 && !lowDoubt(counted[0])) { const low = counted.filter(p => p.cny === counted[0].cny);
     add(shown(low), 6, joint("Lowest price with a QC photo count", low.length), `${money(low[0].cny)}${level(low.length)}`); }
   // Then, per item type with 3+ finds: its most viewed find (busiest type first), then the one with the most QC photos
@@ -831,9 +831,9 @@ function brandPicks(list, types, priced, priceDoubt, lowDoubt, vw) {
   perType.filter(([t]) => !topTypes.has(t)).map(([t, l]) => [t, l.length, leaders(l, v30, PICK_VIEWS)]).filter(x => x[2].length)
     .sort((x, y) => v30(y[2][0]) - v30(x[2][0]))
     .forEach(([t, n, ls]) => add(shown(ls), 7, joint(`Most viewed of the ${nf(n)} ${t}`, ls.length), `${nf(v30(ls[0]))} views in the last 30 days${level(ls.length)}`));
-  perType.filter(([t, l]) => !qTypes.has(t) && l.filter(p => p.qc >= 2).length >= 2).map(([t, l]) => [t, l.length, leaders(l, p => p.qc, 2)])
-    .sort((x, y) => y[2][0].qc - x[2][0].qc)
-    .forEach(([t, n, ls]) => add(shown(ls), 8, joint(`Most QC photos of the ${nf(n)} ${t}`, ls.length), `${nf(ls[0].qc)} buyer QC photos on record${level(ls.length)}`));
+  perType.filter(([t, l]) => !qTypes.has(t) && l.filter(p => p.qcN >= 1).length >= 2).map(([t, l]) => [t, l.length, leaders(l, p => p.qcN || 0, 2)])
+    .sort((x, y) => y[2][0].qcN - x[2][0].qcN)
+    .forEach(([t, n, ls]) => add(shown(ls), 8, joint(`Most QC photos of the ${nf(n)} ${t}`, ls.length), `${nf(ls[0].qcN)} buyer QC photos on its page${level(ls.length)}`));
   picks.sort((x, y) => x.rank - y.rank);   // stable, so cards of the same rank keep the order they were added in
   for (const x of picks) x.why.sort((a, c) => a.rank - c.rank);
   const out = picks.slice(0, PICK_MAX);
@@ -854,8 +854,8 @@ export function brandFacts(b) {
   const lowMedian = l => { const u = l.filter(p => !isPH(p.cny)).sort((x, y) => x.cny - y.cny); return u.length ? u[Math.floor((u.length - 1) / 2)] : null; };   // at least half the priced finds of l cost this or less
   const priced = list.filter(p => !isPH(p.cny)).sort((x, y) => x.cny - y.cny);
   const plats = new Map(); for (const p of list) plats.set(p.platform, (plats.get(p.platform) || 0) + 1);
-  const q1 = list.filter(p => p.qc >= 1).length, q2 = list.filter(p => p.qc >= 2).length;
-  const qTop = q2 ? firstMax(list, p => p.qc) : null;
+  const q1 = list.filter(p => p.qc >= 1).length, q2 = list.filter(p => p.qcN >= 1).length;   // q2: QC photos on the site (p.qcN)
+  const qTop = q2 ? firstMax(list, p => p.qcN || 0) : null;
   // A price we do not vouch for: under a third of the half-way price of this brand's finds of the same item type.
   // Such listings are mostly deposits, per-part prices or placeholders (a watch at ¥50 among watches at ¥500), and they
   // attract views, so they turn up among the picks. The card then shows the price in yuan "as listed" and the FAQ
@@ -934,7 +934,7 @@ function btTable(head, rows, agent) {
     rows.map(([t, u, x, y]) => `<tr><th scope="row">${u ? `<a href="${u}">${esc(t)}</a>` : esc(t)}</th><td data-l="Top pick">${cell(x)}</td><td data-l="Budget pick">${cell(y)}</td></tr>`).join("") + `</tbody></table>`;
 }
 const btFind = (p, a) => `<a href="${productUrl(p)}">${esc(btName(p))}</a><br><small>${money(p.cny)}` +
-  (p.qc >= 2 ? ` · <a href="${productUrl(p)}#qc">${nf(p.qc)} QC photos</a>` : p.qc ? ` · <a href="${productUrl(p)}#qc">QC photos</a>` : "") +
+  (p.qcN >= 1 ? ` · <a href="${productUrl(p)}#qc">${nf(p.qcN)} QC photos</a>` : "") +
   (a ? ` · <a href="${esc(a.build(p))}" target="_blank" rel="sponsored nofollow noopener">Buy on ${esc(a.name)}</a>` : "") + `</small>`;
 const BT_MONTH = (d => isNaN(d) ? "" : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }))(new Date(BUILT + "T00:00:00Z"));
 const BT_NOTE = `<p style="font-size:13px;color:var(--muted)">Picked by numbers, not opinion: views on Puro Classico in the last 30 days, buyer QC photos on record, a clean product photo and a normal price for the category. Prices are the sellers' listed prices from the catalogue update on ${BUILT_DAY}, before shipping, so check the price before you pay.</p>`;
@@ -993,15 +993,15 @@ function brandFactsHtml(f) {
   if (!f.q1) s += `Our catalogue does not mark any of these listings as having buyer QC photos yet, so the first QC photos you see will be the ones your agent takes of your own order.`;
   else {
     s += `Our catalogue marks ${f.q1 === f.n ? `all ${nf(f.n)}` : `${nf(f.q1)} of the ${nf(f.n)}`} as having buyer QC photos: warehouse photos taken for earlier orders.`;
-    if (f.q2 === 1) s += ` For ${f.q1 === 1 ? "that one" : "one of them"} the catalogue also stores how many: ${nf(f.qTop.qc)} photos for the ${esc(f.qTop.title)}.`;
-    else if (f.q2 > 1) s += ` For ${nf(f.q2)} of them the catalogue also stores how many, up to ${nf(f.qTop.qc)} photos for a single listing.`;
+    if (f.q2 === 1) s += ` ${f.q1 === 1 ? "Its" : "One of them has its"} QC photos on this site: ${nf(f.qTop.qcN)} photos for the ${esc(f.qTop.title)}.`;
+    else if (f.q2 > 1) s += ` ${nf(f.q2)} of them have their QC photos on this site, up to ${nf(f.qTop.qcN)} photos for a single listing.`;
   }
   const pl = f.plats.map(([k, c]) => [PLAT[k] || k, c]);
   s += pl.length === 1 ? ` ${f.n === 1 ? "It is a" : "All are"} ${esc(pl[0][0])} listing${f.n === 1 ? "" : "s"}.` : ` The listings are on ${pl.map(([k, c]) => `${esc(k)} (${nf(c)})`).join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
   return s + "</p>";
 }
 // The QC line of a pick card. A count is printed only when one is stored; the flag alone is "marked as having".
-const qcLine = p => p.qc >= 2 ? `${nf(p.qc)} buyer QC photos on record` : p.qc === 1 ? "Marked as having buyer QC photos" : "No buyer QC photos on record yet";
+const qcLine = p => p.qcN >= 1 ? `${nf(p.qcN)} buyer QC photos on its page` : "No buyer QC photos on its page yet";   // only what the site shows (owner, 2 Dec 2026)
 const BRAND_CSS = `<style>.pkw{display:block;font-size:12.5px;line-height:1.35;color:var(--ink-2)}.pkw b{color:var(--ink);font-weight:600}.pkq{font-size:12.5px;color:var(--muted)}.pkn{color:var(--muted);font-size:14px;max-width:780px;margin:0 0 4px}</style>`;
 function pickCard({ p, why, doubt }, eager) {
   const src = imgSrc(p);
@@ -1578,12 +1578,12 @@ const AGENT_QC = [
 // with QC photo lookups and finds that have them. Under the tool: each agent's warehouse check, and the visible finds with
 // the most buyer QC photos on record (p.qc >= 2 is the photo count stored when the row was imported, so "on record").
 function qcFinderExtra() {
-  const vis = idx().all.filter(p => p.qc >= 1 && findShown(p)), most = vis.filter(p => p.qc >= 2 && p.img).sort((a, b) => b.qc - a.qc || score(b) - score(a)).slice(0, 12);
+  const vis = idx().all.filter(p => p.qc >= 1 && findShown(p)), most = vis.filter(p => p.qcN >= 1 && p.img).sort((a, b) => b.qcN - a.qcN || score(b) - score(a)).slice(0, 12);
   const agents = `<section class="prose">${hIc("h2", "users", "QC photos on each agent")}<p>Whichever agent you order through photographs your own item when it reaches its warehouse in China, before anything ships. What the check covers differs:</p>` +
     `<table><tr><th>Agent</th><th>What the warehouse check covers</th><th>Worth knowing</th></tr>${AGENT_QC.map(([k, what, note]) => `<tr><td><a href="/${k}-spreadsheet">${esc(AGENTS[k].name)}</a></td><td>${esc(what)}</td><td>${esc(note)}</td></tr>`).join("")}</table>` +
     `<p style="font-size:13px;color:var(--muted)">From each agent's help centre (MyCNBox read 10 Oct 2026, Hipobuy 26 Nov 2026, the others 9 Nov 2026). Our links to agents are affiliate links.</p></section>`;
   const finds = most.length ? `<section class="prose">${hIc("h2", "camera", "Finds with the most buyer QC photos")}<p>The finds on the spreadsheet with the most buyer QC photos on record. Open one and tap QC to see them, or browse all ${nf(vis.length)} finds with QC photos in the <a href="/qc-spreadsheet">QC spreadsheet</a>.</p>` +
-    `<ul>${most.map(p => `<li><a href="${productUrl(p)}#qc">${p.brand && !p.title.toLowerCase().startsWith(p.brand.toLowerCase()) ? esc(p.brand) + " " : ""}${esc(p.title)}</a>: ${nf(p.qc)} QC photos on record, ${money(p.cny)}</li>`).join("")}</ul></section>` : "";
+    `<ul>${most.map(p => `<li><a href="${productUrl(p)}#qc">${p.brand && !p.title.toLowerCase().startsWith(p.brand.toLowerCase()) ? esc(p.brand) + " " : ""}${esc(p.title)}</a>: ${nf(p.qcN)} QC photos on its page, ${money(p.cny)}</li>`).join("")}</ul></section>` : "";
   // 24 Nov 2026 (owner): the pages built for search send visitors on to the spreadsheet itself (/spreadsheet).
   const cta = `<section class="prose">${hIc("h2", "sheet", "Shop finds with QC photos")}<p>Every find on the spreadsheet shows its price and opens on MyCNBox, KakoBuy, Oopbuy, LoveGoBuy or Sugargoo in one tap. ${esc(QC_PLUS)} of them are marked as having buyer QC photos from earlier orders.</p>${SP_CTA}</section>`;
   return cta + agents + finds;

@@ -74,6 +74,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
   keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
+- QC numbers (owner, 2 Dec 2026: "why does it say 161 qc photos make it only say the amount we have on the website"): every QC
+  photo number a visitor sees is the number of photos the site stores and shows: the app's `p.qcN` (stat row, QC tab), the
+  server's `p.qcN` (site.js `loadQcN()` reads data/qc_counts.json with the view numbers; product stat row, brand picks and
+  facts, top picks, QC finder list), the chat's qc_photos and the emails' `qc_site()`. `p.qc` stays the count at the source
+  (has QC photos, ranking, indexing).
 - Photo viewer (owner, 2 Dec 2026): a full-size photo steps left and right through the view's photos (QC or listing) with
   round arrows, the arrow keys and a swipe, and a "3 / 12" count (`__pcLB(url, {list, idx, step})` in index.html).
 - Photo shadows (owner, 2 Dec 2026: shadows crossing the photo's border "looks really wierd"): the soft drop shadow only

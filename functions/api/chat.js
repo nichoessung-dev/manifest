@@ -219,7 +219,7 @@ export function searchFinds(input = {}, cur = "USD", limit = MAX_RESULTS) {
 }
 const forModel = (p, cur, partial) => {
   const o = { id: String(p.id), title: p.title, brand: p.brand || "", category: p.cat, price: fmt(p, cur), price_usd: priceUsd(p),
-    qc_photos: p.qc || 0, url: SITE + "/product/" + encodeURIComponent(p.id) };
+    qc_photos: p.qcN || 0, url: SITE + "/product/" + encodeURIComponent(p.id) };
   if (qcPhotos(p).length) o.qc_photos_in_chat = true;
   const cols = String(p.variants || "").split("|").filter(c => c && !/^(standard|default|one colou?r)$/i.test(c.trim()));
   if (cols.length) o.colours = cols.slice(0, 8).join(", ");

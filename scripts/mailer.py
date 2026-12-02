@@ -651,6 +651,7 @@ class Catalog:
         self.stats = (site_json("data/stats.json", {}) or {}).get("p") or {}
         self.bank = site_json("data/qc_bank.json", {}) or {}
         self.qc_n = self._qc_counts()
+        self.qc_s = self._qc_stored()
         self.sizes = (site_json("data/sizes.json", {}) or {}).get("items") or {}
         self.first_day = self._rowdays()
         self.plus = self._plus()
@@ -704,6 +705,22 @@ class Catalog:
         return 10 * v[3] + 2 * v[2] + v[1] + 0.05 * v[0]
 
     def qc(self, pid): return self.qc_n.get(pid, 0)
+
+    def qc_site(self, pid):
+        """The QC photos of a find the site stores and shows: the number an email prints (owner, 2 Dec 2026: "make it only
+        say the amount we have on the website"), never the count at the source."""
+        return self.qc_s.get(pid, 0)
+
+    def _qc_stored(self):
+        items = self.bank.get("items") or {}
+        out = {}
+        for pid, p in self.p.items():
+            if not self.qc_n.get(pid): continue
+            b = None; s = self.swaps.get(pid)
+            if s: b = items.get("%s/%s" % (s[0], str(s[1]).lstrip("0")))
+            if not (b and b[1]): b = items.get("%s/%s" % (p.get("_plat0") or p.get("platform"), str(p.get("itemId") or pid).lstrip("0")))
+            if b and b[1]: out[pid] = int(b[1])
+        return out
 
     def available(self, pid): return pid in self.p and pid not in self.sold_out
 
@@ -1111,7 +1128,7 @@ def card(ctx, cat, n, pid, note=""):
     href = esc(ctx.link("card-%d" % n, url))
     img = esc(ctx.img(pid, p.get("img")) if p.get("img") else "")
     title = esc(p.get("title") or "")
-    qc = cat.qc(pid)
+    qc = cat.qc_site(pid)   # the photos on the site, the only QC number an email prints
     well_ = ('<a href="%s" style="display:block;text-decoration:none;"><img class="pc-img" src="%s" width="232" height="232" alt="%s" '
              'style="display:block;width:100%%;max-width:232px;height:auto;margin:0 auto;border:0;outline:none;"></a>' % (href, img, title)) if img else "&nbsp;"
     pill = ('<td class="%s" align="center" bgcolor="%s" style="border-radius:999px;background:%s;mso-padding-alt:9px 0;%s">'

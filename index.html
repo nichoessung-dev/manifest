@@ -4901,8 +4901,8 @@ function fmtGrams(g){ if(!(g>0))return null; const r=Math.round(g/50)*50; if(r<1
 function weightOf(p){ const ty=itemTypeOf(p), w=fmtGrams(WT_DATA.grams[ty]); if(w)w.box=fmtGrams(WT_DATA.boxed[ty]); return w; }
 /* the stat row under the product title (rep-find "cart 61 · camera 10 · bag 250g"): QC photo count when one is stored, then the
    estimated weight; same markup as statRow() in functions/_lib/pages.js */
-function statRow(p){ const w=weightOf(p), q=p.qc||0, out=[];
-  if(q>=2){ const l=t("qc_count").replace("{n}",q.toLocaleString("en-US")); out.push(`<span class="pst" role="img" title="${esc(l)}" aria-label="${esc(l)}">${ICON("camera","sm")}${q.toLocaleString("en-US")}</span>`); }
+function statRow(p){ const w=weightOf(p), q=p.qcN||0, out=[];   /* qcN: the QC photos the site stores and shows, never the count at the source (owner, 2 Dec 2026: "make it only say the amount we have on the website") */
+  if(q>=1){ const l=t("qc_count").replace("{n}",q.toLocaleString("en-US")); out.push(`<span class="pst" role="img" title="${esc(l)}" aria-label="${esc(l)}">${ICON("camera","sm")}${q.toLocaleString("en-US")}</span>`); }
   /* owner, 9 Nov 2026: the favourite count is public (members who saved it, data/stats.json) */
   /* owner, 24 Nov 2026: the favourite count is hidden again (still counted for sorting) */
   const fv=0; if(fv>=2){ const l=(t("fav_count")!=="fav_count"?t("fav_count"):"Saved by {n} members").replace("{n}",fv.toLocaleString("en-US")); out.push(`<span class="pst" role="img" title="${esc(l)}" aria-label="${esc(l)}">${ICON("star","sm")}${fv.toLocaleString("en-US")}</span>`); }
@@ -5936,7 +5936,7 @@ function _detailBuild(p){
   /* the closed view is visibility:hidden (out of the tab order and the accessibility tree), so it can drop inert while it is
      built: the restyle that inert costs then happens here, ahead of the click, not in the frame that shows the view */
   drawer.classList.remove("pc-cv"); drawer.inert=false;
-  const qcN=p.qc||0; const sub=subprice(p.price); const vReal=(p.variants||[]).filter(v=>{ const n=String(v&&v[0]||"").trim(); return n&&!/^standard$/i.test(n); });   /* "Standard" (or no name) = the listing has no options */
+  const qcN=p.qcN||0; const sub=subprice(p.price); const vReal=(p.variants||[]).filter(v=>{ const n=String(v&&v[0]||"").trim(); return n&&!/^standard$/i.test(n); });   /* "Standard" (or no name) = the listing has no options */
   /* calm loading (24 Nov 2026): the view opens with the card's own photo when that is loaded (on retina screens the card holds
      the 720 px copy, not the 400 px one), so the browser already has it and it shows at once */
   let lo=p.img?thumbOf(p.img):"", loIn=false;   /* loIn: shown at once, no skeleton frame or fade */
@@ -5955,7 +5955,7 @@ function _detailBuild(p){
           <div class="gmain${pcCut(p)?" pc-cut":""}"><canvas id="gmain" aria-hidden="true"${p.img?' style="display:none"':""}></canvas><button class="d-fav gallery-fav" data-fav="${p.id}" aria-pressed="${FAVES.has(p.id)}" aria-label="Save">${HEART}</button>${p.img?`<img class="pimg inst${loIn?" is-in":""}" src="${esc(lo)}" alt="${esc(altOf(p))}" decoding="sync"${lo!==p.img?' data-lo="1"':""}>`:""}</div>
           <div class="gtabs">
             <button class="gtab" data-mode="listing" aria-pressed="${p.img?'true':'false'}">${t("listing")}</button>
-            <button class="gtab" data-mode="qc" aria-pressed="${p.img?'false':'true'}">${t("qc_tab")} ${qcN}</button>
+            <button class="gtab" data-mode="qc" aria-pressed="${p.img?'false':'true'}">${t("qc_tab")}${qcN?" "+qcN:""}</button>
           </div>
           <div class="thumbs" id="thumbs"></div>
         </div>
@@ -7792,7 +7792,7 @@ async function pcCopy(text){
       const res=await fetch("/api/qc?storefront="+encodeURIComponent(plat)+"&id="+encodeURIComponent(r.id));
       if(!res.ok&&res.status!==404){ out.textContent="Couldn't reach the QC service right now. Try again or use a finder below."; return; }
       const d=res.ok?await res.json():null; const data=(d&&d.data)?d.data:d;
-      const thumbs=((data&&(data.thumbnails||data.qc_preview))||[]).filter(u=>typeof u==="string"&&u); const n=Math.max((data&&+data.qc_count)||0,thumbs.length);
+      const thumbs=((data&&(data.thumbnails||data.qc_preview))||[]).filter(u=>typeof u==="string"&&u); const n=thumbs.length;   /* the photos shown here, not the count at the source (owner, 2 Dec 2026) */
       if(n>0){ out.innerHTML="<b>"+n+"</b> QC photo"+(n===1?"":"s")+" found for "+esc(plat)+" · "+esc(r.id)+"."; th.innerHTML=thumbs.map(u=>'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">').join(""); }
       else { out.textContent="No QC photos indexed yet for "+plat+" · "+r.id+". Try a finder below."; }
     }catch(e){ out.textContent="Couldn't reach the QC service. Try a finder below."; }

@@ -72,9 +72,27 @@ export const P = P_ALL.filter(p => !SWAP_HIDE[p.id]);
 // the numbers (idx(), and the model, brand-facts and related-brands caches in pages.js) is rebuilt when it moves.
 let VIEWS = {}, VIEWS_AT = 0, VIEWS_VER = 0, VIEWS_GEN = null;
 const STATS_TTL = 10 * 60 * 1000, STATS_RETRY = 30 * 1000;
+// QC photos on the site (owner, 2 Dec 2026: "why does it say 161 qc photos make it only say the amount we have on the
+// website"): p.qcN is how many QC photos of a find the site stores and shows (the QC bank's count from its slim copy
+// data/qc_counts.json, by the find's own listing like the app's pcQcKey()), the only QC number a page prints. p.qc stays
+// the catalogue's count of photos at the source: "has QC photos", ranking and indexing are unchanged. Read with the views.
+let QCN_UPD = null, QCN_VER = 0;
+async function loadQcN(origin) {
+  try {
+    const r = await fetch(origin + "/data/qc_counts.json"); if (!r.ok) return;
+    const j = await r.json(), it = j && j.items; if (!it) return;
+    if (QCN_VER && j.updated && j.updated === QCN_UPD) return;   // the same file: nothing to do
+    for (const p of P_ALL) {
+      const s = p.qcSrc || [p.platform, String(p.itemId || p.id)], e = it[s[0] + "/" + String(s[1]).replace(/^0+/, "")];
+      p.qcN = p.qc > 0 && Array.isArray(e) && +e[1] > 0 ? +e[1] : 0;
+    }
+    QCN_UPD = j.updated || null; QCN_VER++;
+  } catch (e) {}
+}
 export async function ensureStats(origin) {
   const loaded = VIEWS_VER > 0;
   if (loaded && Date.now() - VIEWS_AT < STATS_TTL) return;
+  const qcn = loadQcN(origin);
   // Loaded before: one request refreshes and the others keep the numbers they have. Never loaded: every request waits
   // for its own read, so no page is rendered without view numbers just because another request got here first.
   // (The read is not shared between requests on purpose: Workers ties a fetch to the request that started it.)
@@ -87,6 +105,7 @@ export async function ensureStats(origin) {
       if (VIEWS_VER === 0 || !s.generated || s.generated !== VIEWS_GEN) { VIEWS = s.p; VIEWS_GEN = s.generated; VIEWS_VER++; } } }
   } catch (e) {}
   if (!ok && loaded) VIEWS_AT = Date.now() - STATS_TTL + STATS_RETRY;   // a failed refresh is retried after 30 s, not after 10 min
+  await qcn;
 }
 // False until a stats file has been read. functions/_middleware.js gives a page rendered in that state a short cache time.
 export const statsLoaded = () => VIEWS_VER > 0;
@@ -148,8 +167,9 @@ export function newest(n = Infinity, brand = null, skip = null, plat = null) {  
 
 let _idx = null, _idxVer = -1;
 export function idx() {
-  if (_idx && _idxVer === VIEWS_VER) return _idx;
-  _idxVer = VIEWS_VER;
+  const dv = VIEWS_VER * 1e6 + QCN_VER;   // new view numbers or new QC photo counts (p.qcN): the lists and facts are made again
+  if (_idx && _idxVer === dv) return _idx;
+  _idxVer = dv;
   const byId = new Map(), byBrand = new Map(), byCat = new Map();
   for (const p of P_ALL) byId.set(p.id, p);   // look-alikes too: their own product page still answers
   for (const p of P) {
