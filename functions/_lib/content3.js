@@ -110,7 +110,7 @@ export const GUIDES3 = {
 <h2>Popularity and top picks</h2><p>The "Most popular" order comes from views counted on Puro Classico in the last 30 days (the last 7 days count double), then saves. When a brand page names its most viewed, most saved or most photographed finds, it gives the number behind each one. We have not handled the items ourselves, so check the QC photos of your own order.</p>
 <h2>Facts about agents</h2><p>Facts our guides give about shopping agents, such as fees, QC photos, whether a site is working and Trustpilot scores, come from the agents' own sites and help centres, from Trustpilot and from news reports. Our agent review and our pages on which agents still work say when we made each check. Agents change fees and offers often, so check the agent's own pages before you order.</p>
 <h2>Affiliate links</h2><p>Links to shopping agents are affiliate links: we may earn a commission when you sign up or order, at no extra cost to you. Every find has links for MyCNBox, KakoBuy, Oopbuy, LoveGoBuy and Sugargoo, so you can use any of them.</p>
-<h2>Corrections</h2><p>Found a dead link or a wrong fact? Use the Report broken link button on a find in the catalogue, or tell us in our <a href="/discord">Discord</a>.</p>`,
+<h2>Corrections</h2><p>Found a dead link or a wrong fact? Use the Report broken link button on a find in the catalogue<span data-dc>, or tell us in our <a href="/discord">Discord</a></span>.</p>`,
   },
   "rep-glossary": {
     title: "Rep Glossary 2026: What QC, GL/RL, W2C and Batch Mean",   // 25 Nov 2026 (SEO pass): 338 impressions at 0.6% clicks

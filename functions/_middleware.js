@@ -141,6 +141,7 @@ export async function onRequest(ctx) {
   if (res.status === 404 && (res.headers.get("content-type") || "").includes("text/html")) { const m = await missApp(ctx); if (m) res = m; }
   if (arch) res = await archiveRewrite(ctx, res, u0);
   if (niche) res = await nicheRewrite(ctx, res, u0, niche);
+  if (!arch && !DISCORD_INVITE) res = noDiscord(res);   // no Discord links while the new server is made (2 Dec 2026)
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);
   const preview = new URL(ctx.request.url).hostname.endsWith("." + PAGES_DEV);
   const bare = !res.headers.has("x-content-type-options");   // built by a Function, so _headers never reached it
@@ -149,6 +150,20 @@ export async function onRequest(ctx) {
   if (bare) for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
   if (preview) out.headers.set("x-robots-tag", "noindex");
   return out;
+}
+
+// No Discord on Puro Classico and the niche sites while DISCORD_INVITE is empty (owner, 2 Dec 2026: "temporary remove it, im
+// making a new one and i dont want anybody to have the old server link"). Links on their own (menus, footers, the header
+// button, pills) and anything marked data-dc go; a Discord link inside a sentence keeps its words without the link.
+// Wishifinds is never rewritten here: his pages keep his own Discord.
+const DC_OUT = ['.flinks a[href="/discord"]', 'footer a[href="/discord"]', 'a.icon-btn[href="/discord"]', 'a.pill[href="/discord"]', "[data-dc]"];
+function noDiscord(res) {
+  if (!(res.headers.get("content-type") || "").includes("text/html") || !res.body) return res;
+  let rw = new HTMLRewriter();
+  for (const s of DC_OUT) rw = rw.on(s, { element(el) { el.remove(); } });
+  rw = rw.on('a[href="/discord"]', { element(el) { if (!el.removed) el.removeAndKeepContent(); } });
+  rw = rw.on("[data-dc-alt]", { element(el) { if (el.removed) return; el.setInnerContent(el.getAttribute("data-dc-alt") || ""); el.removeAttribute("data-dc-alt"); } });   // a sentence with words for the time without Discord
+  return rw.transform(res);
 }
 
 // 404 = the spreadsheet (owner, 26 Nov 2026: "why not just make this site a spreadsheet in itself"). Every page that does not
@@ -396,7 +411,7 @@ async function route(ctx) {
   if (VERIFY[path]) return new Response(VERIFY[path], { headers: { "content-type": "text/html; charset=utf-8" } });
   // /discord (any case, with or without a trailing slash) is the one address the site, static pages and emails link to.
   // 302 + no-store, so a new invite in DISCORD_INVITE takes effect at once and is never cached as permanent.
-  if (/^\/discord\/?$/i.test(path)) return new Response(null, { status: 302, headers: { location: DISCORD_INVITE, "cache-control": "no-store" } });
+  if (/^\/discord\/?$/i.test(path)) return new Response(null, { status: 302, headers: { location: DISCORD_INVITE || "/", "cache-control": "no-store" } });
   // Browsers, Bing and feed readers ask for /favicon.ico whatever the page declares; without a file each request rendered the full 404 page.
   if (path === "/favicon.ico") return Response.redirect(url.origin + "/favicon.png", 301);
   if (PRIVATE.test(path) || PRIVATE.test(decoded(path))) return notFound(path);

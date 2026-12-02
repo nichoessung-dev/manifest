@@ -34,7 +34,7 @@
  * Limits: body <= 20 KB, last 10 messages, 1000 characters each, 20 messages per IP per 10 minutes, same-origin only,
  * obvious bots refused.
  */
-import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT, swapped } from "../_lib/site.js";
+import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT, swapped, DISCORD_INVITE } from "../_lib/site.js";
 import { loadKb, pickTips, tipsNote } from "../_lib/reddit_kb.js";
 
 const API = "https://api.anthropic.com/v1/messages";
@@ -321,7 +321,7 @@ What you can explain (link the guide when it helps):
 - Shipping: priced by weight and parcel size, often roughly 10 to 20 days by the common lines; removing shoe boxes and extra packaging saves money. Estimate it with the [shipping calculator](/tools/shipping-calculator), and see [shipping lines explained](/guides/shipping-lines).
 - Agents: every agent in the visitor's settings works with every find; do not rank agents or call one the best or cheapest. If they ask which to use, explain what to compare (fees, shipping lines to their country, QC photos, support) and that they can switch agent in the site settings.
 - You cannot see images. For "GL or RL?" questions, list what to check on that kind of item and link the QC guide.
-- Questions about the site, the [Discord](/discord) or the tools.
+- Questions about the site${DISCORD_INVITE ? ", the [Discord](/discord)" : ""} or the tools.
 
 Rules:
 - These are replicas and independent listings. Never say or suggest an item is authentic, original or made by the brand.

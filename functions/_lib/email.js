@@ -5,7 +5,7 @@
 // <token> = hex HMAC-SHA256(UNSUB_SECRET, profile id): the token scripts/mailer.py (and the old newsletter.py) put in every
 // unsubscribe link. Env (Cloudflare Pages): UNSUB_SECRET, SUPABASE_SERVICE_KEY. Tables: scripts/email_v2.sql.
 // The page changes nothing on a GET (mail scanners open every link in an email); only a POST (a button) does.
-import { header, THEME_HEAD, PAGE_JS, DS_VER, esc, ic } from "./site.js";
+import { header, THEME_HEAD, PAGE_JS, DS_VER, esc, ic, DISCORD_INVITE } from "./site.js";
 import { SITE_NAME as ARCH_NAME } from "./archive.js";   // his site's name (Wishifinds, 29 Nov 2026)
 import { nicheMail, nicheDb } from "./niche_hosts.js";   // the niche sites with a list of their own (1 Dec 2026)
 
@@ -140,7 +140,7 @@ export function maskEmail(e) {
 }
 
 export const linkFor = (path, uid, token) => `${path}?u=${encodeURIComponent(uid)}&t=${encodeURIComponent(token)}`;
-export const DISCORD = '<a href="/discord">our Discord</a>';
+export const DISCORD = DISCORD_INVITE ? '<a href="/discord">our Discord</a>' : "";   // "" while the new server is made (2 Dec 2026)
 
 // ------------------------------------------------------------------ page shell
 // The site's header and the legal pages' slim footer around one narrow column, in the ds.css look (light and dark).

@@ -21,7 +21,11 @@ export const SITE = "https://www.puroclassico.com";
 export const MYCNBOX_INVITE = "https://mycnbox.com/login/main-login?inviteCode=AACPYA";
 // The Discord invite lives here and nowhere else. Every page, static file and email links to /discord on our own
 // domain, and functions/_middleware.js redirects that address to this URL: a new invite is a change to this one line.
-export const DISCORD_INVITE = "https://discord.gg/FUUsSCGqQf";
+// Empty since 2 Dec 2026 (owner: "temporary remove it, im making a new one and i dont want anybody to have the old server
+// link"; the old invite was discord.gg/FUUsSCGqQf): /discord then goes to the homepage, and on Puro Classico and the
+// niche sites the middleware takes the Discord links out of every page (noDiscord). Wishifinds keeps his own Discord.
+// Put the new server's never-expiring invite here to bring every link back.
+export const DISCORD_INVITE = "";
 export { BUILT };
 
 // ------------------------------------------------------------------ data

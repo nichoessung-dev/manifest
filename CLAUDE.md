@@ -193,6 +193,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - No Discord invites in emails (owner, 2 Dec 2026: "Stop sending out discord invites from now on"): `DISCORD = ""` in
   mailer.py, so the footer's community line and the welcome emails' "Ask in our Discord" lines are left out. Wishifinds'
   emails (archive_mailer.py) carry his own Discord as before.
+  The site too (owner, 2 Dec 2026: "temporary remove it, im making a new one and i dont want anybody to have the old server
+  link, leave wishifinds out completly"): `DISCORD_INVITE = ""` in site.js; /discord goes to the homepage; on Puro Classico
+  and the niche sites `noDiscord()` in the middleware takes out every Discord link (menus, footers, the header button,
+  pills, `[data-dc]`), unlinks one inside a sentence and swaps `[data-dc-alt]` sentences for their words ("reply to any
+  email from us"); structured data, the about page, the chat's prompt and the unsubscribe pages follow the same
+  constant. Wishifinds is never rewritten: his Discord stays everywhere on his site and in his emails. When the new
+  server exists: its never-expiring invite in DISCORD_INVITE (site.js) and DISCORD (mailer.py) brings it all back.
 - Email: no email settings page. The footer has Unsubscribe only; the unsubscribe page has a "Turn emails back on" undo.
   Logo watches, monogram bags and the luxury brands may go in emails, and alert and weekly-picks subjects name the
   brand. `EMAIL_LOGOS=0` takes out both.

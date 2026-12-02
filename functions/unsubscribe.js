@@ -18,18 +18,21 @@ import { checkToken, readProfile, unsubscribeMember, sb, logEvent, later, emailP
 // requests).
 const ARCH_DISCORD = '<a href="https://discord.com/invite/baSN9mVhj8" rel="noopener">Wishi\'s Discord</a>';
 const discordOf = db => db.key === "archive" ? ARCH_DISCORD : PURO_DISCORD;
+// how to reach us, in lower case: his Discord, ours, or a reply to an email while ours is being made again (2 Dec 2026)
+const reach = db => discordOf(db) ? "message us on " + discordOf(db) : "reply to any email from us";
+const Reach = db => { const r = reach(db); return r.charAt(0).toUpperCase() + r.slice(1); };
 // A niche site with a list of its own (1 Dec 2026, Old Money Sheet): dbFor() gives its tables and its key too. It has no
 // community of its own yet, so its pages point at Puro Classico's Discord (/discord works on its host), and its weekly
 // email is "the weekly edit", as on Wishifinds.
 const weeklyOf = db => db.key === "puro" ? "our weekly picks" : "the weekly edit";
 
 const STATUS = { ok: 200, invalid: 400, error: 500 };
-const SUPPRESSED = db => `Our emails to this address bounced or were reported as spam, so we stopped sending to it and can't turn them back on here. Message us on ${discordOf(db)} and we will look at it.`;
+const SUPPRESSED = db => `Our emails to this address bounced or were reported as spam, so we stopped sending to it and can't turn them back on here. ${Reach(db)} and we will look at it.`;
 
 const invalidPage = db => emailPage({ path: "/unsubscribe", status: 400, title: "Link expired or invalid", body:
-  `<h1>Link expired or invalid</h1><p>We couldn't read that unsubscribe link. Message us on ${discordOf(db)} and we will take you off the list by hand.</p>${back}` });
+  `<h1>Link expired or invalid</h1><p>We couldn't read that unsubscribe link. ${Reach(db)} and we will take you off the list by hand.</p>${back}` });
 const errorPage = (db, undo = false) => emailPage({ path: "/unsubscribe", status: 500, title: "Something went wrong", body:
-  `<h1>Something went wrong</h1><p>That didn't work on our side, and ${undo ? "your emails are still off" : "you are not unsubscribed yet"}. Try again in a few minutes, or message us on ${discordOf(db)} and we will ${undo ? "turn them back on" : "take you off the list"} by hand.</p>${back}` });
+  `<h1>Something went wrong</h1><p>That didn't work on our side, and ${undo ? "your emails are still off" : "you are not unsubscribed yet"}. Try again in a few minutes, or ${reach(db)} and we will ${undo ? "turn them back on" : "take you off the list"} by hand.</p>${back}` });
 const who = email => email ? `<p class="sub">For <b>${esc(email)}</b></p>` : "";
 
 function donePage(db, uid, token, email, note = "") {

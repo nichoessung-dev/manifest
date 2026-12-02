@@ -40,7 +40,9 @@ def age_hours(iso):
 
 def discord():
     src = open("functions/_lib/site.js", encoding="utf-8").read()
-    code = re.search(r'DISCORD_INVITE = "https://discord\.gg/([A-Za-z0-9-]+)"', src).group(1)
+    m = re.search(r'DISCORD_INVITE = "https://discord\.gg/([A-Za-z0-9-]+)"', src)
+    if not m: return "OK", "no Discord invite set (owner, 2 Dec 2026: the old server is off the site while a new one is made)"
+    code = m.group(1)
     st, _, body = req("https://discord.com/api/v10/invites/%s?with_expiration=true" % code)
     d = json.loads(body or b"{}")
     if st != 200: return "FAIL", "invite %s: %s (make a new never-expiring invite, put it in DISCORD_INVITE in functions/_lib/site.js)" % (code, d.get("message", st))
