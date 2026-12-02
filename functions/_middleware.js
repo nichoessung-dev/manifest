@@ -1,5 +1,6 @@
 // Routes the server-rendered SEO pages (hubs, guides, sitemaps) and turns the SPA's catch-all
 // "200 + homepage" for unknown paths into a real 404, so Google doesn't see soft-404 duplicates.
+import { creatorOf } from "./_lib/creators.js";
 import { notFound, ensureStats, statsLoaded, BRAND_ALIAS, slug, idx, DISCORD_INVITE, BUILT, liveCopy, newest, FINDS_PLUS, QC_PLUS, AGENT_NAMES_ALL } from "./_lib/site.js";
 import { renderBrand, renderCategory, renderAgent, renderAgentBrand, renderOldMoney, renderBrands, renderAbout, renderGuides, renderGuide, renderModels, renderModel, renderTools, renderTool,
   sitemapIndex, sitemapPages, sitemapProducts, mergedBest, hubSpec, hubParts, hubList, appCards, appPager, APP_CARDS, PRODUCT_TPL, renderPlat, fitTitle, renderNew, newFindsHtml, NEW_LINKS, HX_CSS } from "./_lib/pages.js";
@@ -128,6 +129,10 @@ export async function onRequest(ctx) {
   const nb = nicheBare(u0);
   if (nb) return Response.redirect(nb.origin + u0.pathname + u0.search, 301);   // one address per site
   const niche = arch ? null : nicheOf(u0);
+  // A creator's short link (2 Dec 2026, owner: "Check puroclassico.com/waldo clicks"): puroclassico.com/<code> counts like
+  // /r/<code> (functions/r/[code].js: the visit's source, the 30-day referral cookie, the click), for codes in creators.js.
+  { const sc = !arch && !niche && /^\/([A-Za-z0-9_-]{3,24})\/?$/.exec(u0.pathname);
+    if (sc && creatorOf(sc[1].toLowerCase())) return new Response(null, { status: 302, headers: { location: "/r/" + sc[1].toLowerCase() + u0.search, "cache-control": "no-store" } }); }
   if (niche) {
     const to = nicheRedirect(niche, u0.pathname);
     if (to) return Response.redirect(/^https?:\/\//.test(to) ? to : u0.origin + to, 302);

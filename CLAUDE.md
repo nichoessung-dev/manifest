@@ -579,6 +579,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   start day). `/r/<code>` opens the landing page (Grishism: the homepage) with `src=<code>` and the 30-day `pc_ref` cookie
   (owner kept 30 days), so visits (site_visits.source), Buy clicks (buy_clicks.ref) and sign-ups (profiles.referred_by)
   count for them. Live numbers, counts only, shareable: `/c/<code>` (`functions/c/[code].js`, `/api/creator`).
+  Short links (2 Dec 2026): puroclassico.com/<code> goes to /r/<code> for every code in creators.js (the middleware, Puro
+  Classico only), so puroclassico.com/waldo counts too (Waldo added that day; no TikTok handle yet).
 - Wishifinds speed (29 Nov 2026): his pages and data are kept 30 minutes at the edge (`archCachedPage` before route(),
   key ARCH_VER + PRODUCT_TPL; never /api/, /e/, /go/, /r/ or /unsubscribe), the photo copies (/img/r/) work on his host
   (`cdnOf` in index.html, `prod` in pcs.js), and his app script preload carries the same address as the script.
