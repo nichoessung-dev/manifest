@@ -64,12 +64,14 @@
   },
   "7571750175": {
    "old": "/img/white/rl/7571750175.webp",
-   "source": "/img/white/rl/7571750175.webp",
+   "source": "https://pruerjpeywhiehnivuku.supabase.co/storage/v1/object/public/img/items/1773768832935-i5f1pbk9289.png",
    "model": "birefnet-general",
    "was": "light tile: not a cut-out",
-   "halo": 0.0373,
-   "review": "rejected",
-   "why": "a hanger kept in the collar"
+   "halo": 0.0014,
+   "review": "ok",
+   "file": "img/cut/7571750175-e1.webp",
+   "sha1": "95a61119472caee710c75a64c14907ad7c3aa9ba",
+   "fixed": "2 Dec 2026: the wooden hanger's arms and hook taken off above the collar, the hanger bar seen through the neck painted out with the shirt's own black"
   },
   "7571947664": {
    "old": "/img/white/rl/7571947664.webp",
@@ -113,21 +115,25 @@
   },
   "7612822639": {
    "old": "/img/white/recut/7612822639.webp",
-   "source": "/img/white/recut/7612822639.webp",
-   "model": "birefnet-general",
+   "source": "https://si.geilicdn.com/pcitem1999511207-2ec00000019f03a964af0a23041a-unadjust_641_641.png",
+   "model": "the listing photo's own cut-out",
    "was": "light tile: not a cut-out",
-   "halo": 0.0076,
-   "review": "rejected",
-   "why": "a black hanger kept above the waistband"
+   "halo": 0.0,
+   "review": "ok",
+   "file": "img/cut/7612822639-e1.webp",
+   "sha1": "de629dd9924e2e20e6b0a7304575a6e014667d17",
+   "fixed": "2 Dec 2026: the hanger, its wire and both clips taken out; the waistband top cut straight where the clips pinched it up, the fabric under the clips filled in"
   },
   "7615884414": {
    "old": "/img/white/recut/7615884414.webp",
-   "source": "/img/white/recut/7615884414.webp",
-   "model": "birefnet-general",
+   "source": "https://si.geilicdn.com/pcitem1999511207-3f1f0000019f07a0ecb80a811411-unadjust_432_577.png",
+   "model": "the listing photo's own cut-out",
    "was": "light tile: not a cut-out",
-   "halo": 0.0885,
-   "review": "rejected",
-   "why": "the hanger clips kept on the waistband"
+   "halo": 0.0969,
+   "review": "ok",
+   "file": "img/cut/7615884414-e1.webp",
+   "sha1": "b443835fc8b6e14b661f89cac6b8a3c62060fe6f",
+   "fixed": "2 Dec 2026: the hanger bar, its wires and both clips taken out; the waistband under the clips filled from the waistband right next to them"
   },
   "7633953941": {
    "old": "/img/white/recut/7633953941.webp",
@@ -1084,13 +1090,15 @@
    "fixed": "27 Nov 2026: the white patch of backdrop inside the belt coil taken out"
   },
   "7717321937": {
-   "old": "/img/white/recut/7717321937.webp",
-   "source": "/img/white/recut/7717321937.webp",
-   "model": "birefnet-general",
-   "was": "light tile: not a cut-out",
-   "halo": 0.1287,
-   "review": "rejected",
-   "why": "the bracelet is cut ragged where the watch cushion was"
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7717321937-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7717321937-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0769,
+   "review": "ok",
+   "file": "img/cut/7717321937-e1.webp",
+   "sha1": "6a3a4496a69b413e285df9b52ca18f15e28b0c8a",
+   "fixed": "2 Dec 2026: the store photo the find shows now (no cushion), edges cleaned"
   },
   "7717329825": {
    "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store2/7717329825-d1.webp",
@@ -1135,13 +1143,15 @@
    "sha1": "090737a761a026dfbbb74e170dea824e0555f303"
   },
   "7720205362": {
-   "old": "/img/white/recut/7720205362.webp",
-   "source": "/img/white/recut/7720205362.webp",
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7720205362-0.webp",
+   "source": "https://assets.christiandior.com/is/image/diorprod/3SN259YUHH960_SBG_E02-4",
    "model": "birefnet-general",
-   "was": "light tile: not a cut-out",
-   "halo": 0.0616,
-   "review": "rejected",
-   "why": "the toe is cut off straight by the photo's edge"
+   "was": "light tile: store cut-out at an address the tile rule does not know; its matte lost the white sole",
+   "halo": 0.0711,
+   "review": "ok",
+   "file": "img/cut/7720205362-e1.webp",
+   "sha1": "b423a192fc9f0e6517cee9e96ed1a03a694055c2",
+   "fixed": "2 Dec 2026: cut again from Dior's own studio photo (the one the store photo was made from, 4000 px): the white sole and toe mesh the store cut-out lost are back"
   },
   "7720209250": {
    "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store2/7720209250-0.webp",
@@ -2050,22 +2060,26 @@
    "sha1": "f24d04db17e5a59c40ad84ee3461729ad6fef6db"
   },
   "7796755959": {
-   "old": "/img/white/rl/7796755959.webp",
-   "source": "/img/white/rl/7796755959.webp",
-   "model": "birefnet-general",
-   "was": "light tile: not a cut-out",
-   "halo": 0.0107,
-   "review": "rejected",
-   "why": "a black hanger kept above the waistband"
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7796755959-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7796755959-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0131,
+   "review": "ok",
+   "file": "img/cut/7796755959-e1.webp",
+   "sha1": "a0bc17b28a0af908bc301ae68d47329b257d56f9",
+   "fixed": "2 Dec 2026: the store photo the find shows now (no hanger), edges cleaned"
   },
   "7799597328": {
    "old": "/img/white/rl/7799597328.webp",
-   "source": "/img/white/rl/7799597328.webp",
+   "source": "https://cdn.shopify.com/s/files/1/0487/8188/5596/files/CDG3_587023_1755_f7349cf6-dfeb-4484-92fa-56a1c28dd5ea.jpg",
    "model": "birefnet-general",
    "was": "light tile: not a cut-out",
-   "halo": 0.0633,
-   "review": "rejected",
-   "why": "the right sleeve is cut off straight by the photo's edge"
+   "halo": 0.0822,
+   "review": "ok",
+   "file": "img/cut/7799597328-e1.webp",
+   "sha1": "2d1cb78612ab4aef94969e2efd22ae4fca36fbd8",
+   "fixed": "2 Dec 2026: cut out of Dover Street Market's studio photo of the same tee (store A of the store photo run), both sleeves whole"
   },
   "7799636772": {
    "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store2/7799636772-0.webp",
@@ -2167,6 +2181,50 @@
    "sha1": "e6672fa7e76df529434abc9d2ac26952c599ba86",
    "model": "birefnet-general + sam2.1-hiera-large",
    "fixed": "27 Nov 2026: the white mannequin head taken out (SAM 2.1 with hand-placed points)"
+  },
+  "7632860851": {
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7632860851-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7632860851-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0473,
+   "review": "ok",
+   "file": "img/cut/7632860851-e1.webp",
+   "sha1": "de4cef85e3c24b1c87ea2d109b332b5a48d25795",
+   "fixed": "2 Dec 2026: the store photo the find shows now, edges cleaned"
+  },
+  "7638133809": {
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7638133809-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7638133809-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0,
+   "review": "ok",
+   "file": "img/cut/7638133809-e1.webp",
+   "sha1": "50531f7547060d660270aacefc630cba7950f44c",
+   "fixed": "2 Dec 2026: the store photo the find shows now, edges cleaned"
+  },
+  "7638711461": {
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7638711461-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7638711461-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0,
+   "review": "ok",
+   "file": "img/cut/7638711461-e1.webp",
+   "sha1": "661e9a54e5ac1f40544d6c82af588a803059abc8",
+   "fixed": "2 Dec 2026: the store photo the find shows now, edges cleaned"
+  },
+  "7799613188": {
+   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799613188-0.webp",
+   "source": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799613188-0.webp",
+   "model": "the store photo's own cut-out (isnet), read un-premultiplied, edges cleaned (photo_edge.edge_fix)",
+   "was": "light tile: store cut-out at an address the tile rule does not know, edges not cleaned",
+   "halo": 0.0224,
+   "review": "ok",
+   "file": "img/cut/7799613188-e1.webp",
+   "sha1": "08a27fe771e4a167aef00ba10fb7100fd5ad4781",
+   "fixed": "2 Dec 2026: the store photo the find shows now, edges cleaned"
   }
  }
 }
