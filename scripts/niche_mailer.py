@@ -591,6 +591,16 @@ def taste_line(m):
     return " and ".join(bits) if bits else "the most wanted pieces on the sheet right now"
 
 
+def taste_pre(m):
+    """W3's preview line: only what this member's picks were really matched to (a member who saved nothing and gave no
+    size is not told about a match)."""
+    saves, size = bool(m.saves), bool((m.size or {}).get("l"))
+    if saves and size: return "Matched to your saves and your size"
+    if saves: return "Matched to what you saved"
+    if size: return "Matched to your usual size"
+    return "The most wanted pieces on the sheet right now"
+
+
 WEEKDAYS = ("Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays")
 
 
@@ -602,7 +612,7 @@ def render_w3(ctx, m, cat, picks):
     inner = (h1("Picked for you") + lead("%d finds from the sheet, picked from %s." % (len(picks), esc(taste_line(m))), 16, 32)
              + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("browse", "/spreadsheet"), "Browse the sheet")
              + small("From now on you get the weekly edit on %s, plus a note when a find you saved drops in price, is back in stock or gets new QC photos. One email a day at most." % WEEKDAYS[S["weekday"]], 22))
-    return mail(ctx, "%d pieces picked for you" % len(picks), inner, "Matched to your saves and your size", WHY_ALL, picks)
+    return mail(ctx, "%d pieces picked for you" % len(picks), inner, taste_pre(m), WHY_ALL, picks)
 
 
 def picks_subject(cat, picks, arm):

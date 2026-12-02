@@ -51,7 +51,7 @@ def groups(N):
          "%d days after joining. Six of the most wanted pieces, then what to look at in QC photos." % d2,
          [("w2", "", "")]),
         ("w3", "W3", "Picked for you", "Day %d" % d3,
-         "%d days after joining. Six finds matched to what the member saved and to their size. The last line says which emails come from now on." % d3,
+         "%d days after joining. Six finds matched to what the member saved and to their size. The preview line names only what was used: a member who saved nothing and gave no size reads \"The most wanted pieces on the sheet right now\". The last line says which emails come from now on." % d3,
          [("w3", "", "")]),
         ("weekly", "Weekly", "The weekly edit", "Every %s" % day,
          "Every %s from %d:00 UTC, to members who asked for emails. Six finds, the ones with QC photos first." % (day, M.SEND_HOUR),
