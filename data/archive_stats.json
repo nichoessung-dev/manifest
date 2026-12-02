@@ -1,12 +1,12 @@
 {
-"updated": "2026-12-02T03:16:34Z",
+"updated": "2026-12-02T16:33:30Z",
 "ready": true,
 "acct": {
-"members": 2,
-"new7": 2,
-"new30": 2,
-"optin": 2,
-"sent30": 5,
+"members": 3,
+"new7": 3,
+"new30": 3,
+"optin": 3,
+"sent30": 6,
 "clicks30": 1,
 "unsub30": 0,
 "bounce30": 0,
@@ -14,7 +14,7 @@
 "by_tpl": [
 [
 "Welcome (his codes)",
-2
+3
 ],
 [
 "How to order",
@@ -27,17 +27,17 @@
 ]
 },
 "p7": {
-"visits": 129,
-"returning": 34,
-"avg_s": 66,
-"median_s": 9,
+"visits": 150,
+"returning": 43,
+"avg_s": 71,
+"median_s": 10,
 "pages": 1.7,
-"finds": 114,
-"buy": 64,
+"finds": 176,
+"buy": 81,
 "signup": 5,
 "discord": 4,
-"codes": 4,
-"buyers": 26
+"codes": 5,
+"buyers": 34
 },
 "p7prev": {
 "visits": 0,
@@ -53,17 +53,17 @@
 "buyers": 0
 },
 "p30": {
-"visits": 129,
-"returning": 34,
-"avg_s": 66,
-"median_s": 9,
+"visits": 150,
+"returning": 43,
+"avg_s": 71,
+"median_s": 10,
 "pages": 1.7,
-"finds": 114,
-"buy": 64,
+"finds": 176,
+"buy": 81,
 "signup": 5,
 "discord": 4,
-"codes": 4,
-"buyers": 26
+"codes": 5,
+"buyers": 34
 },
 "p30prev": {
 "visits": 0,
@@ -255,19 +255,23 @@
 ],
 [
 "2026-12-02",
-6,
-1,
+27,
+18,
 0
 ]
 ],
 "sources": [
 [
 "direct",
-99
+105
 ],
 [
 "google",
-26
+34
+],
+[
+"chatgpt",
+7
 ],
 [
 "email",
@@ -277,7 +281,7 @@
 "entries": [
 [
 "/",
-87
+96
 ],
 [
 "/spreadsheet",
@@ -300,7 +304,15 @@
 3
 ],
 [
+"/archive-fashion",
+3
+],
+[
 "/brand/jacob-cohen",
+2
+],
+[
+"/brand/tom-ford",
 2
 ],
 [
@@ -309,8 +321,8 @@
 ]
 ],
 "devices": {
-"desktop": 83,
-"phone": 46
+"desktop": 96,
+"phone": 54
 },
 "countries": [
 [
@@ -318,20 +330,20 @@
 22
 ],
 [
+"US",
+17
+],
+[
 "SK",
 14
 ],
 [
-"US",
-11
+"CA",
+12
 ],
 [
 "BE",
 9
-],
-[
-"CA",
-3
 ],
 [
 "CN",
@@ -344,15 +356,25 @@
 [
 "DE",
 2
+],
+[
+"DK",
+2
 ]
 ],
 "codes": [
 [
 "wishi20",
-3
+4
 ]
 ],
 "finds": [
+{
+"id": "7672782483",
+"n": 5,
+"title": "Find 7672782483",
+"pid": "7672782483"
+},
 {
 "id": "7905877737",
 "n": 4,
@@ -366,10 +388,10 @@
 "pid": "7908920626"
 },
 {
-"id": "7672782483",
-"n": 4,
-"title": "Find 7672782483",
-"pid": "7672782483"
+"id": "7908102113",
+"n": 3,
+"title": "Find 7908102113",
+"pid": "7908102113"
 },
 {
 "id": "7911321610",
@@ -382,12 +404,6 @@
 "n": 2,
 "title": "Golden Goose Glitter Sneaker Silver",
 "pid": "7673229197"
-},
-{
-"id": "7908102113",
-"n": 2,
-"title": "Find 7908102113",
-"pid": "7908102113"
 },
 {
 "id": "7713723486",
@@ -406,6 +422,12 @@
 "n": 2,
 "title": "Find 7913224537",
 "pid": "7913224537"
+},
+{
+"id": "682890006794",
+"n": 2,
+"title": "Vicinity Grey Zip Hoodie",
+"pid": "682890006794"
 }
 ]
 }
