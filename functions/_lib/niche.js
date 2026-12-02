@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n15";
+export const NICHE_VER = "n16";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -968,8 +968,8 @@ ${N} ${G}>.card .card-acts{display:block!important;margin:0!important;padding:0!
 ${N} ${G}>.card .buy-pill{display:inline!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:500 10.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;opacity:.68;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:opacity .15s ease,text-decoration-color .15s ease}
 ${N} ${G}>.card .buy-pill:hover{opacity:1;text-decoration-color:currentColor}
 @media (max-width:700px){${N} ${G}>.card a.title{font-size:17px!important}}
-html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}
-@media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg).pc-cut{--well:${site.cut};background:${site.cut}!important}}
+html:root[data-theme="dark"][data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg,.thumbs>a,.thumbs>button,.thumbs .qcthumb-btn).pc-cut{--well:${site.cut};--sk-tile:${site.cut};background:${site.cut}!important}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"])[data-niche] :is(.card .thumb,.gmain,.sim-thumb,.ftile,.pcs-well,.ci,.pimg,.thumbs>a,.thumbs>button,.thumbs .qcthumb-btn).pc-cut{--well:${site.cut};--sk-tile:${site.cut};background:${site.cut}!important}}
 /* the find: one ink button */
 html[data-niche] [data-ag]{--ag1:var(--fill)!important;--ag2:var(--fill)!important;--agi:var(--fill-ink)!important}
 ${tourCss}${findCss(site)}${baseCss(site)}/* the footer */
