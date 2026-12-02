@@ -392,6 +392,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   many. The counts come from repsapi.pl: `scripts/qc_counts.py` (QC photo counts workflow) reads data/orig_qc_todo.txt
   and writes data/orig_qc_counts.json (counts only; data/qc_counts.json is the app's slim copy of the QC bank, never write it). Fourth pass (2 Dec 2026, owner: "lets fix this huge issue"): every find
   coded s or r is photo-searched on 1688 and Taobao (4,061 not searched on both before); the rest of r stays last on /partner.
+  QC photos move with the find (owner, 2 Dec 2026: "we can use the original link with the qc photos from the reseller link
+  since its the same product"): QC photos no longer keep a find on a reseller listing, and stored QC photos no longer
+  block a move. apply_originals.py writes the old listing as the row's "qs" ("weidian/<id>"), gen_catalog.py puts it
+  in ROWS r[16], and every QC reader takes it first: the app (`p._qcSrc`), site.js (`p.qcSrc`, also for loadQcN), the
+  chat's qcPhotos, qc_bank.py (banks the old listing for that find), apply_qc_counts.py, gen_signals.py, qc_best.py,
+  drops_common.py, mailer.py and products.json. Only the material rule of 1 Dec 2026 still keeps a find on its listing.
 - Partner portal `/partner` feel (owner, 1 Dec 2026: "make /partner just a nicer place to be, animation like we have on the
   site, nice skeletons, fast loading times"): tiles use the photo copies (`small()`: /img/r/400, the sheet /img/r/720, the
   original as fallback), every data file and the database pages load at once (`pre()`, `pages()`), skeleton tiles while a

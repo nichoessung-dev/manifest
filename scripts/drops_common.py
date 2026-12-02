@@ -83,7 +83,7 @@ def pool():
         if i in gone or not p.get("title") or not clean_photo(p.get("img")) or not sane(p):
             continue
         v = list(stats.get(i) or []) + [0, 0, 0, 0]
-        b = bank.get("%s/%s" % (p.get("platform"), p.get("itemId") or i))
+        b = bank.get(str(p["qs"])) if p.get("qs") else bank.get("%s/%s" % (p.get("platform"), p.get("itemId") or i))   # qs: moved, its old listing's photos
         stored = b[1] if isinstance(b, list) and len(b) > 1 else 0
         q = dict(p, _id=i, _qc=int(p.get("qc") or 0) if stored else 0, _partner=i in partner)   # _qc: buyer QC photos, only when some are stored (the site shows them)
         q["_score"] = 2 * v[2] + v[1] + 8 * v[3] + 0.05 * v[0] + (5 if stored else 0)

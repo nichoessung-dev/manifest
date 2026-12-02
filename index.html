@@ -4329,6 +4329,9 @@ function loadProducts(){
   if(!a&&Array.isArray(window.PC_CATALOG)&&window.PC_CATALOG.length) a=window.PC_CATALOG;   /* still nothing: the parts that did arrive beat an empty page */
   a=Array.isArray(a)?a:[];
   a.forEach(p=>{
+    /* a find moved to its original seller keeps the QC photos of the listing it had (p.qs, apply_originals.py; owner,
+       2 Dec 2026: "use the original link with the qc photos from the reseller link since its the same product") */
+    if(p.qs&&!p._qcSrc){ const q=String(p.qs).split("/"); if(q.length===2) p._qcSrc=q; }
     if(p.brand==="Uncategorized"){ p.brand=""; p.title=String(p.title||"").replace(/^Uncategorized\s+/,""); }
     const nb=BRAND_ALIAS[p.brand];
     if(nb){ const t=String(p.title||""); if(t.indexOf(p.brand+" ")===0&&t.toLowerCase().indexOf(nb.toLowerCase()+" ")!==0) p.title=nb+t.slice(p.brand.length); p.brand=nb; }

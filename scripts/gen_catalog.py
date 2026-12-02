@@ -4,7 +4,7 @@
 index.html is the source of truth. Re-run after every catalogue change:  python scripts/gen_catalog.py
 Running it again without a catalogue change is safe: the file, including its BUILT date, comes out identical.
 Row format (see functions/_lib/site.js):
-  [id, title, brand, cat, platform, seller, usd, cny, qc, best, views, img, g, itemId, variants(, ar)]
+  [id, title, brand, cat, platform, seller, usd, cny, qc, best, views, img, g, itemId, variants(, ar(, qs))]
 ar (the Archive mark, scripts/import_archive.py) is a 16th field on the rows that have it, 1; the other rows have 15.
 img is stored with a short host prefix (A/B/C = the Supabase storage hosts) to keep the bundle small.
 """
@@ -67,7 +67,8 @@ def main():
                p.get("seller", ""), round(float(p.get("usd") or 0), 2), p.get("price") or 0, int(p.get("qc") or 0),
                1 if p["id"] in best else 0, int(p.get("views") or views.get(p["id"], 0) or 0), img, p.get("g", ""),
                p.get("itemId", ""), variants]
-        if p.get("ar"): row.append(1)
+        if p.get("ar") or p.get("qs"): row.append(1 if p.get("ar") else 0)
+        if p.get("qs"): row.append(str(p["qs"]))     # r[16]: the QC source listing of a find moved to its original seller
         rows.append(row)
     prefix_js = json.dumps(PREFIX)
     rows_js = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))

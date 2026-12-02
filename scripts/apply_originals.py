@@ -62,6 +62,10 @@ def switched(row, plat, item, cny):
     out["usd"] = round(price / RATE, 2)
     out["seller"] = SELLER[plat]
     out["variants"] = [["Standard", price]]     # the reseller's variant names and prices are not the original's
+    # its QC photos stay those of the listing it had (owner, 2 Dec 2026: "use the original link with the qc photos from the
+    # reseller link since its the same product"): "qs" names that listing for the QC bank, the app and the pages
+    if not row.get("qs"):
+        out["qs"] = "%s/%s" % (row.get("platform") or "weidian", str(row.get("itemId") or row["id"]).lstrip("0"))
     return out
 
 

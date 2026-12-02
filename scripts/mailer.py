@@ -674,6 +674,7 @@ class Catalog:
             n = cat.get(pid, 0)
             b = None; s = self.swaps.get(pid)
             if s: b = items.get("%s/%s" % (s[0], str(s[1]).lstrip("0")))
+            if not (b and b[1]) and p.get("qs"): b = items.get(str(p["qs"]))   # moved to its original seller: its old listing's photos
             if not (b and b[1]): b = items.get("%s/%s" % (p.get("_plat0") or p.get("platform"), str(p.get("itemId") or pid).lstrip("0")))
             if b and b[1]: n = max(n, int(b[0] or 0), int(b[1]))
             if n > 0: out[pid] = n
@@ -718,6 +719,7 @@ class Catalog:
             if not self.qc_n.get(pid): continue
             b = None; s = self.swaps.get(pid)
             if s: b = items.get("%s/%s" % (s[0], str(s[1]).lstrip("0")))
+            if not (b and b[1]) and p.get("qs"): b = items.get(str(p["qs"]))
             if not (b and b[1]): b = items.get("%s/%s" % (p.get("_plat0") or p.get("platform"), str(p.get("itemId") or pid).lstrip("0")))
             if b and b[1]: out[pid] = int(b[1])
         return out

@@ -34,7 +34,7 @@
  * Limits: body <= 20 KB, last 10 messages, 1000 characters each, 20 messages per IP per 10 minutes, same-origin only,
  * obvious bots refused.
  */
-import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT } from "../_lib/site.js";
+import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT, swapped } from "../_lib/site.js";
 import { loadKb, pickTips, tipsNote } from "../_lib/reddit_kb.js";
 
 const API = "https://api.anthropic.com/v1/messages";
@@ -242,7 +242,8 @@ function qcPhotos(p, max = 6) {
   if (!BANK || !p) return [];
   // the listing the Buy button opens (a swapped find's partner item) first, then the find's own original listing (its id;
   // a swapped find no longer carries the original platform, so each is tried), as scripts/apply_qc_counts.py does
-  const own = String(p.id).replace(/^0+/, ""), keys = [p.platform + "/" + String(p.itemId || p.id).replace(/^0+/, ""),
+  const own = String(p.id).replace(/^0+/, ""), keys = [...(p.qcSrc && !swapped(p) ? [p.qcSrc[0] + "/" + String(p.qcSrc[1]).replace(/^0+/, "")] : []),   // moved to its original seller: its old listing's QC photos
+    p.platform + "/" + String(p.itemId || p.id).replace(/^0+/, ""),
     p.platform + "/" + own, "taobao/" + own, "weidian/" + own, "1688/" + own];
   const key = keys.find(k => BANK[k] && BANK[k][1] > 0);
   if (!key) return [];

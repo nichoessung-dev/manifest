@@ -56,11 +56,13 @@ export const swapped = p => !!p && SWAPPED.has(String(p.id));
 export const SWAP_VER = (s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); })(JSON.stringify([SWAPS, SWAP_PRICE, SWAP_HIDE]));
 // Every find, look-alikes included (idx().byId: their product pages still answer); P is the visible spreadsheet.
 export const P_ALL = ROWS.map(r => normBrand({ id: r[0], title: r[1], brand: r[2], cat: r[3], platform: r[4], seller: r[5], usd: r[6], cny: r[7],
-  qc: NO_QC.has(r[0]) ? 0 : r[8], best: r[9], views: r[10], img: r[11], g: r[12], itemId: r[13], variants: r[14], ar: r[15] ? 1 : 0 }));
+  qc: NO_QC.has(r[0]) ? 0 : r[8], best: r[9], views: r[10], img: r[11], g: r[12], itemId: r[13], variants: r[14], ar: r[15] ? 1 : 0,
+  // a find moved to its original seller keeps the QC photos of the listing it had (r[16], "platform/id"; apply_originals.py)
+  qcSrc: typeof r[16] === "string" && r[16].includes("/") ? r[16].split("/") : undefined }));
 export const SWAP_KEY = {};   // find id -> "item id-price" of a swapped find (functions/product/[id].js cache key)
 for (const p of P_ALL) {
   const s = SWAPS[p.id]; if (!s) continue;
-  p.qcSrc = [p.platform, String(p.itemId || p.id)];   // its own listing: the QC bank goes by listing (as the app's p._qcSrc)
+  p.qcSrc = p.qcSrc || [p.platform, String(p.itemId || p.id)];   // its own listing: the QC bank goes by listing (as the app's p._qcSrc)
   p.platform = s[0]; p.itemId = s[1];
   const pr = SWAP_PRICE[p.id];
   if (Array.isArray(pr) && String(pr[0]) === String(s[1]) && +pr[1] > 0) { p.cny = +pr[1]; if (+pr[2] > 0) p.usd = +pr[2]; p.swapPrice = true; }

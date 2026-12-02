@@ -33,7 +33,7 @@ def main():
     items = out.setdefault("items", {}); sig = out.setdefault("sig", {})
     todo = []
     for p in catalog():
-        key = "%s/%s" % (p.get("platform"), str(p.get("itemId") or p.get("id")).lstrip("0"))
+        key = str(p["qs"]) if p.get("qs") else "%s/%s" % (p.get("platform"), str(p.get("itemId") or p.get("id")).lstrip("0"))   # qs: moved, its old listing's photos
         e = bank.get(key); n = min(5, int(e[1])) if e and len(e) > 1 and int(e[1] or 0) > 0 else 0
         pid = str(p["id"]); vv = int(ver.get(key, 3)); sg = n if vv == 3 else "%d/v%d" % (n, vv)
         if n < 2 or (pid in items and sig.get(pid) == sg and not a.redo):

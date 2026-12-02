@@ -24,6 +24,7 @@ def main():
         sid = str(p.get("itemId") or p.get("id")).lstrip("0")
         sw = swaps.get(str(p.get("id")))               # a swapped find shows the partner item's QC photos
         b = bank.get("%s/%s" % (sw[0], str(sw[1]).lstrip("0"))) if sw else None
+        if not (b and b[1]) and p.get("qs"): b = bank.get(str(p["qs"]))   # moved to its original seller: its old listing's photos
         b = b if b and b[1] else bank.get("%s/%s" % (p.get("platform"), sid))
         if not b or not b[1]: continue
         n = max(int(b[0] or 0), int(b[1]))

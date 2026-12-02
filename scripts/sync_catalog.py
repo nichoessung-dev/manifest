@@ -62,6 +62,8 @@ def build_products_json(items):
             row["itemId"] = p["itemId"]
         if p.get("ar"):                  # the Archive mark (scripts/import_archive.py): the Archive style in emails
             row["ar"] = 1
+        if p.get("qs"):                  # the QC source listing of a find moved to its original seller (apply_originals.py)
+            row["qs"] = p["qs"]
         out[p["id"]] = row
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 

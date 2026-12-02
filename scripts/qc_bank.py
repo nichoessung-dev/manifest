@@ -81,6 +81,7 @@ def catalogue(everything=False):
     out = []
     for r in rows:
         plat, qc, item = r[4], r[8] or 0, (r[13] if len(r) > 13 and r[13] else r[0])
+        if len(r) > 16 and isinstance(r[16], str) and "/" in r[16]: plat, item = r[16].split("/", 1)   # moved: its old listing's QC photos
         sid = str(item).lstrip("0")
         if plat in ("weidian", "taobao", "1688") and (qc >= 1 or everything) and re.fullmatch(r"[1-9][0-9]{5,19}", sid):
             out.append((r[0], plat + "/" + sid, qc))

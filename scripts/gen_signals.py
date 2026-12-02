@@ -36,7 +36,8 @@ def load_rows():
     # row: [id, title, brand, cat, platform, seller, usd, cny, qc, best, views, img, g, itemId, variants]
     # "key" is the find's key in data/qc_bank.json (scripts/qc_bank.py): platform/item id without leading zeros
     return [{"id": r[0], "title": r[1] or "", "brand": r[2] or "", "qc": r[8], "best": r[9],
-             "key": "%s/%s" % (r[4], str(r[13] if len(r) > 13 and r[13] else r[0]).lstrip("0"))} for r in rows]
+             "key": (r[16] if len(r) > 16 and isinstance(r[16], str) and "/" in r[16] else   # moved: its old listing's QC photos
+                     "%s/%s" % (r[4], str(r[13] if len(r) > 13 and r[13] else r[0]).lstrip("0")))} for r in rows]
 
 
 def previous_demand():
