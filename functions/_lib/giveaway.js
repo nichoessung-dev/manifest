@@ -56,7 +56,7 @@ function barHtml(url) {
     `<a class="pc-gw-a" href="${href(url)}" data-i18n="gw_enter">Enter</a>` +
     `<button type="button" class="pc-gw-x" aria-label="Close">${GIFT_X}</button></div>` +
     // a visitor who closed it never sees it again for this giveaway: removed here, before the first paint
-    `<script>window.PC_GW=${JSON.stringify({ end: GIVEAWAY.end, prize: p }).replace(/</g, "\\u003c")};(function(){var b=document.getElementById("pc-gw"),k=${JSON.stringify(key)},v=${JSON.stringify(val)};if(!b)return;try{if(localStorage.getItem(k)===v){b.parentNode.removeChild(b);return}}catch(e){}b.querySelector(".pc-gw-x").addEventListener("click",function(){try{localStorage.setItem(k,v)}catch(e){}b.parentNode.removeChild(b)})})()</script>`;
+    `<script>window.PC_GW=${JSON.stringify({ end: GIVEAWAY.end, prize: p, pt: GIVEAWAY.prizeT || {} }).replace(/</g, "\\u003c")};(function(){var b=document.getElementById("pc-gw"),k=${JSON.stringify(key)},v=${JSON.stringify(val)};if(!b)return;try{if(localStorage.getItem(k)===v){b.parentNode.removeChild(b);return}}catch(e){}b.querySelector(".pc-gw-x").addEventListener("click",function(){try{localStorage.setItem(k,v)}catch(e){}b.parentNode.removeChild(b)})})()</script>`;
 }
 const GIFT_X = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
 
@@ -97,13 +97,13 @@ export function renderGiveaway(url) {
   const body = `${bc.html}<div class="gw-top">${GIFT(28, "gw-ic")}<h1>${h1}</h1></div>
 <p class="lead">${lead}</p>
 ${open && join ? `<p class="gw-cta">${join}</p>` : ""}
-<dl class="gw-facts"><div><dt>Prize</dt><dd>${p ? esc(p) : "Prize announced soon"}</dd></div><div><dt>Ends</dt><dd>${esc(when)}</dd></div><div><dt>Entry</dt><dd>Free, no purchase needed</dd></div></dl>
+<dl class="gw-facts"><div><dt>Prize</dt><dd>${p ? esc(p[0].toUpperCase() + p.slice(1)) : "Prize announced soon"}</dd></div><div><dt>Ends</dt><dd>${esc(when)}</dd></div><div><dt>Entry</dt><dd>Free, no purchase needed</dd></div></dl>
 <h2>How to enter</h2>
 ${icSteps([["users", "Join our Discord"], ["star", "React 🎉 on the giveaway post"], ["user-plus", "Invite friends: each friend who joins is one more entry"]])}
 <div class="prose"><h2>How the winner is picked</h2>
 <p>When the giveaway ends, our bot draws one winner at random from everyone who reacted 🎉, counting one extra entry for every friend you invited who joined. The winner is announced in the Discord.</p>
 <h2>Rules</h2>
-<ul><li>Free to enter. No purchase needed.</li><li>One winner.</li><li>Open where giveaways are allowed.</li><li>We contact the winner in Discord. We never ask for a password or a payment.</li></ul></div>`;
+<ul>${p && GIVEAWAY.prizeNote ? `<li>The prize: ${esc(GIVEAWAY.prizeNote)}</li>` : ""}<li>Free to enter. No purchase needed.</li><li>One winner.</li><li>Open where giveaways are allowed.</li><li>We contact the winner in Discord. We never ask for a password or a payment.</li></ul></div>`;
   const css = `<style>.gw-top{display:flex;align-items:center;gap:12px;margin:0 0 8px}.gw-top h1{margin:0}.gw-ic{flex:none;color:var(--ink)}
 .gw-cta{margin:0 0 24px}.gw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 28px;padding:0}
 .gw-facts>div{padding:14px 16px;border-radius:var(--r-lg);background:var(--surface-2)}.gw-facts dt{margin:0 0 4px;font-size:13px;color:var(--muted)}.gw-facts dd{margin:0;font-size:15px;font-weight:600;color:var(--ink);line-height:1.4}</style>`;

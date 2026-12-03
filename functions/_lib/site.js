@@ -31,7 +31,12 @@ export const DISCORD_INVITE = "";
 // GIVEAWAY_END: the same end). end: 24 Dec 2026 18:00 CET. prize "" says "Christmas giveaway" and "Prize announced soon";
 // a prize ("a Moncler jacket") makes it "Win a Moncler jacket". It shows only before the end and while DISCORD_INVITE is
 // set; ?giveaway=1 on any page shows it anyway, to look at it. Never on the niche sites or Archive Finds.
-export const GIVEAWAY = { end: "2026-12-24T17:00:00Z", prize: "" };
+// The prize (owner, 3 Dec 2026: "make the giveaway free 5kg shipping"); prizeT: its words in the app's other languages.
+export const GIVEAWAY = { end: "2026-12-24T17:00:00Z", prize: "free shipping for a 5 kg parcel",
+  prizeNote: "We pay the shipping of one parcel up to 5 kg from your agent's warehouse to your home.",
+  prizeT: { no: "gratis frakt på en pakke på 5 kg", sv: "gratis frakt för ett paket på 5 kg", da: "gratis fragt på en pakke på 5 kg",
+    de: "kostenlosen Versand für ein 5-kg-Paket", nl: "gratis verzending voor een pakket van 5 kg", fr: "la livraison gratuite d'un colis de 5 kg",
+    it: "la spedizione gratuita di un pacco da 5 kg", es: "el envío gratis de un paquete de 5 kg", zh: "5 公斤包裹的免费运费" } };
 export const giveawayOpen = (now = globalThis.__PC_NOW || Date.now()) => now < Date.parse(GIVEAWAY.end);
 export const giveawayLive = now => !!DISCORD_INVITE && giveawayOpen(now);
 export { BUILT };

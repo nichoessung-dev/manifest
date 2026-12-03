@@ -4415,7 +4415,7 @@ Object.assign(T.fr,{see_more_agents:"Voir plus d'agents"}); Object.assign(T.it,{
     es:["Sorteo de Navidad en Discord.","Gana {p} en nuestro sorteo de Navidad en Discord.","Termina el {d}","Participar","Sorteo de Navidad","Gana {p}","Únete a nuestro Discord y reacciona con 🎉 a la publicación del sorteo. Cada amigo que invites y se una es una participación más.","Termina el {d} a las {t} CET.","Participar en el sorteo"],
     zh:["Discord 圣诞抽奖进行中。","参加 Discord 圣诞抽奖，赢取 {p}。","{d}截止","参加","圣诞抽奖","赢取 {p}","加入我们的 Discord，在抽奖帖下回应 🎉 即可参加。每邀请一位朋友加入，多一次机会。","{d} {t}（中欧时间）截止。","参加抽奖"]
   };
-  Object.keys(W).forEach(function(k){ if(!T[k]) return; var w=W[k], d=f(L[k],{day:"numeric",month:"short"})||"24 Dec", t=f(L[k],{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})||"18:00", r=function(x){ return x.replace("{p}",P).replace("{d}",d).replace("{t}",t); };
+  Object.keys(W).forEach(function(k){ if(!T[k]) return; var P=(G.pt&&G.pt[k])||G.prize||"", w=W[k], d=f(L[k],{day:"numeric",month:"short"})||"24 Dec", t=f(L[k],{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})||"18:00", r=function(x){ return x.replace("{p}",P).replace("{d}",d).replace("{t}",t); };
     T[k].gw_bar=r(P?w[1]:w[0]); T[k].gw_ends=r(w[2]); T[k].gw_enter=w[3]; T[k].gw_card_h=r(P?w[5]:w[4]); T[k].gw_card_p=w[6]; T[k].gw_card_end=r(w[7]); T[k].gw_card_btn=w[8]; });
 })();
 /* r6 i18n GROUP A begin */

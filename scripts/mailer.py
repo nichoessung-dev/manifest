@@ -195,7 +195,7 @@ GIVEAWAY_MAIL = True
 
 def giveaway_line(ctx, mt=16):
     if not (GIVEAWAY_MAIL and DISCORD) or datetime.now(timezone.utc) >= GIVEAWAY_END: return ""
-    return small("Christmas giveaway on our Discord, ends %d Dec: %s" % (GIVEAWAY_END.day, tlink(ctx.page("giveaway", "/giveaway"), "puroclassico.com/giveaway", True)), mt)
+    return small("Win free shipping for a 5 kg parcel in our Christmas giveaway on Discord, ends %d Dec: %s" % (GIVEAWAY_END.day, tlink(ctx.page("giveaway", "/giveaway"), "puroclassico.com/giveaway", True)), mt)
 # Logo watches, monogram bags and these brands go in emails since 26 Nov 2026 (owner). The final report rated them the
 # biggest risk to the Plunk account (its terms ban mail that links to content infringing someone's IP, and one email in
 # ten goes to an AI check), so EMAIL_LOGOS=0 (a GitHub Actions variable) leaves them out again with no code change.
