@@ -186,6 +186,16 @@ ALLOW = re.compile(r"^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|f
 # so the footer line and the "Ask in our Discord" lines are left out. The invite was https://discord.gg/FUUsSCGqQf.
 DISCORD = ""
 SUBREDDIT = ""
+# The Christmas giveaway on the new Discord (owner, 3 Dec 2026): one line in the weekly picks and in W0, to /giveaway,
+# only while DISCORD is set and before the end (GIVEAWAY in functions/_lib/site.js has the same end). archive_mailer.py
+# and niche_mailer.py set GIVEAWAY_MAIL to False, so their emails never carry it.
+GIVEAWAY_END = datetime(2026, 12, 24, 17, 0, tzinfo=timezone.utc)   # 18:00 CET
+GIVEAWAY_MAIL = True
+
+
+def giveaway_line(ctx, mt=16):
+    if not (GIVEAWAY_MAIL and DISCORD) or datetime.now(timezone.utc) >= GIVEAWAY_END: return ""
+    return small("Christmas giveaway on our Discord, ends %d Dec: %s" % (GIVEAWAY_END.day, tlink(ctx.page("giveaway", "/giveaway"), "puroclassico.com/giveaway", True)), mt)
 # Logo watches, monogram bags and these brands go in emails since 26 Nov 2026 (owner). The final report rated them the
 # biggest risk to the Plunk account (its terms ban mail that links to content infringing someone's IP, and one email in
 # ten goes to an AI check), so EMAIL_LOGOS=0 (a GitHub Actions variable) leaves them out again with no code change.
@@ -1346,7 +1356,8 @@ def render_w0(ctx, m, cat, arm="a"):
     inner = (h1("Your %s %s" % (esc(name), "coupons" if coupons else "sign-up link"))
              + lead(intro)
              + agent_card(ctx, key) + how_it_works(name) + sp(22)
-             + links_row(ctx, "video", guide))
+             + links_row(ctx, "video", guide)
+             + giveaway_line(ctx, 20))
     items = []
     if arm == "b" and cat:
         items = pick_finds(cat, m, 2, random.Random(m.id + "w0"))
@@ -1545,7 +1556,8 @@ def render_picks(ctx, m, cat, picks, arm="a"):
              + lead("%d finds we think you'll like, picked from %s.%s" % (len(picks), esc(taste_line(m)), " Finds with QC photos come first." if k else ""), 16, 32)
              + grid(ctx, cat, picks) + sp(8)
              + btn(ctx.page("browse", "/"), "Browse all finds")
-             + small(SAVE_TIP, 24))
+             + small(SAVE_TIP, 24)
+             + giveaway_line(ctx))
     return mail(ctx, picks_subject(cat, picks, arm), inner, pre, WHY_ALL, picks, "picks-subject:%s" % arm)
 
 

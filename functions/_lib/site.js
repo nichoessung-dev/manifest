@@ -26,6 +26,14 @@ export const MYCNBOX_INVITE = "https://mycnbox.com/login/main-login?inviteCode=A
 // niche sites the middleware takes the Discord links out of every page (noDiscord). Wishifinds keeps his own Discord.
 // Put the new server's never-expiring invite here to bring every link back.
 export const DISCORD_INVITE = "";
+// The Christmas giveaway on the new Discord (owner, 3 Dec 2026): a slim bar over the header of every Puro Classico page,
+// a card on the homepage and the page /giveaway (functions/_lib/giveaway.js), plus a line in the emails (mailer.py
+// GIVEAWAY_END: the same end). end: 24 Dec 2026 18:00 CET. prize "" says "Christmas giveaway" and "Prize announced soon";
+// a prize ("a Moncler jacket") makes it "Win a Moncler jacket". It shows only before the end and while DISCORD_INVITE is
+// set; ?giveaway=1 on any page shows it anyway, to look at it. Never on the niche sites or Archive Finds.
+export const GIVEAWAY = { end: "2026-12-24T17:00:00Z", prize: "" };
+export const giveawayOpen = (now = globalThis.__PC_NOW || Date.now()) => now < Date.parse(GIVEAWAY.end);
+export const giveawayLive = now => !!DISCORD_INVITE && giveawayOpen(now);
 export { BUILT };
 
 // ------------------------------------------------------------------ data

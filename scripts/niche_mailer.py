@@ -132,6 +132,7 @@ def setup(key):
     M.ALERTS_PARTNER_ONLY = bool(S["alerts_partner_only"])
     M.PICKS_WEEKDAY = S["weekday"]
     M.DISCORD, M.SUBREDDIT = S["discord"], S["subreddit"]
+    M.GIVEAWAY_MAIL = False                      # Puro Classico's Christmas giveaway line stays out of this list's emails
     M.FB_SITE, M.FB_INVITE = S["site"], M.SITE_CODE          # no partner mirror here: every member gets the site's own links
     # the click tracker's hosts: the site's own in place of Puro Classico's, the agents as they are
     mine = r"^(www\.)?%s$" % re.escape(S["host"])

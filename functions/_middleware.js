@@ -11,6 +11,7 @@ import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
 import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE } from "./_lib/archive.js";
 import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
+import { giveawayShow, giveawayRewrite, renderGiveaway } from "./_lib/giveaway.js";   // the Christmas giveaway (3 Dec 2026)
 import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
 // with TILE_LIGHT_JS, so the app reads the same list (window.PC_OLD_MONEY, pcStyleScore in index.html).
@@ -147,6 +148,7 @@ export async function onRequest(ctx) {
   if (arch) res = await archiveRewrite(ctx, res, u0);
   if (niche) res = await nicheRewrite(ctx, res, u0, niche);
   if ((!arch || !CREATOR) && !DISCORD_INVITE) res = noDiscord(res);   // no Discord links while the new server is made (2 Dec 2026); Archive Finds without a creator has none either (3 Dec 2026)
+  if (!arch && !niche && giveawayShow(u0)) res = giveawayRewrite(res, u0);   // the Christmas giveaway bar and homepage card, Puro Classico only (3 Dec 2026)
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);
   const preview = new URL(ctx.request.url).hostname.endsWith("." + PAGES_DEV);
   const bare = !res.headers.has("x-content-type-options");   // built by a Function, so _headers never reached it
@@ -445,7 +447,7 @@ async function route(ctx) {
   // One 301 hop: strip the trailing slash and, for hub URLs (/brand/Fendi, /Best/X ...), lowercase.
   let to = path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
   // 25 Nov 2026: /spreadsheet, /about and the static pages too (/Spreadsheet and /About answered 404)
-  if (/^\/(brand|category|brands|old-money|guides|best|tools|new|spreadsheet|about|how-to-order|terms|privacy)\b|^\/[a-z0-9]+-spreadsheet/i.test(to)) to = to.toLowerCase();
+  if (/^\/(brand|category|brands|old-money|guides|best|tools|new|spreadsheet|about|how-to-order|terms|privacy|giveaway)\b|^\/[a-z0-9]+-spreadsheet/i.test(to)) to = to.toLowerCase();
   // v9: the weight estimator moved into the shipping calculator; one hop even from /tools/weight-estimator/.
   if (to === "/tools/weight-estimator") return Response.redirect(url.origin + "/tools/shipping-calculator", 301);
   if (to !== path) return Response.redirect(url.origin + to + url.search, 301);
@@ -505,6 +507,8 @@ async function route(ctx) {
   }
   const spec = hubSpec(path);
   if (spec) return keep(await hubApp(ctx, url, spec));
+  // the Christmas giveaway (3 Dec 2026, giveaway.js): Puro Classico's page; the niche sites and Archive Finds have none
+  if (path === "/giveaway") return isArchive(url) || nicheOf(url) ? new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store" } }) : renderGiveaway(url);
   if (path === "/brands") res = renderBrands();
   else if (path === "/about") res = renderAbout();   // 22 Nov 2026 (SEO check): who runs the site and how finds are checked
   else if (path === "/guides") res = renderGuides();

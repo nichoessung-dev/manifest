@@ -86,6 +86,7 @@ M.FROM_NAME = SITE
 M.REPLY_TO = M.env("ARCHIVE_REPLY_TO")
 M.ALERTS_PARTNER_ONLY = False                # alerts on every find a member saved
 M.DISCORD, M.SUBREDDIT = DISCORD or "", ""
+M.GIVEAWAY_MAIL = False                      # Puro Classico's Christmas giveaway line stays out of this list's emails
 M.ALLOW = re.compile(r"^(www\.)?archive-finds\.com$|^(www\.)?oopbuy\.com$|^(www\.)?usfans\.com$|^(www\.)?kakobuy\.com$|^ikako\.vip$|^(www\.)?discord\.(gg|com)$|^(www\.)?tiktok\.com$", re.I)
 for _t, _c in (("w0", "welcome"), ("w0-late", "welcome"), ("w1", "ordering"), ("w2", "edit"), ("w3", "edit"),
                ("picks", "weekly"), ("alert", "saved"), ("wb1", "winback"), ("wb2", "winback")):
