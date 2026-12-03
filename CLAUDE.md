@@ -239,6 +239,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   https://repsheet.manifest-bq9.pages.dev (branch `repsheet`). Its working address is therepspreadsheet.com: free on
   3 Dec 2026, not bought (repspreadsheet.com, repsheet.com and therepsheet.com were taken). When he buys a name: the
   one line in niche_hosts.js, then the steps of "To put a site on its domain".
+  It is Haul Helper since the evening of 3 Dec 2026 (owner: "we can make a new spreadsheet that is kind of neutral and
+  has the same voice of tone as the tool and where we can build a whole comunity around it"; asked whether to rebrand
+  the general site or build a second one: "yes do that, remember it still runs on puroclassicos engine on the products
+  and the backend"). The browser extension's name, blue (`--fill` #0071E3) and mark (camera corners around a check, in
+  the header and the icons img/niche/haulhelper-*), and its calm, short words; its own words say "finds", never "rep"
+  (the same name is a Chrome Web Store listing). The key, the preview branch and `data-niche` stay `repsheet`. Working
+  address thehaulhelper.com: free on 3 Dec 2026, not bought (haulhelper.com is taken since 2020; haul-helper.com is a
+  trucking company). Still to do when he says so: its own /extension page (it goes home on niche sites today), the
+  extension's links moving to the domain, and the community (he is making a new Discord).
 
 ## Systems worth knowing
 - Niche sites (1 Dec 2026): the owner's own sites for one group of finds each, on this deployment (docs/PLAYBOOK.md 3.1,

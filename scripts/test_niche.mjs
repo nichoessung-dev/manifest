@@ -101,11 +101,11 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   assert.ok(ns.sub.includes(own.toLocaleString("en-US")) && !ns.sub.includes(list.length.toLocaleString("en-US")), `the category hub says ${own} finds: ${ns.sub}`);
 }
 // 3b. the general site (3 Dec 2026): every find is its own, no list of members yet, its own face on the shared look
-{ const rs = nicheOf(U("www.therepspreadsheet.com"));
+{ const rs = nicheOf(U("www.thehaulhelper.com"));
   assert.ok(rs && rs.key === "repsheet" && rs.all === true);
-  for (const h of ["therepspreadsheet.com", "repsheet.manifest-bq9.pages.dev", "repsheet.localhost"]) assert.equal(nicheOf(U(h)), rs, `${h} is the general site`);
-  assert.equal(nicheBare(U("therepspreadsheet.com")), rs, "the bare domain goes to www");
-  assert.equal(nicheBare(U("www.therepspreadsheet.com")), null);
+  for (const h of ["thehaulhelper.com", "repsheet.manifest-bq9.pages.dev", "repsheet.localhost"]) assert.equal(nicheOf(U(h)), rs, `${h} is the general site`);
+  assert.equal(nicheBare(U("thehaulhelper.com")), rs, "the bare domain goes to www");
+  assert.equal(nicheBare(U("www.thehaulhelper.com")), null);
   assert.notEqual(nicheOf(U("www.oldmoneysheet.com")), rs);
   const all = P.filter(shown), c = nicheCounts(rs);
   assert.equal(all.filter(rs.keep).length, all.length, "every find the main site shows is its own");
@@ -130,7 +130,7 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   // a hub's count is the whole list
   const spec = hubSpec("/category/tops"), list = hubList(spec).list, ns = nicheSpec(rs, spec, list);
   assert.ok(ns.sub.includes(list.length.toLocaleString("en-US")), `the category hub says ${list.length} finds: ${ns.sub}`);
-  assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Rep Spreadsheet$/); }
+  assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Haul Helper$/); }
 // 4. the pages the site rewrites by naming their words (2 Dec 2026): its own How to order page, the plain names of the
 //    brand and tool indexes, the email words of the privacy page, the plain hub names
 const howPage = read("how-to-order.html"), priv = read("privacy.html"), pagesJs = read("functions/_lib/pages.js");

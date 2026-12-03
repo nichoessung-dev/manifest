@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n23";
+export const NICHE_VER = "n24";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -118,37 +118,42 @@ const SITES = [{
   // based on simplisity and make it feel effortless"). Every find. `all`: nothing is from outside the group, so the
   // passes that keep a niche site to its own finds are skipped. `display`: its font in place of the serif (Inter, which
   // every page already loads). `skin`: its own shapes, after the shared look (REP_SKIN below). No `acct`: no list of
-  // its own yet, so no sign-in, stars or tour. Working address therepspreadsheet.com (free on 3 Dec 2026).
+  // its own yet, so no sign-in, stars or tour.
+  // Haul Helper since the evening of 3 Dec 2026 (owner: "a new spreadsheet that is kind of neutral and has the same voice
+  // of tone as the tool and where we can build a whole comunity around it"; he chose to rebrand this site, not build a
+  // second general one): the name, the blue and the mark of the browser extension (extensions/haul-helper), and its
+  // calm, short words. The key stays "repsheet". Its own words say "finds", never "rep": the same name is a listing in
+  // the Chrome Web Store. Working address thehaulhelper.com (free on 3 Dec 2026; haulhelper.com is taken).
   key: "repsheet",
-  name: "Rep Spreadsheet",
+  name: "Haul Helper",
   all: true,
   keep: () => true,
   brandOk: () => true,
-  sheet: "Rep spreadsheet",
-  title: c => `Rep Spreadsheet: ${c.plus} Finds With QC Photos`,
-  desc: c => `The rep spreadsheet: ${c.plus} finds from Weidian, Taobao and 1688 in one simple sheet, with real buyer QC photos and one-tap buy links for your agent.`,
-  h1: "The rep spreadsheet",
-  sub: c => `${c.plus} finds from Weidian, Taobao and 1688, with real buyer QC photos.`,
+  sheet: "Finds spreadsheet",
+  title: c => `Haul Helper: ${c.plus} Finds With Real QC Photos`,
+  desc: c => `Haul Helper is one simple sheet of ${c.plus} finds from Weidian, Taobao and 1688, with real buyer QC photos and one-tap links for your shopping agent.`,
+  h1: "Every find, with real QC photos",
+  sub: c => `${c.plus} finds from Weidian, Taobao and 1688. See what buyers got, then open it on your agent.`,
   line: "Finds from Weidian, Taobao and 1688 in one simple sheet. Buy links via your agent.",
   about: c => `<h2>One simple sheet for every find</h2>` +
-    `<p class="seo-p1">Rep Spreadsheet is a searchable sheet of ${c.plus} <strong>finds from Weidian, Taobao and 1688</strong>: sneakers, hoodies, jackets, pants, bags and accessories from more than a hundred brands. ` +
+    `<p class="seo-p1">Haul Helper is a searchable sheet of ${c.plus} <strong>finds from Weidian, Taobao and 1688</strong>: sneakers, hoodies, jackets, pants, bags and accessories from more than a hundred brands. ` +
     `Many finds have real <strong>buyer QC photos</strong>, and every find opens on your shopping agent in one tap.</p>`,
   faq: [
-    ["What is a rep spreadsheet?", "A list of finds from Chinese marketplaces, sorted so you can search and filter them. Each find has a photo, a price and a link that opens the exact listing on your shopping agent."],
+    ["What is Haul Helper?", "A simple sheet of finds from Chinese marketplaces that you can search and filter. Each find has a photo, a price and a link that opens the exact listing on your shopping agent."],
     ["How do I order a find?", "Open a find and tap Buy. It opens on your shopping agent (Oopbuy, KakoBuy, MyCNBox and more) with the item ready. The agent buys it from the seller, photographs it at its warehouse and ships it to you."],
     ["What are QC photos?", "Real photos of an item taken at the agent's warehouse before it ships. They show what buyers got, so you can check the stitching, the colour and the logo before you order."],
-    ["Is the spreadsheet free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
+    ["Is Haul Helper free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
   ],
   hint: "Try Moncler or Jordan 4",
   words: { v9_all_p: "Every find, filtered your way." },
   theme: { light: "#FFFFFF", dark: "#0B0B0C" },
-  icons: { fav: "/img/niche/repsheet-favicon.png", apple: "/img/niche/repsheet-180.png", i192: "/img/niche/repsheet-192.png", i512: "/img/niche/repsheet-512.png", og: "/img/niche/repsheet-og.png" },
+  icons: { fav: "/img/niche/haulhelper-favicon.png", apple: "/img/niche/haulhelper-180.png", i192: "/img/niche/haulhelper-192.png", i512: "/img/niche/haulhelper-512.png", og: "/img/niche/haulhelper-og.png" },
   display: SANS,
   skin: site => REP_SKIN,
   patches: () => COUNT_PATCHES,
   light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
 --line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
---fill:#111113;--fill-ink:#FFFFFF;--fill-hover:#2C2C31;--accent:#111113;--brand-red:#111113;--brand-red-hover:#2C2C31;
+--fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#0077ED;--accent:#0071E3;--brand-red:#0071E3;--brand-red-hover:#0077ED;
 --well:#F5F5F7;--tile-bg:#F5F5F7;--studio-a:#F5F5F7;--studio-b:#F5F5F7;
 --hdr:rgba(255,255,255,.8);--hdr-solid:#FFFFFF;--glass:rgba(255,255,255,.8);--glass-fill:rgba(255,255,255,.92);--glass-solid:#FFFFFF;--pill-line:rgba(17,17,19,.1);--pill-bg:rgba(255,255,255,.8);
 --v8-chip:#FFFFFF;--v8-ring-well:#111113;--v8-ring-gap:#FFFFFF;--photo-edge:rgba(17,17,19,.06);
@@ -156,7 +161,7 @@ const SITES = [{
 --om-gold:#6B6B70;--om-err:#C2362B;color-scheme:light`,
   dark: `--ground:#0B0B0C;--surface:#161618;--surface-2:#1E1E21;--muted-bg:#1E1E21;--ink:#F5F5F7;--ink-2:#DCDCE1;--muted:#A1A1A6;--faint:#A1A1A6;
 --line:rgba(245,245,247,.1);--line-2:rgba(245,245,247,.16);--input:rgba(245,245,247,.16);--ring:#8E8E93;--input-line:rgba(245,245,247,.42);
---fill:#F5F5F7;--fill-ink:#0B0B0C;--fill-hover:#E2E2E7;--accent:#F5F5F7;--brand-red:#F5F5F7;--brand-red-hover:#E2E2E7;
+--fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#1A7FE8;--accent:#4DA3FF;--brand-red:#0071E3;--brand-red-hover:#1A7FE8;
 --well:#F0F0F2;--tile-bg:#F0F0F2;--studio-a:#F0F0F2;--studio-b:#F0F0F2;
 --hdr:rgba(11,11,12,.8);--hdr-solid:#0B0B0C;--glass:rgba(11,11,12,.8);--glass-fill:rgba(22,22,24,.92);--glass-solid:#161618;--pill-line:rgba(245,245,247,.16);--pill-bg:rgba(22,22,24,.8);
 --v8-chip:#161618;--v8-ring-well:#0B0B0C;--v8-ring-gap:#F5F5F7;--photo-edge:rgba(245,245,247,.1);
@@ -1036,9 +1041,9 @@ ${tourCss}${findCss(site)}${baseCss(site)}/* the footer */
 ${N} footer .seo-disc{display:block!important}
 ${N} footer .seo-disc a{display:inline!important;color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 </style>`;
-// The general site's own shapes (Rep Spreadsheet, 3 Dec 2026). The shared look above is square and serif; here the same
+// The general site's own shapes (Rep Spreadsheet, 3 Dec 2026; Haul Helper since that evening). The shared look above is square and serif; here the same
 // parts are soft and sans: one bold line, one filled search field, the categories as words with a soft pill under the
-// chosen one, rounded photo tiles, round buttons. White and near black, nothing else.
+// chosen one, rounded photo tiles, round buttons. White and near black, and one blue for the main action (`--fill`).
 // --rs-r: what the shared look's square corners become on this site (faced() below swaps them for this variable).
 const R = `html[data-niche="repsheet"] body`, RH = `html[data-niche="repsheet"]`;
 const REP_SKIN = `
@@ -1070,8 +1075,11 @@ ${R} :is(h2.sec-label,summary h2,summary h3,.v9-vh){font-weight:600!important;le
 ${R} .hero h1.hero-h.v9-hero-h{font-weight:680!important;letter-spacing:-.038em!important;font-size:clamp(38px,3.4vw + 18px,72px)!important;line-height:1.03!important}
 html.hub[data-niche="repsheet"] body .hero h1.hero-h.v9-hero-h{font-size:clamp(30px,2vw + 18px,48px)!important}
 html[data-niche="repsheet"][data-sp] body .hero h1.spx-h1{font-weight:680!important;letter-spacing:-.038em!important;font-size:clamp(38px,3.4vw + 18px,72px)!important}
-/* header: the name on the left, bold */
+/* header: the mark and the name on the left, bold. The mark is the extension's (extensions/haul-helper/tools/icons.js) */
 ${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font:700 19px/1 ${SANS};letter-spacing:-.035em}
+${RH} a.brand,${RH} header.h .w>a:first-child{display:inline-flex!important;align-items:center!important;gap:9px!important}
+${RH} a.brand::before,${RH} header.h .w>a:first-child::before{content:"";flex:none;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234AA3FF'/%3E%3Cstop offset='1' stop-color='%230A66F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14.5' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='4.6'%3E%3Cpath d='M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25'/%3E%3Cpath d='M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25'/%3E%3Cpath d='M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39'/%3E%3Cpath d='M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39'/%3E%3Cpath d='M24.5 32.5l5.2 5.2L40 26.8' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+@media (max-width:999px){${RH} a.brand,${RH} header.h .w>a:first-child{gap:8px!important}${RH} a.brand::before,${RH} header.h .w>a:first-child::before{width:24px;height:24px}}
 @media (min-width:1000px){
   ${R} .mast-row>a.brand,${R} header.h .w>a:first-child{position:static!important;transform:none!important;margin:0 40px 0 0!important}
 }
