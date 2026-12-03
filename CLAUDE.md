@@ -119,6 +119,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   The kept find also shows the hidden copies' QC photos (owner, 3 Dec 2026: "Yes, merge them"): `scripts/qc_merge.py`
   (every hide map; after the nightly QC bank run, or QC photo bank with merge_only = yes) adds them after its own, up to 20,
   each photo once; qc_bank.json "merged" remembers what was taken.
+  And the other link's (owner: "as many qc photos as possible ... from its product, its very similar and its reseller
+  link"): a moved find also gets the photos of the original listing it opens now, a swapped find those of his listing
+  (from the bank, else repsapi.pl once a month: checked "oth:<key>").
 - Duplicates are hidden (owner, 29 Nov 2026: "remove duplicate finds, finds that are identical / extremely close ... dont
   touch what my friend store / what he has swapped"): `scripts/find_dupes.py` (CLIP photo match, rules in its header) writes
   `data/dupes.json`; `scripts/bake_swaps.py` applies it as `dupe_of` with the swaps in force (merged into `hide` and

@@ -6,9 +6,13 @@ photos are added after the kept find's own, up to MAX_THUMBS (20), each photo on
 hash as the bank). The copies' photos are already badged, so they are stored as they are. Only new numbers (k) are
 written, never a stored photo in place, so no "ver" change is needed.
 data/qc_bank.json "merged": {kept key: {copy key: copy's stored count when merged}}: a pair is done again only when the
-copy got more photos. Run by .github/workflows/qc-bank.yml after the nightly lookups, and by qc-merge.yml on demand.
+copy got more photos. Run by .github/workflows/qc-bank.yml after the nightly lookups (merge_only = yes: this alone).
+Its other link too (owner, 3 Dec 2026: "as many qc photos as possible ... from its product, its very similar and its
+reseller link"): a find moved to its original seller shows the photos of its old listing (r[16]) and now also those of the
+listing it opens (r[4] / r[13]); a swapped find also those of his store's listing. Taken from the bank when that listing is
+stored, else asked once from repsapi.pl (again after 30 days: checked "oth:<key>"), at most --ask-max a run.
 
-  python scripts/qc_merge.py [--dry]
+  python scripts/qc_merge.py [--dry] [--ask-max 3000]
 """
 import json, os, sys
 from datetime import datetime, timezone
@@ -35,8 +39,27 @@ def pairs():
     return out
 
 
+def other_links():
+    """[(QC key a find's photos are stored under, its other listing's key)]: moved finds and swapped finds."""
+    src = open(os.path.join(Q.ROOT, "functions", "_lib", "catalog.js"), encoding="utf-8").read()
+    rows = json.loads(src[src.index("export const ROWS = ") + 20:].rstrip().rstrip(";"))
+    key = {str(i): k for i, k, _ in Q.catalogue(everything=True)}
+    try: sw = json.load(open(os.path.join(Q.ROOT, "data", "link_swaps.json"), encoding="utf-8")).get("swaps") or {}
+    except (OSError, ValueError): sw = {}
+    out = []
+    for r in rows:
+        kb = key.get(str(r[0]))
+        if not kb: continue
+        cur = "%s/%s" % (r[4], str(r[13] if len(r) > 13 and r[13] else r[0]).lstrip("0"))
+        if cur != kb: out.append((kb, cur))
+        s = sw.get(str(r[0]))
+        if s and "%s/%s" % (s[0], str(s[1]).lstrip("0")) not in (kb, cur): out.append((kb, "%s/%s" % (s[0], str(s[1]).lstrip("0"))))
+    return [(a, b) for a, b in out if b.split("/")[0] in ("weidian", "taobao", "1688")]
+
+
 def main():
     dry = "--dry" in sys.argv
+    ask_max = int(Q.arg("--ask-max", 3000))
     bank = json.load(open(Q.BANK, encoding="utf-8"))
     items, merged, ver = bank["items"], bank.setdefault("merged", {}), bank.get("ver") or {}
     key = {str(i): k for i, k, _ in Q.catalogue(everything=True)}
@@ -65,7 +88,42 @@ def main():
             old = items.get(kb) or [0, 0]
             items[kb] = [max(old[0], n), n]
         for ka in kas: merged.setdefault(kb, {})[ka] = items[ka][1]
-    print("photos added:", added)
+    print("photos added from hidden copies:", added)
+    # the other link of moved and swapped finds
+    import time
+    from datetime import timedelta
+    import repsapi_qc
+    checked = bank.setdefault("checked", {}); now = datetime.now(timezone.utc)
+    old = (now - timedelta(days=30)).date().isoformat()
+    links = other_links(); asked = got = added2 = 0
+    print("finds with another link:", len(links))
+    for kb, ko in links:
+        nb = (items.get(kb) or [0, 0])[1]
+        if nb >= Q.MAX_THUMBS: continue
+        no = (items.get(ko) or [0, 0])[1]
+        if no:
+            if (merged.get(kb) or {}).get(ko, -1) >= no: continue
+            ph = ["%s/storage/v1/object/public/products/qc/%s-%d.webp?b=%s" % (Q.SUPA, ko.replace("/", "-"), k, ver.get(ko, 3)) for k in range(no)]
+            pill = False
+        else:
+            if checked.get("oth:" + ko, "") >= old: continue
+            if dry or not repsapi_qc.ready() or asked >= ask_max: continue
+            rst, total, ph = repsapi_qc.photos(*ko.split("/")); asked += 1
+            if rst == 429: time.sleep(62); rst, total, ph = repsapi_qc.photos(*ko.split("/"))
+            if rst in (401, 403, 429): print("repsapi.pl stopped answering (%s): the next run goes on" % rst); break
+            if rst not in (200, 404): continue
+            checked["oth:" + ko] = now.date().isoformat()   # its own "rep:" mark is the bank's (another find may use ko)
+            time.sleep(repsapi_qc.PAUSE)
+            if not ph: continue
+            got += 1; pill = True
+        if dry: continue
+        n = Q.store(kb, ph, badge=False, pill=pill, start=nb)
+        if n > nb:
+            print("  %s: %d -> %d photos (its other link %s)" % (kb, nb, n, ko.split("/")[0])); added2 += n - nb
+            old_e = items.get(kb) or [0, 0]; items[kb] = [max(old_e[0], n), n]
+        if n >= nb: merged.setdefault(kb, {})[ko] = no or len(ph)
+        if asked and asked % 100 == 0: Q.save(bank, now)
+    print("other links asked at repsapi.pl: %d, with photos: %d; photos added from other links: %d" % (asked, got, added2))
     if not dry:
         bank["merged"] = dict(sorted(merged.items()))
         Q.save(bank, datetime.now(timezone.utc))

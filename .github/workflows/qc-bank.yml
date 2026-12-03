@@ -58,11 +58,13 @@ jobs:
           python -u scripts/qc_bank.py --max "${{ inputs.max || '1000' }}" --reserve "${{ inputs.reserve || '150' }}" \
             --repsapi-max "${{ inputs.repsapi_max || '20000' }}" --repsapi-refresh-max "${{ inputs.refresh_max || '20000' }}" \
             --repsapi-minutes "${{ inputs.repsapi_minutes || '80' }}" | tee out-bank.log
-      - name: QC photos of hidden copies to the find kept in their place
+      - name: QC photos of hidden copies and of each find's other link
         if: always()
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'
         run: python -u scripts/qc_merge.py
       - name: Save the bank
         if: always()
