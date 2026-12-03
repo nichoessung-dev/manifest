@@ -1,0 +1,58 @@
+name: Discord giveaway
+# The Christmas giveaway in the Discord server's #giveaway (owner, 3 Dec 2026): react 🎉 to enter, every friend who
+# joins through your own invite is one extra entry (at most 50), ends 24 Dec 2026, 18:00 CET. scripts/discord_giveaway.py
+# has the rules and what invite counts can and cannot see.
+#
+# By hand: Actions, Discord giveaway, Run workflow.
+#   post     posts the giveaway (or updates the post, for example once PRIZE in the script has the prize)
+#   status   entrants and entries, counts only
+#   draw     after the end, once: one winner at random, announced in #giveaway
+# The schedule draws by itself on 24 Dec at 17:07 UTC, only in 2026 and only when no winner was drawn.
+# Needs DISCORD_BOT_TOKEN (the bot of the Discord setup workflow) and #giveaway (Discord setup, apply).
+on:
+  schedule:
+    - cron: '7 17 24 12 *'   # 24 Dec, 17:07 UTC (18:07 CET), just after the end
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'post, status or draw'
+        type: choice
+        options: ['post', 'status', 'draw']
+        default: 'status'
+permissions:
+  contents: write            # to commit data/discord_giveaway.json back
+concurrency: discord-giveaway
+jobs:
+  giveaway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/discord_giveaway.py
+            scripts/discord_common.py
+            functions/_lib/site.js
+            data/discord_giveaway.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/discord_giveaway.py --selftest
+      - name: Run
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}   # only needed when the bot is in more than one server
+        run: python -u scripts/discord_giveaway.py ${{ github.event_name == 'schedule' && 'draw --scheduled' || inputs.mode }}
+      - name: Save the giveaway state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/discord_giveaway.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/discord_giveaway.json
+            git commit -m "chore: update data/discord_giveaway.json [skip ci]"
+            ok=0; for i in 1 2 3 4 5; do if git pull --rebase && git push; then ok=1; break; fi; echo "push raced, retry $i"; sleep $((i*5)); done; [ "$ok" = 1 ]
+          else
+            echo "no state change"
+          fi

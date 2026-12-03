@@ -85,7 +85,7 @@ def pool():
         v = list(stats.get(i) or []) + [0, 0, 0, 0]
         b = bank.get(str(p["qs"])) if p.get("qs") else bank.get("%s/%s" % (p.get("platform"), p.get("itemId") or i))   # qs: moved, its old listing's photos
         stored = b[1] if isinstance(b, list) and len(b) > 1 else 0
-        q = dict(p, _id=i, _qc=int(p.get("qc") or 0) if stored else 0, _partner=i in partner)   # _qc: buyer QC photos, only when some are stored (the site shows them)
+        q = dict(p, _id=i, _qc=stored, _partner=i in partner)   # _qc: the QC photos the site stores and shows (owner, 2 Dec 2026: "only say the amount we have on the website")
         q["_score"] = 2 * v[2] + v[1] + 8 * v[3] + 0.05 * v[0] + (5 if stored else 0)
         out.append(q)
     out.sort(key=lambda q: (not q["_partner"], -q["_score"], q["_id"]))

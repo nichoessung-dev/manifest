@@ -1,0 +1,58 @@
+name: Discord catalogue
+# The best 2,000 finds as posts in the Discord server's Catalogue forums, one forum per category (owner, 3 Dec 2026:
+# "Best 2,000, his first", "Forum per category", "every night"). scripts/discord_catalog.py has the rules.
+#
+# By hand: Actions, Discord catalogue, Run workflow. mode = plan prints the forums, their tags and what a sync would
+# post, edit and delete (nothing changes); mode = apply does it. The first time: plan, then apply with limit 2000 (fills
+# the Catalogue in one run, the best posts land on top). Every night after that it posts new finds, edits changed ones
+# and deletes those the site hides, up to 400 posts and 400 edits a run. The nightly run does nothing until the first
+# apply by hand made the forums.
+#
+# Needs: DISCORD_BOT_TOKEN (the bot of the Discord setup workflow, with Manage Threads, Send Messages in Threads, Create
+# Public Threads and Embed Links: see its first lines), Community on in the server (Server Settings, Enable Community:
+# Discord makes forums only there), SUPABASE_SERVICE_KEY for the photo cards (without it the site's own photos are used).
+on:
+  schedule:
+    - cron: '23 4 * * *'   # 04:23 UTC nightly
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'plan = only show what would change, apply = do it'
+        type: choice
+        options: ['plan', 'apply']
+        default: 'plan'
+      limit:
+        description: 'most new posts (and most edits) in one run; 2000 for the first fill'
+        default: '400'
+permissions:
+  contents: write            # to commit data/discord_catalog.json back
+concurrency: discord-catalog
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pillow   # the photo cards (scripts/drops_common.py card_image)
+      - run: python scripts/discord_catalog.py --selftest
+      - name: Plan or sync
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}   # only needed when the bot is in more than one server
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/discord_catalog.py ${{ inputs.mode || 'apply' }} --limit ${{ inputs.limit || '400' }} ${{ github.event_name == 'schedule' && '--nightly' || '' }}
+      - name: Save the posts
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/discord_catalog.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/discord_catalog.json
+            git commit -m "chore: update data/discord_catalog.json [skip ci]"
+            ok=0; for i in 1 2 3 4 5; do if git pull --rebase && git push; then ok=1; break; fi; echo "push raced, retry $i"; sleep $((i*5)); done; [ "$ok" = 1 ]
+          else
+            echo "no state change"
+          fi
