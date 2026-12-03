@@ -40,12 +40,17 @@ def photos():
 
 
 def options(d):
-    """[(name, photo)] of the listing's colour options, then its main photo."""
+    """[(name, photo, lowest price of that option in yuan or None)] of the listing's colour options, then its main photo.
+    The price is the cheapest SKU with that option (an original can sell a tee and a hoodie in one listing)."""
     out = []
+    skus = [s for s in ((d.get("variants") or {}).get("skus") or []) if isinstance(s, dict)]
     for o in ((d.get("variants") or {}).get("options") or []):
         for v, u in ((o.get("images") or {}).items()):
-            if isinstance(u, str) and u: out.append((str(v)[:60], u))
-    if d.get("main_image"): out.append(("main photo", d["main_image"]))
+            if not (isinstance(u, str) and u): continue
+            ps = [s.get("price") for s in skus if (s.get("attrs") or {}).get(o.get("name")) == v and isinstance(s.get("price"), (int, float))]
+            ps += [s.get("price") for s in skus if not ps and s.get("image") == u and isinstance(s.get("price"), (int, float))]
+            out.append((str(v)[:60], u, min(ps) if ps else None))
+    if d.get("main_image"): out.append(("main photo", d["main_image"], None))
     return out
 
 
@@ -90,9 +95,9 @@ def main():
         rec = {"id": fid, "orig": orig, "price": price, "low": L.get("low"), "high": L.get("high"), "title": L.get("title"), "status": L.get("status"), "opts": []}
         me = e(ph.get(fid, ""))
         if me is None: rec["err"] = "no find photo"; return rec
-        for name, u in L.get("opts") or []:
+        for name, u, cny in L.get("opts") or []:
             ce = e(u)
-            if ce is not None: rec["opts"].append({"name": name, "img": u, "sim": round(float(ce @ me), 4)})
+            if ce is not None: rec["opts"].append({"name": name, "img": u, "cny": cny, "sim": round(float(ce @ me), 4)})
         rec["opts"].sort(key=lambda o: -o["sim"]); rec["opts"] = rec["opts"][:4]
         return rec
 
