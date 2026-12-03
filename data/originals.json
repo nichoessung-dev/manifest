@@ -1,6 +1,6 @@
 {
- "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved.",
- "updated": "2026-12-02",
+ "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved. Colour check (3 Dec 2026, owner: \"Finish the known originals\"): the finds left unsure because our photo showed another colour than the listing, or two finds shared one original, were matched against each original's colour options (repsapi.pl Item Lookup, CLIP) and checked by eye; a find moved only when the original sells its colour, at that colour's own price, not dearer, and no better material on the old listing.",
+ "updated": "2026-12-03",
  "finds": {
   "7261317103": [
    "1688",
@@ -9379,6 +9379,102 @@
    "900801739796",
    375.0,
    0.9099
+  ],
+  "7612843165": [
+   "1688",
+   "822954553718",
+   43.0,
+   0.967
+  ],
+  "7791487262": [
+   "1688",
+   "981262626600",
+   44.0,
+   0.977
+  ],
+  "7635966327": [
+   "1688",
+   "981262626600",
+   74.0,
+   0.968
+  ],
+  "7788581907": [
+   "1688",
+   "981262626600",
+   58.0,
+   0.967
+  ],
+  "7717248997": [
+   "1688",
+   "981262626600",
+   65.0,
+   0.952
+  ],
+  "7677010698": [
+   "1688",
+   "986140709665",
+   125.0,
+   0.867
+  ],
+  "7788585853": [
+   "1688",
+   "1011754765228",
+   58.0,
+   0.969
+  ],
+  "7788593659": [
+   "1688",
+   "1011754765228",
+   58.0,
+   0.935
+  ],
+  "7612900917": [
+   "1688",
+   "1044510215647",
+   55.0,
+   0.9
+  ],
+  "7612888935": [
+   "1688",
+   "1044510215647",
+   55.0,
+   0.889
+  ],
+  "7717280579": [
+   "1688",
+   "1047352475528",
+   53.5,
+   0.905
+  ],
+  "7720250890": [
+   "1688",
+   "932766665587",
+   198.0,
+   0.912
+  ],
+  "7720312026": [
+   "1688",
+   "978289326986",
+   189.0,
+   0.949
+  ],
+  "7720260700": [
+   "1688",
+   "978289326986",
+   199.0,
+   0.944
+  ],
+  "7720276536": [
+   "1688",
+   "978289326986",
+   189.0,
+   0.914
+  ],
+  "7638989176": [
+   "1688",
+   "1078858611821",
+   34.5,
+   0.978
   ]
  }
 }
