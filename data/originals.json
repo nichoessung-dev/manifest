@@ -1,5 +1,5 @@
 {
- "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved. Colour check (3 Dec 2026, owner: \"Finish the known originals\"): the finds left unsure because our photo showed another colour than the listing, or two finds shared one original, were matched against each original's colour options (repsapi.pl Item Lookup, CLIP) and checked by eye; a find moved only when the original sells its colour, at that colour's own price, not dearer, and no better material on the old listing.",
+ "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved. Colour check (3 Dec 2026, owner: \"Finish the known originals\"): the finds left unsure because our photo showed another colour than the listing, or two finds shared one original, were matched against each original's colour options (repsapi.pl Item Lookup, CLIP) and checked by eye; a find moved only when the original sells its colour, at that colour's own price, not dearer, and no better material on the old listing. Site-photo search (3 Dec 2026): the doubtful finds still on a reseller's listing were searched on 1688 by their own photo on the site (Oopbuy photo search, CLIP), every match checked by eye for the same item and colour; a find moved when the listing's price for it was known not to be dearer (the listing's price range, or one item a listing), never shoes, bags, watches, jewellery or electronics, whose batches differ behind one photo.",
  "updated": "2026-12-03",
  "finds": {
   "7261317103": [
@@ -9475,6 +9475,402 @@
    "1078858611821",
    34.5,
    0.978
+  ],
+  "7720242958": [
+   "1688",
+   "1080476515287",
+   37.0,
+   0.986
+  ],
+  "7720309972": [
+   "1688",
+   "1069743117078",
+   60.0,
+   0.9849
+  ],
+  "7720205420": [
+   "1688",
+   "1054064765988",
+   53.0,
+   0.9845
+  ],
+  "7720290432": [
+   "1688",
+   "737744067396",
+   120.0,
+   0.9841
+  ],
+  "7756565912": [
+   "1688",
+   "904031576832",
+   80.0,
+   0.9833
+  ],
+  "7728653735": [
+   "1688",
+   "627566755061",
+   47.0,
+   0.9773
+  ],
+  "7720264788": [
+   "1688",
+   "1078738732335",
+   30.0,
+   0.9796
+  ],
+  "7791520764": [
+   "1688",
+   "838613036781",
+   73.0,
+   0.9766
+  ],
+  "7844041448": [
+   "1688",
+   "1085547395604",
+   58.0,
+   0.9809
+  ],
+  "7612825327": [
+   "1688",
+   "842482365795",
+   50.0,
+   0.9804
+  ],
+  "7612872271": [
+   "1688",
+   "944553491919",
+   72.0,
+   0.9803
+  ],
+  "7612933699": [
+   "1688",
+   "1042045759415",
+   99.0,
+   0.9802
+  ],
+  "7753558343": [
+   "1688",
+   "904031576832",
+   80.0,
+   0.9794
+  ],
+  "7788597641": [
+   "1688",
+   "838613036781",
+   73.0,
+   0.9789
+  ],
+  "7612886149": [
+   "1688",
+   "670818416783",
+   45.0,
+   0.97
+  ],
+  "7802941162": [
+   "1688",
+   "820825123178",
+   82.0,
+   0.9735
+  ],
+  "7717337669": [
+   "1688",
+   "1081503565861",
+   488.0,
+   0.977
+  ],
+  "7818625480": [
+   "1688",
+   "1064654714788",
+   57.0,
+   0.9742
+  ],
+  "7812004017": [
+   "1688",
+   "969619330034",
+   88.0,
+   0.9762
+  ],
+  "7811899553": [
+   "1688",
+   "992911351185",
+   102.0,
+   0.976
+  ],
+  "7729733003": [
+   "1688",
+   "1093891312978",
+   45.0,
+   0.9758
+  ],
+  "7720235036": [
+   "1688",
+   "987051576812",
+   65.0,
+   0.9755
+  ],
+  "7612922109": [
+   "1688",
+   "975711163266",
+   78.0,
+   0.9747
+  ],
+  "7717221339": [
+   "1688",
+   "923877231376",
+   45.0,
+   0.9737
+  ],
+  "7720229136": [
+   "1688",
+   "1075753238286",
+   54.0,
+   0.9708
+  ],
+  "7731538116": [
+   "1688",
+   "1082461029379",
+   80.0,
+   0.9715
+  ],
+  "7720319964": [
+   "1688",
+   "1049807289553",
+   59.0,
+   0.9656
+  ],
+  "7791471424": [
+   "1688",
+   "1060875948661",
+   60.0,
+   0.9696
+  ],
+  "7791583664": [
+   "1688",
+   "1065129662616",
+   73.0,
+   0.9693
+  ],
+  "7612835237": [
+   "1688",
+   "1067558303425",
+   29.5,
+   0.9662
+  ],
+  "7844063204": [
+   "1688",
+   "1088127077201",
+   80.0,
+   0.9597
+  ],
+  "7791562064": [
+   "1688",
+   "898350339564",
+   73.0,
+   0.9645
+  ],
+  "7804853392": [
+   "1688",
+   "980265652324",
+   93.0,
+   0.9642
+  ],
+  "7612822931": [
+   "1688",
+   "673779055419",
+   35.15,
+   0.9635
+  ],
+  "7720278690": [
+   "1688",
+   "1080292000410",
+   55.0,
+   0.9622
+  ],
+  "7788585845": [
+   "1688",
+   "895554944100",
+   55.0,
+   0.9629
+  ],
+  "7717219287": [
+   "1688",
+   "944523090455",
+   60.0,
+   0.9579
+  ],
+  "7615895978": [
+   "1688",
+   "1066056226893",
+   81.0,
+   0.96
+  ],
+  "7717229227": [
+   "1688",
+   "1054174040901",
+   33.0,
+   0.958
+  ],
+  "7720199512": [
+   "1688",
+   "1044404684588",
+   39.0,
+   0.9579
+  ],
+  "7720239034": [
+   "1688",
+   "774599215811",
+   65.0,
+   0.9536
+  ],
+  "7720309978": [
+   "1688",
+   "1081713040092",
+   49.0,
+   0.9514
+  ],
+  "7720213296": [
+   "1688",
+   "973700763387",
+   85.0,
+   0.9517
+  ],
+  "7717276537": [
+   "1688",
+   "868228264825",
+   90.0,
+   0.9504
+  ],
+  "7571732309": [
+   "1688",
+   "1006595027533",
+   94.0,
+   0.9446
+  ],
+  "7818670656": [
+   "1688",
+   "1059329776096",
+   55.0,
+   0.9471
+  ],
+  "7717272755": [
+   "1688",
+   "673779055419",
+   35.15,
+   0.9469
+  ],
+  "7612858927": [
+   "1688",
+   "719572270278",
+   55.0,
+   0.9395
+  ],
+  "7717302405": [
+   "1688",
+   "871076451330",
+   315.0,
+   0.9323
+  ],
+  "7796593507": [
+   "1688",
+   "1040233952710",
+   82.0,
+   0.9405
+  ],
+  "7612874885": [
+   "1688",
+   "1058921821188",
+   62.9,
+   0.9404
+  ],
+  "7720219230": [
+   "1688",
+   "925942445705",
+   55.0,
+   0.9366
+  ],
+  "7717239195": [
+   "1688",
+   "1067744068184",
+   40.8,
+   0.9356
+  ],
+  "7717314155": [
+   "1688",
+   "627566755061",
+   47.0,
+   0.9266
+  ],
+  "7612834583": [
+   "1688",
+   "969714230531",
+   149.0,
+   0.9185
+  ],
+  "7837116512": [
+   "1688",
+   "1088789228300",
+   48.0,
+   0.9155
+  ],
+  "7574476148": [
+   "1688",
+   "862933341470",
+   120.0,
+   0.9047
+  ],
+  "7612803427": [
+   "1688",
+   "913712416323",
+   40.0,
+   0.8981
+  ],
+  "7729731003": [
+   "1688",
+   "1001332622203",
+   70.0,
+   0.8914
+  ],
+  "7717260925": [
+   "1688",
+   "1022093569507",
+   75.0,
+   0.8906
+  ],
+  "7571639391": [
+   "1688",
+   "764918819704",
+   95.0,
+   0.8861
+  ],
+  "7615897960": [
+   "1688",
+   "947488076156",
+   85.0,
+   0.8843
+  ],
+  "7788503219": [
+   "1688",
+   "1091683885122",
+   68.0,
+   0.9702
+  ],
+  "7720217312": [
+   "1688",
+   "949973341766",
+   60.0,
+   0.9642
+  ],
+  "7573638038": [
+   "1688",
+   "858096919601",
+   60.0,
+   0.9395
+  ],
+  "7612918205": [
+   "1688",
+   "994492522734",
+   130.0,
+   0.932
   ]
  }
 }
