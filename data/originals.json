@@ -1,5 +1,5 @@
 {
- "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved. Colour check (3 Dec 2026, owner: \"Finish the known originals\"): the finds left unsure because our photo showed another colour than the listing, or two finds shared one original, were matched against each original's colour options (repsapi.pl Item Lookup, CLIP) and checked by eye; a find moved only when the original sells its colour, at that colour's own price, not dearer, and no better material on the old listing. Site-photo search (3 Dec 2026): the doubtful finds still on a reseller's listing were searched on 1688 by their own photo on the site (Oopbuy photo search, CLIP), every match checked by eye for the same item and colour; a find moved when the listing's price for it was known not to be dearer (the listing's price range, or one item a listing), never shoes, bags, watches, jewellery or electronics, whose batches differ behind one photo. Second site-photo search (3 Dec 2026): the finds of reseller shops still without an original were searched by their photo on 1688 and Taobao (Oopbuy photo search, CLIP); a find moved only when the eye-check saw the same item and colour, its photo is the very same picture as the listing's (ORB feature match with one similarity transform), the listing's title names the same garment, the price was not dearer, and, for a listing that sells several designs, only at the price of its own option. Taobao matches wait for numeric item ids. Buyer QC photos (3 Dec 2026): unsure pairs of the second search whose only doubt was a logo blurred or masked in the 1688 photo moved once the 1688 listing's buyer QC photos (repsapi.pl) showed the seller ships the branded item, by the same price rules. Third photo search (3 Dec 2026): the finds of shops with some signs of reselling, searched before only by their Weidian photo, were searched on 1688 by the photo the site shows, by the same checks.",
+ "_how": "Finds moved from a reseller's Weidian listing to the original seller's listing (scripts/apply_originals.py, owner 29 Nov 2026). Key: find id. Value: [platform, original item id, original price in yuan, photo similarity of the two main photos (CLIP)]. Sure matches only: a near-identical photo (0.95 and up, or 0.88 and up and checked by eye), the original not dearer and at least a fifth of the old price; partner swaps and finds with stored QC photos stay on their listing. Third pass (1 Dec 2026, owner: \"Move all 160 now\"): the rest of the catalogue, shops judged by a sample and by copied photos, every pair checked by eye; a find stayed when its listing had more buyer QC photos or named a better material (14 kept). Fourth pass (2 Dec 2026, owner: \"lets fix this huge issue\"): every find coded s or r photo-searched on 1688 and Taobao, CLIP scored, every pair checked by eye; QC photos no longer keep a find on its listing, they move with it (owner: \"we can use the original link with the qc photos from the reseller link since its the same product\": the row keeps its old listing as \"qs\"). His finds and swapped finds are never moved. Colour check (3 Dec 2026, owner: \"Finish the known originals\"): the finds left unsure because our photo showed another colour than the listing, or two finds shared one original, were matched against each original's colour options (repsapi.pl Item Lookup, CLIP) and checked by eye; a find moved only when the original sells its colour, at that colour's own price, not dearer, and no better material on the old listing. Site-photo search (3 Dec 2026): the doubtful finds still on a reseller's listing were searched on 1688 by their own photo on the site (Oopbuy photo search, CLIP), every match checked by eye for the same item and colour; a find moved when the listing's price for it was known not to be dearer (the listing's price range, or one item a listing), never shoes, bags, watches, jewellery or electronics, whose batches differ behind one photo. Second site-photo search (3 Dec 2026): the finds of reseller shops still without an original were searched by their photo on 1688 and Taobao (Oopbuy photo search, CLIP); a find moved only when the eye-check saw the same item and colour, its photo is the very same picture as the listing's (ORB feature match with one similarity transform), the listing's title names the same garment, the price was not dearer, and, for a listing that sells several designs, only at the price of its own option. Taobao matches wait for numeric item ids. Buyer QC photos (3 Dec 2026): unsure pairs of the second search whose only doubt was a logo blurred or masked in the 1688 photo moved once the 1688 listing's buyer QC photos (repsapi.pl) showed the seller ships the branded item, by the same price rules. Third photo search (3 Dec 2026): the finds of shops with some signs of reselling, searched before only by their Weidian photo, were searched on 1688 by the photo the site shows, by the same checks. Shoes and bags (3 Dec 2026, owner: \"Shoes and bags too\"): shoes, bags and accessories of reseller shops moved only when the 1688 photo is the very same picture as ours (ORB) and the 1688 listing's buyer QC photos (repsapi.pl) show the seller ships the same branded item with its box and labels, at a price not dearer.",
  "updated": "2026-12-03",
  "finds": {
   "7261317103": [
@@ -10987,6 +10987,72 @@
    "900998113181",
    24.0,
    0.8687
+  ],
+  "7717294535": [
+   "1688",
+   "850250450956",
+   90.0,
+   0.9896
+  ],
+  "7569101520": [
+   "1688",
+   "736917436164",
+   69.0,
+   0.9876
+  ],
+  "7720311926": [
+   "1688",
+   "1074552723127",
+   149.0,
+   0.9759
+  ],
+  "7636967806": [
+   "1688",
+   "969803526772",
+   190.0,
+   0.9741
+  ],
+  "7717317935": [
+   "1688",
+   "1084286754718",
+   75.0,
+   0.9687
+  ],
+  "7776658028": [
+   "1688",
+   "1070514066099",
+   145.0,
+   0.9651
+  ],
+  "7637976836": [
+   "1688",
+   "971117384957",
+   190.0,
+   0.9547
+  ],
+  "7776647006": [
+   "1688",
+   "1013108803722",
+   278.0,
+   0.9449
+  ],
+  "7875498444": [
+   "1688",
+   "991789287636",
+   180.0,
+   0.9376
+  ],
+  "7638073810": [
+   "1688",
+   "1045654127901",
+   182.75,
+   0.9368
+  ],
+  "7310506402": [
+   "1688",
+   "1061651290996",
+   258.0,
+   0.9354
   ]
  }
 }
