@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a83";   // a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a84";   // a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -55,7 +55,7 @@ export const ARCHIVE_CODES = { VKZFJG: "RUTSSN" };   // his USFans code on every
 // One agent only (owner, 28 Nov 2026: "make it only for kakobuy"): every Buy button opens KakoBuy, the other agents'
 // buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
 // ONLY_AGENT = null brings every agent back.
-export const LINKS_PAGE = false;   // /links (his link in bio): off for Lu1s_10, the owner did not pick it (3 Dec 2026); it goes home
+export const LINKS_PAGE = true;   // /links, his link in bio (owner, 3 Dec 2026: "make a /links"; off a few hours that day)
 export const ONLY_AGENT = "usfans";   // USFans only with his code (owner, 3 Dec 2026); it was null (every agent) and before that "kakobuy"
 // The one agent's name, sign-up and new-user offer. USFans: the offer as his Beacons page names it ("3x 40% Off shipping";
 // the coupon amount differs between his Beacons and his TikTok bio, and USFans' own sign-up page shows none, 3 Dec 2026).
@@ -980,13 +980,13 @@ export async function archLinksPage(ctx, url) {
   const origin = url.origin, c = archiveCounts();
   let tt = await archiveTikTok(); if (tt && tt.handle && tt.handle !== TT.handle) tt = null;
   const name = esc(SITE_NAME), av = esc((tt && tt.avatar) || (CREATOR && (CREATOR.avatarLg || CREATOR.avatar)) || ICONS.i512);
-  const kako = LINKS.find(x => x && x.icon === "kakobuy"), disc = ARCH_DISCORD;
+  const kako = LINKS.find(x => x && x.icon === ONE) || LINKS.find(x => x && x.icon === "kakobuy"), disc = ARCH_DISCORD;   // the one agent's sign-up
   const picks = seriesPicks().filter(Boolean).slice(0, 4);
   const collage = picks.length === 4 ? `<span class="i col">${picks.map(p => `<img src="${esc(thumbSrc(imgSrc(p)).replace(MAIN, ""))}" alt="" width="26" height="26" loading="eager">`).join("")}</span>`
     : `<span class="i"><img src="${esc(ICONS.i192)}" alt="" width="52" height="52"></span>`;
   const btn = (cls, href, icon, t, sub, rel) => `<a class="btn${cls}" href="${esc(href)}"${rel ? ` target="_blank" rel="${rel}"` : ""}>${icon}<span class="x"><span class="t">${t}</span><span class="s">${sub}</span></span><span class="arr">${ARROW}</span></a>`;
   const stats = tt && tt.followers ? ` <span aria-hidden="true">·</span> <b>${kfmt(tt.followers)}</b> followers <span aria-hidden="true">·</span> <b>${kfmt(tt.likes)}</b> likes` : "";
-  const desc = `The ${SITE_NAME} spreadsheet${disc ? ", the Discord" : ""}, up to $410 in KakoBuy coupons${COUPONS.length ? " and the codes " + COUPONS.map(x => x[0]).join(" and ") : ""}.`;
+  const desc = `The ${SITE_NAME} spreadsheet${disc ? ", the Discord" : ""}, ${ONLY_AGENT ? ONE_SHORT.toLowerCase().replace(/^(\d)x /, "$1x ") + " on " + ONE_NAME : "up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " coupons"}${COUPONS.length ? " and the codes " + COUPONS.map(x => x[0]).join(" and ") : ""}.`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${name} | Links</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}/links">
 <meta property="og:title" content="${name}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${origin}${ICONS.og}"><meta name="twitter:card" content="summary_large_image">
@@ -1041,7 +1041,7 @@ ${CREATOR ? `<p class="hd"><a href="${TT.url}" target="_blank" rel="noopener">@$
 <nav class="soc" aria-label="${name} elsewhere">${CREATOR ? `<a href="${TT.url}" target="_blank" rel="noopener" aria-label="TikTok">${LINK_ICONS.tiktok}</a>` : ""}${disc ? `<a class="dc" href="${esc(disc)}" target="_blank" rel="noopener" aria-label="Discord">${LINK_ICONS.discord.replace('fill="#fff"', 'fill="currentColor"')}</a>` : ""}</nav>
 ${btn(" main", "/spreadsheet", collage, `The ${name} spreadsheet`, `${esc(c.plus)} finds, my picks first, with QC photos`)}
 ${disc ? `<a class="btn dcb" href="${esc(disc)}" target="_blank" rel="noopener"><span class="i dc">${LINK_ICONS.discord}</span><span class="x"><span class="t">${CREATOR ? `${esc(WHOSE)} Reps Discord` : "The Discord"}</span><span class="s">Join the server, it's free</span></span><span class="join">Join</span></a>` : ""}
-${kako ? btn("", kako.u, `<span class="i kb">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="40" height="40"')}</span>`, esc(kako.t), esc(kako.s), "sponsored noopener") : ""}
+${kako ? btn("", kako.u, `<span class="i kb">${(LINK_ICONS[kako.icon] || LINK_ICONS.link).replace('width="26" height="26"', 'width="40" height="40"')}</span>`, esc(kako.t), esc(kako.s), "sponsored noopener") : ""}
 ${COUPONS.length ? `<section class="codes" aria-label="Codes"><h2>My <em>codes</em></h2>${COUPONS.map(([code, d]) => `<div class="cp"><div><b>${esc(code)}</b><span>${esc(d)} your order</span></div><button type="button" class="copy" data-copy="${esc(code)}" aria-label="Copy code ${esc(code)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</section>` : ""}
 <footer><a href="/">${esc(url.host.replace(/^www\./, ""))}</a><br>${ONLY_AGENT ? "Links to " + ONE_NAME + " are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${name}</footer>
 </main>${COPY_JS}<script src="${TRACK_SRC}&av=${ARCH_VER}" defer></script></body></html>`;

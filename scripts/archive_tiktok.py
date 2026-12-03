@@ -8,9 +8,9 @@ expire after a few days, so every cover is copied to Supabase storage (products/
 result goes to products/archive/tiktok.json, which the site reads (functions/_lib/archive.js, archiveTikTok), so an
 update needs no commit or deploy. Runs every few hours (.github/workflows/archive-tiktok.yml).
 
-  python scripts/archive_tiktok.py [--handle wishifinds] [--dry]   (needs SUPABASE_SERVICE_KEY unless --dry)
+  python scripts/archive_tiktok.py [--handle luis9_k] [--dry]   (needs SUPABASE_SERVICE_KEY unless --dry)
 
-His main account @wishifinds since 29 Nov 2026 (owner: "make the site go more with his main account"); before that his
+Lu1s_10 (@luis9_k) since 3 Dec 2026. Before that his main account @wishifinds since 29 Nov 2026 (owner: "make the site go more with his main account"); before that his
 second account @archivefinds10. The handle must match CREATOR.handle in functions/_lib/archive.js: the site ignores a
 file of another account. The avatar is stored under a new name whenever it changes (archive/avatar-<handle>-<hash>.webp),
 because storage files are kept a year by browsers.
@@ -61,7 +61,7 @@ def webp(raw, w):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--handle", default="wishifinds"); ap.add_argument("--dry", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--handle", default="luis9_k"); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if not a.dry and not KEY: sys.exit("SUPABASE_SERVICE_KEY is not set")
     emb = state(get("https://www.tiktok.com/embed/@%s" % a.handle).decode("utf-8", "ignore"), "__FRONTITY_CONNECT_STATE__")
