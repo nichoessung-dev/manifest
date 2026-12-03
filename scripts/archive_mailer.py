@@ -6,8 +6,9 @@ The same engine as Puro Classico's (scripts/mailer.py: the send log written befo
 warm-up cap, frequency caps, stop lines, suppression, sunset, delivery check), run on his own tables
 (scripts/archive_accounts.sql: archive_members, archive_saves, archive_email_sends, archive_email_events,
 archive_email_state) with his templates, his look (cream and bottle green, Playfair headings, the last words in italic)
-and his links: every find opens on KakoBuy with his code (affcode=wishi), the sign-up link is his, the community is his
-Discord. Run by .github/workflows/archive-email.yml every 15 minutes.
+and its links. Neutral since 3 Dec 2026 (owner: "a neutral archive finds website that has nothing to do with wishifinds",
+"Ours, Oopbuy default"): every find opens on Oopbuy with our invite code, the sign-up link is Oopbuy's with our code, no
+Discord or TikTok. Until then it was his: KakoBuy with his code wishi, his Discord. Run by .github/workflows/archive-email.yml every 15 minutes.
 
   python scripts/archive_mailer.py run          everything due now (W0 to new members, the welcome series W1 to W3,
                                                 saved-find alerts, the weekly edit on Thursdays, win-back, sunset)
@@ -31,8 +32,12 @@ import mailer as M  # noqa: E402
 PURO = "https://www.puroclassico.com"       # the catalogue data is read from here (his host rewrites JSON for his pages)
 
 
+OOPBUY_CODE = "LHQC0OS8O"                     # our Oopbuy invite code (AGENT_REFS.oopbuy in index.html, REFS in site.js)
+OOPBUY_SIGNUP = "https://oopbuy.com/register?inviteCode=" + OOPBUY_CODE
+
+
 def _site_config():
-    """The creator, KakoBuy code, sign-up link, coupon codes and Discord from functions/_lib/archive.js (CREATOR,
+    """The creator, Oopbuy code, sign-up link, coupon codes and Discord from functions/_lib/archive.js (CREATOR,
     ARCHIVE_CODES, AGENT_SIGNUP, COUPONS, LINKS), so the site and its emails always change together. The site and its
     email list are the owner's (29 Nov 2026): with CREATOR = null and the owner's own code there, the emails name no one."""
     t = M.local_text("functions/_lib/archive.js") or ""
@@ -41,7 +46,7 @@ def _site_config():
         "name": grab(r'export const CREATOR = \{[^}]*\bname: "([^"]+)"'), "url": grab(r'export const CREATOR = \{[^}]*\burl: "([^"]+)"'),
         "site": grab(r'export const CREATOR = \{[^}]*\bsite: "([^"]+)"')}
     code = grab(r'export const ARCHIVE_CODES = \{\s*w5war:\s*"([^"]+)"', "w5war")
-    signup = grab(r'const AGENT_SIGNUP = "([^"]+)"', "https://www.kakobuy.com/register/?affcode=" + code)
+    signup = grab(r'const AGENT_SIGNUP = "([^"]+)"', OOPBUY_SIGNUP)   # AGENTS[DEFAULT_AGENT].url on the site: Oopbuy
     coupons = re.findall(r'\["([^"]+)",\s*"([^"]+)"\]', grab(r"export const COUPONS = (\[[^;]*\]);", "[]"))
     discord = grab(r'u: "(https://discord\.(?:com|gg)/[^"]+)"')
     return creator, code, signup, coupons, discord
@@ -64,7 +69,7 @@ M.FROM_NAME = SITE
 M.REPLY_TO = M.env("ARCHIVE_REPLY_TO")
 M.ALERTS_PARTNER_ONLY = False                # alerts on every find a member saved
 M.DISCORD, M.SUBREDDIT = DISCORD or "", ""
-M.ALLOW = re.compile(r"^(www\.)?archive-finds\.com$|^(www\.)?kakobuy\.com$|^ikako\.vip$|^(www\.)?discord\.(gg|com)$|^(www\.)?tiktok\.com$", re.I)
+M.ALLOW = re.compile(r"^(www\.)?archive-finds\.com$|^(www\.)?oopbuy\.com$|^(www\.)?kakobuy\.com$|^ikako\.vip$|^(www\.)?discord\.(gg|com)$|^(www\.)?tiktok\.com$", re.I)
 for _t, _c in (("w0", "welcome"), ("w0-late", "welcome"), ("w1", "ordering"), ("w2", "edit"), ("w3", "edit"),
                ("picks", "weekly"), ("alert", "saved"), ("wb1", "winback"), ("wb2", "winback")):
     M.TEMPLATES[_t]["campaign"] = _c
@@ -177,12 +182,13 @@ M.email_img = email_img
 
 
 def kako(cat, pid):
-    """The find on KakoBuy with his code: the friend's store listing for a swapped find, else the find's own listing."""
+    """The find on Oopbuy with our invite code (3 Dec 2026; it was KakoBuy with his code): the friend's store listing for a
+    swapped find, else the find's own listing."""
     p = cat.p[pid]; s = cat.swaps.get(pid)
     plat, iid = (s[0], s[1]) if s else (p.get("platform"), p.get("itemId") or pid)
-    tpl = ORIG.get(str(plat or "").lower())
-    if not tpl: return ARCH_SITE + "/product/" + urllib.parse.quote(pid)
-    return "https://kakobuy.com/item/details?url=%s&affcode=%s" % (urllib.parse.quote(tpl % iid, safe=""), CODE)
+    plat = str(plat or "").lower()
+    if not ORIG.get(plat): return ARCH_SITE + "/product/" + urllib.parse.quote(pid)
+    return "https://oopbuy.com/product/%s/%s?inviteCode=%s" % (plat, urllib.parse.quote(str(iid)), OOPBUY_CODE)
 
 
 # ---------------------------------------------------------------- his look
@@ -338,7 +344,7 @@ def wrap(ctx, inner, pre_text, why):
     social = ('<p class="af-ink" style="margin:22px 0 0;font-family:%s;font-size:13px;line-height:20px;color:%s;text-align:center;">%s.</p>'
               % (SANS, INK, ", ".join(bits)[:1].upper() + ", ".join(bits)[1:])) if bits else ""
     footer = (social + p % ("14px 0 6px", SANS, MUT, (why % (fl % (esc(ctx.page("footer-site", "/")), MUT, "archive-finds.com")))
-                            + " Links to KakoBuy are affiliate links: we may earn a commission at no extra cost to you.")
+                            + " Links to Oopbuy are affiliate links: we may earn a commission at no extra cost to you.")
               + p % ("0 0 6px", SANS, MUT, fl % (esc(ctx.unsub()), MUT, "Unsubscribe"))
               + (p % ("0 0 6px", SANS, MUT, esc(M.FOOTER_ADDRESS)) if M.FOOTER_ADDRESS else "")
               + p % ("0", SANS, MUT, "&copy; " + esc(SITE)))
@@ -376,25 +382,25 @@ def mail(ctx, subject, inner, pre, why, items=(), variant=None):
 
 # ---------------------------------------------------------------- templates
 def signup_block(ctx, key="coupon"):
-    return well(h2("Get up to <em style=\"font-style:italic;\">$410</em> in coupons")
-                + p_("New KakoBuy accounts made through %s get welcome coupons, mostly for shipping. It takes a minute." % WHOSE("link"), 15, 18, MUT, "af-mut")
-                + btn(ctx.link(key, SIGNUP), "Sign up to KakoBuy"))
+    return well(h2("Get up to <em style=\"font-style:italic;\">¥3,500</em> in coupons")
+                + p_("New Oopbuy accounts made through %s get welcome coupons, mostly for shipping. It takes a minute." % WHOSE("link"), 15, 18, MUT, "af-mut")
+                + btn(ctx.link(key, SIGNUP), "Sign up to Oopbuy"))
 
 
 def codes_block():
     if not COUPONS: return ""
-    return well(h2((esc(WHO) + " " if WHO else "The ") + "<em style=\"font-style:italic;\">codes</em>") + p_("Save these for your KakoBuy orders:", 15, 14, MUT, "af-mut") + codes_html())
+    return well(h2((esc(WHO) + " " if WHO else "The ") + "<em style=\"font-style:italic;\">codes</em>") + p_("Save these for your Oopbuy orders:", 15, 14, MUT, "af-mut") + codes_html())
 
 
 def how_block():
-    return steps_html([("Tap Buy on any find", "It opens on KakoBuy with the item ready, through %s." % WHOSE("link")),
-                       ("Pick your size and pay", "You pay for the item and the trip to KakoBuy's warehouse in China."),
-                       ("Check the QC photos, then ship", "KakoBuy photographs your item before it ships. Put a few finds in one parcel to save on shipping.")])
+    return steps_html([("Tap Buy on any find", "It opens on Oopbuy with the item ready, through %s." % WHOSE("link")),
+                       ("Pick your size and pay", "You pay for the item and the trip to Oopbuy's warehouse in China."),
+                       ("Check the QC photos, then ship", "Oopbuy photographs your item before it ships. Put a few finds in one parcel to save on shipping.")])
 
 
 def render_w0(ctx, m, cat, arm="a"):
     inner = (h1('Welcome to the <em style="font-style:italic;">archive</em>')
-             + p_("Thanks for joining %s. Here is everything for your first order: %s and the KakoBuy sign-up with up to $410 in coupons." % (esc(SITE), WHOSE("codes")), 16, 26)
+             + p_("Thanks for joining %s. Here is everything for your first order: the Oopbuy sign-up with up to ¥3,500 in coupons." % esc(SITE), 16, 26)
              + signup_block(ctx) + codes_block()
              + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block())
     items = []
@@ -403,27 +409,27 @@ def render_w0(ctx, m, cat, arm="a"):
         if items: inner += sp(8) + h2("Start <em style=\"font-style:italic;\">here</em>") + p_("Two of the most wanted finds right now.", 15, 18, MUT, "af-mut") + grid(ctx, cat, items)
     inner += sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds")
     inner += small("Save any find with the star: we email you when its price drops, it is back in stock or new QC photos arrive.", 20)
-    return mail(ctx, "Your %s codes are in" % SITE, inner, "wishi20, wishi15 and up to $410 in coupons", WHY_NEW, items, "w0-row:%s" % arm)
+    return mail(ctx, "Your ¥3,500 Oopbuy coupons are waiting", inner, "Sign up through our link and the welcome coupons land in your account", WHY_NEW, items, "w0-row:%s" % arm)
 
 
 def render_w0_late(ctx, m, cat):
-    inner = (h1("Sorry, your codes are <em style=\"font-style:italic;\">late</em>")
-             + p_("You joined %s a little while ago and our welcome email did not go out on time. Here it is: %s and the KakoBuy sign-up with up to $410 in coupons." % (esc(SITE), WHOSE("codes")), 16, 26)
+    inner = (h1("Sorry, this is <em style=\"font-style:italic;\">late</em>")
+             + p_("You joined %s a little while ago and our welcome email did not go out on time. Here it is: the Oopbuy sign-up with up to ¥3,500 in coupons." % esc(SITE), 16, 26)
              + signup_block(ctx) + codes_block() + h2("How it <em style=\"font-style:italic;\">works</em>") + sp(6) + how_block()
              + sp(8) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds"))
-    return mail(ctx, "Sorry, your codes are late", inner, "%s and the KakoBuy coupons" % WHOSE("codes").capitalize() if not WHO else "%s and the KakoBuy coupons" % WHOSE("codes"), WHY_NEW)
+    return mail(ctx, "Sorry, your welcome is late", inner, "Your Oopbuy coupons and how ordering works", WHY_NEW)
 
 
 def render_w1(ctx, m, cat):
     steps = steps_html([
-        ("Make your KakoBuy account", "Through %s, so the welcome coupons (up to $410) land in your account." % WHOSE("link")),
-        ("Tap Buy on a find", "The listing opens on KakoBuy, ready to order. No links to copy."),
-        ("Pick size and colour, then pay", "You pay for the item and delivery to KakoBuy's warehouse. Check the size chart on the listing."),
-        ("Check the QC photos", "KakoBuy photographs your item at the warehouse. Look at the logo, stitching and shape before you ship."),
+        ("Make your Oopbuy account", "Through %s, so the welcome coupons (up to ¥3,500) land in your account." % WHOSE("link")),
+        ("Tap Buy on a find", "The listing opens on Oopbuy, ready to order. No links to copy."),
+        ("Pick size and colour, then pay", "You pay for the item and delivery to Oopbuy's warehouse. Check the size chart on the listing."),
+        ("Check the QC photos", "Oopbuy photographs your item at the warehouse. Look at the logo, stitching and shape before you ship."),
         ("Ship it home", "Put a few finds in one parcel, pick a shipping line and use a shipping coupon. Most parcels arrive in one to three weeks.")])
     inner = (h1("Your first order, <em style=\"font-style:italic;\">step by step</em>")
              + p_("Ordering through an agent sounds harder than it is. The first time takes about ten minutes.", 16, 28)
-             + steps + sp(4) + btn(ctx.link("coupon", SIGNUP), "Sign up to KakoBuy") + sp(24)
+             + steps + sp(4) + btn(ctx.link("coupon", SIGNUP), "Sign up to Oopbuy") + sp(24)
              + codes_block() + btn(ctx.page("browse", "/spreadsheet"), "Find your first piece", "outline"))
     return mail(ctx, "How to order your first find", inner, "Five steps, about ten minutes the first time", WHY_NEW)
 
@@ -441,7 +447,7 @@ def render_w2(ctx, m, cat):
 
 def render_w3(ctx, m, cat, picks):
     inner = (h1("Picked for <em style=\"font-style:italic;\">you</em>")
-             + p_("Six finds from the archive, matched to what you saved and the styles you like. Tap Buy and the find opens on KakoBuy with %s." % WHOSE("link"), 16, 28)
+             + p_("Six finds from the archive, matched to what you saved and the styles you like. Tap Buy and the find opens on Oopbuy with %s." % WHOSE("link"), 16, 28)
              + grid(ctx, cat, picks) + sp(4) + btn(ctx.page("browse", "/spreadsheet"), "Browse the finds")
              + small("From now on you get the weekly edit on Thursdays, plus a note when a find you saved drops in price, is back in stock or gets new QC photos. One email a day at most.", 20)
             )
@@ -485,8 +491,8 @@ def render_alert(ctx, m, cat, changes, more):
                     "qc": "New QC photos of a find you saved"}[c["type"]]
         title = {"price": "A saved find dropped in <em style=\"font-style:italic;\">price</em>", "stock": "Back in <em style=\"font-style:italic;\">stock</em>",
                  "qc": "New QC <em style=\"font-style:italic;\">photos</em>"}[c["type"]]
-        pre = {"price": "Now %s, was %s. One tap to KakoBuy." % (M.usd(c.get("new")), M.usd(c.get("old"))),
-               "stock": "It is back in stock, one tap to KakoBuy.", "qc": "%s to check before you buy." % M.change_note(c)}[c["type"]]
+        pre = {"price": "Now %s, was %s. One tap to Oopbuy." % (M.usd(c.get("new")), M.usd(c.get("old"))),
+               "stock": "It is back in stock, one tap to Oopbuy.", "qc": "%s to check before you buy." % M.change_note(c)}[c["type"]]
         intro = "You saved this find. Here is what changed, and a few like it."
     else:
         subj = "%d updates on your saved finds" % len(changes)

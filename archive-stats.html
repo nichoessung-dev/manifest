@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Stats | Wishifinds</title>
-<link rel="icon" href="/img/archive/wishi-favicon.png">
+<title>Stats | Archive Finds</title>
+<link rel="icon" href="/img/archive/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
 <!-- Archive Finds stats (owner, 28 Nov 2026: "make a /stats for that page too"). Served at www.archive-finds.com/stats by
@@ -83,8 +83,8 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
 <body>
 <div class="wrap">
   <div class="top">
-    <img src="/img/archive/wishi-160.webp" alt="" width="52" height="52">
-    <div><h1>Wishifinds <em>stats</em></h1><div class="upd" id="upd">Loading…</div></div>
+    <img src="/img/archive/icon-192.png" alt="" width="52" height="52">
+    <div><h1>Archive Finds <em>stats</em></h1><div class="upd" id="upd">Loading…</div></div>
     <div class="seg" role="tablist" aria-label="Period"><button type="button" data-p="7" class="on">7 days</button><button type="button" data-p="30">30 days</button></div>
   </div>
   <section class="lv" id="lv" aria-live="polite" aria-label="Live viewers">
@@ -105,13 +105,13 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
   <p class="note" id="note" hidden></p>
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h2>Visits <em>per day</em></h2><p class="sub">Last 30 days</p><div class="chart" id="c-visits"></div></div>
-  <div class="panel"><h2>KakoBuy clicks <em>per day</em></h2><p class="sub">Buy clicks on finds plus sign-up button clicks, last 30 days</p><div class="chart" id="c-clicks"></div></div>
+  <div class="panel"><h2>Buy clicks <em>per day</em></h2><p class="sub">Buy clicks on finds plus sign-up button clicks, last 30 days</p><div class="chart" id="c-clicks"></div></div>
   <div class="grid2">
     <div class="panel"><h2>Where visitors <em>come from</em></h2><p class="sub">Last 30 days</p><div id="t-sources"></div></div>
-    <div class="panel"><h2>Most clicked <em>finds</em></h2><p class="sub">KakoBuy Buy clicks, last 30 days</p><div id="t-finds"></div></div>
+    <div class="panel"><h2>Most clicked <em>finds</em></h2><p class="sub">Buy clicks, last 30 days</p><div id="t-finds"></div></div>
     <div class="panel"><h2>First <em>pages</em></h2><p class="sub">Where visits start, last 30 days</p><div id="t-entries"></div></div>
     <div class="panel"><h2>Codes <em>copied</em></h2><p class="sub">Last 30 days</p><div id="t-codes"></div></div>
-    <div class="panel"><h2>Buyers' <em>countries</em></h2><p class="sub">KakoBuy clicks, last 30 days</p><div id="t-countries"></div></div>
+    <div class="panel"><h2>Buyers' <em>countries</em></h2><p class="sub">Buy clicks, last 30 days</p><div id="t-countries"></div></div>
     <div class="panel"><h2>Phone or <em>computer</em></h2><p class="sub">Visits, last 30 days</p><div id="t-devices"></div></div>
     <div class="panel" id="p-acct" hidden><h2>Email <em>results</em></h2><p class="sub" id="acct-sub">The emails his members got, last 30 days</p><div id="t-acct"></div></div>
     <div class="panel" id="p-mail" hidden><h2>Emails <em>sent</em></h2><p class="sub">By email, last 30 days</p><div id="t-mail"></div></div>
@@ -138,7 +138,6 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
       ["Visits", num(c.visits), delta(c.visits, p.visits)],
       ["Buy clicks", num(c.buy), delta(c.buy, p.buy)],
       ["Sign-up clicks", num(c.signup), delta(c.signup, p.signup)],
-      ["Discord clicks", num(c.discord), delta(c.discord, p.discord)],
       ["Codes copied", num(c.codes), delta(c.codes, p.codes)],
       ["Avg time on site", dur(c.avg_s), "median " + dur(c.median_s)],
       ["Returning visitors", pct(c.returning, c.visits), num(c.returning) + " of " + num(c.visits)],
@@ -174,7 +173,7 @@ td a{color:var(--ink);text-decoration:none}td a:hover{text-decoration:underline}
   function draw() {
     kpis();
     bars($("c-visits"), (D.daily || []).map(function (r) { return [r[0], r[1]]; }), "visits");
-    bars($("c-clicks"), (D.daily || []).map(function (r) { return [r[0], r[2] + r[3]]; }), "KakoBuy clicks");
+    bars($("c-clicks"), (D.daily || []).map(function (r) { return [r[0], r[2] + r[3]]; }), "Buy clicks");
     table($("t-sources"), D.sources, function (r) { return esc(r[0].charAt(0).toUpperCase() + r[0].slice(1)); });
     table($("t-finds"), (D.finds || []).map(function (f) { return [f.title, f.n, f.pid]; }), function (r) { return '<a href="/product/' + encodeURIComponent(r[2]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>"; });
     table($("t-entries"), D.entries, function (r) { return '<a href="' + esc(r[0]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>"; });

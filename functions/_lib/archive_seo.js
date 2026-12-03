@@ -127,7 +127,7 @@ export const PAGES = [
   { slug: "2000s-fashion-under-30", group: "price", name: "2000s under $30", test: and(Y2K_ALL, under(30)) },
   { slug: "archive-fashion-under-50", group: "price", name: "Archive under $50", test: and(ARCHIVE_B, under(50)) },
 ];
-export const GROUPS = [["style", "The styles"], ["old", "Old money pieces"], ["y2k", "2000s pieces"], ["brand", "Brand edits"], ["series", "From the videos"], ["price", "On a budget"]];
+export const GROUPS = [["style", "The styles"], ["old", "Old money pieces"], ["y2k", "2000s pieces"], ["brand", "Brand edits"], ["series", "Seasonal edits"], ["price", "On a budget"]];
 const BY_SLUG = new Map(PAGES.map(p => [p.slug, p]));
 
 // The finds of a page, most viewed first (idx().all is sorted by score(), which puts partner finds first)
@@ -209,11 +209,11 @@ export function archSitemapUrls() { return ["/"].concat(archPages().map(p => "/"
 // In place of Puro Classico's "agent-neutral rep finds spreadsheet" block (index.html #seo): what the site is, every edit
 // (the same groups as /edits), and his FAQ. The FAQPage data below is the same questions, so it matches what is shown.
 // His TikTok: "the @wishifinds TikTok" (CREATOR), or none without a creator
-const ttName = () => (CREATOR ? `the @${CREATOR.handle} TikTok` : "the Archive Finds TikTok");
+const ttName = () => (CREATOR ? `the @${CREATOR.handle} TikTok` : "");
 const homeFaq = () => [
-  [`What is ${SITE_NAME}?`, `The spreadsheet behind ${ttName()}: old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links.`],
-  ["How do I buy a find?", "Open a find and tap Buy. It opens the listing on KakoBuy, which buys the item for you, photographs it in its warehouse and ships your haul to your door."],
-  ["Is there a KakoBuy coupon?", "New KakoBuy users who sign up through the link at the top of this page get up to $410 in coupons. Then use the code wishi20 for 20% off or wishi15 for $15 off an order."],
+  [`What is ${SITE_NAME}?`, (CREATOR ? `The spreadsheet behind ${ttName()}: ` : "A spreadsheet of ") + "old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap Oopbuy links."],
+  ["How do I buy a find?", "Open a find and tap Buy. It opens the listing on Oopbuy (or the agent you pick), which buys the item for you, photographs it in its warehouse and ships your haul to your door."],
+  ["Is there an Oopbuy coupon?", "New Oopbuy users who sign up through the link at the top of this page get up to ¥3,500 in coupons, mostly for shipping."],
   ["What are QC photos?", "Quality check photos: real photos of your exact item, taken in the agent's warehouse before it ships. Check the stitching, logos, colour and size before you pay for shipping."],
   ["Where do the outfit ideas come from?", (CREATOR ? `From the videos on TikTok @${CREATOR.handle} and from` : "From") + " the edits on this site: old money outfits, quiet luxury, preppy style, 2000s fashion, Y2K and archive fashion, with every piece linked."],
 ];
@@ -224,20 +224,20 @@ export function archHomeSection(count) {
   const edits = GROUPS.map(([g, name]) => { const L = linksOf(g); return L.length ? `<details class="seo-q seo-links"><summary>${ICON(G_IC[g] || "tag")}<h3>${esc(name)}</h3>${CHEV}</summary><div class="seo-lk"><div class="seo-chips">${L.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}<a href="/edits">all edits</a></div></div></details>` : ""; }).join("");
   const faq = homeFaq().map(([q, a]) => `<details class="seo-q"><summary>${ICON("info")}<h3>${esc(q)}</h3>${CHEV}</summary><p>${esc(a)}</p></details>`).join("");
   return `<section id="seo" aria-label="About ${esc(SITE_NAME)}"><div class="wrap seo-in"><h2>Archive styled finds, in one sheet</h2>` +
-    `<p class="seo-p1">${esc(SITE_NAME)} is the spreadsheet behind ` + (CREATOR ? `the <a href="${CREATOR.url}" rel="noopener" target="_blank">@${esc(CREATOR.handle)}</a> TikTok` : "the Archive Finds TikTok") + `: ` +
+    `<p class="seo-p1">${esc(SITE_NAME)} is ` + (CREATOR ? `the spreadsheet behind the <a href="${CREATOR.url}" rel="noopener" target="_blank">@${esc(CREATOR.handle)}</a> TikTok` : "a spreadsheet of archive styled finds") + `: ` +
     `${esc(count || "")} finds in the <a href="/old-money-outfits">old money</a>, <a href="/quiet-luxury">quiet luxury</a>, <a href="/preppy-style">preppy</a>, ` +
-    `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on KakoBuy in one tap. ` +
+    `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on Oopbuy or your agent in one tap. ` +
     (archPages().length ? `Start with the <a href="/fashion-wishlist">fashion wishlist</a>.` : "") + `</p><div class="seo-qs">${edits}${faq}</div></div></section>`;
 }
 export function archHomeLd(desc) {
   const g = [
     { "@type": "Organization", "@id": ORIGIN + "/#org", name: SITE_NAME, url: ORIGIN + "/", logo: ORIGIN + ICONS.i512,
-      sameAs: [CREATOR && CREATOR.url, "https://discord.com/invite/baSN9mVhj8"].filter(Boolean) },
+      sameAs: [CREATOR && CREATOR.url].filter(Boolean) },   // no Discord (neutral site, 3 Dec 2026)
     { "@type": "WebSite", "@id": ORIGIN + "/#website", url: ORIGIN + "/", name: SITE_NAME, alternateName: [SITE_NAME + " Spreadsheet", CREATOR && CREATOR.handle, SITE_NAME !== "Archive Finds" && "Archive Finds"].filter(Boolean),
       description: desc, publisher: { "@id": ORIGIN + "/#org" }, inLanguage: "en",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: ORIGIN + "/spreadsheet?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
     { "@type": "CollectionPage", "@id": ORIGIN + "/#home", url: ORIGIN + "/", name: SITE_NAME + ": old money and 2000s finds spreadsheet", isPartOf: { "@id": ORIGIN + "/#website" },
-      about: ["old money outfits", "quiet luxury", "2000s fashion", "archive fashion", "KakoBuy spreadsheet", "QC photos"],
+      about: ["old money outfits", "quiet luxury", "2000s fashion", "archive fashion", "Oopbuy spreadsheet", "QC photos"],
       hasPart: archPages().filter(p => p.group === "style" || p.group === "series").map(p => ({ "@type": "CollectionPage", name: p.name, url: ORIGIN + "/" + p.slug })) },
     { "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: homeFaq().map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
@@ -251,8 +251,8 @@ export function archFooterEdits() {
 
 // /llms.txt on his host: what the site is and where his pages are, for AI search tools (Puro Classico's file is about Puro)
 export function archLlms() {
-  const lines = ["# " + SITE_NAME, "", "> The spreadsheet behind " + ttName() + (CREATOR ? ` (${CREATOR.url})` : "") + ": old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap KakoBuy links.", "",
-    "Every find opens on the shopping agent KakoBuy, which buys the item, photographs it in its warehouse (QC photos) and ships it. New KakoBuy users can sign up through the link on the homepage for up to $410 in coupons; codes wishi20 (20% off) and wishi15 ($15 off).", ""];
+  const lines = ["# " + SITE_NAME, "", "> " + (CREATOR ? "The spreadsheet behind " + ttName() + ` (${CREATOR.url}): ` : "A spreadsheet of ") + "old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap Oopbuy links.", "",
+    "Every find opens on the shopping agent Oopbuy (or the agent the visitor picks), which buys the item, photographs it in its warehouse (QC photos) and ships it. New Oopbuy users can sign up through the link on the homepage for up to ¥3,500 in coupons.", ""];
   for (const [g, name] of GROUPS) {
     const L = archPages().filter(p => p.group === g); if (!L.length) continue;
     lines.push("## " + name, "");

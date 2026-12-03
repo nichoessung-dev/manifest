@@ -16,7 +16,7 @@ import { checkToken, readProfile, unsubscribeMember, sb, logEvent, later, emailP
 // Archive Finds (29 Nov 2026): the same page on his host works on his list (archive_members, his unsubscribe key), with his
 // Discord and his words. dbFor() picks the list from the host; it is passed along explicitly (no shared state between
 // requests).
-const ARCH_DISCORD = '<a href="https://discord.com/invite/baSN9mVhj8" rel="noopener">Wishi\'s Discord</a>';
+const ARCH_DISCORD = "";   // Archive Finds is neutral since 3 Dec 2026: no Discord (it was Wishi's)
 const discordOf = db => db.key === "archive" ? ARCH_DISCORD : PURO_DISCORD;
 // how to reach us, in lower case: his Discord, ours, or a reply to an email while ours is being made again (2 Dec 2026)
 const reach = db => discordOf(db) ? "message us on " + discordOf(db) : "reply to any email from us";

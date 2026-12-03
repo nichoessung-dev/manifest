@@ -67,13 +67,15 @@ def pages():
 
 def archive():
     """Archive Finds (the friend's site on the same deployment, by host): his homepage, an SEO page of his, a product page,
-    his sitemap and /stats answer 200; his homepage carries his KakoBuy code; no page of his links to Puro's guides."""
+    his sitemap and /stats answer 200; the homepage carries our Oopbuy code (neutral site since 3 Dec 2026, no Wishifinds); no
+    page of it links to Puro's guides."""
     A, bad = "https://www.archive-finds.com", []
     for path in ["/", "/old-money-outfits", "/product/7563973209", "/kakobuy-spreadsheet"]:
         st, _, body = req(A + path)
         if st != 200: bad.append("%s answered %d" % (path, st)); continue
-        if b"Wishifinds" not in body and b"Archive Finds" not in body: bad.append("%s is not his page" % path)   # his name (Wishifinds since 29 Nov 2026)
-        if path == "/" and b"affcode=" not in body and b"ikako.vip/r/" not in body: bad.append("homepage has no KakoBuy code")
+        if b"Archive Finds" not in body: bad.append("%s is not an Archive Finds page" % path)
+        if b"Wishifinds" in body or b"wishifinds" in body: bad.append("%s still names Wishifinds" % path)
+        if path == "/" and b"LHQC0OS8O" not in body: bad.append("homepage has no Oopbuy code")
         if re.search(rb'href="/(guides|tools)/', re.sub(rb"<script[\s\S]*?</script>", b"", body)): bad.append("%s links to Puro's guides or tools" % path)
     st, _, body = req(A + "/sitemap.xml")
     n = len(re.findall(rb"<loc>", body or b""))
@@ -86,7 +88,7 @@ def archive():
     try: mail_on = json.loads(body or b"{}").get("email") is True
     except ValueError: mail_on = False
     if not mail_on: return "WARN", "his site is fine, but his sign-in and emails are not set up yet (ARCHIVE_PLUNK_API_KEY in Cloudflare Pages, scripts/archive_accounts.sql)"
-    return "OK", "his pages, KakoBuy code, sitemap (%d URLs), /stats and sign-in fine" % n
+    return "OK", "pages, Oopbuy code, sitemap (%d URLs), /stats and sign-in fine" % n
 
 def sitemaps():
     n = {name: len(re.findall(rb"<loc>", req("%s/%s" % (SITE, name))[2])) for name in ("sitemap-pages.xml", "sitemap-products.xml")}

@@ -556,6 +556,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Sizing <brand> reps" for 13 brands (`BRAND_SIZING` in `content3.js`). Shipping tables (`shipping_lines.js`) were read
   from the KakoBuy, Sugargoo and Oopbuy estimators for ten countries on 28 Nov 2026; read them again every few weeks.
   Change log: `data/seo_changes.md`.
+- Archive Finds is NEUTRAL since 3 Dec 2026 (owner: "rebrand archivefinds to a neutral archive finds website that has nothing
+  to do with wishifinds or any tiktoks"; he chose "Ours, Oopbuy default", "Remove Discord and /links", "Keep the green look"):
+  `CREATOR = null` (name Archive Finds, its monogram icons), `ARCHIVE_CODES = {}` and `ONLY_AGENT = null` (every agent, Oopbuy
+  first, our codes), `COUPONS = []`, no Discord (`noDiscord()` runs on it, unsubscribe pages say "reply to any email"),
+  /links goes to the homepage, the "From the videos" group is "Seasonal edits", the SEO copy says Oopbuy and ¥3,500, the
+  emails (archive_mailer.py) open finds on Oopbuy with LHQC0OS8O, the TikTok job runs by hand only. Members keep their
+  accounts. The notes below on Wishifinds are its history; where they differ, this line wins.
 - Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (his main TikTok @wishifinds;
   until 29 Nov 2026 it was built around his second account, @archivefinds10).
   Name Wishifinds (owner, 29 Nov 2026: "make the site go more with his main account ... use its profile picture"; chose the
