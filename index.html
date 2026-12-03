@@ -6258,11 +6258,13 @@ function openDetail(p,fromHash){
       if(QCIMG.tap) showTap(gc); else gc.classList.add("pc-wait");
     } else { drawTile(gm,p,seed+active); }
     const th=drawer.querySelector("#thumbs");
-    const lstStrip=!isqc&&LST.arr.length>1, qcArr=lstStrip?LST.arr:QCIMG.arr;   /* listing view with store photos: their strip; otherwise the QC strip as before */
+    /* listing view: its own photos' strip, or none with one photo; the QC strip only on the QC tab (owner, 3 Dec 2026: the
+       listing tab showed the QC photos under the listing photo, "the listing photos and the qc photos werent splitted") */
+    const lstStrip=!isqc&&LST.arr.length>1, qcArr=lstStrip?LST.arr:(isqc?QCIMG.arr:null);
     /* rebuild the strip only when the photo list changes: rebuilding it on every tap replayed the fade-in on every thumbnail */
     const thSig=(qcArr&&qcArr.length)?(lstStrip?"l|":"q|")+qcArr.slice(0,10).join("|"):"", thNew=th.__sig!==thSig;
     /* calm loading: the skeleton tiles enhanceDrawer() put in the strip stay until the QC photos they stand for are in */
-    const thPend=!thSig&&QCIMG.arr===null&&!QCIMG.tap&&!!th.querySelector(".pc-sk");
+    const thPend=isqc&&!thSig&&QCIMG.arr===null&&!QCIMG.tap&&!!th.querySelector(".pc-sk");
     if(thNew&&!thPend){ th.__sig=thSig; th.innerHTML=""; }
     // Only render REAL photo thumbnails (never placeholder tiles). Listing mode has a single image, so no strip.
     if(thNew&&qcArr&&qcArr.length){
