@@ -1,0 +1,61 @@
+name: Site sheet
+# A creator's own finds sheet as the catalogue of his own site (scripts/site_sheet.py, owner 3 Dec 2026). Reads the
+# sheet's tabs, stores each photo once (Supabase products/pc2/<key>-<id>-t1.webp) and writes data/sites/<key>.json.
+# Those rows never go into index.html on main. Then scripts/site_build.py makes the site's own build (the branch of the
+# site's key). Run it again when the sheet changed: stored photos are kept.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: 'Site key'
+        default: 'bob'
+      limit:
+        description: 'Photos to store this run at most (0 = all)'
+        default: '0'
+  schedule:
+    - cron: '23 3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: site-sheet
+  cancel-in-progress: false
+jobs:
+  sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KEY: ${{ inputs.key || 'bob' }}
+      LIMIT: ${{ inputs.limit || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Read the sheet and store the photos
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          [[ "$KEY" =~ ^[a-z0-9]{2,20}$ ]] || { echo "::error::bad key"; exit 1; }
+          [[ "$LIMIT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::bad limit"; exit 1; }
+          python -u scripts/site_sheet.py "$KEY" --limit "$LIMIT" --threads 16
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sites
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "data: the $KEY site's finds from its sheet [skip ci]"
+          for n in 1 2 3 4 5 6; do
+            if git pull --rebase --autostash -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::the finds could not be saved"; exit 1
+      - name: The site's own build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f scripts/site_build.py ]; then python -u scripts/site_build.py "$KEY" --push; fi
