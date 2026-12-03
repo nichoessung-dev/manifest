@@ -336,7 +336,8 @@ export function nicheRedirect(site, path) {
   if (/^\/about\/?$/.test(path)) return MAIN + "/about";   // who runs the sites: one page, on the main site
   // a site with one agent (`agent`): the other agents' spreadsheets are not its pages
   if (site.agent && (m = path.match(/^\/([a-z0-9]+)-spreadsheet(\/.*)?$/)) && !/^(weidian|taobao|1688|grisch|stockholm)$/.test(m[1]) && m[1] !== site.agent) return "/" + site.agent + "-spreadsheet";
-  if (site.agent && /^\/guides\/(best-shopping-agent|[a-z0-9-]*(oopbuy|kakobuy|mycnbox|cnfans|sugargoo|superbuy|hipobuy|joyagoo|usfans)[a-z0-9-]*)\/?$/.test(path)) return "/guides";
+  // ... nor the guides and tools, which compare every agent and carry Puro Classico's codes (its own /how-to-order stays)
+  if (site.agent && /^\/(guides|tools|models|old-money|(grisch|stockholm|taobao|1688)-spreadsheet)(\/|$)/.test(path)) return "/";
   if ((m = path.match(/^\/(old-money|grisch-spreadsheet|stockholm-spreadsheet)(\/\d+)?\/?$/))) return site.all ? (m[2] ? "/" + m[1] : null) : "/";   // the whole site is that list (a site with every find keeps the style pages, without pages 2 and up)
   if (/^\/(best|new|qc-spreadsheet|cnfans-spreadsheet)(\/|$)/.test(path)) return "/spreadsheet";
   if ((m = path.match(/^\/brand\/([a-z0-9-]+)(\/\d+)?\/?$/))) {
@@ -1519,7 +1520,8 @@ function page(s, url, site, c, acct = { on: false }) {
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${site.own ? site.origin : MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
   // the app's footer: the bar's line, the "All pages" lists and the small print
-  const cols = footLinks(site);
+  // (a site with one agent: without the links to pages it does not have, and without a list left empty)
+  const cols = site.agent ? footLinks(site).map(([h, l]) => [h, l.filter(([, u]) => !nicheRedirect(site, u))]).filter(([, l]) => l.length) : footLinks(site);
   s = s.replace(/(<span data-i18n="footer_line">)[^<]*(<\/span>)/, `$1${esc(site.line)}$2`)
     .replace(/<nav class="seo-links" aria-label="Explore">[\s\S]*?<\/nav>/, () => `<nav class="seo-links" aria-label="Explore">${cols.map(([h, l]) => `<div><b>${esc(h)}</b>${l.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div>`).join("")}</nav>`)
     .replace(/(<p class="wrap seo-disc">)[\s\S]*?(<\/p>)/, (m, a, z) => a + PART_OF(site) + z);
