@@ -62,6 +62,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   passes; only his own actions on /partner change them. `scripts/apply_originals.py` refuses them in code. The 161
   swapped finds in data/originals.json were moved while they were ordinary finds and swapped by him later (checked commit by
   commit on 2 Dec 2026: none was his or swapped at the time of a move).
+  One photo with the owner's yes (2 Dec 2026): the navy Loro Piana coat (4454131329, a swapped find) showed two coats; the
+  owner asked for one ("make it show 1 instead of 2") and said yes when asked about the rule. Its photo is
+  `img/p2/4454131329-v2.webp`, logged in data/seller_photos_applied.json. A changed photo needs a new file name
+  (`/img/` is kept 30 days) with a hyphen, never a dot (CUT_RX takes no dot). Any other photo of his: ask first.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,
