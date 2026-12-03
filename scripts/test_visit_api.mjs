@@ -36,4 +36,24 @@ assert.equal((await post({ s: SID }, { "user-agent": UA.replace("Mobile", "Headl
 assert.equal((await post({ s: SID }, {}, {})).calls.length, 0);                    // no key: nothing stored
 assert.equal((await post("{" + "x".repeat(2000))).calls.length, 0);               // too big
 assert.equal((await post("not json")).status, 204);
+// Archive Finds (owner, 3 Dec 2026, "Real use only"): his visits count only with u: 1 (sent by his track.js after a tap,
+// a wheel turn or a key and 3 seconds on screen) and 3+ seconds; Puro Classico's beacons are as before
+async function postArch(body) {
+  const calls = []; const waits = [];
+  globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); return new Response(null, { status: 204 }); };
+  const request = new Request("https://www.archive-finds.com/api/visit", { method: "POST", body: JSON.stringify(body),
+    headers: { origin: "https://www.archive-finds.com", "user-agent": UA, "content-type": "application/json" } });
+  await onRequestPost({ request, env: { SUPABASE_SERVICE_KEY: "k" }, waitUntil: p => waits.push(p) });
+  await Promise.all(waits);
+  return calls;
+}
+assert.equal((await postArch({ s: SID, a: 42 })).length, 0);                     // no u: an older script or a hand-made request
+assert.equal((await postArch({ s: SID, a: 2, u: 1 })).length, 0);                // under 3 seconds
+assert.equal((await postArch({ s: SID, a: 3, u: "1" })).length, 0);              // u must be the number 1
+out = { calls: await postArch({ s: SID, a: 3, u: 1 }) };
+assert.equal(out.calls.length, 1);
+assert.match(out.calls[0].url, /\/rest\/v1\/rpc\/log_archive_visit$/);
+assert.equal(out.calls[0].body.p_active, 3);
+assert.equal(out.calls[0].body.u, undefined);                                     // u is not a column
+assert.equal((await post({ s: SID, a: 0 })).calls.length, 1);                    // Puro Classico: unchanged
 console.log("visit api: all tests passed");

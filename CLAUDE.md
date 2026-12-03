@@ -579,6 +579,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (`scripts/archive_stats.py` in the stats workflow); the "Sign-ups and members" board at its top is live
   (`functions/api/archive-signups.js`: counts only, never an address, 60 s at the edge, owner 29 Nov 2026). His visits and clicks (Buy, sign-up button, Discord button, copied codes)
   go to their own tables `archive_visits` and `archive_clicks` (`scripts/archive_stats.sql`), never into Puro Classico's.
+  Counted strictly (owner, 3 Dec 2026, chose "Real use only", "One Buy per find", "Live now", "Recount where possible";
+  nothing about it in the site's words): his track.js (`trackPatch` in archive.js, test_archive_track.mjs) sends a visit
+  only after real input (a tap, a wheel turn or a key) and 3 seconds on screen, with `u: 1` (visit.js drops his beacons
+  without it), counts a Buy on the same find once a visit, and checks in for Live now every 30 s only within a minute of
+  real input (/api/archive-live counts 2 minutes); archive_stats.py counts visits with 3+ active seconds and drops a Buy
+  click on the same find, country and source within 30 minutes of the last one (`strict_clicks`, old rows too).
   His SEO pages (29 Nov 2026, owner chose "his own pages"): about 48 pages only his site has, with their OWN canonical
   (every other page of his points at Puro): style hubs (/old-money-outfits, /quiet-luxury, /2000s-fashion ...), old money
   and 2000s pieces, brand edits, his video series (/autumn-wishlist, /winter-fits ...), budget edits (the /edits page and its header link were removed, owner 29 Nov 2026: /edits redirects home). Filters in

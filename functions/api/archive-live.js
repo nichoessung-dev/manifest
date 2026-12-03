@@ -1,12 +1,14 @@
 // Archive Finds live viewers (owner, 29 Nov 2026: "add a live viewers" on his /stats). GET /api/archive-live on
-// www.archive-finds.com: how many visits were active on his site in the last 5 minutes, from his own visit table
-// (archive_visits, scripts/archive_stats.sql: track.js sends a visit's running totals, and on his site also a minute
-// after it opens and every minute while the tab is open; last_at is the time of the latest one). Counts only: no visit
-// id, address or page path of a single visitor goes out. Kept 15 seconds at the edge.
+// www.archive-finds.com: how many visits were in use on his site in the last 2 minutes, from his own visit table
+// (archive_visits, scripts/archive_stats.sql: track.js sends a visit's running totals; last_at is the time of the latest).
+// Strict (owner, 3 Dec 2026, chose "Live now": "only people who tapped or scrolled lately"): his track.js (trackPatch in
+// archive.js) reports every 30 seconds only within a minute of a tap, a wheel turn or a key, so a tab left open drops out
+// about 3 minutes after the last one (it was up to 10). Counts only: no visit id, address or page path of a single
+// visitor goes out. Kept 15 seconds at the edge.
 // Answer: { ready, at, live, phone, desktop, sources: [[source, n]], pages: [[first page, n]] }
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const HOSTS = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
-const WINDOW = 5 * 60 * 1000, TTL = 15;
+const WINDOW = 2 * 60 * 1000, TTL = 15;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: {
   "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 const SRC = { direct: "Direct", tiktok: "TikTok", google: "Google", instagram: "Instagram", discord: "Discord", email: "Email" };
@@ -34,7 +36,7 @@ export async function onRequestGet({ request, env }) {
   const now = new Date(), since = new Date(now.getTime() - WINDOW).toISOString();
   let body;
   try {
-    const r = await fetch(`${SUPA}/rest/v1/archive_visits?select=entry,source,device&last_at=gte.${encodeURIComponent(since)}&limit=5000`,
+    const r = await fetch(`${SUPA}/rest/v1/archive_visits?select=entry,source,device&last_at=gte.${encodeURIComponent(since)}&active_s=gte.3&limit=5000`,
       { headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY } });
     if (!r.ok) throw new Error("visits " + r.status);
     body = liveBoard(await r.json(), now);

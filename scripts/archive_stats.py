@@ -16,6 +16,13 @@ OUT = os.path.join(ROOT, "data", "archive_stats.json")
 PAGE = 1000
 KEEP_DAYS = 90
 MIN_LIST = 2       # a source, first page, country or find is listed only with this many: the file is public
+# Counted strictly (owner, 3 Dec 2026, chose "Real use only", "One Buy per find" and "Recount where possible"): a visit
+# counts with 3+ seconds of use (his track.js sends one only after a tap, a wheel turn or a key and 3 seconds on screen;
+# for older rows the seconds are all there is), and a Buy click on a find counts once a visit (his track.js; older rows
+# carry no visit, so a click on the same find from the same country and source within 30 minutes of the last one counts
+# as a repeat, for every row).
+MIN_ACTIVE = 3
+REPEAT_S = 1800
 
 
 def req(path, method="GET"):
@@ -40,6 +47,20 @@ def ts(s):
 
 def top(counter, n=12):
     return [[k, v] for k, v in counter.most_common(n) if k and v >= MIN_LIST]
+
+
+def strict_clicks(clicks):
+    """Clicks (oldest first) without repeat Buy clicks on the same find: same find, country and source within REPEAT_S
+    of the last one (sliding, as a visit lasts until 30 minutes without use)."""
+    last, out = {}, []
+    for x in clicks:
+        if x.get("agent") == "kakobuy" and x.get("item_id"):
+            t, k = ts(x.get("created_at")), (x["item_id"], x.get("country"), x.get("ref"))
+            prev = last.get(k)
+            if t: last[k] = t
+            if prev and t and (t - prev).total_seconds() < REPEAT_S: continue
+        out.append(x)
+    return out
 
 
 def source_of(s):
@@ -85,6 +106,10 @@ def main():
         print("tables not there yet (run scripts/archive_stats.sql):", str(e)[:120])
         json.dump(out, open(OUT, "w"), indent=0); return
     out["ready"] = True
+    n_v, n_c = len(visits), len(clicks)
+    visits = [x for x in visits if (x.get("active_s") or 0) >= MIN_ACTIVE]
+    clicks = strict_clicks(clicks)
+    print("strict: %d of %d visits, %d of %d clicks kept (60 days)" % (len(visits), n_v, len(clicks), n_c))
     days = [(now - datetime.timedelta(days=i)).date() for i in range(29, -1, -1)]
 
     def period(a, b):

@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a77";   // a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a78";   // a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -887,12 +887,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
   if (html) body = page(body, url, tt, acct);
-  else if (url.pathname === "/track.js") {
-    // live viewers on his /stats (/api/archive-live, owner 29 Nov 2026): his visits report a few seconds after a page
-    // opens and every minute while the tab is open, not only after 2 minutes of use, so the 5-minute count is current
-    body = body.replace("vBeat = 0, vVis", "vBeat = 0, vLive = 0, vVis")
-      .replace("if (V && V.a - vBeat >= 120000) { vBeat = V.a; vSend(); }", "if (V && (V.a - vBeat >= 120000 || Date.now() - vLive >= 60000)) { vBeat = V.a; vLive = Date.now(); vSend(); }");
-  }
+  else if (url.pathname === "/track.js") body = trackPatch(body);
   else if (url.pathname === "/app.js") {
     const a = url.searchParams.get("a");   // set by page() when his accounts are on (2: with Google)
     if (a === "1" || a === "2") body = tourPatch(appAccounts(body, a === "2"));
@@ -937,7 +932,28 @@ export function archiveRedirect(path) {
 // the KakoBuy sign-up as buttons, and his codes with a copy button. His visits and clicks count on his /stats (track.js,
 // the code and Discord beacons). Not for Google (noindex): it only points at his pages.
 const TRACK_SRC = "/track.js?v=9";   // the same version as the server pages (site.js)
-const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+// His track.js, for his /stats (archive-stats.html, scripts/archive_stats.py, /api/archive-live). Live viewers (owner,
+// 29 Nov 2026: "add a live viewers"): a visit reports while it is used, not only after 2 minutes of use.
+// Counted strictly (owner, 3 Dec 2026, chose "Real use only", "One Buy per find" and "Live now"; nothing about it in the
+// site's words): a visit is sent only once it had real input (a tap, a wheel turn or a key, isTrusted) and 3 seconds on
+// screen, and its beacon carries u: 1 (functions/api/visit.js leaves out his beacons without it); while it is used it
+// reports every 30 seconds, only within a minute of the last real input (/api/archive-live counts the last 2 minutes);
+// a Buy on the same find counts once a visit (V.bi, the finds bought in this visit). Puro Classico's track.js stays as it is.
+export function trackPatch(s) {
+  const P = [
+    ["vBeat = 0, vVis", "vBeat = 0, vLive = 0, vVis"],
+    ["    if (!V) return;\n    var body = JSON.stringify({ s: V.s,", "    if (!V || !V.u || V.a < 3000) return;\n    var body = JSON.stringify({ u: 1, s: V.s,"],
+    ["    last = { href: href, t: now };\n",
+      "    last = { href: href, t: now };\n    var bi = itemOf(href); if (bi && V) { V.bi = V.bi || []; if (V.bi.indexOf(bi) >= 0) return; V.bi.push(bi); V.bi = V.bi.slice(-200); vSave(); }\n"],
+    ["if (V && V.a - vBeat >= 120000) { vBeat = V.a; vSend(); }",
+      "if (V && V.u && V.a >= 3000 && Date.now() - (V.ri || 0) < 60000 && (V.a - vBeat >= 120000 || Date.now() - vLive >= 30000)) { vBeat = V.a; vLive = Date.now(); vSend(); }"],
+    ["  if (V) {\n    var vInput",
+      "  [\"pointerdown\", \"touchstart\", \"wheel\", \"keydown\"].forEach(function (k) { document.addEventListener(k, function (e) { var n = Date.now(); if (e.isTrusted === false || !V) return; if (!V.u || n - (V.ri || 0) > 1000) { V.u = 1; V.ri = n; vSave(); } }, { passive: true, capture: true }); });\n  if (V) {\n    var vInput"],
+  ];
+  for (const [a, b] of P) s = s.replace(a, b);
+  return s;
+}
+const ARROW ='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const GRAIN = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
 export async function archLinksPage(ctx, url) {
   setHidden(await reportedIds(ctx.env, url.origin));   // the count leaves out hidden finds, as on his other pages

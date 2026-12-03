@@ -75,14 +75,19 @@ export async function onRequestPost(context) {
     if (limited(request.headers.get("cf-connecting-ip") || "")) return done;
     const text = await readSmall(request);
     if (text == null) return done;
-    const row = visitRow(JSON.parse(text || "{}"));
+    const b = JSON.parse(text || "{}");
+    const row = visitRow(b);
     if (!row) return done;
     const tag = nicheTag(new URL(request.url).hostname);   // a niche site's visit: "@oldmoney/..." as its first page
     if (tag) row.p_entry = (tag + (row.p_entry || "/")).slice(0, 120);
     // 26 Nov 2026 (owner: "show me the % that is on phone vs on a computer"): the device from the user agent. Until
     // scripts/email_v2.sql section 8 has run, log_visit has no p_device, so a refused call is sent again without it.
     // Archive Finds (28 Nov 2026): his visits go to their own table (scripts/archive_stats.sql), for his /stats
-    const fn = ARCHIVE_HOST.test(new URL(request.url).hostname) ? "log_archive_visit" : "log_visit";
+    const arch = ARCHIVE_HOST.test(new URL(request.url).hostname);
+    // his visits count only after real use (owner, 3 Dec 2026, "Real use only"): his track.js (trackPatch in archive.js)
+    // sends u: 1 once a visit had a tap, a wheel turn or a key and 3 seconds on screen; anything else is left out
+    if (arch && (b.u !== 1 || row.p_active < 3)) return done;
+    const fn = arch ? "log_archive_visit" : "log_visit";
     const send = body => fetch(`${SUPA}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
