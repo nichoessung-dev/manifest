@@ -12,7 +12,7 @@ the answers are its artifact, nothing is committed.
 
 The find's photo is read from the catalogue (functions/_lib/catalog.js) at run time. His finds and swapped finds are
 never in ITEMS (hard rule, owner 2 Dec 2026). Needs REPSAPI_KEY (repsapi.pl Pro)."""
-import json, os, sys, time
+import json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,9 +76,10 @@ def main():
         if not todo: break
     for k in origs:
         st, d = ans[k]
-        if st == 200 and not (d.get("title") or d.get("main_image")) and shown < 3:   # key names only, never links
+        if st == 200 and not (d.get("title") or d.get("main_image")) and shown < 6:
             shown += 1
-            print("empty answer: filled", sorted(x for x, v in d.items() if v not in (None, "", [], {})), "empty", sorted(x for x, v in d.items() if v in (None, "", [], {})), flush=True)
+            note = re.sub(r"https?://\S+", "<link>", str(d.get("note") or ""))[:200]   # never print a link
+            print("empty answer: note:", note, "| availability:", json.dumps(d.get("availability"))[:120], flush=True)
         pr = (d.get("price") or {}) if st == 200 and d else {}
         look[k] = {"status": st, "low": pr.get("low") if isinstance(pr, dict) else pr, "high": pr.get("high") if isinstance(pr, dict) else pr,
                    "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else []}
