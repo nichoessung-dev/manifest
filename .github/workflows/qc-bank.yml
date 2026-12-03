@@ -24,6 +24,9 @@ on:
       repsapi_minutes:
         description: 'minutes for the repsapi.pl lookups before the clean-photo redo (the job has 170)'
         default: '80'
+      merge_only:
+        description: 'yes: only add the hidden copies QC photos to the finds kept in their place (no lookups)'
+        default: 'no'
 permissions:
   contents: write
   actions: write
@@ -41,6 +44,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow numpy opencv-python-headless qrcode cryptography
       - name: Look up and store QC photos
+        if: inputs.merge_only != 'yes'
         env:
           QUALITLY_KEY: ${{ secrets.QUALITLY_KEY }}
           OOPBUY_APP_ID: ${{ secrets.OOPBUY_APP_ID }}
@@ -54,6 +58,12 @@ jobs:
           python -u scripts/qc_bank.py --max "${{ inputs.max || '1000' }}" --reserve "${{ inputs.reserve || '150' }}" \
             --repsapi-max "${{ inputs.repsapi_max || '20000' }}" --repsapi-refresh-max "${{ inputs.refresh_max || '20000' }}" \
             --repsapi-minutes "${{ inputs.repsapi_minutes || '80' }}" | tee out-bank.log
+      - name: QC photos of hidden copies to the find kept in their place
+        if: always()
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/qc_merge.py
       - name: Save the bank
         if: always()
         run: |
