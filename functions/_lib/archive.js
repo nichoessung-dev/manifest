@@ -61,7 +61,7 @@ export const ONLY_AGENT = "usfans";   // USFans only with his code (owner, 3 Dec
 // the coupon amount differs between his Beacons and his TikTok bio, and USFans' own sign-up page shows none, 3 Dec 2026).
 const ONE = ONLY_AGENT || DEFAULT_AGENT, ONE_NAME = AGENTS[ONE].name;
 const ONE_REG = {
-  usfans: { url: `https://www.usfans.com/register?ref=${ARCHIVE_CODES.VKZFJG || "VKZFJG"}`, offer: "40% off shipping 3 times, plus new-user coupons", short: "3x 40% off shipping" },
+  usfans: { url: `https://www.usfans.com/register?ref=${ARCHIVE_CODES.VKZFJG || "VKZFJG"}`, offer: "40% off shipping 3 times and new-user coupons", short: "3x 40% off shipping" },
   kakobuy: { url: `https://ikako.vip/r/${ARCHIVE_CODES.w5war || "w5war"}`, offer: "up to $410 in coupons, mostly for shipping", short: "Up to $410 in coupons" },
 };
 const AGENT_SIGNUP = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].url : SIGNUP[DEFAULT_AGENT].url;   // the default agent's sign-up with our code without one agent (Oopbuy, 3 Dec 2026)
@@ -397,7 +397,7 @@ html[data-site] kbd{display:none!important}
 const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<link rel="preload" href="/fonts/playfair-italic-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:block;src:url(/fonts/playfair-latin.woff2) format("woff2")}` +
-  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}/* lining numbers: Playfair's old-style "1" reads as an "i" in Lu1s_10 (3 Dec 2026) */*,html .afx-name{font-variant-numeric:lining-nums!important}</style>` +
+  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}/* lining numbers: Playfair's old-style "1" reads as an "i" in Lu1s_10 (3 Dec 2026) */*,*::before,*::after,html .afx-name{font-variant-numeric:lining-nums!important}</style>` +
   // his look is always dark green. Without his accounts: no sign-up card, welcome tour or agent chooser. With them (owner,
   // 29 Nov 2026: "make the signup process the same as on puroclassico.com"): the sign-up card opens like on Puro Classico
   // (never over the first page seen: after a find is opened or on the next page), then the tour (tourPatch below); Puro
@@ -421,6 +421,7 @@ const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wante
 Object.assign(ARCH_T, { gate_h: ONLY_AGENT ? "Get " + ONE_SHORT.replace(/^Up/, "up") : "Get up to ¥3,500 in coupons", gate_sub: ONLY_AGENT ? "Sign up free and we email you " + (CREATOR ? WHOSE + " " : "the ") + ONE_NAME + " link with " + ONE_OFFER + ", plus the best new finds." : "Sign up free and we email you up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " new-user coupons, plus the best new finds.",
   send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." });
+if (ONLY_AGENT) Object.assign(ARCH_T, { v9_step1_h: "Make your " + ONE_NAME + " account", v9_step1_p: "Sign up free to " + ONE_NAME + " through " + (CREATOR ? WHOSE : "our") + " link. They buy from Chinese sellers for you." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
 const T_PATCH = `;(function(){try{var o=${JSON.stringify(ARCH_T)};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
 

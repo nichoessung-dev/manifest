@@ -577,7 +577,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   green look"; not picked: his TikToks on the homepage, /links, style-first changes). archive.js: `CREATOR` (site
   "Lu1s_10", icons img/archive/luis-*, og-luis.jpg), `ONLY_AGENT = "usfans"`, `ARCHIVE_CODES = { VKZFJG: "RUTSSN" }` (his
   code from his Beacons link), `LINKS_PAGE = false` (/links goes home). The one-agent texts follow `ONE`/`ONE_NAME` and
-  `ONE_REG` (sign-up link and offer per agent; USFans: "40% off shipping 3 times, plus new-user coupons", no coupon amount
+  `ONE_REG` (sign-up link and offer per agent; USFans: "40% off shipping 3 times and new-user coupons", no coupon amount
   because his Beacons and his TikTok bio name different ones). archive_mailer.py follows ONLY_AGENT and ARCHIVE_CODES
   (`AGENT_INFO`); its email copy is a draft the owner reads. No USFans spreadsheet page exists, so other agents' pages go
   home. Where the lines below differ, this one wins.
