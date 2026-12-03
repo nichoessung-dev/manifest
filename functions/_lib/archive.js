@@ -14,7 +14,7 @@
 // Hosts: www.archive-finds.com (once bought and added to the Pages project) and archive.manifest-bq9.pages.dev (the
 // preview of the "archive" branch, for testing). Change ARCH_VER after editing anything here (it keys the cached copies).
 import { OLD_MONEY } from "./content.js";
-import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, setHidden, hiddenVer, AGENTS, DEFAULT_AGENT, DEFAULT_OFFER, swapCounts } from "./site.js";
+import { P, score, shown, cutCls, imgSrc, thumbSrc, esc, setHidden, hiddenVer, AGENTS, DEFAULT_AGENT, DEFAULT_OFFER, SIGNUP, swapCounts } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
@@ -54,7 +54,7 @@ export const ARCHIVE_CODES = {};   // our own codes on every link (owner, 3 Dec 
 // buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
 // ONLY_AGENT = null brings every agent back.
 export const ONLY_AGENT = null;   // every agent, Oopbuy first like Puro Classico (owner, 3 Dec 2026); it was "kakobuy"
-const AGENT_SIGNUP = AGENTS[DEFAULT_AGENT].url;   // the default agent's sign-up with our code (Oopbuy, 3 Dec 2026)
+const AGENT_SIGNUP = SIGNUP[DEFAULT_AGENT].url;   // the default agent's sign-up with our code (Oopbuy, 3 Dec 2026)
 
 // ---------------------------------------------------------------- his finds
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -173,7 +173,7 @@ function linksHtml() {
   if (!L.length) return "";
   const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Codes</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
     `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</div>` : "";
-  return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${AGENTS[x.icon] ? "sponsored noopener" : "noopener"}">` +
+  return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${SIGNUP[x.icon] || x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
     `<span class="afx-link-i is-${esc(x.icon || "link")}">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
     (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}${cp}</div>` + COPY_JS;
 }
