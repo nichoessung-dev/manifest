@@ -258,8 +258,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Litbuy only, his code BOB", and "Yes, move it now"). See "A site with its own build" below. Old Money Sheet lives on
   its preview only (https://oldmoney.manifest-bq9.pages.dev), its email timer is paused (it had no members), and the
   /reddit kit still names the old domain: ask before using it. Asked about the domain's emails he said "keep sending we
-  have no subsribers, but make them like tailored for his finds": Bob's own sign-up card and emails (his finds, Litbuy,
-  code BOB) are the next step there.
+  have no subsribers, but make them like tailored for his finds": Bob's own sign-up card and emails are built (below)
+  and wait for one step of his: scripts/bob_accounts.sql in the Supabase SQL editor. His page of the drafts: "Bob
+  Grisch emails" (Artifact list).
 - 3 Dec 2026, late: he bought thehaulhelper.com for Haul Helper and asked for "the same qc photos and products as
   puroclassico" and "a full email system". Both domains are on the Pages project (added through the API); they turn
   Active once he adds the two CNAME records (@ and www to manifest-bq9.pages.dev). The list is built and waits for his
@@ -419,6 +420,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   and no lookups at the source. Stored QC photos answer without keys since 3 Dec 2026 (qc.js: Haul Helper showed none
   on its preview, every answer was "server not configured"). The preview branches do not follow main: push them
   (`git push -f origin HEAD:repsheet`, `HEAD:oldmoney`) after a change they should show.
+- Bob Grisch's list (3 Dec 2026): `mail` on his entry in niche_hosts.js with `env: "OLDMONEY"` (the keys' prefix: the
+  Plunk project of oldmoneysheet.com that Old Money Sheet set up, so OLDMONEY_PLUNK_API_KEY and OLDMONEY_FROM serve his
+  list; `nicheVar`), tables bob_* (scripts/bob_accounts.sql), `acct` words on his entry in niche.js (40% off shipping
+  on Litbuy with his code). His pages are made on the build, which has no keys: main checks the key and the tables
+  and hands `x-site-acct: 1` over with the page request (`siteProxy`, `nicheAccounts(env, url, site, fwd)`). His
+  emails: the `bob` entry of SITES in niche_mailer.py (`data: "site"`: only data/sites/bob.json and bob_qc.json, never
+  Puro Classico's catalogue; `agent`: Litbuy with BOB for every member; Fridays; alerts for every saved find) and the
+  `bob` job in niche-email.yml. Old Money Sheet's own job runs by hand only. The sign-in code email has a look per
+  site (`LOOKS` in functions/api/niche-auth.js): add one with a new site, or it goes out in Old Money Sheet's.
 - Haul Helper's list (3 Dec 2026): `mail` in niche_hosts.js, `acct`, `joined` and `nudge` in niche.js, the `repsheet`
   entry of SITES in niche_mailer.py (every find: `style: None`; Inter headings, round corners and the blue button
   through `head_weight`, `radius`, `btn_radius`, `btn`; the weekly email on Saturdays) and its job in niche-email.yml.

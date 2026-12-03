@@ -33,7 +33,8 @@ def groups(N):
     other = M.AGENTS["kakobuy"][0]
     day = N.WEEKDAYS[S["weekday"]][:-1]
     late = int(M.W0_LATE.total_seconds() // 3600)
-    return [
+    one = bool(S.get("agent"))                    # a one-agent site has no "other agent" versions
+    out = [
         ("sign-in", "Code", "Sign-in code", "At sign-in",
          "Goes out the moment someone asks to sign in or to join. It carries only the code, so it has no unsubscribe link.",
          [("sign-in-code", "", "")]),
@@ -69,6 +70,7 @@ def groups(N):
          "After %d days without a visit. It asks if they still want the weekly edit. After %d days the emails stop by themselves." % (wb2, M.SUNSET_DAYS),
          [("wb2", "", "")]),
     ]
+    return [(a, b, c, d, e, [v for v in vs if not (one and "kakobuy" in v[0])]) for a, b, c, d, e, vs in out]
 
 
 def facts(N):
