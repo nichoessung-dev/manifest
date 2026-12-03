@@ -1,14 +1,22 @@
-name: QC photo badge (extension lookups)
-# The QR badge on the QC photos Haul Helper's lookups bring in (scripts/qc_x_badge.py; owner, 1 Dec 2026). The lookup
-# itself runs on Cloudflare, which cannot draw on a photo, so it leaves a note per new item and this job, every 15
-# minutes, puts the badge on those photos. With no notes it ends in a few seconds.
+name: QC photo mark (extension lookups)
+# "puroclassico.com" on the QC photos Haul Helper's lookups bring in (scripts/qc_x_badge.py; owner, 1 and 3 Dec 2026).
+# The lookup itself runs on Cloudflare, which cannot draw on a photo, so it leaves a note per new item and this job puts
+# the mark on those photos. With no notes it ends in a few seconds.
 on:
   schedule:
     - cron: '4,19,34,49 * * * *'
+  # GitHub runs this repo's schedules rarely (2 runs in 2 days), so this job rides on the Finds carousel, which is
+  # started every 15 minutes from outside (as the Swaps and email jobs do)
+  workflow_run:
+    workflows: ["Finds carousel"]
+    types: [requested]
   workflow_dispatch:
     inputs:
       all:
-        description: 'yes: go through every stored item that is not badged yet'
+        description: 'yes: go through every stored item that carries no mark yet'
+        default: 'no'
+      redo:
+        description: 'yes: the items that got the QR badge are fetched clean again and get the text pill'
         default: 'no'
 permissions:
   contents: read
@@ -16,22 +24,28 @@ concurrency: qc-x-badge
 jobs:
   badge:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             scripts/qc_badge.py
             scripts/qc_x_badge.py
+            scripts/repsapi_qc.py
             logo-wordmark.png
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -q pillow numpy qrcode
-      - name: Badge the new photos
+      - name: Mark the new photos
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'
           ALL: ${{ github.event.inputs.all }}
+          REDO: ${{ github.event.inputs.redo }}
         run: |
-          if [ "$ALL" = "yes" ]; then python scripts/qc_x_badge.py --all; else python scripts/qc_x_badge.py; fi
+          if [ "$REDO" = "yes" ]; then python scripts/qc_x_badge.py --redo
+          elif [ "$ALL" = "yes" ]; then python scripts/qc_x_badge.py --all
+          else python scripts/qc_x_badge.py; fi

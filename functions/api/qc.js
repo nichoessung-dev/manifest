@@ -132,7 +132,8 @@ async function fromBank(context, url, storefront, id, findId) {
 //      does not answer), no web page origin, no bots.
 //   4. One lookup per item, ever (hits) or per MISS_DAYS (items without photos). Only real item ids of three marketplaces.
 //   5. Small photos (under MIN_SIDE, as in the QC bank) are left out; at most LIVE_PHOTOS photos an item.
-// The photos get our QR badge in the corner a few minutes later (scripts/qc_x_badge.py, the "QC photo badge" workflow).
+// The photos get our "puroclassico.com" pill in the corner a few minutes later (scripts/qc_x_badge.py, the "QC photo
+// mark" workflow).
 // Without REPSAPI_KEY, SUPABASE_SERVICE_KEY or the SQL it answers as before (stored photos only).
 const REPSAPI = "https://repsapi.pl/v1/qc";
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
@@ -230,17 +231,18 @@ async function savedLookup(storefront, id) {
     const m = await r.json();
     if (!m || m.storefront !== storefront || String(m.id) !== id || !Array.isArray(m.files)) return null;
     const name = new RegExp(`^${storefront}-${id}-\\d\\.webp$`);
-    return { qc_count: Math.max(Math.round(+m.qc_count) || 0, 0), files: m.files.filter(f => typeof f === "string" && name.test(f)).slice(0, LIVE_PHOTOS), at: Date.parse(m.at) || 0, badged: m.badged === true };
+    return { qc_count: Math.max(Math.round(+m.qc_count) || 0, 0), files: m.files.filter(f => typeof f === "string" && name.test(f)).slice(0, LIVE_PHOTOS), at: Date.parse(m.at) || 0, b: Number.isInteger(m.b) && m.b > 0 && m.b < 100 ? m.b : m.badged === true ? 1 : 0 };
   } catch (e) { return null; }
 }
 function savedAnswer(url, storefront, id, m, findId) {
   if (!m.files.length) return json(Object.assign({ error: "no photos", status: 404, saved: true }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "public, max-age=86400" });
-  // badged: scripts/qc_x_badge.py has put our QR badge on the photos (same names, so ?b=1 keeps old copies from showing).
-  // Until then the answer is kept 10 minutes only, so the badged photos take over soon after the job ran.
+  // b: scripts/qc_x_badge.py has put our "puroclassico.com" pill on the photos (same file names, so the links carry ?b=<b>
+  // and nobody keeps seeing an older copy). Until then the answer is kept 10 minutes only, so the marked photos take over
+  // soon after the job ran.
   const out = { storefront, listing_id: id, qc_count: Math.max(m.qc_count, m.files.length), saved: true,
-    thumbnails: m.files.map(f => url.origin + "/api/img?u=" + encodeURIComponent(QCX_PUBLIC + f + (m.badged ? "?b=1" : ""))) };
+    thumbnails: m.files.map(f => url.origin + "/api/img?u=" + encodeURIComponent(QCX_PUBLIC + f + (m.b ? "?b=" + m.b : ""))) };
   if (findId) out.find_id = String(findId);
-  return json(out, 200, { "cache-control": `public, max-age=${m.badged ? 86400 : 600}` });
+  return json(out, 200, { "cache-control": `public, max-age=${m.b ? 86400 : 600}` });
 }
 const noLookup = (why, findId) => json(Object.assign({ cached: false, limit: why }, findId ? { find_id: String(findId) } : {}), 404, { "cache-control": "no-store" });
 
@@ -249,7 +251,7 @@ async function live(context, url, storefront, id, findId) {
   const { request, env } = context;
   if (!env.REPSAPI_KEY || !env.SUPABASE_SERVICE_KEY) return null;
   const cap = env.QC_LIVE_CAP == null || env.QC_LIVE_CAP === "" ? LIVE_CAP : Math.max(0, parseInt(env.QC_LIVE_CAP, 10) || 0);
-  const cache = caches.default, key = new Request(`https://qc-cache.internal/x2/${storefront}/${id}`, { method: "GET" });   // x2 (1 Dec 2026): answers kept before the badge job existed are left behind
+  const cache = caches.default, key = new Request(`https://qc-cache.internal/x3/${storefront}/${id}`, { method: "GET" });   // the number goes up when kept answers must be left behind (x3, 3 Dec 2026: the photos' mark changed)
   const hit = await cache.match(key);
   if (hit) return hit;
   const keep = res => { context.waitUntil(cache.put(key, res.clone())); return res; };
@@ -272,7 +274,7 @@ async function live(context, url, storefront, id, findId) {
   const put = await withTimeout(fetch(`${QCX}${storefront}-${id}.json`, { method: "POST",
     headers: { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY, "x-upsert": "true", "content-type": "application/json", "cache-control": "max-age=60" },
     body: JSON.stringify(meta) }), 5000).then(r => r.ok).catch(() => false);
-  // a note for the badge job (scripts/qc_x_badge.py): this item's photos are new and clean
+  // a note for the mark job (scripts/qc_x_badge.py): this item's photos are new and clean
   if (put && files.length) context.waitUntil(fetch(`${QCX}todo/${storefront}-${id}`, { method: "POST",
     headers: { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY, "x-upsert": "true", "content-type": "text/plain" }, body: "1" }).catch(() => {}));
   const res = savedAnswer(url, storefront, id, { qc_count: q.total, files, at: Date.now() }, findId);

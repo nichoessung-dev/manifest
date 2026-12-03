@@ -67,9 +67,9 @@ check("an item with QC photos: looked up once, 5 photos stored (the newest run f
   && a.j.thumbnails.every(t => t.startsWith("https://www.puroclassico.com/api/img?u=") && decodeURIComponent(t).includes("/public/products/qc-x/weidian-7000000001-")) && store.has("weidian-7000000001.json") && store.has("weidian-7000000001-4.webp"), JSON.stringify([a.status, a.j.qc_count, calls]));
 check("an item the site does not list: no find_id (it has no page on the site)", !("find_id" in a.j));
 check("new photos: a note for the badge job, and the answer is kept 10 minutes only", store.has("todo/weidian-7000000001") && /max-age=600\b/.test(a.cc) && !a.j.thumbnails[0].includes("b%3D1"), a.cc);
-{ const rec = JSON.parse(store.get("weidian-7000000001.json").body); rec.badged = true; store.get("weidian-7000000001.json").body = JSON.stringify(rec); edge.clear(); }
+{ const rec = JSON.parse(store.get("weidian-7000000001.json").body); Object.assign(rec, { badged: true, mark: "pill", b: 2 }); store.get("weidian-7000000001.json").body = JSON.stringify(rec); edge.clear(); }
 a = await ask("weidian/7000000001", { headers: {} });
-check("after the badge job: the photo links carry ?b=1 and the answer is kept a day", a.j.thumbnails.every(t => decodeURIComponent(t).endsWith(".webp?b=1")) && /max-age=86400\b/.test(a.cc), a.cc);
+check("after the mark job: the photo links carry ?b=2 and the answer is kept a day", a.j.thumbnails.every(t => decodeURIComponent(t).endsWith(".webp?b=2")) && /max-age=86400\b/.test(a.cc), a.cc);
 edge.clear();
 a = await ask("weidian/7000000001", { headers: {} });
 check("the same item again, by anyone (no extension header): the stored photos, no second lookup", a.status === 200 && a.j.thumbnails.length === 5 && calls === 1);

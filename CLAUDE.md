@@ -694,10 +694,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   lookups used per day). Needs `REPSAPI_KEY` in Cloudflare Pages (owner adds it) and the SQL; until then it answers as
   before. Storage: about 0.4 MB per item with photos. The site's pages and the nightly QC bank never use qc-x.
   Test: `node scripts/qc_live_test.mjs`. Both are in place and it is on (1 Dec 2026).
-  Their badge (owner, 1 Dec 2026: "make the qc photos that show up be like this in the corner", with a picture of the QR
-  badge): the lookup stores the photos clean (a Cloudflare function cannot draw on a photo) and leaves a note
-  `qc-x/todo/<storefront>-<id>`; `scripts/qc_x_badge.py` (qc-x-badge.yml, every 15 minutes) puts the site's QR badge in
-  the top-right corner (`qc_badge.py corner()`), marks the record `badged`, and the photo links then carry `?b=1`.
+  Their mark (owner, 1 Dec 2026: the photos that show up should carry our mark in the corner; 3 Dec 2026, asked whether
+  the QR badge or the text: "i want 'puroclassico.com' only"): the small "puroclassico.com" pill (`qc_badge.py stamp()`,
+  as on the site's clean QC photos), never the QR badge. The lookup stores the photos clean (a Cloudflare function cannot
+  draw on a photo) and leaves a note `qc-x/todo/<storefront>-<id>`; `scripts/qc_x_badge.py` (qc-x-badge.yml, riding on
+  the Finds carousel every 15 minutes, as GitHub runs this repo's schedules about once a day) puts the pill on, marks
+  the record (`mark: "pill"`, `b`), and the photo links then carry `?b=<b>`. `--redo` fetched the items that had got the
+  QR badge on 1 to 3 Dec clean again.
   Logo (owner picked "A Viewfinder", blue): camera corners around a check (tools/icons.js). Welcome page (owner: "make it
   look way nicer"): a hero, a small drawn picture of an item page, three step cards. The link to the item's page shows
   only when the site has one (`find_id`, or photos from the site's bank).
