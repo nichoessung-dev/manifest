@@ -4,7 +4,8 @@ Weidian shops; Google Lens finds the same photo across the web, and many of its 
 carry the listing's real number. Run by .github/workflows/orig-lens.yml; the answers are its artifact, nothing is committed.
 
   python scripts/orig_lens.py ITEMS OUT.jsonl [--limit N]
-  ITEMS   data/orig_lens_items.txt: one find a line, "<find id>\t<its price in yuan>". The listing's main photo is read
+  ITEMS   data/orig_lens_items.txt: one find a line, "<find id>\t<its price in yuan>". Or data/orig_lens_tb.txt (3 Dec 2026):
+          a third column with the photo of the find's Taobao original from the photo search, to read that listing's number. The listing's main photo is read
           from Weidian at run time (getItemSkuInfo): its address names the shop, and shop ids stay out of this public
           repository. Nothing about the photo or the shop is written out.
   OUT     one line per find: the Lens matches that name a Taobao, Tmall, 1688 or Weidian listing, each with that listing's
@@ -111,8 +112,10 @@ def wd_photo(fid):
 
 
 def one(line):
-    fid, price = (line.split("\t") + ["", ""])[:2]
-    photo = wd_photo(fid)
+    fid, price, given = (line.split("\t") + ["", "", ""])[:3]
+    # a third column (3 Dec 2026): the photo of a Taobao original the 1688/Taobao photo search found, whose item number
+    # Oopbuy codes; Lens on that photo finds the listing's real number on marketplace and agent pages
+    photo = given.strip() or wd_photo(fid)
     rec = {"id": fid, "price": float(price or 0), "cands": []}
     if not photo: rec["err"] = "no listing photo"; return rec
     ans = lens(photo)
@@ -123,6 +126,7 @@ def one(line):
         blob = json.dumps(e, ensure_ascii=False)
         for plat, iid in listings(blob):
             if plat == "weidian" and iid.lstrip("0") == fid.lstrip("0"): continue   # its own listing
+            if given and plat == "weidian": continue   # looking for the Taobao original's own number
             k = plat + "/" + iid.lstrip("0")
             if k not in seen: seen[k] = {"plat": plat, "item": iid.lstrip("0"), "source": e.get("source") or "", "title": (e.get("title") or "")[:120],
                                          "link": (e.get("link") or "")[:300], "thumb": e.get("thumbnailUrl") or e.get("imageUrl") or ""}

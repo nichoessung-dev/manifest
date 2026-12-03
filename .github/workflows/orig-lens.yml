@@ -10,6 +10,9 @@ on:
       limit:
         description: "Finds this run (0: every line of the file)"
         default: "100"
+      items:
+        description: "List: data/orig_lens_items.txt (finds' own photos) or data/orig_lens_tb.txt (Taobao originals' numbers)"
+        default: "data/orig_lens_items.txt"
 permissions:
   contents: read
 concurrency:
@@ -26,6 +29,7 @@ jobs:
             scripts/orig_lens.py
             scripts/repsapi_qc.py
             data/orig_lens_items.txt
+            data/orig_lens_tb.txt
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -37,7 +41,7 @@ jobs:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
           REPSAPI_PAUSE: '0.3'
-        run: python -u scripts/orig_lens.py data/orig_lens_items.txt lens.jsonl --limit "${{ inputs.limit || '100' }}"
+        run: python -u scripts/orig_lens.py "${{ inputs.items || 'data/orig_lens_items.txt' }}" lens.jsonl --limit "${{ inputs.limit || '100' }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
