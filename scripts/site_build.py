@@ -48,6 +48,14 @@ def build(key, out):
     rows = json.load(open(os.path.join(ROOT, "data", "sites", key + ".json"), encoding="utf8"))["items"]
     rows = [{k: v for k, v in r.items() if k != "src"} for r in rows if r.get("img")]
     if len(rows) < 300: sys.exit("only %d finds with a photo in data/sites/%s.json: no build" % (len(rows), key))
+    # a mixed first screen and a mixed sheet: each category spread evenly over the list, its own order kept (the app
+    # shows finds without views in the catalogue's order)
+    seen, size = {}, {}
+    for r in rows: size[r["cat"]] = size.get(r["cat"], 0) + 1
+    def place(r):
+        k = seen.get(r["cat"], 0); seen[r["cat"]] = k + 1
+        return (k + 0.5) / size[r["cat"]]
+    rows = [r for _, _, r in sorted(((place(r), n, r) for n, r in enumerate(rows)), key=lambda t: t[:2])]
     ids = [r["id"] for r in rows]
     if len(set(ids)) != len(ids): sys.exit("a find is in the list twice")
 
