@@ -43,13 +43,21 @@ def options(d):
     """[(name, photo, lowest price of that option in yuan or None)] of the listing's colour options, then its main photo.
     The price is the cheapest SKU with that option (an original can sell a tee and a hoodie in one listing)."""
     out = []
-    skus = [s for s in ((d.get("variants") or {}).get("skus") or []) if isinstance(s, dict)]
+    skus = [s for s in ((d.get("variants") or {}).get("skus") or []) if isinstance(s, dict) and isinstance(s.get("price"), (int, float))]
+    by_val, by_img = {}, {}
+    for s in skus:
+        for a in (s.get("attrs") or {}).values(): by_val[str(a)] = min(by_val.get(str(a), s["price"]), s["price"])
+        if s.get("image"): by_img[s["image"]] = min(by_img.get(s["image"], s["price"]), s["price"])
     for o in ((d.get("variants") or {}).get("options") or []):
+        vals = [str(x) for x in (o.get("values") or [])]
+        alts = [[str(x) for x in (o.get(k) or [])] for k in ("values_cn", "values_en", "values_pl")]
         for v, u in ((o.get("images") or {}).items()):
             if not (isinstance(u, str) and u): continue
-            ps = [s.get("price") for s in skus if (s.get("attrs") or {}).get(o.get("name")) == v and isinstance(s.get("price"), (int, float))]
-            ps += [s.get("price") for s in skus if not ps and s.get("image") == u and isinstance(s.get("price"), (int, float))]
-            out.append((str(v)[:60], u, min(ps) if ps else None))
+            p = by_val.get(str(v)) or by_img.get(u)
+            for al in alts:   # an image keyed by the Chinese name while the SKUs carry the English one (or the other way)
+                if p is None and str(v) in al and al.index(str(v)) < len(vals): p = by_val.get(vals[al.index(str(v))])
+                if p is None and str(v) in vals and vals.index(str(v)) < len(al): p = by_val.get(al[vals.index(str(v))])
+            out.append((str(v)[:60], u, p))
     if d.get("main_image"): out.append(("main photo", d["main_image"], None))
     return out
 

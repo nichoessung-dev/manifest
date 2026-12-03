@@ -3,12 +3,30 @@
 // JSON line (resumable; an error is tried again on the next run; exit 4 after 12 empty answers in a row).
 // Run by .github/workflows/orig-search.yml on data/orig_search_items.json; the answers are scored and checked by eye
 // outside this repository, and only sure moves come back as data/originals.json (scripts/apply_originals.py).
-// Usage: node scripts/orig_search.js <items.json [[id, mainImg, cnyPrice], ...]> <out.jsonl> <worker i> <workers n> [taobao]
+// Usage: node scripts/orig_search.js <items.json [[id, "wd" | "site", cnyPrice], ...]> <out.jsonl> <worker i> <workers n> [taobao]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [, , LIST, OUT, WI, WN, TB] = process.argv;
 const SITE = 'https://www.oopbuy.com';
 const items = JSON.parse(fs.readFileSync(LIST, 'utf8')).filter((_, i) => i % +WN === +WI);
+// The list holds no photo addresses: a Weidian photo address names the shop, and shop ids stay out of this public
+// repository. "wd" reads the listing's main photo from Weidian at run time, "site" takes the find's photo on our site.
+const SITE_PHOTO = (() => { try {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'functions', '_lib', 'catalog.js'), 'utf8');
+  const i = src.indexOf('export const PREFIX = '), pre = JSON.parse(src.slice(i + 22, src.indexOf(';\n', i)));
+  const rows = JSON.parse(src.slice(src.indexOf('export const ROWS = ') + 20).trim().replace(/;$/, ''));
+  const m = {};
+  for (const r of rows) { let u = String(r[11] || ''); for (const [k, v] of Object.entries(pre)) if (u.startsWith(k) && !/^(https?:)?\//.test(u)) { u = v + u.slice(k.length); break; }
+    if (u.startsWith('/')) u = 'https://www.puroclassico.com' + u; m[String(r[0])] = u; }
+  return m; } catch (e) { return {}; } })();
+async function photoOf(id, img) {
+  if (img === 'site') return SITE_PHOTO[id] || '';
+  if (img !== 'wd') return img;
+  const u = 'https://thor.weidian.com/detail/getItemSkuInfo/1.0?param=' + encodeURIComponent(JSON.stringify({ itemId: String(id) }));
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Referer: 'https://weidian.com/' } });
+  const p = (((await r.json()) || {}).result || {}).itemMainPic || '';
+  return p.startsWith('//') ? 'https:' + p : p;
+}
 // searched already (answers without an error); an error is tried again on the next run
 const done = new Set(fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').split('\n').filter(Boolean).map(l => { try { const r = JSON.parse(l); return r.err ? null : r.id; } catch (e) { return null; } }) : []);
 const TMP = path.join(path.dirname(OUT), 'q_w' + WI + (TB ? 't' : '') + '.jpg');
@@ -33,9 +51,12 @@ const slim = a => (a || []).slice(0, 14).map(x => ({ spu: x.spuNo, t: x.subject,
     if (++n % 40 === 0) { try { await fresh(); } catch (e) {} }     // the page grows until the renderer crashes
     let rec = null;
     for (let tryN = 0; tryN < 2 && !rec; tryN++) {
-      const r0 = { id, img, cny };
+      const r0 = { id, cny };
       try {
-        const u = /geilicdn\.com/.test(img) && !img.includes('?') ? img + '?w=800' : img;
+        const src = await photoOf(id, img);
+        if (!src) throw new Error('no photo');
+        if (img === 'site') r0.img = src;   // our own photo; a Weidian address is never written out (it names the shop)
+        const u = /geilicdn\.com/.test(src) && !src.includes('?') ? src + '?w=800' : src;
         if (u.startsWith('file://')) fs.copyFileSync(u.slice(7), TMP);
         else { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error('photo ' + r.status); fs.writeFileSync(TMP, Buffer.from(await r.arrayBuffer())); }
         got = {};

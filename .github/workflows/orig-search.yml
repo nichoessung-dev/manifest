@@ -1,6 +1,7 @@
 name: Originals photo search
 # The fourth originals pass (owner, 2 Dec 2026: "can we speed this up somehow ... using multiple agents"): the photo search
-# of data/orig_search_items.json ([find id, its Weidian listing's main photo, price]) through Oopbuy's public photo search
+# of data/orig_search_items.json ([find id, "wd" or "site", price]: the photo is read at run time, from Weidian or from our
+# own catalogue, because a Weidian photo address names the shop and shop ids stay out of this repo) through Oopbuy's public photo search
 # (1688 and Taobao tabs, scripts/orig_search.js), spread over 10 runners with 4 browsers each. Each runner uploads its
 # answers as an artifact (orig-search-<n>, kept 3 days); nothing is committed. His finds and swapped finds are never in
 # the list (hard rule, owner 2 Dec 2026).
@@ -24,6 +25,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/orig_search.js
+            functions/_lib/catalog.js
             data/orig_search_items.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
