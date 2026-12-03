@@ -250,11 +250,11 @@ def main():
                    "title": title, "price": cny, "usd": round(r["usd"], 2), "qc": 0, "seller": "Weidian", "rating": 0, "views": 0,
                    "variants": [["Standard", cny]], "img": "", "g": "w" if WOMEN.search(name) else "m", "itemId": x,
                    "_src": r["src"], "_tab": min(r["tabs"], key=lambda g: order[g])}
-    # photos: kept when the sheet's photo is the same as last time
+    # photos: stored once per find
     todo = []
     for x, row in rows.items():
         o = old.get(x)
-        if o and o.get("img") and o.get("src") == row["_src"]: row["img"] = o["img"]
+        if o and o.get("img"): row["img"] = o["img"]; row["_src"] = o.get("src") or row["_src"]   # the sheet's photo addresses change between reads: a stored photo stays
         else: todo.append(x)
     if a.limit: todo = todo[:a.limit]
     print("items %d (skipped %d), photos to store %d" % (len(rows), skipped, len(todo)), flush=True)
