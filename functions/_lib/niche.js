@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n20";
+export const NICHE_VER = "n21";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1148,12 +1148,15 @@ ${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28
   ${R} .v9-nav>.v9-nl:not([href="/guides"]),${R} header.h nav>a:not([href="/guides"]){display:flex!important}
 }
 /* tablets, the parts under the header. One filter control: the words in a row from 561px (the phone's Filters button
-   and its deck stayed above them up to 760px), and the count with them from 720px, where it fits. The categories are one row at
+   and its deck stayed above them up to 760px), and the count with them from 720px, where it fits. Without the deck the row sticks to the top of the screen when
+   the page scrolls (it hung 64px down, under where the deck was), and a row that slides keeps its left margin on a
+   touch screen (the app's snap pulled the first word to the screen's edge). The categories are one row at
    every width under 1100px: in the middle when they fit, sliding when they do not (from 641px they wrapped, one word
    alone on a second line; in Spanish the row needs 886px). A sliding row runs to the edges of the screen (it was cut
    off inside the page's margin) and starts on the tiles' left edge. */
-@media (min-width:560.02px){${R} .toolbar .deck{display:none!important}}
-@media (min-width:560.02px) and (max-width:719.98px){${R} .filters-row .count{display:none!important}}
+@media (min-width:560.02px){${R} .toolbar .deck{display:none!important}${R} .toolbar .subdeck{top:0!important}}
+@media (min-width:560.02px) and (max-width:719.98px){${R} .filters-row .count{display:none!important}${R} .filters-row{column-gap:18px!important}}
+${R} .filters-row{scroll-padding-inline:22px}
 @media (max-width:1099.98px){
   ${R} .v9-cat-row{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none;margin-inline:-24px!important;padding:0 22px!important;scroll-padding-inline:22px}
   ${R} .v9-cat-row::-webkit-scrollbar{display:none}
@@ -1161,7 +1164,14 @@ ${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28
   ${R} .v9-cat-row>:last-child{margin-right:auto!important}
 }
 @media (max-width:560px){${R} .v9-cat-row{margin-inline:-16px!important}}
-@media (min-width:640.02px) and (max-width:819.98px){${R} .v9-cat{padding-inline:13px!important}}`;
+@media (min-width:640.02px) and (max-width:819.98px){${R} .v9-cat{padding-inline:13px!important}}
+/* how to order: the offer is a soft card and its Copy a pill (both kept the square ink frame: their corners are set
+   without !important, which faced() does not turn) */
+${R} .nh .nh-offer{padding:28px 28px 24px!important;border:0!important;border-radius:24px!important;background:var(--surface-2)!important}
+${R} .nh .nh-code{border-top:1px solid var(--line-2)!important}
+${R} .nh .nh-code button{border:0!important;border-radius:999px!important;background:var(--ground)!important;transition:background .15s ease,color .15s ease}
+@media (hover:hover){${R} .nh .nh-code button:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
+@media (max-width:560px){${R} .nh .nh-offer{padding:24px 22px 22px!important;border-radius:20px!important}}`;
 // A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
 // place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
 const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],

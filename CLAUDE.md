@@ -300,10 +300,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   byte for byte the same (3 Dec 2026). The header is one row of 72px on every page and width (the app's row was 56px
   from 720px, a server page's 72px): the name, then search, Menu and the globe on the right up to 999px, the menu's
   words from 1000px, and the Menu list opens from its right edge. From 561px the filters are one row of words (the
-  phone's Filters button and its deck stayed above them up to 760px), with the count from 720px. The categories are one
+  phone's Filters button and its deck stayed above them up to 760px), with the count from 720px; the row then sticks
+  at the top of the screen (`.subdeck{top:0}`, it hung 64px down under where the deck was). The categories are one
   row under 1100px: in the middle when they fit, sliding to the screen's edges when not (Spanish needs 886px). The photo
   viewer is a dark sheet over a blurred page and a cut-out sits on a light tile; server cards are the app's tile;
-  cut-outs in dark mode sit on #27272A. With no filter chosen the count is "11,424 finds", not "11,424 of 11,424
+  cut-outs in dark mode sit on #27272A; the offer on /how-to-order is a soft card with a Copy pill (`faced()` turns
+  only corners written with !important, so a shared rule without it stays square; a scan of every page type for
+  framed or filled boxes with corners under 3px found this one). With no filter chosen the count is "11,424 finds", not "11,424 of 11,424
   finds": `patches` in SITES (`COUNT_PATCHES`, two lines of the app; the test tries it in ten languages). Old Money
   Sheet still has the tablet gaps (two filter controls from 561 to 760px, categories wrapping, header icons packed
   left from 561 to 719px, no menu words and no Menu from 1000 to 1099px) and the 56px against 72px header: the same
