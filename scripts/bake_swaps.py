@@ -220,6 +220,11 @@ def bake(swaps, items, old, checked=None):
 # force, so they reach everything the look-alikes reach (site.js SWAP_HIDE, the app, counts, emails, similar finds).
 DUPES = "data/dupes.json"
 COPIES = "data/reseller_copies.json"
+# One find per item (owner, 3 Dec 2026: "on the whole site, i want no duplicates or extremly similar items at all", "i only
+# want the best item"; colours stay): data/same_items.json, the same item in the same colour checked by eye, the best one
+# kept. "copy_of" hides another's copy (his find is always the one kept), "his_copy_of" his own weaker copy of an item he
+# lists twice (best photo, QC photos, material, views, favourites, Buy clicks).
+SAME = "data/same_items.json"
 
 
 def dupes_of(root, swaps, hide_of):
@@ -229,6 +234,10 @@ def dupes_of(root, swaps, hide_of):
         d = {}
     try:   # reseller copies of a find the site has on the original listing (data/reseller_copies.json, 2 Dec 2026)
         d = {**(json.load(open(os.path.join(root, COPIES), encoding="utf-8")).get("copy_of") or {}), **d}
+    except (OSError, ValueError):
+        pass
+    try:
+        d = {**(json.load(open(os.path.join(root, SAME), encoding="utf-8")).get("copy_of") or {}), **d}
     except (OSError, ValueError):
         pass
     if not d:
@@ -254,7 +263,11 @@ def his_dupes_of(root, hide_of):
     try:
         d = json.load(open(os.path.join(root, DUPES), encoding="utf-8")).get("his_dupe_of") or {}
     except (OSError, ValueError):
-        return {}
+        d = {}
+    try:
+        d = {**(json.load(open(os.path.join(root, SAME), encoding="utf-8")).get("his_copy_of") or {}), **d}
+    except (OSError, ValueError):
+        pass
     return dict(sorted((str(k), str(v)) for k, v in d.items() if str(k) not in hide_of and str(k) != str(v)))
 
 
