@@ -252,6 +252,21 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   trucking company). Still to do when he says so: its own /extension page (it goes home on niche sites today), the
   extension's links moving to the domain, and the community (he is making a new Discord).
 
+- 3 Dec 2026, late: www.oldmoneysheet.com is Bob Grisch's site (owner: a site for one TikTok creator, @bobgrisch,
+  beacons.ai/chinasideoffical, with "only his products": "so just copy their links and photos and use that", "also just
+  add qc photos and make them say puroclassico.com in the corner"; he chose "Only on his site", "Rename it for him",
+  "Litbuy only, his code BOB", and "Yes, move it now"). See "A site with its own build" below. Old Money Sheet lives on
+  its preview only (https://oldmoney.manifest-bq9.pages.dev), its email timer is paused (it had no members), and the
+  /reddit kit still names the old domain: ask before using it. Asked about the domain's emails he said "keep sending we
+  have no subsribers, but make them like tailored for his finds": Bob's own sign-up card and emails (his finds, Litbuy,
+  code BOB) are the next step there.
+- 3 Dec 2026, late: he bought thehaulhelper.com for Haul Helper and asked for "the same qc photos and products as
+  puroclassico" and "a full email system". Both domains are on the Pages project (added through the API); they turn
+  Active once he adds the two CNAME records (@ and www to manifest-bq9.pages.dev). The list is built and waits for his
+  part (he got a prompt for Claude in Chrome): the DNS records, `https://www.thehaulhelper.com/**` in Supabase's
+  Redirect URLs, scripts/repsheet_accounts.sql, a Plunk project for the domain, `REPSHEET_PLUNK_API_KEY` in Cloudflare
+  Pages and GitHub, and the three Plunk workflows. His page of its email drafts: "Haul Helper emails" (Artifact list).
+
 ## Systems worth knowing
 - Niche sites (1 Dec 2026): the owner's own sites for one group of finds each, on this deployment (docs/PLAYBOOK.md 3.1,
   strategy C, like Wishifinds but lighter). `functions/_lib/niche.js`: `SITES` (name, `keep`: the app's "Your style" rules
@@ -379,6 +394,34 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   "Search 300+ finds". The crawl checks that the home page's search line and the line under its title agree. A niche
   home page has its grid right under the hero, so its first 8 photos are eager and the first 4 high, like a hub's
   (`serverCards(..., nsite ? 0 : 8)` in the middleware): largest paint on a slow phone 5.3 s to 2.8 s.
+- A site with its own build (3 Dec 2026, Bob Grisch, key `bob`): a site whose finds are NOT Puro Classico's. His finds
+  never enter index.html on main, so no list, email, bot or partner page of ours can see them.
+  `scripts/site_sheet.py bob` reads his Google Sheet's tabs (names, Litbuy links, prices, photos; no AI), stores each
+  photo once as `products/pc2/bob-<id>-t1.webp` (cut-out) or `-p1.webp`, and writes data/sites/bob.json (4,875 finds;
+  a stored photo stays, the sheet's photo addresses change between reads). `scripts/site_build.py bob --push` makes a
+  worktree of HEAD, puts his finds in place of the catalogue, Litbuy first and locked (`LOCK_AGENT`), our Litbuy code
+  swapped for BOB, `SITE_BUILD = "bob"` in functions/_lib/site_build.js (always "" on main, never edit it by hand),
+  makes catalog.js, products.json and the sitemap again and force-pushes the branch `bob` (Cloudflare deploys it at
+  bob.manifest-bq9.pages.dev). Every line it patches must match exactly or it stops. On that build every host is the
+  site. On main, a niche host entry with `build` (niche_hosts.js) makes the middleware hand page requests to the build
+  with `x-site-host` (`siteProxy`, `siteCtx`); /api/, /e/, /go/, /r/, /c/ and /unsubscribe stay on main, where the keys
+  are. Run site_build.py after EVERY change to the engine that his site should get (a push to main alone does not
+  change his pages), deploy the build before a main change that depends on it, and bump `NICHE_VER` after editing
+  niche.js. Workflows: Site sheet (site-sheet.yml, nightly: the sheet, then the build) and Site QC photos
+  (site-qc.yml: `scripts/site_qc.py`, repsapi.pl per find in 4 shards, photos with the puroclassico.com pill in
+  products/qc/, the list in data/sites/bob_qc.json, then the build). Only 27 of his 4,875 finds had QC photos at the
+  source on 3 Dec 2026 (126 photos). /api/qc answers his list first on his host (`fromSiteBank`).
+  The site is the `bob` entry in niche.js, made from Haul Helper's entry (`own: true`: its own canonicals and notice;
+  `agent: "litbuy"`: no guides, tools or other agents' pages, no links to them, no menu of other agents on a find's
+  page). Crawl it from a local build, not from main (main's catalogue has other brands):
+  `python3 scripts/site_build.py bob --out DIR`, then in DIR `node scripts/niche_crawl.mjs bob https://www.oldmoneysheet.com`.
+- Preview deployments have no secrets (Cloudflare gives them none), so a site that lives on a preview has no sign-in
+  and no lookups at the source. Stored QC photos answer without keys since 3 Dec 2026 (qc.js: Haul Helper showed none
+  on its preview, every answer was "server not configured"). The preview branches do not follow main: push them
+  (`git push -f origin HEAD:repsheet`, `HEAD:oldmoney`) after a change they should show.
+- Haul Helper's list (3 Dec 2026): `mail` in niche_hosts.js, `acct`, `joined` and `nudge` in niche.js, the `repsheet`
+  entry of SITES in niche_mailer.py (every find: `style: None`; Inter headings, round corners and the blue button
+  through `head_weight`, `radius`, `btn_radius`, `btn`; the weekly email on Saturdays) and its job in niche-email.yml.
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
