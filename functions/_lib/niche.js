@@ -12,11 +12,11 @@ import { OLD_MONEY } from "./content.js";
 import { P, shown, esc, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid, score, money, productUrl, swapCounts } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
-import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
+import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts and address
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n28";
+export const NICHE_VER = "n29";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -184,7 +184,11 @@ const SITES = [{
 // site has none of these finds). `agent`: one agent, every Buy opens it (the build sets the app's LOCK_AGENT and his
 // code). The general site's look in white and ink, without its mark and blue. No `acct`: no sign-in, stars or tour.
 { const rep = SITES.find(s => s.key === "repsheet"), BOB = 'data-niche="bob"';
-  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy", acct: undefined, joined: undefined, nudge: undefined, mail: undefined,
+  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy",
+    // his sign-up card (the offer as his link in bio names it, read 3 Dec 2026) and his own list
+    acct: { ...rep.acct, gate_h: "Get 40% off shipping", gate_sub: "Sign up free. We email you Bob's Litbuy code for 40% off shipping and new-user coupons, and his best new finds every week." },
+    joined: "You're in. Your Litbuy code is on its way to your inbox.",
+    nudge: "Saved on this device. Sign up free to keep your saves everywhere and get 40% off shipping on Litbuy.",
     sheet: "Finds spreadsheet",
     title: c => `Bob Grisch: ${c.plus} Finds on Litbuy With Code BOB`,
     desc: c => `Every find from Bob Grisch's sheet in one place: ${c.plus} items with photos and prices. Each one opens on Litbuy with code BOB.`,
@@ -281,9 +285,10 @@ async function tablesReady(env, site) {
   _tab.set(site.key, { ok, at: Date.now() });
   return ok;
 }
-export async function nicheAccounts(env, url, site) {
+export async function nicheAccounts(env, url, site, fwd) {
   if (!site.acct) return { on: false, live: false };   // a site without a card and a list of its own has no account parts at all
-  const live = !!(env && env[site.key.toUpperCase() + "_PLUNK_API_KEY"] && env.SUPABASE_SERVICE_KEY) && await tablesReady(env, site);
+  // (a site's own build has no keys: main says whether the list is on, with the page request it hands over)
+  const live = SITE_BUILD ? !!fwd : !!(env && nicheVar(env, site, "PLUNK_API_KEY") && env.SUPABASE_SERVICE_KEY) && await tablesReady(env, site);
   const q = url.searchParams.get("acct");   // ?acct=1 shows the account parts anywhere, ?acct=0 the state without them
   const look = q !== "0" && (/\.pages\.dev$|\.localhost$/i.test(url.hostname) || q === "1");
   return { on: q !== "0" && (live || look), live };
@@ -1603,7 +1608,7 @@ export async function nicheRewrite(ctx, res, url, site) {
   const short = !cacheable && (res.status === 200 || (res.status === 404 && html)) && ctx.request.method === "GET" && !res.headers.has("set-cookie") && shortOk(url);
   const key = cacheable ? new Request(`https://ssr-cache.internal/niche/${site.key}/${NICHE_VER}/${url.host}${url.pathname}${url.search}`) : short ? shortKey(site, url) : null;
   if (key && !short) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
-  const [rep, raw, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(), html ? nicheAccounts(ctx.env, url, site) : null]);
+  const [rep, raw, acct] = await Promise.all([reportedIds(ctx.env, url.origin), res.text(), html ? nicheAccounts(ctx.env, url, site, ctx.request.headers.get("x-site-acct") === "1") : null]);
   setHidden(rep);   // so the counts leave out the hidden finds
   const c = nicheCounts(site);
   let body;

@@ -159,3 +159,63 @@ jobs:
         with:
           name: niche-email-preview-repsheet
           path: niche_email_preview
+  # Bob Grisch (key bob, on www.oldmoneysheet.com; 3 Dec 2026): his own list (bob_* tables, scripts/bob_accounts.sql), his
+  # finds only, Litbuy with his code. The keys are the domain's, set up for Old Money Sheet: OLDMONEY_PLUNK_API_KEY,
+  # OLDMONEY_FROM, OLDMONEY_REPLY_TO, OLDMONEY_EMAIL=off, OLDMONEY_STOP_LINES_OFF_UNTIL (`env` in niche_hosts.js).
+  bob:
+    if: ${{ vars.OLDMONEY_EMAIL != 'off' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: bob
+      MODE: ${{ github.event.inputs.mode || 'run' }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      UNSUB_SECRET: ${{ secrets.UNSUB_SECRET }}
+      PLUNK_API_KEY: ${{ secrets.OLDMONEY_PLUNK_API_KEY }}
+      PROVIDER_AUTOMATED: plunk
+      PROVIDER_NEWS: plunk
+      NICHE_FROM: ${{ vars.OLDMONEY_FROM }}
+      NICHE_REPLY_TO: ${{ vars.OLDMONEY_REPLY_TO }}
+      FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS }}
+      EMAIL_LOGOS: ${{ vars.EMAIL_LOGOS }}
+      STOP_LINES_OFF_UNTIL: ${{ vars.OLDMONEY_STOP_LINES_OFF_UNTIL }}
+    steps:
+      # Without the site's Plunk key there is nothing to do: say so and stop here, before anything is installed.
+      - name: Plunk key
+        id: key
+        run: |
+          if [ -n "$PLUNK_API_KEY" ] || [ "$MODE" = "preview" ]; then
+            echo "have=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::OLDMONEY_PLUNK_API_KEY is not set, so Bob Grisch email is not switched on yet and nothing was sent. Add it under Settings, Secrets and variables, Actions."
+          fi
+      - uses: actions/checkout@v4
+        if: ${{ steps.key.outputs.have == '1' }}
+      - uses: actions/setup-python@v5
+        if: ${{ steps.key.outputs.have == '1' }}
+        with:
+          python-version: '3.11'
+      - run: pip install pillow   # the square product pictures in its emails (email/bob/<id>.jpg)
+        if: ${{ steps.key.outputs.have == '1' }}
+      - name: Send
+        id: send
+        if: ${{ steps.key.outputs.have == '1' }}
+        run: python scripts/niche_mailer.py "$SITE" "$MODE"
+        env:
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TEST_TEMPLATE: ${{ github.event.inputs.template }}
+          PREVIEW_DIR: niche_email_preview
+      - name: Tables missing
+        if: ${{ steps.send.outputs.nosql == '1' }}
+        run: echo "The site's tables are not in Supabase yet, so no email went out. Run scripts/bob_accounts.sql in the Supabase SQL editor."
+      - name: Stop line hit
+        if: ${{ steps.send.outputs.stopline != '' }}
+        run: echo "Marketing email is stopped ($STOPLINE). Check the cause, then set the OLDMONEY_STOP_LINES_OFF_UNTIL variable to a date."
+        env:
+          STOPLINE: ${{ steps.send.outputs.stopline }}
+      - name: Preview files
+        if: ${{ github.event.inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: niche-email-preview-bob
+          path: niche_email_preview

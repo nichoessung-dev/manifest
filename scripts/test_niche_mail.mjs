@@ -50,7 +50,10 @@ const hex = msg => createHmac("sha256", SECRET).update(msg).digest("hex");
 // ---------------------------------------------------------------- 1. the site and its tables
 const om = nicheMail(WWW);
 assert.ok(om && om.key === "oldmoney" && om.mail.name === "Old Money Sheet" && om.mail.from === "hello@oldmoneysheet.com");
-assert.equal(nicheMail(PREVIEW), om); assert.equal(nicheMail("oldmoney.localhost"), om); assert.equal(nicheMail("oldmoneysheet.com"), null, "the domain is another site's now");
+assert.equal(nicheMail(PREVIEW), om); assert.equal(nicheMail("oldmoney.localhost"), om); { const bob = nicheMail("oldmoneysheet.com");   // the domain is Bob Grisch's: his own list, with the domain's keys
+  assert.ok(bob && bob.key === "bob" && bob !== om && nicheMail("www.oldmoneysheet.com") === bob && bob.mail.name === "Bob Grisch");
+  assert.equal(nicheDb(bob).members, "bob_members"); assert.equal(nicheDb(bob).salt, "bob:");
+  assert.equal(nicheVar(ENV, bob, "PLUNK_API_KEY"), PLUNK, "the keys of the domain's Plunk project (mail.env)"); }
 for (const h of ["www.puroclassico.com", "fb.puroclassico.com", "www.archive-finds.com", "archive.manifest-bq9.pages.dev", "manifest-bq9.pages.dev", "evil-oldmoneysheet.com", ""]) assert.equal(nicheMail(h), null, h);
 assert.deepEqual(nicheDb(om), { key: "oldmoney", members: "oldmoney_members", saves: "oldmoney_saves", sends: "oldmoney_email_sends", events: "oldmoney_email_events", state: "oldmoney_email_state", salt: "oldmoney:", name: "Old Money Sheet" });
 assert.equal(nicheVar(ENV, om, "PLUNK_API_KEY"), PLUNK); assert.equal(nicheVar({}, om, "FROM"), "");

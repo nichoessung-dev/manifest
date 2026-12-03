@@ -57,6 +57,14 @@ const LOOKS = {
     dark: { bg: "#0F1726", card: "#172236", ink: "#F3EBDB", mut: "#A9AFBD", line: "#2A364D", btnInk: "#0F1726" },
     serif: "'Instrument Serif',Georgia,'Times New Roman',serif", weight: 400,
     font: "https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" },
+  // Haul Helper: white and ink, Inter, round corners, the extension's blue button (in light and dark)
+  repsheet: { bg: "#FFFFFF", card: "#F5F5F7", ink: "#111113", mut: "#6B6B70", line: "#E5E5EA", btnInk: "#FFFFFF", btn: "#0071E3", r: 14, rb: 999,
+    dark: { bg: "#0B0B0C", card: "#1C1C1E", ink: "#F5F5F7", mut: "#A1A1A6", line: "#2C2C2E", btnInk: "#FFFFFF", btn: "#0071E3" },
+    serif: SANS, weight: 600, font: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" },
+  // Bob Grisch: the same shapes in white and ink, no blue
+  bob: { bg: "#FFFFFF", card: "#F5F5F7", ink: "#111113", mut: "#6B6B70", line: "#E5E5EA", btnInk: "#FFFFFF", r: 14, rb: 999,
+    dark: { bg: "#0B0B0C", card: "#1C1C1E", ink: "#F5F5F7", mut: "#A1A1A6", line: "#2C2C2E", btnInk: "#0B0B0C" },
+    serif: SANS, weight: 600, font: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" },
 };
 const lookOf = site => LOOKS[site.key] || LOOKS.oldmoney;
 
@@ -67,7 +75,7 @@ export function codeEmail(site, code, link, host) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${name}</title>
 <link href="${L.font}" rel="stylesheet">
-<style>@media (prefers-color-scheme:dark){.bg{background:${D.bg}!important}.ink{color:${D.ink}!important}.mut{color:${D.mut}!important}.rule{background:${D.line}!important}.box{background:${D.card}!important;border-color:${D.line}!important}.btn{background:${D.ink}!important}.btn a{color:${D.btnInk}!important}}</style></head>
+<style>@media (prefers-color-scheme:dark){.bg{background:${D.bg}!important}.ink{color:${D.ink}!important}.mut{color:${D.mut}!important}.rule{background:${D.line}!important}.box{background:${D.card}!important;border-color:${D.line}!important}.btn{background:${D.btn || D.ink}!important}.btn a{color:${D.btnInk}!important}}</style></head>
 <body class="bg" style="margin:0;padding:0;background:${L.bg};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code is ${esc(code)}. It expires soon.</div>
 <table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" bgcolor="${L.bg}" style="background:${L.bg};"><tr><td align="center" style="padding:36px 16px 44px;">
@@ -76,8 +84,8 @@ export function codeEmail(site, code, link, host) {
 <tr><td class="rule" height="1" style="height:1px;line-height:1px;font-size:1px;background:${L.line};">&nbsp;</td></tr>
 <tr><td class="ink" style="padding:34px 0 12px;${head}font-size:34px;line-height:40px;">Your sign-in code</td></tr>
 <tr><td class="mut" style="padding:0 0 24px;font-family:${SANS};font-size:16px;line-height:25px;color:${L.mut};">Type it on ${esc(host)} to sign in, or tap the button on this device.</td></tr>
-<tr><td style="padding:0 0 26px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="box ink" style="padding:16px 26px;border:1px solid ${L.line};border-radius:2px;background:${L.card};font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:32px;line-height:36px;font-weight:700;letter-spacing:.28em;color:${L.ink};">${esc(code)}</td></tr></table></td></tr>
-<tr><td style="padding:0 0 30px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="btn" bgcolor="${L.ink}" style="border-radius:2px;background:${L.ink};"><a href="${esc(link)}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-size:15px;line-height:18px;font-weight:500;color:${L.btnInk};text-decoration:none;">Sign in</a></td></tr></table></td></tr>
+<tr><td style="padding:0 0 26px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="box ink" style="padding:16px 26px;border:1px solid ${L.line};border-radius:${L.r || 2}px;background:${L.card};font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:32px;line-height:36px;font-weight:700;letter-spacing:.28em;color:${L.ink};">${esc(code)}</td></tr></table></td></tr>
+<tr><td style="padding:0 0 30px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="btn" bgcolor="${L.btn || L.ink}" style="border-radius:${L.rb || 2}px;background:${L.btn || L.ink};"><a href="${esc(link)}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-size:15px;line-height:18px;font-weight:500;color:${L.btnInk};text-decoration:none;">Sign in</a></td></tr></table></td></tr>
 <tr><td class="mut" style="padding:0;font-family:${SANS};font-size:13px;line-height:20px;color:${L.mut};">The code expires soon. If you didn't ask for it, ignore this email: nobody can sign in without it.</td></tr>
 <tr><td class="mut" style="padding:28px 0 0;font-family:${SANS};font-size:12px;line-height:18px;color:${L.mut};">&copy; ${name}</td></tr>
 </table></td></tr></table></body></html>`;

@@ -10,7 +10,7 @@ import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
 import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE } from "./_lib/archive.js";
-import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
+import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest, nicheAccounts } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
 import { SITE_BUILD } from "./_lib/site_build.js";   // a site with its own build (3 Dec 2026)
 import { NICHE_HOSTS } from "./_lib/niche_hosts.js";
 import { giveawayShow, giveawayRewrite, renderGiveaway } from "./_lib/giveaway.js";   // the Christmas giveaway (3 Dec 2026)
@@ -114,6 +114,8 @@ async function siteProxy(ctx, url, site) {
   const h = new Headers();
   for (const k of ["accept", "accept-language", "if-none-match", "if-modified-since", "user-agent", "range"]) { const v = ctx.request.headers.get(k); if (v) h.set(k, v); }
   h.set("x-site-host", url.hostname);
+  // the build has no keys: main tells it whether the site's own list is on (sign-in, stars, the card)
+  if (site.acct && /html/i.test(ctx.request.headers.get("accept") || "")) { try { if ((await nicheAccounts(ctx.env, url, site)).live) h.set("x-site-acct", "1"); } catch (e) {} }
   const r = await fetch(site.build + url.pathname + url.search, { method: ctx.request.method, headers: h, redirect: "manual" });
   const out = new Response(r.body, r), loc = out.headers.get("location");
   if (loc && loc.startsWith(site.build)) out.headers.set("location", url.origin + loc.slice(site.build.length));

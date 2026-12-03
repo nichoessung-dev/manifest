@@ -23,7 +23,11 @@ export const NICHE_HOSTS = [
   // Bob Grisch (owner, 3 Dec 2026: the site for one TikTok creator, @bobgrisch, with "only his products": the finds of
   // his own sheet, Litbuy only, his code BOB). A build of its own. On www.oldmoneysheet.com since the owner's go that
   // evening ("Yes, move it now"); the preview of the branch stays for looking at a build.
-  { key: "bob", host: /^(www\.)?oldmoneysheet\.com$|^bob\.manifest-bq9\.pages\.dev$|^bob\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com", build: "https://bob.manifest-bq9.pages.dev" },
+  { key: "bob", host: /^(www\.)?oldmoneysheet\.com$|^bob\.manifest-bq9\.pages\.dev$|^bob\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com", build: "https://bob.manifest-bq9.pages.dev",
+    // His own list (owner, 3 Dec 2026, on the domain's emails: "make them like tailored for his finds"): tables bob_*
+    // (scripts/bob_accounts.sql). `env`: the keys' prefix, the Plunk project of the domain that Old Money Sheet set up
+    // (OLDMONEY_PLUNK_API_KEY, OLDMONEY_FROM), so no key has to be copied.
+    mail: { name: "Bob Grisch", from: "hello@oldmoneysheet.com", env: "OLDMONEY" } },
 ];
 // On a site's own build every host is that site.
 export const nicheKey = hostname => { if (SITE_BUILD) return SITE_BUILD; const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };
@@ -45,7 +49,7 @@ export const nicheMail = hostname => NICHE_HOSTS.find(s => s.mail && s.host.test
 export const nicheDb = s => ({ key: s.key, members: s.key + "_members", saves: s.key + "_saves", sends: s.key + "_email_sends",
   events: s.key + "_email_events", state: s.key + "_email_state", salt: s.key + ":", name: s.mail.name });
 // A site's own setting in Cloudflare Pages: nicheVar(env, site, "PLUNK_API_KEY") reads OLDMONEY_PLUNK_API_KEY.
-export const nicheVar = (env, s, name) => String((env && env[s.key.toUpperCase() + "_" + name]) || "").trim();
+export const nicheVar = (env, s, name) => String((env && env[((s.mail && s.mail.env) || s.key).toUpperCase() + "_" + name]) || "").trim();
 // The address a site's own links use: the request's own on a preview or local host (the domain may not be live), else
 // the site's one address.
 export const nicheHome = (s, url) => /\.pages\.dev$|\.localhost$/i.test(url.hostname) ? url.origin : s.origin;

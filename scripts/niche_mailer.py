@@ -109,6 +109,37 @@ SITES = {
                        ("Shape and size", "Ask your agent to measure the item if the fit matters to you.")],
         },
     },
+    # Bob Grisch (key "bob", on www.oldmoneysheet.com; owner, 3 Dec 2026: "make them like tailored for his finds"): only the
+    # finds of his own sheet (data/sites/bob.json, never Puro Classico's catalogue: `data`), Litbuy only with his code
+    # (`agent`), white and ink, round corners.
+    "bob": {
+        "style": None, "data": "site",
+        "agent": ("litbuy", ("Litbuy", "https://litbuy.com/register?inviteCode=BOB", "BOB", "40% off shipping and new-user coupons with Bob's code.", "", "/how-to-order", True)),
+        "weekday": 4,                                 # Fridays
+        "alerts_partner_only": False,                 # no partner store here: every saved find can alert
+        "part_of": "",
+        "discord": "", "subreddit": "",
+        "light": {"bg": "#FFFFFF", "card": "#F5F5F7", "ink": "#111113", "mut": "#6B6B70", "line": "#E5E5EA"},
+        "dark": {"bg": "#0B0B0C", "card": "#1C1C1E", "ink": "#F5F5F7", "mut": "#A1A1A6", "line": "#2C2C2E"},
+        "tile": "#F5F5F7", "tile_rgb": (245, 245, 247),
+        "serif": SANS_HEAD, "head_weight": 600,
+        "font_link": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap",
+        "radius": 14, "btn_radius": 999,
+        "words": {
+            "kind": "Bob",                                         # "6 new Bob picks"
+            "welcome": "Welcome to Bob's finds",
+            "edit_h": "Six of Bob's finds to start with",
+            "edit_lead": "Here are six finds from Bob's sheet to start with. Each one opens on Litbuy with his code.",
+            "edit_subject": "Six of Bob's finds to start with",
+            "edit_pre": "Six finds from Bob's sheet, one tap from Litbuy",
+            "qc_look": "the stitching, the colour and the logo",
+            "checks_h": "What to check in the QC photos",
+            "checks": [("Logos and prints", "They should be sharp, straight and in the right place. Compare them with the listing photos."),
+                       ("Stitching", "Seams should be even, with no loose threads."),
+                       ("Colour", "Warehouse light is cold. Compare the colour with the listing and ask for one more photo if you are unsure."),
+                       ("Shape and size", "Ask Litbuy to measure the item if the fit matters to you.")],
+        },
+    },
 }
 
 M = None        # the engine (scripts/mailer.py), loaded by setup()
@@ -130,7 +161,9 @@ def host_entry(key):
     grab = lambda rx: (lambda m: m.group(1) if m else None)(re.search(rx, seg))
     out = {"bare": grab(r'\bbare:\s*"([^"]+)"'), "origin": grab(r'\borigin:\s*"(https://[^"]+)"'),
            "name": grab(r'\bmail:\s*\{[^}]*\bname:\s*"([^"]+)"'), "from": grab(r'\bmail:\s*\{[^}]*\bfrom:\s*"([^"]+)"')}
-    return out if all(out.values()) else None
+    if not all(out.values()): return None
+    out["env"] = grab(r'\bmail:\s*\{[^}]*\benv:\s*"([^"]+)"') or key.upper()   # the prefix of its keys (<PREFIX>_PLUNK_API_KEY)
+    return out
 
 
 def setup(key):
@@ -144,7 +177,7 @@ def setup(key):
     if key not in SITES or not h:
         raise SystemExit("niche_mailer: no site %r with `mail` in functions/_lib/niche_hosts.js and SITES here" % key)
     S = dict(SITES[key], key=key, name=h["name"], site=h["origin"].rstrip("/"), host=h["bare"], sender=h["from"])
-    K = key.upper()
+    K = h["env"]
     os.environ["SITE_URL"] = S["site"]
     if os.environ.get(K + "_PLUNK_API_KEY"): os.environ["PLUNK_API_KEY"] = os.environ[K + "_PLUNK_API_KEY"]   # the site's own project, never another's
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -190,6 +223,12 @@ def setup(key):
         ("alert", "alert", {"changes": "mixed"}), ("alert-drop", "alert", {"changes": "drop"}),
         ("wb1", "wb1", {"taste": True}), ("wb2", "wb2", {}),
     ]
+    if S.get("agent"):                           # a one-agent site: its agent with its own code, for every member
+        M.AGENTS[S["agent"][0]] = S["agent"][1]
+        M.DEFAULT_AGENT = S["agent"][0]
+        M.VARIANTS = [v for v in M.VARIANTS if "agent" not in v[2]]
+        host = urllib.parse.urlsplit(S["agent"][1][1]).hostname
+        if not M.ALLOW.match(host): raise SystemExit("niche_mailer: the click tracker does not know %s" % host)
     return M
 
 
@@ -201,6 +240,15 @@ def token(uid):
 
 def site_json(rel, default=None):
     """The data files from www.puroclassico.com (the site's own host serves the same catalogue), or this checkout's copy."""
+    if S.get("data") == "site":
+        # a site with finds of its own (Bob Grisch): its list and its QC photos from this checkout, nothing of Puro
+        # Classico's (its swaps, hidden finds, link checks, views and sizes are about other finds)
+        if rel == "products.json":
+            rows = M.json.loads(M.local_text("data/sites/%s.json" % S["key"]) or "{}").get("items") or []
+            return {str(r["id"]): {k: v for k, v in r.items() if k != "src"} for r in rows if r.get("img")}
+        if rel == "data/qc_bank.json":
+            return {"items": M.json.loads(M.local_text("data/sites/%s_qc.json" % S["key"]) or "{}").get("items") or {}}
+        return default
     try:
         st, _, t = M.http(PURO + "/" + rel, headers={"User-Agent": M.UA, "Accept": "application/json"}, timeout=60)
         if st == 200: return M.json.loads(t)
@@ -235,6 +283,9 @@ def niche_catalog(base):
 
         def __init__(self):
             base.__init__(self)
+            if S.get("data") == "site":           # QC counts from the site's own list only, and no history of days
+                self.qc_n = dict(self.qc_s); self.first_day = {}
+                self.plus = {"finds": "{:,}+".format(len(self.p) // 100 * 100), "qc": str(len(self.qc_n))}
             mine = site_rule()
             ok = [i for i, p in self.p.items() if p.get("img") and i not in self.sold_out and mine(p)]
             self.partners = sorted(ok, key=lambda i: (not self.p[i].get("_rec"), -self.pop(i)))
@@ -531,6 +582,7 @@ def W(k): return S["words"][k]
 def agent_key(m):
     """The member's agent: the one they picked, else the default agent (Oopbuy), as Puro Classico's emails do for
     everyone who joins now (mailer.agent_key from DEFAULT_SINCE on)."""
+    if S.get("agent"): return S["agent"][0]
     return m.agent if M.picked(m) else M.DEFAULT_AGENT
 
 
@@ -741,7 +793,8 @@ def sql_for(key):
     """The site's tables: scripts/oldmoney_accounts.sql with this site's key, name and address."""
     t = M.local_text("scripts/oldmoney_accounts.sql") if M else open(os.path.join(ROOT, "scripts/oldmoney_accounts.sql"), encoding="utf-8").read()
     h = host_entry(key) or {"bare": key + ".example", "name": key}
-    return t.replace("www.oldmoneysheet.com", "www." + h["bare"]).replace("Old Money Sheet", h["name"]).replace("oldmoney", key)
+    # (the address first, behind a mark: a site on oldmoneysheet.com itself keeps its address when the key is put in)
+    return t.replace("www.oldmoneysheet.com", "\x00").replace("Old Money Sheet", h["name"]).replace("oldmoney", key).replace("\x00", "www." + h["bare"])
 
 
 def tables_ready():
