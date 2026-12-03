@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a80";   // a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a81";   // a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -31,14 +31,16 @@ export const MAIN = "https://www.puroclassico.com";
 // site carries its name (site), handle, photo and bio. It was built around his second account, @archivefinds10.
 // Neutral since 3 Dec 2026 (owner: "rebrand archivefinds to a neutral archive finds website that has nothing to do with
 // wishifinds or any tiktoks"): no creator. His fields were { name: "Wishi", site: "Wishifinds", handle: "wishifinds", ... }.
-export const CREATOR = null;
+// Lu1s_10 since 3 Dec 2026 (owner: "Rebrand archive finds to instead of wishifinds make it customized for this guy"; he chose
+// "USFans only, his code", the name "Lu1s_10", his TikTok photo and "Keep the green look"; no TikTok row, no /links).
+export const CREATOR = { name: "Luis", site: "Lu1s_10", handle: "luis9_k", url: "https://www.tiktok.com/@luis9_k", avatar: "/img/archive/luis-160.webp", avatarLg: "/img/archive/luis-400.webp", bio: "Rep finds from my TikTok, with real QC photos." };
 // The site's name: his (CREATOR.site), or Archive Finds without a creator. The header, titles, footer, app manifest,
 // sign-in emails and his list emails (scripts/archive_mailer.py reads site from CREATOR) all use it.
 export const SITE_NAME = (CREATOR && CREATOR.site) || "Archive Finds";
 const BIO = (CREATOR && CREATOR.bio) || "Archive styled fit inspo.";
 // His icons and share image: his profile photo (owner, 29 Nov 2026); the Archive Finds monogram without a creator. New
 // file names, not new pictures under the old names: /img/* is kept 30 days by browsers and the CDN.
-export const ICONS = CREATOR ? { fav: "/img/archive/wishi-favicon.png", apple: "/img/archive/wishi-apple-touch.png", i192: "/img/archive/wishi-192.png", i512: "/img/archive/wishi-512.png", og: "/img/archive/og-wishi.jpg" }
+export const ICONS = CREATOR ? { fav: "/img/archive/luis-favicon.png", apple: "/img/archive/luis-apple-touch.png", i192: "/img/archive/luis-192.png", i512: "/img/archive/luis-512.png", og: "/img/archive/og-luis.jpg" }
   : { fav: "/img/archive/favicon.png", apple: "/img/archive/apple-touch-icon.png", i192: "/img/archive/icon-192.png", i512: "/img/archive/icon-512.png", og: "/img/archive/og.jpg" };
 // Whose codes the sign-up card and the emails name ("Wishi's codes"); without a creator: "the codes". The emails
 // (scripts/archive_mailer.py) read CREATOR, ARCHIVE_CODES, AGENT_SIGNUP, COUPONS and the Discord link in LINKS from this
@@ -49,12 +51,21 @@ const TT = CREATOR || { handle: "", url: "" };
 // His agent codes, keyed by ours (REFS in site.js, plus the MyCNBox sign-up code AACPYA and the KakoBuy sign-up code).
 // Empty until he sends them; until then every link keeps ours. Example: { LHYDVW: "<his MyCNBox referId>",
 // AACPYA: "<his MyCNBox invite code>", w5war: "<his KakoBuy code>", LHQC0OS8O: "<his Oopbuy invite code>" }.
-export const ARCHIVE_CODES = {};   // our own codes on every link (owner, 3 Dec 2026, "Ours, Oopbuy default"); his KakoBuy code was w5war: "wishi"
+export const ARCHIVE_CODES = { VKZFJG: "RUTSSN" };   // his USFans code on every USFans link (owner, 3 Dec 2026, from his Beacons link usfans.com/register?ref=RUTSSN)
 // One agent only (owner, 28 Nov 2026: "make it only for kakobuy"): every Buy button opens KakoBuy, the other agents'
 // buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
 // ONLY_AGENT = null brings every agent back.
-export const ONLY_AGENT = null;   // every agent, Oopbuy first like Puro Classico (owner, 3 Dec 2026); it was "kakobuy"
-const AGENT_SIGNUP = SIGNUP[DEFAULT_AGENT].url;   // the default agent's sign-up with our code (Oopbuy, 3 Dec 2026)
+export const ONLY_AGENT = "usfans";   // USFans only with his code (owner, 3 Dec 2026); it was null (every agent) and before that "kakobuy"
+// The one agent's name, sign-up and new-user offer. USFans: the offer as his Beacons page names it ("3x 40% Off shipping";
+// the coupon amount differs between his Beacons and his TikTok bio, and USFans' own sign-up page shows none, 3 Dec 2026).
+const ONE = ONLY_AGENT || DEFAULT_AGENT, ONE_NAME = AGENTS[ONE].name;
+const ONE_REG = {
+  usfans: { url: `https://www.usfans.com/register?ref=${ARCHIVE_CODES.VKZFJG || "VKZFJG"}`, offer: "40% off shipping 3 times, plus new-user coupons", short: "3x 40% off shipping" },
+  kakobuy: { url: `https://ikako.vip/r/${ARCHIVE_CODES.w5war || "w5war"}`, offer: "up to $410 in coupons, mostly for shipping", short: "Up to $410 in coupons" },
+};
+const AGENT_SIGNUP = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].url : SIGNUP[DEFAULT_AGENT].url;   // the default agent's sign-up with our code without one agent (Oopbuy, 3 Dec 2026)
+const ONE_OFFER = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].offer : "up to ¥3,500 in coupons";
+const ONE_SHORT = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].short : "Up to ¥3,500 in coupons";
 
 // ---------------------------------------------------------------- his finds
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -136,7 +147,7 @@ const PLAY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="
 const TT_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>';
 function profileHtml(c, tt) {
   if (!CREATOR) return `<h1 class="hero-h v9-hero-h afx-name" id="v9-hero-title">${esc(SITE_NAME)}</h1>` +
-    `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap KakoBuy links" : "one-tap links for your agent"}.</p>` +
+    `<p class="afx-bio">Old money and 2000s finds in one sheet: ${c.plus} finds, real QC photos and ${ONLY_AGENT ? "one-tap " + ONE_NAME + " links" : "one-tap links for your agent"}.</p>` +
     linksHtml();
   if (tt && tt.handle && tt.handle !== TT.handle) tt = null;   // TikTok numbers and photo of another account (the sync has not run yet)
   return `<div class="afx-prof"><a class="afx-av" href="${TT.url}" target="_blank" rel="noopener" aria-label="${esc(SITE_NAME)} on TikTok"><img src="${esc((tt && tt.avatar) || CREATOR.avatarLg || CREATOR.avatar)}" width="96" height="96" alt="${esc(SITE_NAME)}"></a>` +
@@ -151,7 +162,7 @@ function profileHtml(c, tt) {
 // "kakobuy" | "link" (optional), main: true (the cream button) }.
 // From his Beacons page (beacons.ai/wishifinds, owner 28 Nov 2026). The spreadsheet button there is this site itself.
 export const LINKS = [
-  { t: "Get up to ¥3,500 in coupons", s: "Sign up to " + AGENTS[DEFAULT_AGENT].name, u: AGENT_SIGNUP, icon: DEFAULT_AGENT, main: true },
+  { t: ONLY_AGENT ? ONE_SHORT : "Get up to ¥3,500 in coupons", s: "Sign up to " + ONE_NAME + (CREATOR ? " with " + WHOSE + " code" : ""), u: AGENT_SIGNUP, icon: ONE, main: true },
 ];   // no Discord (owner, 3 Dec 2026: nothing of Wishifinds; his Discord was the second button)
 const ARCH_DISCORD = (LINKS.find(x => x && x.icon === "discord") || {}).u || "";
 // His coupon codes (Beacons, "Coupons"), each with a copy button.
@@ -159,6 +170,7 @@ export const COUPONS = [];   // his codes wishi20 and wishi15 went with the neut
 const LINK_ICONS = {
   kakobuy: '<img src="/img/agents/kakobuy.webp?v=2" width="26" height="26" alt="">',
   oopbuy: '<img src="/img/agents/oopbuy.webp" width="26" height="26" alt="">',
+  usfans: '<img src="/img/agents/usfans.webp" width="26" height="26" alt="">',
   tiktok: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z"/></svg>',
   discord: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="#fff"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
   link: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
@@ -173,7 +185,7 @@ function linksHtml() {
   if (!L.length) return "";
   const cp = COUPONS.length ? `<div class="afx-cps"><div class="afx-cps-h">Codes</div>${COUPONS.map(([c, d]) => `<div class="afx-cp"><span class="afx-cp-x"><b>${esc(c)}</b> ${esc(d)}</span>` +
     `<button type="button" class="afx-copy" data-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</div>` : "";
-  return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${SIGNUP[x.icon] || x.icon === "kakobuy" ? "sponsored noopener" : "noopener"}">` +
+  return `<div class="afx-links">${L.map(x => `<a class="afx-link${x.main ? " main" : ""}" href="${esc(x.u)}" target="_blank" rel="${SIGNUP[x.icon] || ONE_REG[x.icon] ? "sponsored noopener" : "noopener"}">` +
     `<span class="afx-link-i is-${esc(x.icon || "link")}">${LINK_ICONS[x.icon] || LINK_ICONS.link}</span><span class="afx-link-x"><span class="afx-link-t">${esc(x.t)}</span>${x.s ? `<span class="afx-link-s">${esc(x.s)}</span>` : ""}</span>` +
     (x.code ? `<button type="button" class="afx-copy" data-copy="${esc(x.code)}" aria-label="Copy code ${esc(x.code)}">${esc(x.code)}</button>` : "") + `</a>`).join("")}${cp}</div>` + COPY_JS;
 }
@@ -384,7 +396,7 @@ html[data-site] kbd{display:none!important}
 const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<link rel="preload" href="/fonts/playfair-italic-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:block;src:url(/fonts/playfair-latin.woff2) format("woff2")}` +
-  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}</style>` +
+  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}html{font-variant-numeric:lining-nums}</style>` +
   // his look is always dark green. Without his accounts: no sign-up card, welcome tour or agent chooser. With them (owner,
   // 29 Nov 2026: "make the signup process the same as on puroclassico.com"): the sign-up card opens like on Puro Classico
   // (never over the first page seen: after a find is opened or on the next page), then the tour (tourPatch below); Puro
@@ -405,7 +417,7 @@ const archHead = on => on ? ARCH_HEAD.replace(/\/\*ACCT\*\/[\s\S]*?\}catch\(e\)\
 const ARCH_T = { v9_row_store: "Recommended finds", v9_most_popular: "Most wanted right now", v9_row_tops: "Hoodies & knits", v9_row_jackets: "Jackets you need", v9_row_shoes: "Shoes for the fit",
   v9_all_h: "The full sheet", v9_all_p: ARCH_ALL ? "Every find, archive pieces first." : "Every piece from the videos, filtered your way.", v9_cats_h: "Shop by category", v9_browse: "Browse the sheet",
   hero_h: SITE_NAME, footer: BIO, footer_line: BIO + " Buy links via your agent." };
-Object.assign(ARCH_T, { gate_h: "Get up to ¥3,500 in coupons", gate_sub: "Sign up free and we email you up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " new-user coupons, plus the best new finds.",
+Object.assign(ARCH_T, { gate_h: ONLY_AGENT ? "Get " + ONE_SHORT.replace(/^Up/, "up") : "Get up to ¥3,500 in coupons", gate_sub: ONLY_AGENT ? "Sign up free and we email you " + (CREATOR ? WHOSE + " " : "the ") + ONE_NAME + " link with " + ONE_OFFER + ", plus the best new finds." : "Sign up free and we email you up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " new-user coupons, plus the best new finds.",
   send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." });
 if (!CREATOR) ARCH_T.v9_all_p = "Every piece, filtered your way.";
@@ -432,11 +444,11 @@ const AFX_JS = `<script>(function(){var E=function(s){return s.replace(/[&<>]/g,
   `var raf=0;function later(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;run()})}run();` +
   `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})()</script>`;
 function footerHtml(acct = { on: false }) {
-  const links = (acct.on ? [["Sign in or join free", "/?signin=1"]] : []).concat(CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : [], ONLY_AGENT ? [["Join KakoBuy", AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
+  const links = (acct.on ? [["Sign in or join free", "/?signin=1"]] : []).concat(CREATOR ? [[`TikTok @${TT.handle}`, TT.url, 1]] : [], ONLY_AGENT ? [["Join " + ONE_NAME, AGENT_SIGNUP, 1]] : [], [["Privacy", "/privacy"], ["Terms", "/terms"]]);
   return `<footer class="afx-foot"><div class="afx-foot-in"><a class="afx-foot-brand" href="/">${esc(SITE_NAME)}</a><p>${CREATOR ? esc(CREATOR.bio) + " " : ""}Old money and 2000s finds, with real QC photos.</p>` +
     (archFooterEdits().length ? `<nav class="afx-foot-links afx-foot-edits" aria-label="The edits">${archFooterEdits().map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</nav>` : "") +
     `<div class="afx-foot-links">${links.map(([t, u, ext]) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(t)}</a>`).join("")}</div>` +
-    `<p>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${esc(SITE_NAME)}</p></div></footer>`;
+    `<p>${ONLY_AGENT ? "Links to " + ONE_NAME + " are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${esc(SITE_NAME)}</p></div></footer>`;
 }
 // The italic last words of titles (AFX_JS's rule) already in the HTML, so the page does not change once its script runs:
 // plain-text h1 and h2, and the app's row titles (their text from ARCH_T, as the app sets it).
@@ -493,7 +505,9 @@ function emTitlesIn(s) {
 const ARCH_TREND = [["Ralph Lauren", "Ralph Lauren"], ["Quarter zip", "quarter zip"], ["Cable knit", "cable knit"], ["Loafers", "loafer"], ["Moncler", "Moncler"],
   ["Zip hoodie", "zip hoodie"], ["Baggy jeans", "baggy jeans"], ["Loro Piana", "Loro Piana"], ["Stone Island", "Stone Island"]];
 const ORIG = { weidian: i => `https://weidian.com/item.html?itemID=${i}`, taobao: i => `https://item.taobao.com/item.htm?id=${i}`, "1688": i => `https://detail.1688.com/offer/${i}.html` };
-const kakoUrl = (pl, iid) => `https://kakobuy.com/item/details?url=${encodeURIComponent(ORIG[pl](iid))}&affcode=${ARCHIVE_CODES.w5war || "w5war"}`;
+// the one agent's item link with his code, for the server cards (AGENTS' builder, then his codes for ours)
+const oneUrl = (pl, iid) => { let u = AGENTS[ONE].build({ platform: pl, itemId: iid, id: iid }); for (const k of CODE_KEYS) u = u.split(k).join(ARCHIVE_CODES[k]); return u; };
+void ORIG;
 // ---------------------------------------------------------------- accounts (29 Nov 2026)
 // Owner, 29 Nov 2026: "make a complete email system and account system for archive finds". The app's own account
 // machinery (the sign-up card #gate, the account menu, the stars, saved finds, settings) on his host, pointed at his own
@@ -548,21 +562,21 @@ const hideAcct = google => `#aff-signin,.v9-tp,.v9-trust-sep,#pc-mycnbox-btn,[hr
 // (showTutorialPopup in index.html) after the sign-up card, step for step: how ordering works (KakoBuy, his steps in words
 // instead of Puro Classico's video), style, size, his KakoBuy sign-up with his codes in place of the agent chooser,
 // currency, and the picks. Each text is replaced only where index.html still has it exactly.
-const TOUR_HOW = `<ol class="afx-tw-how"><li><b>Tap Buy on any find.</b> It opens on KakoBuy with the item ready${CREATOR ? ", through " + WHOSE + " link" : ""}.</li>` +
-  `<li><b>Pick your size and pay.</b> You pay for the item and the trip to KakoBuy's warehouse in China.</li>` +
-  `<li><b>Check the QC photos, then ship.</b> KakoBuy photographs your item before it ships. Put a few finds in one parcel to save on shipping.</li></ol>`;
-const TOUR_AGENT = `<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Get your KakoBuy account</h2>` +
-  `<p class="tw-lead">Every Buy button opens on KakoBuy. New accounts made through ${CREATOR ? WHOSE + " link" : "this link"} get up to $410 in coupons, mostly for shipping.</p>` +
-  `<a class="afx-tw-reg" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${LINK_ICONS.kakobuy}<span class="afx-tw-reg-x"><b>Create my KakoBuy account</b><small>Up to $410 in coupons. It takes a minute.</small></span>` +
+const TOUR_HOW = `<ol class="afx-tw-how"><li><b>Tap Buy on any find.</b> It opens on ${ONE_NAME} with the item ready${CREATOR ? ", through " + WHOSE + " link" : ""}.</li>` +
+  `<li><b>Pick your size and pay.</b> You pay for the item and the trip to ${ONE_NAME}'s warehouse in China.</li>` +
+  `<li><b>Check the QC photos, then ship.</b> ${ONE_NAME} photographs your item before it ships. Put a few finds in one parcel to save on shipping.</li></ol>`;
+const TOUR_AGENT = `<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Get your ${ONE_NAME} account</h2>` +
+  `<p class="tw-lead">Every Buy button opens on ${ONE_NAME}. New accounts made through ${CREATOR ? WHOSE + " link" : "this link"} get ${ONE_OFFER}.</p>` +
+  `<a class="afx-tw-reg" href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${LINK_ICONS[ONE] || LINK_ICONS.link}<span class="afx-tw-reg-x"><b>Create my ${ONE_NAME} account</b><small>${ONE_SHORT}. It takes a minute.</small></span>` +
   `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` +
   (COUPONS.length ? `<h3 class="tw-lab">${CREATOR ? WHOSE + " codes" : "Codes"}</h3><div class="afx-tw-cps">` + COUPONS.map(([c, d]) =>
     `<div class="afx-tw-cp"><span><b>${esc(c)}</b>${esc(d)}</span><button type="button" class="afx-tw-copy" data-afx-copy="${esc(c)}" aria-label="Copy code ${esc(c)}">Copy</button></div>`).join("") + `</div>` : "") +
-  `<p class="tw-note">Already on KakoBuy? Tap Next. Use the codes at checkout.</p></section>`;
+  `<p class="tw-note">Already on ${ONE_NAME}? Tap Next.${COUPONS.length ? " Use the codes at checkout." : ""}</p></section>`;
 const TOUR_R = [
-  ['<p class="tw-lead">An agent buys the find for you in China, sends you photos to check, then ships it home.</p>', '<p class="tw-lead">KakoBuy buys the find for you in China, sends you photos to check, then ships it home.</p>'],
+  ['<p class="tw-lead">An agent buys the find for you in China, sends you photos to check, then ships it home.</p>', `<p class="tw-lead">${ONE_NAME} buys the find for you in China, sends you photos to check, then ships it home.</p>`],
   ['<div class="tw-vwrap"><button type="button" class="tw-vcard" data-act="video" aria-label="Play the video, 0:56"><img src="${vid.poster}" alt="" loading="lazy" decoding="async"><span class="tw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><span class="tw-vmeta" aria-hidden="true"><span>Watch how it works</span><span class="tw-vdur">0:56</span></span></button></div>', ""],
-  ['["store","Agent buys it"]', '["store","KakoBuy buys it"]'],
-  ['let agent=(_picked&&state&&A[state.agent])?state.agent:(A[DEFAULT_AGENT]?DEFAULT_AGENT:((state&&A[state.agent])?state.agent:ORDER[0]))', 'let agent=A.kakobuy?"kakobuy":ORDER[0]'],
+  ['["store","Agent buys it"]', `["store","${ONE_NAME} buys it"]`],
+  ['let agent=(_picked&&state&&A[state.agent])?state.agent:(A[DEFAULT_AGENT]?DEFAULT_AGENT:((state&&A[state.agent])?state.agent:ORDER[0]))', `let agent=A.${ONE}?"${ONE}":ORDER[0]`],
   ['<section class="tw-step" data-s="3" data-name="agent" hidden><h2 id="tw-h3" tabindex="-1">Pick your agent</h2><p class="tw-lead">Your Buy buttons open on this agent. You can change it any time.</p>\n      <div id="tw-ag" role="radiogroup" aria-labelledby="tw-h3"></div></section>', TOUR_AGENT],
   ['if(n===3) drawAgents();', 'if(n===3&&q("#tw-ag")) drawAgents();'],
   ['["old","Old money / Grisch","Ralph Lauren, Loro Piana, Moncler"]', '["old","Old money","Ralph Lauren, Loro Piana, Moncler"]'],
@@ -591,7 +605,7 @@ export function appAccounts(body, google) {
   return body;
 }
 // His words on the sign-up card and the sign-in sheet (also in ARCH_T, for the app's language switch)
-const ACCT_T = { gate_h: "Get up to ¥3,500 in coupons", gate_sub: "Sign up free and we email you up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " new-user coupons, plus the best new finds.",
+const ACCT_T = { gate_h: ONLY_AGENT ? "Get " + ONE_SHORT.replace(/^Up/, "up") : "Get up to ¥3,500 in coupons", gate_sub: ONLY_AGENT ? "Sign up free and we email you " + (CREATOR ? WHOSE + " " : "the ") + ONE_NAME + " link with " + ONE_OFFER + ", plus the best new finds." : "Sign up free and we email you up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " new-user coupons, plus the best new finds.",
   send_link: "Email me a code", gate_optin: "Email me new drops & deals", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
   check_email: "Check your inbox for the code." };
 const ACCT_CSS = `<style id="afx-acct-css">
@@ -689,7 +703,7 @@ D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(
 })()</script>`;
 const ACCT_JS = acctJs({ api: "/api/archive-auth", members: "archive_members", del: "archive_delete_me", name: SITE_NAME,
   joined: `You're in. ${WHOSE === "the" ? "The" : WHOSE} codes are on their way to your inbox.`,
-  nudge: "Saved on this device. Sign up free to keep your saves everywhere and get up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " coupons." });
+  nudge: "Saved on this device. Sign up free to keep your saves everywhere" + (ONLY_AGENT ? " and get " + WHOSE + " " + ONE_NAME + " link." : " and get up to ¥3,500 in " + AGENTS[DEFAULT_AGENT].name + " coupons.") });
 // Puro Classico's words about its 17 agents and MyCNBox, left in the pages his site borrows (the platform, KakoBuy, brand,
 // category, "best" and "new" pages, product pages): in their text, titles, descriptions and structured data. His site is
 // KakoBuy only (owner, 29 Nov 2026, after a Puro Classico page showed up on his site: "make sure other stuff like this
@@ -697,8 +711,8 @@ const ACCT_JS = acctJs({ api: "/api/archive-auth", members: "archive_members", d
 const AGN = "MyCNBox|KakoBuy|Oopbuy|Litbuy|Boonbuy|Hipobuy|Joyagoo|USFans|GTBuy|LoveGoBuy|iTaoBuy|CSSBuy|Hubbuy|BBDBuy|Sugargoo|Superbuy|Fishgoo|CNFans";
 const AG_ONE = `(?:<a [^>]*>)?(?:${AGN})(?:<\/a>)?`;
 const AG_LIST = new RegExp(`${AG_ONE}(?:(?:,\\s*|\\s+(?:and|or)\\s+)${AG_ONE})+(?:,?\\s+(?:and|or)\\s+(?:\\d+ more agents|more|every other agent|any (?:other )?shopping agent|another shopping agent|your agent|other agents))?`, "g");
-const SIGN_LI = `<li><strong>Sign up to KakoBuy.</strong> Every Buy button here opens on KakoBuy. New accounts made through ` +
-  `<a href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${CREATOR ? esc(WHOSE) + " link" : "this link"}</a> get up to $410 in coupons.</li>`;
+const SIGN_LI = `<li><strong>Sign up to ${ONE_NAME}.</strong> Every Buy button here opens on ${ONE_NAME}. New accounts made through ` +
+  `<a href="${AGENT_SIGNUP}" target="_blank" rel="sponsored noopener">${CREATOR ? esc(WHOSE) + " link" : "this link"}</a> get ${ONE_OFFER}.</li>`;
 // Sentences on his pages that point at Puro Classico's tools and guides (size estimator, shipping calculator, QC finder, link
 // converter, guides), which his site has not got (the sweep of 29 Nov 2026, owner: "make sure other stuff like this also
 // doesnt exist"). dropDeadLinks would drop the links and leave their words in the sentence, so the sentence goes, or keeps
@@ -728,7 +742,7 @@ export function deAgent(s) {
     .replace(/<li><strong>Pick your agent\.<\/strong>[\s\S]*?<\/li>/g, SIGN_LI)
     .replace(/<p>Prefer video\?[\s\S]*?<\/p>/g, "")
     .replace(/ Our guide on [^.<]*\./g, "")
-    .replace(/ through any agent<\/h3>/g, " on KakoBuy</h3>")
+    .replace(/ through any agent<\/h3>/g, " on " + ONE_NAME + "</h3>")
     // "X on other agents" and "can I use another agent?", visible and in the FAQ data
     .replace(/<div class="hx-group"><h3>[^<]*on other agents<\/h3>[\s\S]*?<\/div>/g, "")
     .replace(/<details><summary>[^<]*another agent\?<\/summary>[\s\S]*?<\/details>/g, "")
@@ -737,17 +751,17 @@ export function deAgent(s) {
     // Puro Classico's Norwegian "grisch" pages (his old money pages take their place)
     .replace(/(?:<li>)?<a href="[^"]*grisch[^"]*"[^>]*>[^<]*<\/a>(?:<\/li>)?/gi, "")
     // the sentences, then any list of agents
-    .replace(/The Buy button on (?:each|every) find opens it in MyCNBox(?:, and each find's (?:own )?page has (?:a )?buttons? for [^."]*)?\./g, "Every Buy button opens it on KakoBuy.")
+    .replace(/The Buy button on (?:each|every) find opens it in MyCNBox(?:, and each find's (?:own )?page has (?:a )?buttons? for [^."]*)?\./g, "Every Buy button opens it on " + ONE_NAME + ".")
     .replace(/, so this one ([^."]*?) spreadsheet works with each of those agents\./g, ".")
-    .replace(AG_LIST, "KakoBuy")
-    .replace(/KakoBuy all take /g, "KakoBuy takes ")
-    .replace(/one-tap links for \d+ agents/g, "one-tap KakoBuy links")
-    .replace(/(?:buy )?buttons? for \d+ (?:other )?agents/g, "a KakoBuy button")
-    .split("Every find opens on your agent.").join("Every find opens on KakoBuy.")
-    .split(">Buy through your agent<").join(">Buy on KakoBuy<")
-    .split("Price, QC &amp; Agent Links").join("Price, QC &amp; KakoBuy Link").split("Price, QC & Agent Links").join("Price, QC & KakoBuy Link")
+    .replace(AG_LIST, ONE_NAME)
+    .split(ONE_NAME + " all take ").join(ONE_NAME + " takes ")
+    .replace(/one-tap links for \d+ agents/g, "one-tap " + ONE_NAME + " links")
+    .replace(/(?:buy )?buttons? for \d+ (?:other )?agents/g, "a " + ONE_NAME + " button")
+    .split("Every find opens on your agent.").join("Every find opens on " + ONE_NAME + ".")
+    .split(">Buy through your agent<").join(">Buy on " + ONE_NAME + "<")
+    .split("Price, QC &amp; Agent Links").join("Price, QC &amp; " + ONE_NAME + " Link").split("Price, QC & Agent Links").join("Price, QC & " + ONE_NAME + " Link")
     .split("Google or Discord sign-in").join("Google sign-in")
-    .replace(/\bMyCNBox\b/g, "KakoBuy");
+    .replace(/\b(?:MyCNBox|Oopbuy|KakoBuy)\b/g, ONE_NAME);
 }
 function page(s, url, tt, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/";
@@ -770,21 +784,21 @@ function page(s, url, tt, acct = { on: false }) {
     .replace(/<div class="buy-hint-w"><a class="buy-hint"[\s\S]*?<\/a>(?:<button[^>]*class="buy-hint-code"[\s\S]*?<\/button>)?<\/div>/g, "")   // with or without the code chip (gone 1 Dec 2026)
     .replace(/<div class="hub-promo"[\s\S]*?<\/a><\/div>/g, "")   // Puro's coupon box on its default agent's hub (1 Dec 2026)   // Puro's coupon line with its code chip (30 Nov 2026)
     .replace(/<a class="buy-hint"[\s\S]*?<\/a>/g, "")   // Puro's coupon line for its default agent (30 Nov 2026)
-    .split("Buy via MyCNBox").join("Buy via KakoBuy")
+    .split("Buy via MyCNBox").join("Buy via " + ONE_NAME)
     // Puro's default agent's button (Oopbuy since 30 Nov 2026) and its coupon line, in the HTML before the script swaps in his link
-    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}<small>${DEFAULT_OFFER}</small>`).join("Buy via KakoBuy")
-    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}</a></div><script>`).join("Buy via KakoBuy</a></div><script>");
+    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}<small>${DEFAULT_OFFER}</small>`).join("Buy via " + ONE_NAME)
+    .split(`Buy via ${AGENTS[DEFAULT_AGENT].name}</a></div><script>`).join("Buy via " + ONE_NAME + "</a></div><script>");
   // The server-rendered cards of the list pages (pages.js grid(), his SEO pages among them) carry a MyCNBox Buy link until
   // their script runs: on his host they carry his KakoBuy link (code wishi) in the HTML itself, as crawlers and visitors
   // without scripts see them (29 Nov 2026)
-  if (ONLY_AGENT === "kakobuy") s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="(?:mycnbox|oopbuy)" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via (?:MyCNBox|Oopbuy)"/g,
-    (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(kakoUrl(pl, iid))}" data-agent="kakobuy" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via KakoBuy"`);
+  if (ONLY_AGENT) s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="(?:mycnbox|oopbuy)" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via (?:MyCNBox|Oopbuy)"/g,
+    (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(oneUrl(pl, iid))}" data-agent="${ONE}" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via ${ONE_NAME}"`);
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${ICONS.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${ICONS.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
   s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}${ICONS.og}"`);
   if (home) {
     const c = archiveCounts();
-    const T = `${SITE_NAME}: Old Money and 2000s ${ONLY_AGENT ? "KakoBuy " : ""}Spreadsheet`, D = `The ${SITE_NAME} spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? "KakoBuy links" : "links for Oopbuy, KakoBuy and every agent"}.`;
+    const T = `${SITE_NAME}: Old Money and 2000s ${ONLY_AGENT ? ONE_NAME + " " : ""}Spreadsheet`, D = `The ${SITE_NAME} spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? ONE_NAME + " links" : "links for Oopbuy, KakoBuy and every agent"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
@@ -802,7 +816,7 @@ function page(s, url, tt, acct = { on: false }) {
     if (!archSeoPath(url.pathname)) s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
   if (ONLY_AGENT) s = s.replace(/<span class="spx-stack" aria-hidden="true">[\s\S]*?<\/span><span>Buy in <b>\d+<\/b> agents<\/span>/,
-    `<span class="spx-stack" aria-hidden="true">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="24" height="24"')}</span><span>One-tap <b>KakoBuy</b> links</span>`);
+    `<span class="spx-stack" aria-hidden="true">${(LINK_ICONS[ONE] || LINK_ICONS.link).replace('width="26" height="26"', 'width="24" height="24"')}</span><span>One-tap <b>${ONE_NAME}</b> links</span>`);
   // Puro Classico's footer of the server pages (hidden on his site) out of the HTML too: its links are Puro's guides and
   // agent pages, which crawlers would otherwise read on every page of his (29 Nov 2026). His own footer goes in below.
   s = s.replace(/<footer class="f">[\s\S]*?<\/footer>/, "");
@@ -895,7 +909,7 @@ export async function archiveRewrite(ctx, res, url) {
     if (a === "1" || a === "2") body = tourPatch(appAccounts(body, a === "2"));
     body = body.replace("/* 12 Nov 2026: the Recommended pill on partner-swapped finds */", m => T_PATCH + m);
     if (ONLY_AGENT) body = body.replace("const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;", `const LOCK_AGENT = "${ONLY_AGENT}";`);
-    if (ONLY_AGENT) body = body.split('"QC Photos & Buy on Any Agent"').join('"QC Photos & Buy on KakoBuy"');   // the tab title of an open find
+    if (ONLY_AGENT) body = body.split('"QC Photos & Buy on Any Agent"').join('"QC Photos & Buy on ' + ONE_NAME + '"');   // the tab title of an open find
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
@@ -923,9 +937,10 @@ export function archiveRedirect(path) {
   if (/^\/(old-money|grisch-spreadsheet)(\/|$)/.test(path)) return "/old-money-outfits";
   if (/^\/stockholm-spreadsheet(\/|$)/.test(path)) return "/quiet-luxury";
   if (!ONLY_AGENT) return null;
-  if (/^\/kakobuy-spreadsheet\/grisch\/?$/.test(path)) return "/kakobuy-spreadsheet/old-money";
-  if (/^\/(mycnbox|oopbuy|lovegobuy|sugargoo|hipobuy|litbuy|cnfans)-spreadsheet(\/|$)/.test(path)) return "/kakobuy-spreadsheet";
-  if (/^\/guides\/(mycnbox-review|mycnbox-coupon-code|kakobuy-vs-mycnbox)\/?$/.test(path)) return "/guides/kakobuy-coupon-code";
+  // the other agents' spreadsheets: the one agent's, or the homepage when the main site has no page for it (USFans)
+  const own = ONE === "kakobuy" ? "/kakobuy-spreadsheet" : "/";
+  if (ONE === "kakobuy" && /^\/kakobuy-spreadsheet\/grisch\/?$/.test(path)) return "/kakobuy-spreadsheet/old-money";
+  if (new RegExp("^/(mycnbox|oopbuy|kakobuy|lovegobuy|sugargoo|hipobuy|litbuy|cnfans|boonbuy|joyagoo)-spreadsheet(/|$)").test(path) && !(ONE === "kakobuy" && path.startsWith("/kakobuy-"))) return own;
   return null;
 }
 // ---------------------------------------------------------------- his link in bio
@@ -1025,7 +1040,7 @@ ${btn(" main", "/spreadsheet", collage, `The ${name} spreadsheet`, `${esc(c.plus
 ${disc ? `<a class="btn dcb" href="${esc(disc)}" target="_blank" rel="noopener"><span class="i dc">${LINK_ICONS.discord}</span><span class="x"><span class="t">${CREATOR ? `${esc(WHOSE)} Reps Discord` : "The Discord"}</span><span class="s">Join the server, it's free</span></span><span class="join">Join</span></a>` : ""}
 ${kako ? btn("", kako.u, `<span class="i kb">${LINK_ICONS.kakobuy.replace('width="26" height="26"', 'width="40" height="40"')}</span>`, esc(kako.t), esc(kako.s), "sponsored noopener") : ""}
 ${COUPONS.length ? `<section class="codes" aria-label="Codes"><h2>My <em>codes</em></h2>${COUPONS.map(([code, d]) => `<div class="cp"><div><b>${esc(code)}</b><span>${esc(d)} your order</span></div><button type="button" class="copy" data-copy="${esc(code)}" aria-label="Copy code ${esc(code)}">${COPY_ICON}<span>Copy</span></button></div>`).join("")}</section>` : ""}
-<footer><a href="/">${esc(url.host.replace(/^www\./, ""))}</a><br>${ONLY_AGENT ? "Links to KakoBuy are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${name}</footer>
+<footer><a href="/">${esc(url.host.replace(/^www\./, ""))}</a><br>${ONLY_AGENT ? "Links to " + ONE_NAME + " are affiliate links" : "Links to shopping agents are affiliate links"}: we may earn a commission at no extra cost to you. &copy; ${name}</footer>
 </main>${COPY_JS}<script src="${TRACK_SRC}&av=${ARCH_VER}" defer></script></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-robots-tag": "noindex, follow" } });
 }
@@ -1033,7 +1048,7 @@ ${COUPONS.length ? `<section class="codes" aria-label="Codes"><h2>My <em>codes</
 // only by name, with the white PC icons and a MyCNBox line)
 export const ARCH_MANIFEST = JSON.stringify({
   id: "/", name: SITE_NAME, short_name: SITE_NAME,
-  description: BIO.replace(/\.$/, "") + ": old money, quiet luxury and 2000s finds with buyer QC photos and one-tap " + (ONLY_AGENT ? "KakoBuy links." : "links for your agent."),
+  description: BIO.replace(/\.$/, "") + ": old money, quiet luxury and 2000s finds with buyer QC photos and one-tap " + (ONLY_AGENT ? ONE_NAME + " links." : "links for your agent."),
   lang: "en", start_url: "/?src=pwa", scope: "/", display: "standalone", background_color: "#052419", theme_color: "#052419",
   icons: [{ src: ICONS.i192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICONS.i512, sizes: "512x512", type: "image/png", purpose: "any" }],
 });
