@@ -11,6 +11,8 @@ import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
 import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE } from "./_lib/archive.js";
 import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
+import { SITE_BUILD } from "./_lib/site_build.js";   // a site with its own build (3 Dec 2026)
+import { NICHE_HOSTS } from "./_lib/niche_hosts.js";
 import { giveawayShow, giveawayRewrite, renderGiveaway } from "./_lib/giveaway.js";   // the Christmas giveaway (3 Dec 2026)
 import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
@@ -104,7 +106,29 @@ function rescue(path) {
   }
   return null;
 }
-export async function onRequest(ctx) {
+// A site with its own build (functions/_lib/site_build.js). On main its domain's pages come from that build's
+// deployment: siteProxy hands the request over with the domain in x-site-host (the APIs stay here, where the keys are).
+// On the build, siteCtx gives the request its domain back, so links, canonicals and kept pages carry the real address.
+const SITE_API = /^\/(api|e|go|r|c)\/|^\/unsubscribe\/?$/;
+async function siteProxy(ctx, url, site) {
+  const h = new Headers();
+  for (const k of ["accept", "accept-language", "if-none-match", "if-modified-since", "user-agent", "range"]) { const v = ctx.request.headers.get(k); if (v) h.set(k, v); }
+  h.set("x-site-host", url.hostname);
+  const r = await fetch(site.build + url.pathname + url.search, { method: ctx.request.method, headers: h, redirect: "manual" });
+  const out = new Response(r.body, r), loc = out.headers.get("location");
+  if (loc && loc.startsWith(site.build)) out.headers.set("location", url.origin + loc.slice(site.build.length));
+  return out;
+}
+function siteCtx(ctx) {
+  const h = SITE_BUILD && ctx.request.headers.get("x-site-host"), s = h && NICHE_HOSTS.find(x => x.key === SITE_BUILD);
+  if (!s || !s.host.test(h) || !/^[a-z0-9.-]{4,80}$/i.test(h)) return ctx;
+  const u = new URL(ctx.request.url); u.protocol = "https:"; u.hostname = h; u.port = "";
+  const request = new Request(u.toString(), ctx.request);
+  return { request, env: ctx.env, params: ctx.params, data: ctx.data, functionPath: ctx.functionPath, waitUntil: p => ctx.waitUntil(p),
+    passThroughOnException: () => ctx.passThroughOnException && ctx.passThroughOnException(), next: (a, b) => a === undefined ? ctx.next() : ctx.next(a, b) };
+}
+export async function onRequest(ctx0) {
+  const ctx = siteCtx(ctx0);
   // owner, 15 Nov 2026: "remove the swipe function entirely": Swipe Finds is gone, old links land on the homepage
   if (/^\/feed(\.html)?\/?$/.test(new URL(ctx.request.url).pathname)) return Response.redirect(new URL("/", ctx.request.url).toString(), 301);
   // Archive Finds (functions/_lib/archive.js): his host gets his finds, look, copy and codes; owner-only pages and the
@@ -130,6 +154,7 @@ export async function onRequest(ctx) {
   const nb = nicheBare(u0);
   if (nb) return Response.redirect(nb.origin + u0.pathname + u0.search, 301);   // one address per site
   const niche = arch ? null : nicheOf(u0);
+  if (!SITE_BUILD && niche && niche.build && !SITE_API.test(u0.pathname) && (ctx.request.method === "GET" || ctx.request.method === "HEAD")) return siteProxy(ctx, u0, niche);
   // A creator's short link (2 Dec 2026, owner: "Check puroclassico.com/waldo clicks"): puroclassico.com/<code> counts like
   // /r/<code> (functions/r/[code].js: the visit's source, the 30-day referral cookie, the click), for codes in creators.js.
   { const sc = !arch && !niche && /^\/([A-Za-z0-9_-]{3,24})\/?$/.exec(u0.pathname);

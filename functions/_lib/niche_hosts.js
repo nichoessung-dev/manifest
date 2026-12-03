@@ -6,14 +6,23 @@
 //   mail: the site has its own member list and sender (see "Their own accounts and email" below): the name its emails
 //         carry and the address they come from. scripts/niche_mailer.py reads bare, origin, mail.name and mail.from from
 //         this file, so keep them plain strings on the entry's own lines.
+import { SITE_BUILD } from "./site_build.js";
+//   build: the site has finds of its own and so a build of its own (site_build.js, scripts/site_build.py): the address of
+//         that build's deployment (the branch of the site's key). On main the middleware hands the site's page requests
+//         to it; the APIs (/api/, /go/, /e/) stay on main, where the keys are.
 export const NICHE_HOSTS = [
   { key: "oldmoney", host: /^(www\.)?oldmoneysheet\.com$|^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
     mail: { name: "Old Money Sheet", from: "hello@oldmoneysheet.com" } },
   // The general site (3 Dec 2026): every find. Haul Helper since that evening (the name of the browser extension; the key
   // stays "repsheet"). No list of its own yet, so no sign-in there (niche.js nicheAccounts).
   { key: "repsheet", host: /^(www\.)?thehaulhelper\.com$|^repsheet\.manifest-bq9\.pages\.dev$|^repsheet\.localhost$/i, bare: "thehaulhelper.com", origin: "https://www.thehaulhelper.com" },
+  // Bob Grisch (owner, 3 Dec 2026: the site for one TikTok creator, @bobgrisch, with "only his products": the finds of
+  // his own sheet, Litbuy only, his code BOB). A build of its own. It takes over oldmoneysheet.com when the owner says go:
+  // then the domain moves from the first entry's `host` into this one's, with `bare` and `origin`.
+  { key: "bob", host: /^bob\.manifest-bq9\.pages\.dev$|^bob\.localhost$/i, bare: "", origin: "https://bob.manifest-bq9.pages.dev", build: "https://bob.manifest-bq9.pages.dev" },
 ];
-export const nicheKey = hostname => { const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };
+// On a site's own build every host is that site.
+export const nicheKey = hostname => { if (SITE_BUILD) return SITE_BUILD; const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };
 // Counting (functions/api/visit.js and click.js): a niche site's visits and Buy clicks go into Puro Classico's tables with
 // the site in front of the page path ("@oldmoney/category/tops"), so each site's numbers can be told apart without a new
 // column.

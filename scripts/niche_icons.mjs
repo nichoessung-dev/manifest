@@ -21,6 +21,8 @@ const SITES = [
   // Haul Helper (the general site since the evening of 3 Dec 2026): the browser extension's mark, camera corners around a
   // check, white on blue (extensions/haul-helper/tools/icons.js). `file`: its pictures' own name. `logo`: draw the mark.
   { key: "repsheet", file: "haulhelper", sans: true, logo: true, name: "Haul Helper", eye: "One simple sheet for Weidian, Taobao and 1688", h1: "Every find, with real QC photos", ink: "#111113", paper: "#FFFFFF", gold: "#6B6B70" },
+  // Bob Grisch (3 Dec 2026): the site of one creator's own finds, in the general site's white and ink.
+  { key: "bob", sans: true, mark: "BG", name: "Bob Grisch", eye: "Every find from Bob's sheet", h1: "Bob's finds, all in one place", ink: "#111113", paper: "#FFFFFF", gold: "#6B6B70" },
 ].filter(s => !process.argv[2] || process.argv[2] === s.key);   // node scripts/niche_icons.mjs <key>: one site only
 const face = `@font-face{font-family:"IS";src:url(data:font/woff2;base64,${FONT}) format("woff2")}@font-face{font-family:"IN";font-weight:100 900;src:url(data:font/woff2;base64,${INTER}) format("woff2")}`;
 // The extension's mark on a 64 grid. square: no rounded corners (phones round an app icon themselves).

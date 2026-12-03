@@ -13,6 +13,7 @@ import { P, shown, esc, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
+import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
 export const NICHE_VER = "n24";
@@ -169,7 +170,41 @@ const SITES = [{
 --om-gold:#A1A1A6;--om-err:#F19A8C;color-scheme:dark`,
   cut: "#27272A",
 }].map(s => ({ ...NICHE_HOSTS.find(h => h.key === s.key), ...s }));
-export const nicheOf = url => SITES.find(s => s.host.test(url.hostname)) || null;
+// Bob Grisch (owner, 3 Dec 2026: oldmoneysheet.com becomes the site of one TikTok creator, @bobgrisch, with "only his
+// products"; "Rename it for him", name "Bob Grisch", "Litbuy only, his code BOB"). His finds are his own sheet's
+// (scripts/site_sheet.py, data/sites/bob.json) and live only in his own build of the engine (site_build.js), so `all`:
+// every find of that build is his. `own`: its pages are its own in Google's eyes (no canonical to Puro Classico: the main
+// site has none of these finds). `agent`: one agent, every Buy opens it (the build sets the app's LOCK_AGENT and his
+// code). The general site's look in white and ink, without its mark and blue. No `acct`: no sign-in, stars or tour.
+{ const rep = SITES.find(s => s.key === "repsheet"), BOB = 'data-niche="bob"';
+  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy",
+    sheet: "Finds spreadsheet",
+    title: c => `Bob Grisch: ${c.plus} Finds on Litbuy With Code BOB`,
+    desc: c => `Every find from Bob Grisch's sheet in one place: ${c.plus} items with photos and prices. Each one opens on Litbuy with code BOB.`,
+    h1: "Bob's finds, all in one place",
+    sub: c => `${c.plus} finds from Bob's sheet. Tap one to open it on Litbuy with code BOB.`,
+    line: "Bob Grisch's finds in one simple sheet. Buy links open on Litbuy with code BOB.",
+    about: c => `<h2>Every find from Bob's sheet</h2>` +
+      `<p class="seo-p1">This is the home of <strong>Bob Grisch's finds</strong>: ${c.plus} sneakers, hoodies, jackets, pants, football shirts and accessories from his own sheet, easy to search and filter. ` +
+      `Every find opens on <strong>Litbuy</strong> in one tap, with Bob's code BOB already in the link.</p>`,
+    faq: [
+      ["What is this site?", "Every find from Bob Grisch's sheet in one place that you can search and filter. Each find has a photo, a price and a link that opens the exact listing on Litbuy."],
+      ["How do I order a find?", "Open a find and tap Buy. It opens on Litbuy with the item ready. Litbuy buys it from the seller, photographs it at its warehouse and ships it to you."],
+      ["What do I get with code BOB?", "New Litbuy accounts made with code BOB get Litbuy's new-user offer: money off shipping and a pack of coupons. Litbuy's sign-up page shows the offer of the day."],
+      ["Is this site free?", "Yes. You pay Litbuy for the item and shipping only. The links carry Bob's Litbuy code, so he may earn a commission if you order, at no extra cost to you."],
+    ],
+    hint: "Try Stussy or Jordan 4",
+    words: { v9_all_p: "Every find from Bob's sheet." },
+    icons: { fav: "/img/niche/bob-favicon.png", apple: "/img/niche/bob-180.png", i192: "/img/niche/bob-192.png", i512: "/img/niche/bob-512.png", og: "/img/niche/bob-og.png" },
+    skin: () => REP_SKIN.split('data-niche="repsheet"').join(BOB) +
+      `\nhtml[${BOB}] a.brand::before,html[${BOB}] header.h .w>a:first-child::before{content:none!important;display:none!important}\n` +
+      /* one agent: the Buy button has no menu of other agents */
+      `html[${BOB}] body :is(.buy-split .buy-more,.buy-split .bs-more,.buy-dd .buy-dd-btn,.bb-more){display:none!important}\n`,
+    light: rep.light.replace("--fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#0077ED;--accent:#0071E3;--brand-red:#0071E3;--brand-red-hover:#0077ED", "--fill:#111113;--fill-ink:#FFFFFF;--fill-hover:#2C2C31;--accent:#111113;--brand-red:#111113;--brand-red-hover:#2C2C31"),
+    dark: rep.dark.replace("--fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#1A7FE8;--accent:#4DA3FF;--brand-red:#0071E3;--brand-red-hover:#1A7FE8", "--fill:#F5F5F7;--fill-ink:#0B0B0C;--fill-hover:#E2E2E7;--accent:#F5F5F7;--brand-red:#F5F5F7;--brand-red-hover:#E2E2E7"),
+  }); }
+// On a site's own build (site_build.js) every host is that site.
+export const nicheOf = url => SITE_BUILD ? SITES.find(s => s.key === SITE_BUILD) || null : SITES.find(s => s.host.test(url.hostname)) || null;
 export const nicheBare = url => SITES.find(s => s.bare === url.hostname) || null;   // example.com -> www.example.com
 // The catalogue's own rows (index.html) carry brand spellings the server merges (BRAND_ALIAS): tested under the merged name.
 export const nicheRows = (site, rows) => rows.filter(p => { const nb = p && BRAND_ALIAS[p.brand]; return site.keep(nb ? { ...p, brand: nb } : p); });
@@ -299,6 +334,9 @@ export function nicheRedirect(site, path) {
   let m;
   if (/^\/(partner|admin|stats|reddit|links|extension|archive-stats|lab|feed)(\/|\.html|$)/.test(path)) return "/";
   if (/^\/about\/?$/.test(path)) return MAIN + "/about";   // who runs the sites: one page, on the main site
+  // a site with one agent (`agent`): the other agents' spreadsheets are not its pages
+  if (site.agent && (m = path.match(/^\/([a-z0-9]+)-spreadsheet(\/.*)?$/)) && !/^(weidian|taobao|1688|grisch|stockholm)$/.test(m[1]) && m[1] !== site.agent) return "/" + site.agent + "-spreadsheet";
+  if (site.agent && /^\/guides\/(best-shopping-agent|[a-z0-9-]*(oopbuy|kakobuy|mycnbox|cnfans|sugargoo|superbuy|hipobuy|joyagoo|usfans)[a-z0-9-]*)\/?$/.test(path)) return "/guides";
   if ((m = path.match(/^\/(old-money|grisch-spreadsheet|stockholm-spreadsheet)(\/\d+)?\/?$/))) return site.all ? (m[2] ? "/" + m[1] : null) : "/";   // the whole site is that list (a site with every find keeps the style pages, without pages 2 and up)
   if (/^\/(best|new|qc-spreadsheet|cnfans-spreadsheet)(\/|$)/.test(path)) return "/spreadsheet";
   if ((m = path.match(/^\/brand\/([a-z0-9-]+)(\/\d+)?\/?$/))) {
@@ -1477,7 +1515,8 @@ function page(s, url, site, c, acct = { on: false }) {
     s = s.replace(/<script type="application\/ld\+json">\s*\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>/, () => homeLd(site, c));
   } else {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
-    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
+    // (a site with finds of its own, `own`: the page is its own)
+    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${site.own ? site.origin : MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
   // the app's footer: the bar's line, the "All pages" lists and the small print
   const cols = footLinks(site);
