@@ -3,7 +3,11 @@ name: Originals colour check
 # reads each original's colour options on repsapi.pl and scores the find's photo against them with CLIP. Input:
 # data/orig_variant_items.txt. The answers are this run's artifact (orig-variants, kept 3 days); nothing is committed.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      qc:
+        description: "Buyer QC photos to save per listing (original and the find's own), 0: none"
+        default: "0"
 permissions:
   contents: read
 concurrency:
@@ -32,10 +36,13 @@ jobs:
         env:
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
           REPSAPI_PAUSE: '0.3'
+          ORIG_QC: ${{ inputs.qc || '0' }}
         run: python -u scripts/orig_variants.py data/orig_variant_items.txt variants.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: orig-variants
-          path: variants.jsonl
+          path: |
+            variants.jsonl
+            qc/
           retention-days: 3

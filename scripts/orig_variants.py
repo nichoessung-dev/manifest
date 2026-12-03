@@ -9,10 +9,14 @@ the answers are its artifact, nothing is committed.
   python scripts/orig_variants.py ITEMS OUT.jsonl
   ITEMS  data/orig_variant_items.txt: "<find id>\t<platform>/<item id of the original>\t<find price in yuan>"
   OUT    per find: the original's price range, its option photos with names and CLIP similarity, best first
+  ORIG_QC=N (3 Dec 2026): also saves up to N buyer QC photos of the original and of the find's own Weidian listing as files
+         in qc/ ("<find id>_o<n>.jpg", "<find id>_w<n>.jpg"), and their totals as "qc_o" and "qc_w". A 1688 listing often
+         blurs the logo in its own photos; its buyers' QC photos show what ships. Files only, never a photo link (Actions
+         logs and artifacts of this public repository are public, and a Pro link carries the key's ?c=).
 
 The find's photo is read from the catalogue (functions/_lib/catalog.js) at run time. His finds and swapped finds are
 never in ITEMS (hard rule, owner 2 Dec 2026). Needs REPSAPI_KEY (repsapi.pl Pro)."""
-import json, os, re, sys, time
+import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +102,7 @@ def main():
                    "skus": [{"attrs": s.get("attrs"), "price": s.get("price")} for s in raw[:80]],
                    "pid": (d or {}).get("product_id"), "canon": (d or {}).get("canonical")}   # the listing's own id as the source names it
     print("looked up", len(look), "with options", sum(1 for v in look.values() if v["opts"]), flush=True)
-    cache = {}
+    cache, qn = {}, {}
 
     def e(u):
         if u not in cache: cache[u] = emb(u)
@@ -115,7 +119,29 @@ def main():
             ce = e(u)
             if ce is not None: rec["opts"].append({"name": name, "img": u, "cny": cny, "sim": round(float(ce @ me), 4)})
         rec["opts"].sort(key=lambda o: -o["sim"]); rec["opts"] = rec["opts"][:4]
+        if fid in qn: rec["qc_o"], rec["qc_w"] = qn[fid]
         return rec
+
+    QN = int(os.environ.get("ORIG_QC") or 0)
+
+    def qc(plat, iid, stem):
+        st, total, links = repsapi_qc.photos(plat, iid, limit=QN)
+        os.makedirs("qc", exist_ok=True)
+        for i, u in enumerate(links[:QN]):
+            try:
+                req = urllib.request.Request(repsapi_qc.sized(u, 480), headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=40) as r, open("qc/%s%d.jpg" % (stem, i), "wb") as f: f.write(r.read())
+            except Exception:
+                pass
+        time.sleep(repsapi_qc.PAUSE)
+        return total if st == 200 else None
+
+    if QN:
+        for x in lines:
+            fid, orig = x[0], x[1]
+            plat, iid = orig.split("/", 1)
+            qn[fid] = (qc(plat, iid, fid + "_o"), qc("weidian", fid, fid + "_w"))
+        print("QC photos read for", len(qn), "finds", flush=True)
 
     n = 0
     with open(out_p, "w", encoding="utf-8") as fo, ThreadPoolExecutor(6) as ex:
