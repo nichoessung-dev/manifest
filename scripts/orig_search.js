@@ -19,8 +19,30 @@ const SITE_PHOTO = (() => { try {
   for (const r of rows) { let u = String(r[11] || ''); for (const [k, v] of Object.entries(pre)) if (u.startsWith(k) && !/^(https?:)?\//.test(u)) { u = v + u.slice(k.length); break; }
     if (u.startsWith('/')) u = 'https://www.puroclassico.com' + u; m[String(r[0])] = u; }
   return m; } catch (e) { return {}; } })();
+// "g1", "g2" (3 Dec 2026, owner: "Search with more photos"): another photo of the listing, read at run time like "wd":
+// the item page's gallery after its main photo, then its description photos. Never written out (it names the shop).
+const GAL = {};
+async function gallery(id, n) {
+  if (!GAL[id]) {
+    const H = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', Referer: 'https://weidian.com/' };
+    const list = [];
+    try {
+      const t = (await (await fetch('https://weidian.com/item.html?itemID=' + id, { headers: H })).text()).replace(/&quot;/g, '"');
+      const m = /"imgs":\[(.*?)\]/.exec(t);
+      if (m) list.push(...(m[1].match(/https?:\/\/[^"]+/g) || []).slice(1));
+    } catch (e) {}
+    try {
+      const d = await (await fetch('https://thor.weidian.com/detail/getDetailDesc/1.0?param=' + encodeURIComponent(JSON.stringify({ vItemId: String(id) })), { headers: H })).json();
+      for (const c of ((((d || {}).result || {}).item_detail || {}).desc_content || [])) if (c.type === 2 && c.url) list.push(c.url);
+    } catch (e) {}
+    GAL[id] = [...new Set(list.map(u => u.replace(/^\/\//, 'https://').replace(/\?.*$/, '')))];
+  }
+  return GAL[id][n - 1] || '';
+}
 async function photoOf(id, img) {
   if (img === 'site') return SITE_PHOTO[id] || '';
+  const g = /^g(\d)$/.exec(img);
+  if (g) return gallery(id, +g[1]);
   if (img !== 'wd') return img;
   const u = 'https://thor.weidian.com/detail/getItemSkuInfo/1.0?param=' + encodeURIComponent(JSON.stringify({ itemId: String(id) }));
   const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Referer: 'https://weidian.com/' } });
