@@ -110,6 +110,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   spec, placed by the middleware after p.hero-sub; Wishifinds strips it), and the best shopping agent guide recommends Oopbuy.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix
   (about 3% other finds) and then continues with every other find, so the count is the whole sheet.
+- One find per item (owner, 3 Dec 2026: "on the whole site, i want no duplicates or extremly similar items at all", "i only
+  want the best item"; colours stay): data/same_items.json (CLIP 0.94+, same brand, no clashing colour words, every pair
+  checked by eye) is applied by bake_swaps.py: `copy_of` joins dupes_of, `his_copy_of` joins his_dupe_of. His find always
+  stays over another's; between his own, or between others, the best stays by photo, QC photos, views, favourites and Buy
+  clicks, with material and quality as a smaller weight (owner: "its not as important but a factor"). A find hides only
+  behind one it was matched with directly. 141 others' copies and 54 of his weaker copies on 3 Dec 2026.
 - Duplicates are hidden (owner, 29 Nov 2026: "remove duplicate finds, finds that are identical / extremely close ... dont
   touch what my friend store / what he has swapped"): `scripts/find_dupes.py` (CLIP photo match, rules in its header) writes
   `data/dupes.json`; `scripts/bake_swaps.py` applies it as `dupe_of` with the swaps in force (merged into `hide` and
