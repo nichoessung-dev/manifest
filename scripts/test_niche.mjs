@@ -40,6 +40,18 @@ for (const s of ['id="gate-email-form"', 'id="gate-email-input"', 'id="gate-emai
   'class="tw-how"', 'class="tw-tix-amt"', 'class="tw-tix-code"', 'id="tw-ag"', 'id="tw-cu"', 'class="tw-sum"', 'data-go="${go}"', 'data-act="next"', 'class="tw-btn tw-ghost"', '.from("profiles")', '.from("favorites")', "signInWithOtp"])
   assert.ok(html.includes(s), `index.html still has ${s}`);
 assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's words go in front of, once");
+// ... and a site's own patches (the general site's count without a filter: "11,424 finds"), each on one line of the app
+{ let own = 0;
+  for (const host of ["oldmoney.localhost", "repsheet.localhost"]) { const st = nicheOf(new URL(`http://${host}/`));
+    for (const [from, to] of (st.patches ? st.patches() : [])) { own++;
+      assert.equal(html.split(from).length, 2, `index.html: the line ${host}'s patch changes, once: ${from}`);
+      assert.ok(to && to !== from, "a patch changes its line"); } }
+  assert.equal(own, 2, "the general site's two count patches"); }
+{ // the count's words in every language of the app, with the total taken out
+  const words = [...html.matchAll(/\bcount:"([^"]*\{n\}[^"]*\{t\}[^"]*)"/g)].map(m => m[1]);
+  assert.equal(words.length, 10, "the count in ten languages");
+  for (const w of words) { const short = w.replace(/\S+ \{t\} /, "").replace(/Funden$/, "Funde"); assert.ok(/^\{n\} \S+$/.test(short) && !short.includes("{t}"), `the short count of "${w}" is a number and one word: "${short}"`); }
+}
 for (const s of ['<meta charset="utf-8">', '<div class="masthead"', '<h1 class="hero-h v9-hero-h"', '<p class="hero-sub v9-hero-sub"', '<section id="seo" aria-label=', '<span data-i18n="footer_line">',
   '<nav class="seo-links" aria-label="Explore">', '<p class="wrap seo-disc">', '<link rel="canonical" href="https://www.puroclassico.com/">', '{"@context":"https://schema.org","@graph":'])
   assert.ok(html.includes(s), `index.html still has ${s}`);

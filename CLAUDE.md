@@ -296,6 +296,19 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   list of its own; to add them, give it `acct`, `joined`, `nudge` and `mail` like Old Money Sheet (the tour's "no style
   step" patch is Old Money's). Icons: `node scripts/niche_icons.mjs repsheet` (a key makes one site only; `sans` draws
   the mark and the share image in Inter). The crawl and the test know a site with every find.
+  Its fixes to shared parts are in `REP_SKIN`, scoped to `html[data-niche="repsheet"]`, so the other sites' pages stay
+  byte for byte the same (3 Dec 2026). The header is one row of 72px on every page and width (the app's row was 56px
+  from 720px, a server page's 72px): the name, then search, Menu and the globe on the right up to 999px, the menu's
+  words from 1000px, and the Menu list opens from its right edge. From 561px the filters are one row of words (the
+  phone's Filters button and its deck stayed above them up to 760px), with the count from 720px. The categories are one
+  row under 1100px: in the middle when they fit, sliding to the screen's edges when not (Spanish needs 886px). The photo
+  viewer is a dark sheet over a blurred page and a cut-out sits on a light tile; server cards are the app's tile;
+  cut-outs in dark mode sit on #27272A. With no filter chosen the count is "11,424 finds", not "11,424 of 11,424
+  finds": `patches` in SITES (`COUNT_PATCHES`, two lines of the app; the test tries it in ten languages). Old Money
+  Sheet still has the tablet gaps (two filter controls from 561 to 760px, categories wrapping, header icons packed
+  left from 561 to 719px, no menu words and no Menu from 1000 to 1099px) and the 56px against 72px header: the same
+  fixes when the owner asks. Headless Chromium measures app pages 15px narrower than server pages
+  (`scrollbar-gutter:stable` with hidden scrollbars): not a jump a visitor sees.
   The phone header is one row (2 Dec 2026): at 360px the globe wrapped under the name, in Norwegian from 375px, in French
   from 390px, and on a first visit the header jumped when the serif arrived (layout shift 0.35). The name keeps its width
   whatever font shows it, the search takes the free room, and "Sign in" (or a member's name) becomes a figure when its

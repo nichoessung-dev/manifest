@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n19";
+export const NICHE_VER = "n20";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -145,6 +145,7 @@ const SITES = [{
   icons: { fav: "/img/niche/repsheet-favicon.png", apple: "/img/niche/repsheet-180.png", i192: "/img/niche/repsheet-192.png", i512: "/img/niche/repsheet-512.png", og: "/img/niche/repsheet-og.png" },
   display: SANS,
   skin: site => REP_SKIN,
+  patches: () => COUNT_PATCHES,
   light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
 --line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
 --fill:#111113;--fill-ink:#FFFFFF;--fill-hover:#2C2C31;--accent:#111113;--brand-red:#111113;--brand-red-hover:#2C2C31;
@@ -161,7 +162,7 @@ const SITES = [{
 --v8-chip:#161618;--v8-ring-well:#0B0B0C;--v8-ring-gap:#F5F5F7;--photo-edge:rgba(245,245,247,.1);
 --bg:#0B0B0C;--hover:#1E1E21;--header:rgba(11,11,12,.8);--header-solid:#0B0B0C;--pill-out:rgba(245,245,247,.16);--pill-out-fill:rgba(22,22,24,.8);--card:#161618;--text:#F5F5F7;--bg2:#161618;
 --om-gold:#A1A1A6;--om-err:#F19A8C;color-scheme:dark`,
-  cut: "#1C1C1E",
+  cut: "#27272A",
 }].map(s => ({ ...NICHE_HOSTS.find(h => h.key === s.key), ...s }));
 export const nicheOf = url => SITES.find(s => s.host.test(url.hostname)) || null;
 export const nicheBare = url => SITES.find(s => s.bare === url.hostname) || null;   // example.com -> www.example.com
@@ -1044,7 +1045,7 @@ const REP_SKIN = `
 /* ---- Rep Spreadsheet: its own shapes ---- */
 ${RH}{--rs-r:12px;--rs-b:14px;--rs-c:24px}
 /* round buttons: the Buy button and its bar, the page buttons. The menu that opens from Buy is a soft box */
-${R} :is(.buy-dd[data-ag],.buy-split[data-ag],.d-buybar,.buybar,.btn,.tw-btn,.nh-code button){--rs-b:999px}
+${R} :is(.buy-dd[data-ag],.buy-split[data-ag],.d-buybar,.buybar,.btn,.tw-btn,.nh-code button,.fs-show,.fs-clear,.pp-show,.ms-done){--rs-b:999px}
 ${R} :is(.buy-dd .buy-dd-menu,.buy-split .buy-more>div,.buy-split .buy-more>ul,.buy-menu){--rs-b:16px}
 ${R} .ms-ck{--rs-b:5px}
 ${R} :is(.d-buybar,.buybar){padding:8px 8px 8px 22px!important;border-color:var(--line)!important;box-shadow:0 12px 40px -12px rgba(0,0,0,.22)!important}
@@ -1078,7 +1079,7 @@ ${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font:700 19px/1 ${SA
 @media (max-width:339.98px){${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font-size:16.5px}}
 /* the homepage: the line, then the search field */
 html:not(.hub)[data-niche="repsheet"] body .hero .v9-hero-in{padding:clamp(40px,7vh,92px) var(--_gut,24px) 26px!important}
-html:not(.hub)[data-niche="repsheet"] body .v9-hero-sub{margin:16px auto 0!important;max-width:46ch!important;font-size:16.5px!important}
+html:not(.hub)[data-niche="repsheet"] body .v9-hero-sub{margin:16px auto 0!important;max-width:66ch!important;font-size:16.5px!important;text-wrap:balance}
 html[data-niche="repsheet"][data-sp] body .hero .v9-hero-in{padding:clamp(40px,7vh,92px) var(--_gut,24px) 26px!important}
 ${R} :is(.v9-hero-search,.spx-form){width:min(580px,100%)!important;max-width:580px!important;height:58px!important;margin:32px auto 0!important;padding:0 9px 0 22px!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--surface-2)!important;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 ${R} :is(.v9-hero-search,.spx-form):focus-within{background:var(--surface)!important;border-color:var(--line-2)!important;box-shadow:0 8px 30px rgba(0,0,0,.08)!important}
@@ -1110,7 +1111,57 @@ ${R} ${G}>.card .price-row{align-self:center}
 ${R} ${G}>.card .buy-pill{display:inline-flex!important;align-items:center;height:28px!important;padding:0 13px!important;border-radius:999px!important;background:var(--surface-2)!important;font:600 12.5px/1 ${SANS}!important;letter-spacing:0!important;text-transform:none!important;opacity:1!important;text-decoration:none!important;transition:background .15s ease,color .15s ease}
 @media (hover:hover){${R} ${G}>.card .buy-pill:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
 @media (max-width:700px){${R} ${G}{gap:26px 12px!important}${R} ${G}>.card .thumb{border-radius:16px!important}${R} ${G}>.card a.title{font-size:14px!important}}
-`;
+
+/* the photo viewer: a quiet dark sheet over a blurred page, and a cut-out sits on a light tile (through its clear parts the page showed) */
+${R} .pc-qclb{background:rgba(11,11,12,.9)!important;-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
+${R} .pc-qclb img{background:#F5F5F7;border-radius:20px!important;box-shadow:none!important}
+${R} .pc-qclb-x{border-radius:999px!important;font-size:22px!important}
+/* server cards (the style pages, the rows under a find's page, a guide's finds): the same tile as the app's */
+${R} main .g>.c .ci{--rs-r:20px}
+${R} main .g>.c .cb{padding:13px 4px 0!important;gap:4px!important}
+${R} main .g>.c .cbr{font:500 12.5px/1.2 ${SANS}!important}
+${R} main .g>.c .ct{font:500 15px/1.32 ${SANS}!important;letter-spacing:-.008em!important}
+${R} main .g>.c .ca{align-items:center!important;padding:6px 4px 0!important}
+${R} main .g>.c .cp{font:600 14.5px/1 ${SANS}!important}
+${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28px!important;padding:0 13px!important;margin:0!important;border-radius:999px!important;background:var(--surface-2)!important;font:600 12.5px/1 ${SANS}!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important;transition:background .15s ease,color .15s ease}
+@media (hover:hover){${R} main .g>.c .cbuy:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
+@media (max-width:700px){${R} main .g>.c .ci{--rs-r:16px}${R} main .g>.c .ct{font-size:14px!important}}
+/* tablets. From 561 to 719px the app wraps its header and, without a Sign in, nothing pushed the search and the globe
+   to the right; from 720px Menu stood beside the name. The phone's one row (name, then search, Menu and the globe on
+   the right) holds up to 999px. From 1000 to 1099px the app hides the menu's words, and this header has no Menu
+   there: the words show from 1000px. */
+@media (min-width:560.02px) and (max-width:999.98px){
+  ${R} .mast-row,${R} header.h .w{flex-wrap:nowrap!important;justify-content:flex-start!important;column-gap:0!important;row-gap:0!important;align-items:center!important}
+  ${R} header.h .w{padding-top:0!important;padding-bottom:0!important}
+  ${R} .mast-row>a.brand,${R} header.h .w>a:first-child{flex:none!important;margin-right:0!important}
+  ${R} .pcs-hd{order:1!important;flex:1 1 0!important;min-width:44px!important;display:flex!important;justify-content:flex-end!important;margin:0!important}
+  ${R} :is(.v9-nav,header.h nav){order:2!important;flex:none!important;margin:0 14px 0 6px!important}
+  ${R} #tools-btn{margin:0!important}
+  ${R} .tools-menu{left:auto!important;right:0!important;transform-origin:top right!important}
+  ${R} :is(.mast-tools,header.h .hr){order:4!important;flex:none!important;margin-left:0!important;padding:0!important;gap:0!important}
+  ${R} #set-btn{order:4!important;flex:none!important;margin:0 -10px 0 2px!important}
+}
+/* one header height on every page and width: the app's row was 56px from 720px up and a server page's 72px, so the
+   name moved 8px between the home page and a guide or a find's page */
+@media (min-width:560.02px){${R} .mast-row{height:72px!important;min-height:72px!important;padding-block:0!important}}
+@media (min-width:1000px) and (max-width:1099.98px){
+  ${R} .v9-nav>.v9-nl:not([href="/guides"]),${R} header.h nav>a:not([href="/guides"]){display:flex!important}
+}
+/* tablets, the parts under the header. One filter control: the words in a row from 561px (the phone's Filters button
+   and its deck stayed above them up to 760px), and the count with them from 720px, where it fits. The categories are one row at
+   every width under 1100px: in the middle when they fit, sliding when they do not (from 641px they wrapped, one word
+   alone on a second line; in Spanish the row needs 886px). A sliding row runs to the edges of the screen (it was cut
+   off inside the page's margin) and starts on the tiles' left edge. */
+@media (min-width:560.02px){${R} .toolbar .deck{display:none!important}}
+@media (min-width:560.02px) and (max-width:719.98px){${R} .filters-row .count{display:none!important}}
+@media (max-width:1099.98px){
+  ${R} .v9-cat-row{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none;margin-inline:-24px!important;padding:0 22px!important;scroll-padding-inline:22px}
+  ${R} .v9-cat-row::-webkit-scrollbar{display:none}
+  ${R} .v9-cat-row>:first-child{margin-left:auto!important}
+  ${R} .v9-cat-row>:last-child{margin-right:auto!important}
+}
+@media (max-width:560px){${R} .v9-cat-row{margin-inline:-16px!important}}
+@media (min-width:640.02px) and (max-width:819.98px){${R} .v9-cat{padding-inline:13px!important}}`;
 // A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
 // place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
 const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],
@@ -1444,6 +1495,13 @@ export const APP_PATCHES = [
   ['const how=[["cart","Tap Buy"],["store","Agent buys it"],["camera","Check QC photos"],["truck","Ships to you"]];',
    'const how=[["cart","Tap Buy<small>The find opens at your shopping agent.</small>"],["store","The agent buys it<small>It reaches the agent\'s warehouse in a few days.</small>"],["camera","Check the QC photos<small>Real photos of your item. Not right? Send it back.</small>"],["truck","It ships to you<small>Pick a shipping line and it comes to your door.</small>"]];'],
 ];
+// A site's own patches (`patches` in SITES), after the shared ones. The general site: with no filter chosen the count is
+// the sheet's size once ("11,424 finds", it said "11,424 of 11,424 finds"), in every language of the app: the words
+// around the total go ("of {t} ", "von {t} ", "/ {t} "), and German's "Funden" stands as "Funde" without the "von".
+export const COUNT_PATCHES = [
+  ['_s=t("count").replace("{n}",_n).replace("{t}",_t);', '_k=list.length===ALL.length?t("count").replace(/\\S+ \\{t\\} /,"").replace(/Funden$/,"Funde"):t("count"), _s=_k.replace("{n}",_n).replace("{t}",_t);'],
+  ['const _p=t("count").split("{n}");', 'const _p=_k.split("{n}");'],
+];
 // The app's own words on this site (the T table in index.html, every language): put in right before a known line of the app.
 export const T_ANCHOR = "/* 12 Nov 2026: the Recommended pill on partner-swapped finds */";
 const tPatch = (site, acct) => `;(function(){try{var o=${JSON.stringify({ ...site.words, footer_line: site.line, ...(acct ? site.acct : {}) })};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
@@ -1470,6 +1528,7 @@ export async function nicheRewrite(ctx, res, url, site) {
     if (html) body = page(body, url, site, c, acct);
     else if (url.pathname === "/app.js" || url.pathname === "/pcs.js") {
       for (const [from, to] of APP_PATCHES) body = body.split(from).join(to);
+      if (url.pathname === "/app.js" && site.patches) for (const [from, to] of site.patches()) body = body.split(from).join(to);
       if (url.pathname === "/app.js") {
         const a = url.searchParams.get("a") === "1";   // set by page() when the site's accounts are on
         if (a) body = appAcct(body, site);
