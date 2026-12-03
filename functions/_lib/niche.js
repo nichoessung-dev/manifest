@@ -16,7 +16,7 @@ import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and addre
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n25";
+export const NICHE_VER = "n26";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1441,7 +1441,9 @@ function ownLinks(s, site) {
     // one of a row of links with dots between them ("Litbuy spreadsheet · CNFans spreadsheet"): the link, its dot and a note in brackets after it
     t = t.replace(/\s*(?:·|&middot;)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?/g, (m, h) => out(h) ? "" : m);
     t = t.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?\s*(?:·|&middot;)\s*/g, (m, h) => out(h) ? "" : m);
-    return t.replace(A, (m, a, h, b, inner) => { const d = to(h); return !d ? m : /^https?:/.test(d) ? `<a${a}href="${d}"${b}>${inner}</a>` : /\bclass="[^"]*\bbtn\b/.test(a + b) ? "" : inner; });
+    // (a one-agent site has no guides or tools: their menu lines go whole, a bare word would stand in the menu)
+    const whole = site.agent ? /\bclass="[^"]*\b(btn|nl-mob|v9-nl|v9-mob)\b|\bdata-i18n=/ : /\bclass="[^"]*\bbtn\b/;
+    return t.replace(A, (m, a, h, b, inner) => { const d = to(h); return !d ? m : /^https?:/.test(d) ? `<a${a}href="${d}"${b}>${inner}</a>` : whole.test(a + b) ? "" : inner; });
   };
   return s.split(/(<script\b[\s\S]*?<\/script>)/).map((part, i) => i % 2 ? part : fix(part)).join("");
 }
@@ -1483,6 +1485,8 @@ function page(s, url, site, c, acct = { on: false }) {
   }
   if (!site.all && url.pathname.startsWith("/product/")) s = ownProductRows(s, url, site, c);
   s = ownLinks(s, site);
+  // a one-agent site: a find's page has no menu of other agents (their links carry Puro Classico's codes)
+  if (site.agent) s = s.replace(/<details class="buy-more">[\s\S]*?<\/details>/g, "");
   // this site's page has no video, and its indexes carry plain names
   s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
   if (/^\/brands\/?$/.test(url.pathname)) s = s.replace(/<h1>Rep brands A to Z<\/h1>/, "<h1>Brands</h1>").replace(/<title>[^<]*<\/title>/, () => `<title>Brands | ${esc(site.name)}</title>`);
