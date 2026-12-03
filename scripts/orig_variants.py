@@ -57,9 +57,16 @@ def main():
     origs = sorted({x[1] for x in lines})
     print("finds", len(lines), "originals", len(origs), flush=True)
     look = {}
+    shown = 0
     for k in origs:
         plat, iid = k.split("/", 1)
-        st, d = repsapi_qc.lookup(plat, iid)
+        for w in (0, 6, 20, 45):   # a slow marketplace source nulls only its own fields: ask again a little later
+            if w: time.sleep(w)
+            st, d = repsapi_qc.lookup(plat, iid)
+            if st == 200 and d and (d.get("title") or d.get("main_image")): break
+        if st == 200 and not (d.get("title") or d.get("main_image")) and shown < 3:   # key names only, never links
+            shown += 1
+            print("empty answer: filled", sorted(x for x, v in d.items() if v not in (None, "", [], {})), "empty", sorted(x for x, v in d.items() if v in (None, "", [], {})), flush=True)
         pr = (d.get("price") or {}) if st == 200 and d else {}
         look[k] = {"status": st, "low": pr.get("low") if isinstance(pr, dict) else pr, "high": pr.get("high") if isinstance(pr, dict) else pr,
                    "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else []}
