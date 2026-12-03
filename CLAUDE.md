@@ -220,6 +220,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   email from us"); structured data, the about page, the chat's prompt and the unsubscribe pages follow the same
   constant. Wishifinds is never rewritten: his Discord stays everywhere on his site and in his emails. When the new
   server exists: its never-expiring invite in DISCORD_INVITE (site.js) and DISCORD (mailer.py) brings it all back.
+  Back on since 3 Dec 2026 (owner: "https://discord.gg/YrM3JD3Ge this link"): DISCORD_INVITE is that invite and DISCORD
+  in mailer.py is https://www.puroclassico.com/discord, so emails never carry an invite. That invite expires 19 Dec 2026:
+  a never-expiring one goes in DISCORD_INVITE before then.
 - Email: no email settings page. The footer has Unsubscribe only; the unsubscribe page has a "Turn emails back on" undo.
   Logo watches, monogram bags and the luxury brands may go in emails, and alert and weekly-picks subjects name the
   brand. `EMAIL_LOGOS=0` takes out both.

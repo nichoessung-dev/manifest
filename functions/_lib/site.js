@@ -25,7 +25,8 @@ export const MYCNBOX_INVITE = "https://mycnbox.com/login/main-login?inviteCode=A
 // link"; the old invite was discord.gg/FUUsSCGqQf): /discord then goes to the homepage, and on Puro Classico and the
 // niche sites the middleware takes the Discord links out of every page (noDiscord). Wishifinds keeps his own Discord.
 // Put the new server's never-expiring invite here to bring every link back.
-export const DISCORD_INVITE = "";
+// The new server's invite since 3 Dec 2026 (owner: "https://discord.gg/YrM3JD3Ge this link").
+export const DISCORD_INVITE = "https://discord.gg/YrM3JD3Ge";
 // The Christmas giveaway on the new Discord (owner, 3 Dec 2026): a slim bar over the header of every Puro Classico page,
 // a card on the homepage and the page /giveaway (functions/_lib/giveaway.js), plus a line in the emails (mailer.py
 // GIVEAWAY_END: the same end). end: 24 Dec 2026 18:00 CET. prize "" says "Christmas giveaway" and "Prize announced soon";

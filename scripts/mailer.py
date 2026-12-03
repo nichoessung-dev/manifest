@@ -184,7 +184,9 @@ ALLOW = re.compile(r"^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|f
 # mails"). SUBREDDIT is the subreddit's name without r/ ("" until it exists).
 # No Discord invites in emails (owner, 2 Dec 2026: "Stop sending out discord invites from now on"): DISCORD stays empty,
 # so the footer line and the "Ask in our Discord" lines are left out. The invite was https://discord.gg/FUUsSCGqQf.
-DISCORD = ""
+# The new server is on since 3 Dec 2026. Emails link to /discord on our own domain, never to an invite, so an email
+# already sent keeps working when the invite in DISCORD_INVITE (functions/_lib/site.js) is replaced.
+DISCORD = "https://www.puroclassico.com/discord"
 SUBREDDIT = ""
 # The Christmas giveaway on the new Discord (owner, 3 Dec 2026): one line in the weekly picks and in W0, to /giveaway,
 # only while DISCORD is set and before the end (GIVEAWAY in functions/_lib/site.js has the same end). archive_mailer.py
