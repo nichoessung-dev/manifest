@@ -6,7 +6,11 @@ name: Originals photo search
 # answers as an artifact (orig-search-<n>, kept 3 days); nothing is committed. His finds and swapped finds are never in
 # the list (hard rule, owner 2 Dec 2026).
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tabs:
+        description: "taobao: 1688 and Taobao tabs; 1688: the 1688 tab only"
+        default: "taobao"
 permissions:
   contents: read
 concurrency:
@@ -37,7 +41,7 @@ jobs:
         run: |
           node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync("data/orig_search_items.json","utf8"));fs.writeFileSync("part.json",JSON.stringify(a.filter((_,i)=>i%10==${{ matrix.part }})))'
           for w in 0 1 2 3; do
-            ( for round in 1 2 3; do timeout 5400 node scripts/orig_search.js part.json "found_gh${{ matrix.part }}_$w.jsonl" $w 4 taobao >> "w_gh${{ matrix.part }}_$w.log" 2>&1; rc=$?; [ $rc -eq 4 ] && break; done ) &
+            ( for round in 1 2 3; do timeout 5400 node scripts/orig_search.js part.json "found_gh${{ matrix.part }}_$w.jsonl" $w 4 ${{ inputs.tabs == '1688' && '' || 'taobao' }} >> "w_gh${{ matrix.part }}_$w.log" 2>&1; rc=$?; [ $rc -eq 4 ] && break; done ) &
           done
           wait
           echo "answers: $(cat found_gh*.jsonl 2>/dev/null | wc -l) of $(node -e 'console.log(JSON.parse(require("fs").readFileSync("part.json","utf8")).length)')"

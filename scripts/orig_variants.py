@@ -89,8 +89,13 @@ def main():
             note = re.sub(r"https?://\S+", "<link>", str(d.get("note") or ""))[:200]   # never print a link
             print("empty answer: note:", note, "| availability:", json.dumps(d.get("availability"))[:120], flush=True)
         pr = (d.get("price") or {}) if st == 200 and d else {}
+        raw = [s for s in (((d or {}).get("variants") or {}).get("skus") or []) if isinstance(s, dict)] if st == 200 else []
+        if raw and shown < 9:   # the shape of one SKU, without its links: which field carries the price
+            shown += 1
+            print("sku shape:", json.dumps({a: (type(b).__name__ if a != "price" else b) for a, b in raw[0].items()}, ensure_ascii=False)[:300], flush=True)
         look[k] = {"status": st, "low": pr.get("low") if isinstance(pr, dict) else pr, "high": pr.get("high") if isinstance(pr, dict) else pr,
-                   "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else []}
+                   "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else [],
+                   "skus": [{"attrs": s.get("attrs"), "price": s.get("price")} for s in raw[:80]]}
     print("looked up", len(look), "with options", sum(1 for v in look.values() if v["opts"]), flush=True)
     cache = {}
 
@@ -101,7 +106,8 @@ def main():
     def one(x):
         fid, orig, price = x[0], x[1], float(x[2] or 0)
         L = look.get(orig) or {}
-        rec = {"id": fid, "orig": orig, "price": price, "low": L.get("low"), "high": L.get("high"), "title": L.get("title"), "status": L.get("status"), "opts": []}
+        rec = {"id": fid, "orig": orig, "price": price, "low": L.get("low"), "high": L.get("high"), "title": L.get("title"), "status": L.get("status"), "opts": [],
+               "skus": L.get("skus") or []}
         me = e(ph.get(fid, ""))
         if me is None: rec["err"] = "no find photo"; return rec
         for name, u, cny in L.get("opts") or []:
