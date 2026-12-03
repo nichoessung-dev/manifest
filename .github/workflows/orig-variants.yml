@@ -1,0 +1,41 @@
+name: Originals colour check
+# Colour check for finds with a known 1688 original (owner, 3 Dec 2026: "Finish the known originals"): scripts/orig_variants.py
+# reads each original's colour options on repsapi.pl and scores the find's photo against them with CLIP. Input:
+# data/orig_variant_items.txt. The answers are this run's artifact (orig-variants, kept 3 days); nothing is committed.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: orig-variants
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/orig_variants.py
+            scripts/orig_lens.py
+            scripts/repsapi_qc.py
+            functions/_lib/catalog.js
+            data/orig_variant_items.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Packages
+        run: pip install -q onnxruntime numpy pillow huggingface_hub
+      - name: Check
+        env:
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          REPSAPI_PAUSE: '0.3'
+        run: python -u scripts/orig_variants.py data/orig_variant_items.txt variants.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orig-variants
+          path: variants.jsonl
+          retention-days: 3

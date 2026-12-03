@@ -1,0 +1,95 @@
+"""Colour check for finds with a known 1688 original (owner, 3 Dec 2026, chose "Finish the known originals"). After the fourth
+originals pass some finds stayed on a reseller's listing although the same photo is on a cheaper 1688 listing: our photo
+shows another colour than the listing photo, two of our finds point at one original, or our find is another colour of a
+listing another find already uses. This reads each original's colour options (repsapi.pl Item Lookup: the options with a
+photo each, the price range) and scores our find's own photo against every option photo with CLIP, so a find moves only
+to an original that sells its colour (every match is then checked by eye). Run by .github/workflows/orig-variants.yml;
+the answers are its artifact, nothing is committed.
+
+  python scripts/orig_variants.py ITEMS OUT.jsonl
+  ITEMS  data/orig_variant_items.txt: "<find id>\t<platform>/<item id of the original>\t<find price in yuan>"
+  OUT    per find: the original's price range, its option photos with names and CLIP similarity, best first
+
+The find's photo is read from the catalogue (functions/_lib/catalog.js) at run time. His finds and swapped finds are
+never in ITEMS (hard rule, owner 2 Dec 2026). Needs REPSAPI_KEY (repsapi.pl Pro)."""
+import json, os, sys, time
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repsapi_qc  # noqa: E402
+from orig_lens import emb  # noqa: E402  (the same CLIP model and steps)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://www.puroclassico.com"
+
+
+def photos():
+    """find id -> its main photo as an absolute address (catalog.js ROWS r[11] with PREFIX expanded)."""
+    src = open(os.path.join(ROOT, "functions", "_lib", "catalog.js"), encoding="utf-8").read()
+    pre = json.loads(src[src.index("export const PREFIX = ") + 22:src.index(";\n", src.index("export const PREFIX = "))])
+    rows = json.loads(src[src.index("export const ROWS = ") + 20:].rstrip().rstrip(";"))
+    out = {}
+    for r in rows:
+        img = str(r[11] or "")
+        for k, p in pre.items():
+            if img.startswith(k) and not img.startswith("http") and not img.startswith("/"):
+                img = p + img[len(k):]; break
+        if img.startswith("/"): img = SITE + img
+        out[str(r[0])] = img
+    return out
+
+
+def options(d):
+    """[(name, photo)] of the listing's colour options, then its main photo."""
+    out = []
+    for o in ((d.get("variants") or {}).get("options") or []):
+        for v, u in ((o.get("images") or {}).items()):
+            if isinstance(u, str) and u: out.append((str(v)[:60], u))
+    if d.get("main_image"): out.append(("main photo", d["main_image"]))
+    return out
+
+
+def main():
+    items_p, out_p = sys.argv[1], sys.argv[2]
+    if not repsapi_qc.ready(): sys.exit("REPSAPI_KEY is not set")
+    lines = [l.rstrip("\n").split("\t") for l in open(items_p, encoding="utf-8") if l.strip() and not l.startswith("#")]
+    ph = photos()
+    origs = sorted({x[1] for x in lines})
+    print("finds", len(lines), "originals", len(origs), flush=True)
+    look = {}
+    for k in origs:
+        plat, iid = k.split("/", 1)
+        st, d = repsapi_qc.lookup(plat, iid)
+        pr = (d.get("price") or {}) if st == 200 and d else {}
+        look[k] = {"status": st, "low": pr.get("low") if isinstance(pr, dict) else pr, "high": pr.get("high") if isinstance(pr, dict) else pr,
+                   "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else []}
+        time.sleep(repsapi_qc.PAUSE)
+    print("looked up", len(look), "with options", sum(1 for v in look.values() if v["opts"]), flush=True)
+    cache = {}
+
+    def e(u):
+        if u not in cache: cache[u] = emb(u)
+        return cache[u]
+
+    def one(x):
+        fid, orig, price = x[0], x[1], float(x[2] or 0)
+        L = look.get(orig) or {}
+        rec = {"id": fid, "orig": orig, "price": price, "low": L.get("low"), "high": L.get("high"), "title": L.get("title"), "status": L.get("status"), "opts": []}
+        me = e(ph.get(fid, ""))
+        if me is None: rec["err"] = "no find photo"; return rec
+        for name, u in L.get("opts") or []:
+            ce = e(u)
+            if ce is not None: rec["opts"].append({"name": name, "img": u, "sim": round(float(ce @ me), 4)})
+        rec["opts"].sort(key=lambda o: -o["sim"]); rec["opts"] = rec["opts"][:4]
+        return rec
+
+    n = 0
+    with open(out_p, "w", encoding="utf-8") as fo, ThreadPoolExecutor(6) as ex:
+        for rec in ex.map(one, lines):
+            fo.write(json.dumps(rec, ensure_ascii=False) + "\n"); n += 1
+            if n % 50 == 0: print(n, flush=True)
+    print("done", n, flush=True)
+
+
+if __name__ == "__main__":
+    main()
