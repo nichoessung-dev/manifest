@@ -122,6 +122,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   And the other link's (owner: "as many qc photos as possible ... from its product, its very similar and its reseller
   link"): a moved find also gets the photos of the original listing it opens now, a swapped find those of his listing
   (from the bank, else repsapi.pl once a month: checked "oth:<key>").
+- Reseller flags are kept for good (owner, 3 Dec 2026: "even tho we are swapping the links to his store can you remember
+  always who were flagged as resller links"): data/reseller_flags.json (find id -> [code, first day]; r, s, a, k, o of
+  partner_orig.json, originals.json, reseller copies), append only, `scripts/reseller_flags.py` in rank-priority.yml.
+  Never remove or change a flag, also after a swap, a move or a hide. 6,813 on 3 Dec 2026 (1,098 of them swapped).
 - Duplicates are hidden (owner, 29 Nov 2026: "remove duplicate finds, finds that are identical / extremely close ... dont
   touch what my friend store / what he has swapped"): `scripts/find_dupes.py` (CLIP photo match, rules in its header) writes
   `data/dupes.json`; `scripts/bake_swaps.py` applies it as `dupe_of` with the swaps in force (merged into `hide` and

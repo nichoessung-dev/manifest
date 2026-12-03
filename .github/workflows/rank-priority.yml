@@ -62,7 +62,8 @@ jobs:
             git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
             cp /tmp/facts.json data/partner_priority_facts.json
             python -u scripts/rank_priority.py ready && python -u scripts/rank_priority.py rank && python -u scripts/rank_priority.py queue || exit 1
-            git add data/partner_priority_facts.json data/partner_priority_ranked.json data/partner_queue_list.json data/partner_queue.json
+            python -u scripts/reseller_flags.py || exit 1   # reseller flags, kept for good (owner, 3 Dec 2026)
+            git add data/reseller_flags.json data/partner_priority_facts.json data/partner_priority_ranked.json data/partner_queue_list.json data/partner_queue.json
             git diff --cached --quiet && exit 0
             q=0; git diff --cached --quiet -- data/partner_queue_list.json || q=1
             git commit -q -m "data: partner Priority ranked (every find not his yet: unique, demand, QC photos, materials, price)"
