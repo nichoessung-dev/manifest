@@ -8,6 +8,7 @@ export const CREATORS = {
   grishism: { name: "Grishism", tiktok: "https://www.tiktok.com/@grishism", land: "/", since: "2026-11-29" },   // the homepage (owner, 29 Nov 2026)
   dazfinds: { name: "Dazfinds", tiktok: "https://www.tiktok.com/@dazfind", land: "/", since: "2026-11-29" },
   scandivault: { name: "ScandiVault", tiktok: "https://www.tiktok.com/@scandivault", land: "/", since: "2026-12-02" },   // the homepage (owner, 2 Dec 2026: "make one for scandivault")
+  grischheaven: { name: "Grisch Heaven", tiktok: "https://www.tiktok.com/@grischheaven", land: "/grisch-spreadsheet", since: "2026-12-03" },   // the Grisch page fits his videos (owner, 3 Dec 2026)
   waldo: { name: "Waldo", tiktok: "", land: "/", since: "2026-12-02" },   // puroclassico.com/waldo (owner, 2 Dec 2026: "Check puroclassico.com/waldo clicks", chose to track it)
 };
 export const creatorOf = code => (Object.prototype.hasOwnProperty.call(CREATORS, code) ? CREATORS[code] : null);
