@@ -16,7 +16,7 @@ import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and addre
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n27";
+export const NICHE_VER = "n28";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -118,8 +118,8 @@ const SITES = [{
   // The general site (owner, 3 Dec 2026: "a general rep site that has no niche ... a simple design eveybody can like ...
   // based on simplisity and make it feel effortless"). Every find. `all`: nothing is from outside the group, so the
   // passes that keep a niche site to its own finds are skipped. `display`: its font in place of the serif (Inter, which
-  // every page already loads). `skin`: its own shapes, after the shared look (REP_SKIN below). No `acct`: no list of
-  // its own yet, so no sign-in, stars or tour.
+  // every page already loads). `skin`: its own shapes, after the shared look (REP_SKIN below). `acct`: its own list
+  // (below), on once its key and tables exist.
   // Haul Helper since the evening of 3 Dec 2026 (owner: "a new spreadsheet that is kind of neutral and has the same voice
   // of tone as the tool and where we can build a whole comunity around it"; he chose to rebrand this site, not build a
   // second general one): the name, the blue and the mark of the browser extension (extensions/haul-helper), and its
@@ -146,6 +146,13 @@ const SITES = [{
     ["Is Haul Helper free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
   ],
   hint: "Try Moncler or Jordan 4",
+  // the sign-up card and sign-in sheet (owner, 3 Dec 2026: "make it have a full email system"): its own list and sender,
+  // like Old Money Sheet's. The words are calm and short, as the extension's.
+  acct: { gate_h: "Get up to \u00a53,500 in coupons", gate_sub: "Sign up free. We email you Oopbuy's new-user coupons, worth up to \u00a53,500, and the best new finds every week.",
+    send_link: "Email me a code", gate_optin: "Email me the weekly finds", cont_guest: "Continue as guest", magic_title: "Sign in", magic_sub: "We email you a short code. No password to remember.",
+    check_email: "Check your inbox for the code." },
+  joined: "You're in. Your Oopbuy coupons are on their way to your inbox.",
+  nudge: "Saved on this device. Sign up free to keep your saves everywhere and get up to \u00a53,500 in Oopbuy coupons.",
   words: { v9_all_p: "Every find, filtered your way." },
   theme: { light: "#FFFFFF", dark: "#0B0B0C" },
   icons: { fav: "/img/niche/haulhelper-favicon.png", apple: "/img/niche/haulhelper-180.png", i192: "/img/niche/haulhelper-192.png", i512: "/img/niche/haulhelper-512.png", og: "/img/niche/haulhelper-og.png" },
@@ -177,7 +184,7 @@ const SITES = [{
 // site has none of these finds). `agent`: one agent, every Buy opens it (the build sets the app's LOCK_AGENT and his
 // code). The general site's look in white and ink, without its mark and blue. No `acct`: no sign-in, stars or tour.
 { const rep = SITES.find(s => s.key === "repsheet"), BOB = 'data-niche="bob"';
-  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy",
+  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy", acct: undefined, joined: undefined, nudge: undefined, mail: undefined,
     sheet: "Finds spreadsheet",
     title: c => `Bob Grisch: ${c.plus} Finds on Litbuy With Code BOB`,
     desc: c => `Every find from Bob Grisch's sheet in one place: ${c.plus} items with photos and prices. Each one opens on Litbuy with code BOB.`,

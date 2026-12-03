@@ -52,6 +52,7 @@ MODES = ("run", "backfill", "preview", "test", "sql")
 #   alerts_partner_only   saved-find alerts only for partner finds, the owner's rule for Puro Classico's emails
 #   light, dark           the site's colours (functions/_lib/niche.js `light` and `dark`); tile: the photo tile, light in both
 #   words     the site's own words in the templates
+SANS_HEAD = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"   # a site without a serif: its headings
 SITES = {
     "oldmoney": {
         "style": "old",
@@ -77,6 +78,35 @@ SITES = {
                        ("Small logos", "Chest embroidery should be dense and clean. Compare it with the listing photos."),
                        ("Polos and shirts", "Look at the collar shape and the placket. They should sit flat."),
                        ("Shoes and belts", "Check the leather grain and the stitching, and compare the colour with the listing.")],
+        },
+    },
+    # Haul Helper (the general site, key "repsheet"; owner, 3 Dec 2026: "make it have a full email system"): every find,
+    # white and ink with the extension's blue for the main button, Inter in place of the serif, round corners.
+    "repsheet": {
+        "style": None,                                # every find (`all` in niche.js)
+        "weekday": 5,                                 # Saturdays: Puro Classico's picks go on Thursdays, Old Money Sheet's on Sundays
+        "alerts_partner_only": True,
+        "part_of": "",
+        "discord": "", "subreddit": "",
+        "light": {"bg": "#FFFFFF", "card": "#F5F5F7", "ink": "#111113", "mut": "#6B6B70", "line": "#E5E5EA"},
+        "dark": {"bg": "#0B0B0C", "card": "#1C1C1E", "ink": "#F5F5F7", "mut": "#A1A1A6", "line": "#2C2C2E"},
+        "tile": "#F5F5F7", "tile_rgb": (245, 245, 247),
+        "serif": SANS_HEAD, "head_weight": 600,
+        "font_link": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap",
+        "radius": 14, "btn_radius": 999, "btn": ("#0071E3", "#FFFFFF"),
+        "words": {
+            "kind": "top",                                         # "6 new top picks"
+            "welcome": "Welcome to Haul Helper",
+            "edit_h": "Six finds to start with",
+            "edit_lead": "Here are six of the most wanted finds on the sheet right now, the ones with QC photos first.",
+            "edit_subject": "Six finds to start with",
+            "edit_pre": "Six of the most wanted finds, with QC photos",
+            "qc_look": "the stitching, the colour and the logo",
+            "checks_h": "What to check in the QC photos",
+            "checks": [("Logos and prints", "They should be sharp, straight and in the right place. Compare them with the listing photos."),
+                       ("Stitching", "Seams should be even, with no loose threads."),
+                       ("Colour", "Warehouse light is cold. Compare the colour with the listing and ask for one more photo if you are unsure."),
+                       ("Shape and size", "Ask your agent to measure the item if the fit matters to you.")],
         },
     },
 }
@@ -192,6 +222,7 @@ def site_rule():
 
     def mine(p):
         if not p: return False
+        if not style: return True                 # a site with every find
         b = alias.get(p.get("brand"))
         return M.style_match(dict(p, brand=b) if b else p, style) >= 1
     return mine
@@ -293,7 +324,7 @@ def c(k): return S["light"][k]
 
 
 def serif(px, lh, extra=""):
-    return "font-family:%s;font-size:%dpx;line-height:%dpx;font-weight:400;%s" % (S["serif"], px, lh, extra)
+    return "font-family:%s;font-size:%dpx;line-height:%dpx;font-weight:%d;%s" % (S["serif"], px, lh, S.get("head_weight", 400), extra)
 
 
 def h1(text):
@@ -327,12 +358,17 @@ def rule(m="34px 0 32px"):
             '<td class="nx-line" height="1" style="height:1px;line-height:1px;font-size:1px;background:%s;">&nbsp;</td></tr></table>') % (m, c("line"))
 
 
+def bc():
+    """The main button's fill and text: the site's own (`btn`), else ink on the ground."""
+    return S.get("btn") or (c("ink"), c("bg"))
+
+
 def btn(href, text, kind="primary"):
     """One ink button (a table cell carries the colour, the padded <a> is the hit area), or its outline twin."""
     if kind == "primary":
         cell = ('<td class="nx-btn" align="center" bgcolor="%s" style="border-radius:2px;background:%s;">'
                 '<a class="nx-btn-a" href="%s" style="display:inline-block;padding:15px 30px;font-family:%s;font-size:15px;line-height:18px;'
-                'font-weight:500;letter-spacing:.01em;color:%s;text-decoration:none;border-radius:2px;">%s</a></td>') % (c("ink"), c("ink"), esc(href), SANS, c("bg"), esc(text))
+                'font-weight:500;letter-spacing:.01em;color:%s;text-decoration:none;border-radius:2px;">%s</a></td>') % (bc()[0], bc()[0], esc(href), SANS, bc()[1], esc(text))
     else:
         cell = ('<td class="nx-out" align="center" style="border-radius:2px;border:1px solid %s;">'
                 '<a class="nx-ink" href="%s" style="display:inline-block;padding:14px 28px;font-family:%s;font-size:15px;line-height:18px;'
@@ -418,7 +454,7 @@ def dark_rules():
     bgs = lambda v: "background:%s!important;background-color:%s!important" % (v, v)
     return [(".nx-bg", bgs(d["bg"])), (".nx-box", bgs(d["card"]) + ";border-color:%s!important" % d["line"]),
             (".nx-ink", "color:%s!important" % d["ink"]), (".nx-mut", "color:%s!important" % d["mut"]),
-            (".nx-line", bgs(d["line"])), (".nx-btn", bgs(d["ink"])), (".nx-btn-a", "color:%s!important" % d["bg"]),
+            (".nx-line", bgs(d["line"])), (".nx-btn", bgs(S["btn"][0] if S.get("btn") else d["ink"])), (".nx-btn-a", "color:%s!important" % (S["btn"][1] if S.get("btn") else d["bg"])),
             (".nx-out", "border-color:%s!important;background:transparent!important" % d["mut"])]
 
 
@@ -472,8 +508,17 @@ def wrap(ctx, inner, pre_text, why):
                                         browse, SANS, c("mut"), c("line"), inner, c("line"), footer)
 
 
+def shaped(html):
+    """A site's own corners (`radius` for tiles and boxes, `btn_radius` for buttons) in place of the square 2px ones."""
+    if not S.get("radius"): return html
+    rb = "border-radius:%dpx" % S.get("btn_radius", S["radius"])
+    html = re.sub(r'<(?:td|a) class="nx-(?:btn|out|btn-a)"[^>]*>', lambda m: m.group(0).replace("border-radius:2px", rb), html)
+    html = re.sub(r'(<td class="nx-out"[^>]*>\s*<a class="nx-ink"[^>]*?)(text-decoration:none;")', lambda m: m.group(1) + rb + ";" + m.group(2), html)
+    return html.replace("border-radius:2px", "border-radius:%dpx" % S["radius"])
+
+
 def mail(ctx, subject, inner, pre, why, items=(), variant=None):
-    return M.Mail(subject, wrap(ctx, inner, pre, why), pre, items, variant)
+    return M.Mail(subject, shaped(wrap(ctx, inner, pre, why)), pre, items, variant)
 
 
 # ---------------------------------------------------------------- templates

@@ -99,3 +99,63 @@ jobs:
         with:
           name: niche-email-preview
           path: niche_email_preview
+  # Haul Helper (the general site, key repsheet; 3 Dec 2026): its own list. Secret REPSHEET_PLUNK_API_KEY (the Plunk project
+  # of thehaulhelper.com), variables REPSHEET_FROM (default hello@thehaulhelper.com), REPSHEET_REPLY_TO,
+  # REPSHEET_EMAIL=off, REPSHEET_STOP_LINES_OFF_UNTIL; Supabase scripts/repsheet_accounts.sql.
+  repsheet:
+    if: ${{ vars.REPSHEET_EMAIL != 'off' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: repsheet
+      MODE: ${{ github.event.inputs.mode || 'run' }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      UNSUB_SECRET: ${{ secrets.UNSUB_SECRET }}
+      PLUNK_API_KEY: ${{ secrets.REPSHEET_PLUNK_API_KEY }}
+      PROVIDER_AUTOMATED: plunk
+      PROVIDER_NEWS: plunk
+      NICHE_FROM: ${{ vars.REPSHEET_FROM }}
+      NICHE_REPLY_TO: ${{ vars.REPSHEET_REPLY_TO }}
+      FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS }}
+      EMAIL_LOGOS: ${{ vars.EMAIL_LOGOS }}
+      STOP_LINES_OFF_UNTIL: ${{ vars.REPSHEET_STOP_LINES_OFF_UNTIL }}
+    steps:
+      # Without the site's Plunk key there is nothing to do: say so and stop here, before anything is installed.
+      - name: Plunk key
+        id: key
+        run: |
+          if [ -n "$PLUNK_API_KEY" ] || [ "$MODE" = "preview" ]; then
+            echo "have=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::REPSHEET_PLUNK_API_KEY is not set, so Haul Helper email is not switched on yet and nothing was sent. Add it under Settings, Secrets and variables, Actions."
+          fi
+      - uses: actions/checkout@v4
+        if: ${{ steps.key.outputs.have == '1' }}
+      - uses: actions/setup-python@v5
+        if: ${{ steps.key.outputs.have == '1' }}
+        with:
+          python-version: '3.11'
+      - run: pip install pillow   # the square product pictures in its emails (email/repsheet/<id>.jpg)
+        if: ${{ steps.key.outputs.have == '1' }}
+      - name: Send
+        id: send
+        if: ${{ steps.key.outputs.have == '1' }}
+        run: python scripts/niche_mailer.py "$SITE" "$MODE"
+        env:
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TEST_TEMPLATE: ${{ github.event.inputs.template }}
+          PREVIEW_DIR: niche_email_preview
+      - name: Tables missing
+        if: ${{ steps.send.outputs.nosql == '1' }}
+        run: echo "The site's tables are not in Supabase yet, so no email went out. Run scripts/repsheet_accounts.sql in the Supabase SQL editor."
+      - name: Stop line hit
+        if: ${{ steps.send.outputs.stopline != '' }}
+        run: echo "Marketing email is stopped ($STOPLINE). Check the cause, then set the REPSHEET_STOP_LINES_OFF_UNTIL variable to a date."
+        env:
+          STOPLINE: ${{ steps.send.outputs.stopline }}
+      - name: Preview files
+        if: ${{ github.event.inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: niche-email-preview-repsheet
+          path: niche_email_preview

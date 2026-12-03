@@ -120,7 +120,7 @@ for (const host of ["oldmoney.manifest-bq9.pages.dev", "www.puroclassico.com"]) 
   assert.ok(nicheRobots(rs).includes(rs.origin + "/sitemap.xml"));
   assert.equal(JSON.parse(nicheManifest(rs)).name, rs.name);
   for (const f of Object.values(rs.icons)) assert.ok(fs.existsSync(new URL("../" + f.slice(1), import.meta.url)), `${f} exists`);
-  assert.ok(!rs.acct && !rs.joined && !rs.nudge, "no sign-up card of its own yet: nobody joins a list from it (niche.js nicheAccounts)");
+  assert.ok(rs.acct && rs.joined && rs.nudge && rs.mail && rs.mail.from === "hello@thehaulhelper.com", "its own sign-up card and list since 3 Dec 2026 (on once its key and tables exist: niche.js nicheAccounts)");
   // its pages: every brand, category and style page of the first page of a list; the long lists stay the main site's
   for (const ok of ["/", "/spreadsheet", "/product/760438413422", "/category/tops", "/category/toys", "/brand/nike", "/brand/ralph-lauren", "/kakobuy-spreadsheet", "/kakobuy-spreadsheet/nike", "/old-money", "/grisch-spreadsheet", "/guides", "/tools", "/brands", "/how-to-order"])
     assert.equal(nicheRedirect(rs, ok), null, `${ok} is a page of the general site`);

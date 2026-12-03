@@ -16,8 +16,10 @@ export const NICHE_HOSTS = [
   { key: "oldmoney", host: /^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
     mail: { name: "Old Money Sheet", from: "hello@oldmoneysheet.com" } },
   // The general site (3 Dec 2026): every find. Haul Helper since that evening (the name of the browser extension; the key
-  // stays "repsheet"). No list of its own yet, so no sign-in there (niche.js nicheAccounts).
-  { key: "repsheet", host: /^(www\.)?thehaulhelper\.com$|^repsheet\.manifest-bq9\.pages\.dev$|^repsheet\.localhost$/i, bare: "thehaulhelper.com", origin: "https://www.thehaulhelper.com" },
+  // stays "repsheet"). Its own list and sender since the owner bought thehaulhelper.com that night ("make it have a full
+  // email system"): REPSHEET_PLUNK_API_KEY and scripts/repsheet_accounts.sql switch it on.
+  { key: "repsheet", host: /^(www\.)?thehaulhelper\.com$|^repsheet\.manifest-bq9\.pages\.dev$|^repsheet\.localhost$/i, bare: "thehaulhelper.com", origin: "https://www.thehaulhelper.com",
+    mail: { name: "Haul Helper", from: "hello@thehaulhelper.com" } },
   // Bob Grisch (owner, 3 Dec 2026: the site for one TikTok creator, @bobgrisch, with "only his products": the finds of
   // his own sheet, Litbuy only, his code BOB). A build of its own. On www.oldmoneysheet.com since the owner's go that
   // evening ("Yes, move it now"); the preview of the branch stays for looking at a build.
