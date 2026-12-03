@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n21";
+export const NICHE_VER = "n22";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1171,7 +1171,14 @@ ${R} .nh .nh-offer{padding:28px 28px 24px!important;border:0!important;border-ra
 ${R} .nh .nh-code{border-top:1px solid var(--line-2)!important}
 ${R} .nh .nh-code button{border:0!important;border-radius:999px!important;background:var(--ground)!important;transition:background .15s ease,color .15s ease}
 @media (hover:hover){${R} .nh .nh-code button:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
-@media (max-width:560px){${R} .nh .nh-offer{padding:24px 22px 22px!important;border-radius:20px!important}}`;
+@media (max-width:560px){${R} .nh .nh-offer{padding:24px 22px 22px!important;border-radius:20px!important}}
+/* tool pages. A step's number stands before its words: it sat on the corner of the icon tile, and with the tile gone
+   on the words themselves ("Pas(1) any link"). On phones the title starts at the page's left edge: it stood 52px in,
+   beside the place of the hidden icon. */
+${R} main .tk-below .ic-steps li::after{position:static!important;order:-1;flex:none;min-width:20px!important;height:20px!important;font:600 11px/20px ${SANS}!important}
+${R} main .tk-hero>h1{grid-column:1/-1!important}
+/* a hairline keeps straight ends: these parts have a line on one side only, and the rounded corners bent its ends */
+${R} main :is(.faq>details,aside.sx,nav.toc,aside.ga-how,section.ga-end,.tk-flow li>a){border-radius:0!important}`;
 // A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
 // place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
 const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],
