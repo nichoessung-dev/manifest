@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a79";   // a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a80";   // a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
