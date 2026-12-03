@@ -16,7 +16,7 @@ import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and addre
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n24";
+export const NICHE_VER = "n25";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1334,7 +1334,8 @@ function footLinks(site) {
     col("Tools", [["Link Converter", "/tools/link-converter"], ["QC Finder", "/tools/qc-checker"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]]),
   ];
 }
-const PART_OF = site => `${esc(site.name)} is part of <a href="${MAIN}/">Puro Classico</a>, an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.`;
+// (a creator's own site, `own`: the same notice without our name)
+const PART_OF = site => site.own ? `${esc(site.name)} is an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.` : `${esc(site.name)} is part of <a href="${MAIN}/">Puro Classico</a>, an independent directory of third-party listings. We don't sell products and aren't affiliated with any brand named on this site. Agent links are affiliate links: we may earn a commission if you order, at no extra cost to you.`;
 
 // The end of the element that starts at i: its own tag name is counted, so the cards inside a grid do not end it.
 function elEnd(s, i) {
