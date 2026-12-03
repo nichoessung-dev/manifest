@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a82";   // a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a83";   // a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -323,6 +323,7 @@ html[data-site] .v9-hero-actions{margin-top:0!important}
 .afx-bio{margin:0 auto;font:italic 400 17px/1.45 ${SERIF};color:#E2D0B0}
 .afx-bio span{font:400 14px/1.45 Inter,system-ui,sans-serif;font-style:normal;color:#B9AB8F;white-space:nowrap}
 .afx-links{grid-template-columns:1fr 1fr;max-width:600px;gap:8px;margin:2px auto 0}
+.afx-link:only-child{grid-column:1/-1;justify-self:center;width:min(100%,380px)}
 .afx-link{min-height:50px;gap:10px;padding:6px 12px 6px 7px;border-radius:3px;background:rgba(10,46,33,.55)}
 .afx-link-i{width:34px;height:34px}
 .afx-link-i img{width:24px;height:24px}
