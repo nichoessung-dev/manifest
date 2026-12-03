@@ -41,7 +41,9 @@ permissions:
   contents: read
 jobs:
   oldmoney:
-    if: ${{ vars.OLDMONEY_EMAIL != 'off' || github.event_name == 'workflow_dispatch' }}
+    # Paused on the timer since 3 Dec 2026: oldmoneysheet.com is Bob Grisch's site now (owner: "Yes, move it now"), the list
+    # had no members, and the emails of that domain become his (his finds, Litbuy, code BOB). Run by hand only until then.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:

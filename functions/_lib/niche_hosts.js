@@ -11,15 +11,17 @@ import { SITE_BUILD } from "./site_build.js";
 //         that build's deployment (the branch of the site's key). On main the middleware hands the site's page requests
 //         to it; the APIs (/api/, /go/, /e/) stay on main, where the keys are.
 export const NICHE_HOSTS = [
-  { key: "oldmoney", host: /^(www\.)?oldmoneysheet\.com$|^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
+  // Old Money Sheet: on its preview only since 3 Dec 2026, when its domain became Bob Grisch's (the last entry).
+  // Its list (no members on that day) keeps the domain as its address until Bob's own emails replace it.
+  { key: "oldmoney", host: /^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
     mail: { name: "Old Money Sheet", from: "hello@oldmoneysheet.com" } },
   // The general site (3 Dec 2026): every find. Haul Helper since that evening (the name of the browser extension; the key
   // stays "repsheet"). No list of its own yet, so no sign-in there (niche.js nicheAccounts).
   { key: "repsheet", host: /^(www\.)?thehaulhelper\.com$|^repsheet\.manifest-bq9\.pages\.dev$|^repsheet\.localhost$/i, bare: "thehaulhelper.com", origin: "https://www.thehaulhelper.com" },
   // Bob Grisch (owner, 3 Dec 2026: the site for one TikTok creator, @bobgrisch, with "only his products": the finds of
-  // his own sheet, Litbuy only, his code BOB). A build of its own. It takes over oldmoneysheet.com when the owner says go:
-  // then the domain moves from the first entry's `host` into this one's, with `bare` and `origin`.
-  { key: "bob", host: /^bob\.manifest-bq9\.pages\.dev$|^bob\.localhost$/i, bare: "", origin: "https://bob.manifest-bq9.pages.dev", build: "https://bob.manifest-bq9.pages.dev" },
+  // his own sheet, Litbuy only, his code BOB). A build of its own. On www.oldmoneysheet.com since the owner's go that
+  // evening ("Yes, move it now"); the preview of the branch stays for looking at a build.
+  { key: "bob", host: /^(www\.)?oldmoneysheet\.com$|^bob\.manifest-bq9\.pages\.dev$|^bob\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com", build: "https://bob.manifest-bq9.pages.dev" },
 ];
 // On a site's own build every host is that site.
 export const nicheKey = hostname => { if (SITE_BUILD) return SITE_BUILD; const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };

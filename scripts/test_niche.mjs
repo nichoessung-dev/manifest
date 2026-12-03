@@ -58,7 +58,7 @@ for (const s of ['<meta charset="utf-8">', '<div class="masthead"', '<h1 class="
 
 // 3. each site: hosts, finds, words
 const U = h => new URL("https://" + h + "/");
-const om = nicheOf(U("www.oldmoneysheet.com"));
+const om = nicheOf(U("oldmoney.manifest-bq9.pages.dev"));   // on its preview since 3 Dec 2026: the domain is Bob Grisch's
 assert.ok(om && om.key === "oldmoney");
 assert.equal(nicheOf(U("oldmoney.manifest-bq9.pages.dev")), om, "the preview host");
 assert.equal(nicheOf(U("www.puroclassico.com")), null);
@@ -66,7 +66,7 @@ assert.equal(nicheOf(U("www.archive-finds.com")), null);
 assert.equal(nicheOf(U("manifest-bq9.pages.dev")), null);
 assert.equal(nicheBare(U("oldmoneysheet.com")), om, "the bare domain goes to www");
 assert.equal(nicheBare(U("www.oldmoneysheet.com")), null);
-for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
+for (const host of ["oldmoney.manifest-bq9.pages.dev", "www.puroclassico.com"]) {
   const site = nicheOf(U(host));
   if (!site) continue;
   const kept = P.filter(p => site.keep(p) && shown(p));

@@ -43,17 +43,18 @@ const { nicheOf } = await import("../functions/_lib/niche.js");
 
 const SECRET = "test-secret-" + randomBytes(4).toString("hex"), PLUNK = "sk_test_oldmoney", UID = "3f0c1a52-7d4e-4b6a-9c1d-0a1b2c3d4e5f";
 const ENV = { UNSUB_SECRET: SECRET, SUPABASE_SERVICE_KEY: "service-key", EMAIL_HOOK_SECRET: "hook-secret", OLDMONEY_PLUNK_API_KEY: PLUNK };
-const WWW = "www.oldmoneysheet.com", PREVIEW = "oldmoney.manifest-bq9.pages.dev";
+// Old Money Sheet is on its preview since 3 Dec 2026 (its domain is Bob Grisch's site): WWW is the host its pages answer on
+const WWW = "oldmoney.localhost", PREVIEW = "oldmoney.manifest-bq9.pages.dev";
 const hex = msg => createHmac("sha256", SECRET).update(msg).digest("hex");
 
 // ---------------------------------------------------------------- 1. the site and its tables
 const om = nicheMail(WWW);
 assert.ok(om && om.key === "oldmoney" && om.mail.name === "Old Money Sheet" && om.mail.from === "hello@oldmoneysheet.com");
-assert.equal(nicheMail(PREVIEW), om); assert.equal(nicheMail("oldmoney.localhost"), om); assert.equal(nicheMail("oldmoneysheet.com"), om);
+assert.equal(nicheMail(PREVIEW), om); assert.equal(nicheMail("oldmoney.localhost"), om); assert.equal(nicheMail("oldmoneysheet.com"), null, "the domain is another site's now");
 for (const h of ["www.puroclassico.com", "fb.puroclassico.com", "www.archive-finds.com", "archive.manifest-bq9.pages.dev", "manifest-bq9.pages.dev", "evil-oldmoneysheet.com", ""]) assert.equal(nicheMail(h), null, h);
 assert.deepEqual(nicheDb(om), { key: "oldmoney", members: "oldmoney_members", saves: "oldmoney_saves", sends: "oldmoney_email_sends", events: "oldmoney_email_events", state: "oldmoney_email_state", salt: "oldmoney:", name: "Old Money Sheet" });
 assert.equal(nicheVar(ENV, om, "PLUNK_API_KEY"), PLUNK); assert.equal(nicheVar({}, om, "FROM"), "");
-assert.equal(nicheHome(om, new URL(`https://${WWW}/x`)), "https://www.oldmoneysheet.com");
+assert.equal(nicheHome(om, new URL(`https://www.oldmoneysheet.com/x`)), "https://www.oldmoneysheet.com");
 assert.equal(nicheHome(om, new URL(`https://${PREVIEW}/x`)), "https://" + PREVIEW);
 assert.equal(nicheOf(new URL(`https://${WWW}/`)).name, om.mail.name, "one name: niche.js and niche_hosts.js");
 assert.equal(nicheOf(new URL(`https://${WWW}/`)).mail, om.mail, "niche.js carries the site's mail settings");
@@ -126,7 +127,7 @@ assert.deepEqual(r.logged, [["oldmoney_email_events", "click", "card-1"]], "its 
 r = await click(signed(PREVIEW, "weekly", "card-2", "https://www.oldmoneysheet.com/spreadsheet"));
 assert.deepEqual(r.logged, [["oldmoney_email_events", "click", "card-2"]]);
 r = await click(`https://${WWW}/e/${sidNow()}/weekly/card-1?u=${encodeURIComponent("https://evil.example/x")}&h=0000000000000000`);
-assert.deepEqual([r.to, r.logged.length], ["https://www.oldmoneysheet.com/", 0], "a bad link lands on the site's homepage");
+assert.deepEqual([r.to, r.logged.length], [`https://${WWW}/`, 0], "a bad link lands on the site's homepage");
 r = await click(`https://${PREVIEW}/e/nope/weekly/card-1?u=x`);
 assert.equal(r.to, `https://${PREVIEW}/`, "on the preview: the preview's homepage");
 r = await click(signed(WWW, "weekly", "card-1", "https://www.oldmoneysheet.com/product/123").replace(/h=.*/, "h=AAAAAAAAAAAAAAAA"));
@@ -143,7 +144,8 @@ r = await click("https://www.puroclassico.com/e/nope/x/y"); assert.equal(r.to, "
 r = await click("https://www.archive-finds.com/e/nope/x/y"); assert.equal(r.to, "https://www.archive-finds.com/");
 if (py) {
   r = await click(py.link);
-  assert.deepEqual([r.to, r.logged], ["https://www.oldmoneysheet.com/product/123?utm_source=email&utm_medium=email&utm_campaign=weekly&utm_content=card-1", [["oldmoney_email_events", "click", "card-1"]]], "a link the mailer signed is accepted");
+  // (its domain is Bob Grisch's site since 3 Dec 2026 and its timer is paused: the link still opens, the click has no list to go to)
+  assert.equal(r.to, "https://www.oldmoneysheet.com/product/123?utm_source=email&utm_medium=email&utm_campaign=weekly&utm_content=card-1", "a link the mailer signed is accepted");
   for (const [k, [dest, link, ok]] of Object.entries(py.agents)) {
     assert.ok(ok, `${k}: the mailer may link to its sign-up page`);
     r = await click(link);
@@ -183,9 +185,9 @@ assert.deepEqual(calls[1].body, { type: "magiclink", email: "new.member@example.
 const sent = calls[2];
 assert.equal(sent.headers.Authorization, "Bearer " + PLUNK, "the code goes out through the site's own Plunk project");
 assert.deepEqual([sent.body.to, sent.body.subject, sent.body.from], ["new.member@example.com", "Your Old Money Sheet code: 12345678", { name: "Old Money Sheet", email: "hello@oldmoneysheet.com" }]);
-const LINK = "https://www.oldmoneysheet.com/#afx-otp=12345678&amp;e=new.member%40example.com";
+const LINK = `https://${WWW}/#afx-otp=12345678&amp;e=new.member%40example.com`;   // on a preview or local host: that host
 assert.ok(sent.body.body.includes(`href="${LINK}"`), "the button opens the site with the code");
-assert.ok(sent.body.body.includes("Type it on oldmoneysheet.com to sign in") && sent.body.body.includes(">12345678<"));
+assert.ok(sent.body.body.includes(`Type it on ${WWW} to sign in`) && sent.body.body.includes(">12345678<"));
 res = await post(PREVIEW, { email: "preview@example.com" }, { env: { ...ENV, OLDMONEY_FROM: " hi@oldmoneysheet.com " } });
 assert.equal(res.status, 200);
 assert.ok(calls[2].body.body.includes(`href="https://${PREVIEW}/#afx-otp=12345678&amp;e=preview%40example.com"`) && calls[2].body.body.includes(`Type it on ${PREVIEW} to sign in`), "on the preview the button opens the preview");
