@@ -61,11 +61,13 @@ jobs:
       - name: QC photos of hidden copies and of each find's other link
         if: always()
         continue-on-error: true
+        timeout-minutes: 150
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
           REPSAPI_PAUSE: '0.3'
-        run: python -u scripts/qc_merge.py
+        # a time budget so the bank is always saved (3 Dec 2026): most of the job on a merge-only run, the rest after lookups
+        run: python -u scripts/qc_merge.py --minutes "${{ inputs.merge_only == 'yes' && '130' || '20' }}" | tee out-merge.log
       - name: Save the bank
         if: always()
         run: |
@@ -101,6 +103,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           LEFT=$(grep -o 'still to look up after this run: [0-9]*' out-bank.log | grep -o '[0-9]*$' || echo 0)
+          if grep -q "more left" out-merge.log 2>/dev/null; then
+            echo "QC merge: more left, starting a merge-only run"; gh workflow run qc-bank.yml --ref "$GITHUB_REF_NAME" -f merge_only=yes; exit 0
+          fi
+          [ -f out-bank.log ] || exit 0
           if grep -q "bulk mode" out-bank.log && [ "${LEFT:-0}" -gt 0 ] && ! grep -q "qualit.ly unavailable" out-bank.log; then
             echo "$LEFT finds left: starting the next run"; gh workflow run qc-bank.yml --ref "$GITHUB_REF_NAME"
           fi

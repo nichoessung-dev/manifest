@@ -12,9 +12,11 @@ reseller link"): a find moved to its original seller shows the photos of its old
 listing it opens (r[4] / r[13]); a swapped find also those of his store's listing. Taken from the bank when that listing is
 stored, else asked once from repsapi.pl (again after 30 days: checked "oth:<key>"), at most --ask-max a run.
 
-  python scripts/qc_merge.py [--dry] [--ask-max 3000]
+  python scripts/qc_merge.py [--dry] [--ask-max 3000] [--minutes 120]
+A time budget (3 Dec 2026: the first full run took more than the job's 170 minutes and was cancelled before the bank was
+saved): the work stops after --minutes, the bank is saved, and "more left" in the log makes the workflow start the next run.
 """
-import json, os, sys
+import json, os, sys, time
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +62,9 @@ def other_links():
 def main():
     dry = "--dry" in sys.argv
     ask_max = int(Q.arg("--ask-max", 3000))
+    t0, mins = time.time(), float(Q.arg("--minutes", 120))
+    late = lambda: mins and time.time() - t0 > mins * 60
+    left = False
     bank = json.load(open(Q.BANK, encoding="utf-8"))
     items, merged, ver = bank["items"], bank.setdefault("merged", {}), bank.get("ver") or {}
     key = {str(i): k for i, k, _ in Q.catalogue(everything=True)}
@@ -72,6 +77,7 @@ def main():
     print("kept finds with copies to take QC photos from:", len(todo))
     added = 0
     for kb, kas in sorted(todo.items()):
+        if late(): left = True; break
         nb = (items.get(kb) or [0, 0])[1]
         if nb >= Q.MAX_THUMBS:
             for ka in kas: merged.setdefault(kb, {})[ka] = items[ka][1]
@@ -90,7 +96,6 @@ def main():
         for ka in kas: merged.setdefault(kb, {})[ka] = items[ka][1]
     print("photos added from hidden copies:", added)
     # the other link of moved and swapped finds
-    import time
     from datetime import timedelta
     import repsapi_qc
     checked = bank.setdefault("checked", {}); now = datetime.now(timezone.utc)
@@ -98,6 +103,7 @@ def main():
     links = other_links(); asked = got = added2 = 0
     print("finds with another link:", len(links))
     for kb, ko in links:
+        if left or late(): left = True; break
         nb = (items.get(kb) or [0, 0])[1]
         if nb >= Q.MAX_THUMBS: continue
         no = (items.get(ko) or [0, 0])[1]
@@ -123,6 +129,7 @@ def main():
             old_e = items.get(kb) or [0, 0]; items[kb] = [max(old_e[0], n), n]
         if n >= nb: merged.setdefault(kb, {})[ko] = no or len(ph)
         if asked and asked % 100 == 0: Q.save(bank, now)
+    if left: print("qc_merge: the time budget is used (%d min); more left" % mins)
     print("other links asked at repsapi.pl: %d, with photos: %d; photos added from other links: %d" % (asked, got, added2))
     if not dry:
         bank["merged"] = dict(sorted(merged.items()))
