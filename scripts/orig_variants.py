@@ -95,7 +95,8 @@ def main():
             print("sku shape:", json.dumps({a: (type(b).__name__ if a != "price" else b) for a, b in raw[0].items()}, ensure_ascii=False)[:300], flush=True)
         look[k] = {"status": st, "low": pr.get("low") if isinstance(pr, dict) else pr, "high": pr.get("high") if isinstance(pr, dict) else pr,
                    "title": (d.get("title_en") or d.get("title") or "")[:120] if d else "", "opts": options(d) if st == 200 and d else [],
-                   "skus": [{"attrs": s.get("attrs"), "price": s.get("price")} for s in raw[:80]]}
+                   "skus": [{"attrs": s.get("attrs"), "price": s.get("price")} for s in raw[:80]],
+                   "pid": (d or {}).get("product_id"), "canon": (d or {}).get("canonical")}   # the listing's own id as the source names it
     print("looked up", len(look), "with options", sum(1 for v in look.values() if v["opts"]), flush=True)
     cache = {}
 
@@ -107,7 +108,7 @@ def main():
         fid, orig, price = x[0], x[1], float(x[2] or 0)
         L = look.get(orig) or {}
         rec = {"id": fid, "orig": orig, "price": price, "low": L.get("low"), "high": L.get("high"), "title": L.get("title"), "status": L.get("status"), "opts": [],
-               "skus": L.get("skus") or []}
+               "skus": L.get("skus") or [], "pid": L.get("pid"), "canon": L.get("canon")}
         me = e(ph.get(fid, ""))
         if me is None: rec["err"] = "no find photo"; return rec
         for name, u, cny in L.get("opts") or []:
