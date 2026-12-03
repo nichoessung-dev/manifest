@@ -212,9 +212,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - 28 Nov 2026: make the categories much better first. Then 3 new domains, each its own spreadsheet site built from this
   engine (`docs/PLAYBOOK.md`), with finds from only one group each. Started 1 Dec 2026 (owner: "one for oldmoney, then
   one for one for women"; domains: he chose "Suggest names" and buys the one he picks): see "Niche sites" below. Old Money
-  Sheet is first, on its preview https://oldmoney.manifest-bq9.pages.dev until he has seen it and bought a domain
-  (oldmoneysheet.com was free on 1 Dec 2026 and is the working address in niche_hosts.js; hersheet.com was free for the
-  women's site). The women's site comes next and needs more finds first (540 core finds on 1 Dec 2026, 2% of the views).
+  Sheet is first and live on its own domain since 2 Dec 2026: https://www.oldmoneysheet.com (he bought it at Cloudflare;
+  it is on the Pages project with and without www). Its preview https://oldmoney.manifest-bq9.pages.dev stays, for
+  looking at a change before it goes live. /reddit's kit links the domain. hersheet.com was free on 1 Dec 2026 for the
+  women's site, which comes next and needs more finds first (540 core finds on 1 Dec 2026, 2% of the views).
   Ask him for the third group.
 
 ## Systems worth knowing
