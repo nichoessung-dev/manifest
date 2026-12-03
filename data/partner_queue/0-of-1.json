@@ -1,7 +1,12 @@
 {
  "about": "The partner Priority queue (scripts/import_sheet.py --set queue), shard 0 of 1: one record per item, a staged one with its catalogue row without the photo plus 'src', the chosen photo.",
- "at": "2026-12-02T09:10:19Z",
+ "at": "2026-12-03T08:53:16Z",
  "items": {
+  "7672267967": {
+   "at": "2026-12-03T08:52:00Z",
+   "status": "skipped",
+   "why": "on the site (same id)"
+  },
   "7918560161": {
    "at": "2026-12-02T09:09:56Z",
    "item": "Socks",
@@ -31,12 +36,99 @@
    "status": "staged",
    "zh": "勾袜子百搭中筒袜运动长筒袜时尚短袜"
   },
+  "7920278329": {
+   "at": "2026-12-03T08:52:02Z",
+   "item": "Puffer Jacket",
+   "row": {
+    "brand": "Corteiz",
+    "cat": "Outerwear",
+    "g": "m",
+    "id": "7920278329",
+    "itemId": "7920278329",
+    "platform": "weidian",
+    "price": 208,
+    "qc": 0,
+    "rating": 0,
+    "seller": "Weidian",
+    "title": "Corteiz Hooded Puffer Jacket Black",
+    "usd": 29.12,
+    "variants": [
+     [
+      "Black",
+      208
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://si.geilicdn.com/open1836032619-252808396-5619000001a23afb3c630a23b4de_800_523.jpg",
+   "status": "staged",
+   "zh": "潮牌Corteiz连帽棉衣男女冬季美式嘻哈刺绣字母保暖棉服外套"
+  },
   "7921646196": {
    "at": "2026-12-02T09:10:17Z",
    "rule": 3,
    "status": "no price",
    "why": "only placeholder prices"
+  },
+  "7922686638": {
+   "at": "2026-12-03T08:52:50Z",
+   "item": "Shorts",
+   "row": {
+    "brand": "Corteiz",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "7922686638",
+    "itemId": "7922686638",
+    "platform": "weidian",
+    "price": 138,
+    "qc": 0,
+    "rating": 0,
+    "seller": "Weidian",
+    "title": "Corteiz Basketball Shorts White",
+    "usd": 19.32,
+    "variants": [
+     [
+      "White",
+      138
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://si.geilicdn.com/open1836032619-252808396-4ea2000001a237067c120a22d249_800_800.jpg",
+   "status": "staged",
+   "zh": "经典恶魔岛印花夏季新款街头宽松休闲潮牌嘻哈五分短裤男"
+  },
+  "7923377608": {
+   "at": "2026-12-03T08:52:30Z",
+   "item": "Shorts",
+   "row": {
+    "brand": "Corteiz",
+    "cat": "Shorts",
+    "g": "m",
+    "id": "7923377608",
+    "itemId": "7923377608",
+    "platform": "weidian",
+    "price": 108,
+    "qc": 0,
+    "rating": 0,
+    "seller": "Weidian",
+    "title": "Corteiz Shorts Grey",
+    "usd": 15.12,
+    "variants": [
+     [
+      "Grey",
+      108
+     ]
+    ],
+    "views": 0
+   },
+   "rule": 3,
+   "src": "https://si.geilicdn.com/open1836032619-252808396-56b7000001a23afe13820aa08239_600_600.jpg",
+   "status": "staged",
+   "zh": "新款Corteiz美式街头嘻哈印花针织短裤男女潮宽松高街五分中卫裤"
   }
  },
- "spent_usd": 0.0091
+ "spent_usd": 0.0387
 }
