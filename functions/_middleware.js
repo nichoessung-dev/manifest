@@ -9,7 +9,7 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
-import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR } from "./_lib/archive.js";
+import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE } from "./_lib/archive.js";
 import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
 import { archSeoPath, renderArchPage, renderArchEdits, archSitemap, archLlms } from "./_lib/archive_seo.js";   // his own SEO pages (29 Nov 2026)   // Archive Finds (28 Nov 2026)
 // The welcome tour's "Old money / Grisch" style (26 Nov 2026) is the /old-money page's brand list: sent to every app page
@@ -110,7 +110,7 @@ export async function onRequest(ctx) {
   // sitemaps are not his (every page but his homepage points Google at www.puroclassico.com)
   const u0 = new URL(ctx.request.url), arch = isArchive(u0);
   if (u0.hostname === "archive-finds.com") return Response.redirect("https://www.archive-finds.com" + u0.pathname + u0.search, 301);   // one address for his site
-  if (arch && /^\/links(\.html)?\/?$/.test(u0.pathname)) return CREATOR ? archLinksPage(ctx, u0) : new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store" } });   // his link in bio (29 Nov 2026); the neutral site has none (owner, 3 Dec 2026)
+  if (arch && /^\/links(\.html)?\/?$/.test(u0.pathname)) return CREATOR && LINKS_PAGE ? archLinksPage(ctx, u0) : new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store" } });   // his link in bio (29 Nov 2026); the neutral site has none (owner, 3 Dec 2026)
   if (arch && ARCH_BLOCK.test(u0.pathname)) return Response.redirect(u0.origin + "/", 302);
   // his own /stats (owner, 28 Nov 2026): archive-stats.html with data/archive_stats.json (scripts/archive_stats.py)
   if (arch && /^\/stats(\.html)?\/?$/.test(u0.pathname)) {

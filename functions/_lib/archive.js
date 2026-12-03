@@ -55,6 +55,7 @@ export const ARCHIVE_CODES = { VKZFJG: "RUTSSN" };   // his USFans code on every
 // One agent only (owner, 28 Nov 2026: "make it only for kakobuy"): every Buy button opens KakoBuy, the other agents'
 // buttons, menus and logo rows are hidden, and the other agents' pages send visitors to his KakoBuy spreadsheet.
 // ONLY_AGENT = null brings every agent back.
+export const LINKS_PAGE = false;   // /links (his link in bio): off for Lu1s_10, the owner did not pick it (3 Dec 2026); it goes home
 export const ONLY_AGENT = "usfans";   // USFans only with his code (owner, 3 Dec 2026); it was null (every agent) and before that "kakobuy"
 // The one agent's name, sign-up and new-user offer. USFans: the offer as his Beacons page names it ("3x 40% Off shipping";
 // the coupon amount differs between his Beacons and his TikTok bio, and USFans' own sign-up page shows none, 3 Dec 2026).
@@ -396,7 +397,7 @@ html[data-site] kbd{display:none!important}
 const ARCH_HEAD = `<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<link rel="preload" href="/fonts/playfair-italic-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:block;src:url(/fonts/playfair-latin.woff2) format("woff2")}` +
-  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}html{font-variant-numeric:lining-nums}</style>` +
+  `@font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 900;font-display:block;src:url(/fonts/playfair-italic-latin.woff2) format("woff2")}/* lining numbers: Playfair's old-style "1" reads as an "i" in Lu1s_10 (3 Dec 2026) */*,html .afx-name{font-variant-numeric:lining-nums!important}</style>` +
   // his look is always dark green. Without his accounts: no sign-up card, welcome tour or agent chooser. With them (owner,
   // 29 Nov 2026: "make the signup process the same as on puroclassico.com"): the sign-up card opens like on Puro Classico
   // (never over the first page seen: after a find is opened or on the next page), then the tour (tourPatch below); Puro
