@@ -416,7 +416,7 @@ const SB="https://uptpghuduqjqmrxwatbm.supabase.co", KEY="sb_publishable_qFcO570
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let LANG="zh", LANG_SET=false; try{ const v=localStorage.getItem("pc.partner.lang"); LANG_SET=v==="en"||v==="zh"; LANG=v==="en"?"en":"zh"; }catch(e){}
-const Z={"Smallest difference first": "差价从小到大", "Biggest difference first": "差价从大到小", "Old link": "旧链接", "Same price": "价格相同", "Your store": "你的店铺", "Your item": "你的商品", "Back to": "返回", "Site": "网站", "Partner portal": "合作伙伴门户", "Log out": "退出", "Enter your partner code": "输入你的合作伙伴代码", "You got this code from Puro Classico.": "此代码由 Puro Classico 提供。", "Open": "进入", "Swap a link": "替换链接", "Find the product, paste the link to the same item in your shop, and send it. The Buy buttons for that find go to your item once it is approved.": "找到商品，粘贴你店铺里同款商品的链接并提交。审核通过后，该商品的购买按钮会跳转到你的商品。", "Search finds by name, brand or item ID": "按名称、品牌或商品ID搜索", "Your item link (Weidian, Taobao or 1688)": "你的商品链接（微店、淘宝或1688）", "Note (optional)": "备注（可选）", "For example: same batch, better stitching": "例如：同一批次，做工更好", "Send for approval": "提交审核", "Cancel": "取消", "Waiting for your OK": "等待你审核", "Approved swaps change the Buy buttons in the app at once, and on product pages within about 20 minutes.": "审核通过后，应用内的购买按钮立即更新，商品页面约20分钟内更新。", "Your swaps": "你的替换", "All swaps": "全部替换", "All finds": "全部商品", "Tap a find to swap its link.": "点击商品即可替换链接。", "Filter by name, brand or ID": "按名称、品牌或ID筛选", "All marketplaces": "全部平台", "Weidian": "微店", "Taobao": "淘宝", "All categories": "全部分类", "Min ¥": "最低 ¥", "Max ¥": "最高 ¥", "Most popular": "最热门", "Price: low to high": "价格从低到高", "Price: high to low": "价格从高到低", "Name A to Z": "名称 A到Z", "Show more": "显示更多", "Only the Buy buttons change: the find keeps its title, photo and price. Paste the link to the same product, or it may be turned down.": "只更换购买按钮：商品的标题、图片和价格保持不变。请粘贴同款商品的链接，否则可能会被拒绝。", "No swaps yet": "暂无替换", "No finds match that": "没有匹配的商品", "No finds match these filters": "没有符合筛选条件的商品", "Nothing waiting": "暂无待审核", "View": "查看", "Approve": "通过", "Turn down": "拒绝", "Withdraw": "撤回", "Undo": "撤销", "Waiting": "待审核", "Live": "已生效", "Turned down": "已拒绝", "Undone": "已撤销", "That doesn't look like a Weidian, Taobao or 1688 item link.": "这看起来不是微店、淘宝或1688的商品链接。", "That is the link the find already has.": "该商品已经是这个链接。", "Swap the Buy links on finds to your own shop's items.": "把商品的购买链接换成你自己店铺的商品。", "Owner view": "管理员视图", "Partner: ": "合作伙伴：", "That code doesn't work.": "代码无效。", "The partner portal isn't switched on yet (database setup missing).": "合作伙伴门户尚未开通。", "Couldn't send: ": "提交失败：", "Couldn't load swaps: ": "加载失败：", "Couldn't save: ": "保存失败：", "Couldn't withdraw: ": "撤回失败：", "Couldn't load the finds. Reload the page to try again.": "无法加载商品，请刷新页面重试。", "Now: ": "当前：", "Found: ": "识别到：", "item": "商品", "Search by name, brand or item ID": "按名称、品牌或商品ID搜索", "Swapped": "已替换", "Swap": "替换", "Change": "更换", "Nothing swapped yet": "还没有替换", "Close": "关闭", "Current link": "当前链接", "Swapped to": "已替换为", "Price": "价格", "Your item link": "你的商品链接", "Paste a Weidian, Taobao or 1688 link": "粘贴微店、淘宝或1688链接", "Undo swap": "撤销替换", "Couldn't swap: ": "替换失败：", "Swapped. The Buy buttons now go to your item.": "已替换，购买按钮现在跳转到你的商品。", "Couldn't undo: ": "撤销失败：", "Swap undone": "已撤销替换", "Sent. It goes live once it is approved.": "已提交，审核通过后生效。", "Owner": "管理员", "Partner": "合作伙伴", "You see every swap and can undo any of them.": "你可以看到所有替换，并可撤销任何一个。", "Marketplace": "平台", "Category": "分类", "Sort": "排序", "Minimum price in yuan": "最低价格（元）", "Maximum price in yuan": "最高价格（元）", "Partner code": "合作伙伴代码", "Newest": "最新", "Search": "搜索", "The partner database isn't answering right now. Try again in a few minutes.": "合作伙伴数据库暂时没有响应，请几分钟后再试。"};
+const Z={"The database is slow. Trying again...": "数据库响应较慢，正在重试…", "Connected again": "已重新连接", "Saved on this device. It is sent by itself when the database answers again.": "已保存在此设备上。数据库恢复后会自动提交。", "Saved swaps sent: ": "已提交保存的替换：", "Smallest difference first": "差价从小到大", "Biggest difference first": "差价从大到小", "Old link": "旧链接", "Same price": "价格相同", "Your store": "你的店铺", "Your item": "你的商品", "Back to": "返回", "Site": "网站", "Partner portal": "合作伙伴门户", "Log out": "退出", "Enter your partner code": "输入你的合作伙伴代码", "You got this code from Puro Classico.": "此代码由 Puro Classico 提供。", "Open": "进入", "Swap a link": "替换链接", "Find the product, paste the link to the same item in your shop, and send it. The Buy buttons for that find go to your item once it is approved.": "找到商品，粘贴你店铺里同款商品的链接并提交。审核通过后，该商品的购买按钮会跳转到你的商品。", "Search finds by name, brand or item ID": "按名称、品牌或商品ID搜索", "Your item link (Weidian, Taobao or 1688)": "你的商品链接（微店、淘宝或1688）", "Note (optional)": "备注（可选）", "For example: same batch, better stitching": "例如：同一批次，做工更好", "Send for approval": "提交审核", "Cancel": "取消", "Waiting for your OK": "等待你审核", "Approved swaps change the Buy buttons in the app at once, and on product pages within about 20 minutes.": "审核通过后，应用内的购买按钮立即更新，商品页面约20分钟内更新。", "Your swaps": "你的替换", "All swaps": "全部替换", "All finds": "全部商品", "Tap a find to swap its link.": "点击商品即可替换链接。", "Filter by name, brand or ID": "按名称、品牌或ID筛选", "All marketplaces": "全部平台", "Weidian": "微店", "Taobao": "淘宝", "All categories": "全部分类", "Min ¥": "最低 ¥", "Max ¥": "最高 ¥", "Most popular": "最热门", "Price: low to high": "价格从低到高", "Price: high to low": "价格从高到低", "Name A to Z": "名称 A到Z", "Show more": "显示更多", "Only the Buy buttons change: the find keeps its title, photo and price. Paste the link to the same product, or it may be turned down.": "只更换购买按钮：商品的标题、图片和价格保持不变。请粘贴同款商品的链接，否则可能会被拒绝。", "No swaps yet": "暂无替换", "No finds match that": "没有匹配的商品", "No finds match these filters": "没有符合筛选条件的商品", "Nothing waiting": "暂无待审核", "View": "查看", "Approve": "通过", "Turn down": "拒绝", "Withdraw": "撤回", "Undo": "撤销", "Waiting": "待审核", "Live": "已生效", "Turned down": "已拒绝", "Undone": "已撤销", "That doesn't look like a Weidian, Taobao or 1688 item link.": "这看起来不是微店、淘宝或1688的商品链接。", "That is the link the find already has.": "该商品已经是这个链接。", "Swap the Buy links on finds to your own shop's items.": "把商品的购买链接换成你自己店铺的商品。", "Owner view": "管理员视图", "Partner: ": "合作伙伴：", "That code doesn't work.": "代码无效。", "The partner portal isn't switched on yet (database setup missing).": "合作伙伴门户尚未开通。", "Couldn't send: ": "提交失败：", "Couldn't load swaps: ": "加载失败：", "Couldn't save: ": "保存失败：", "Couldn't withdraw: ": "撤回失败：", "Couldn't load the finds. Reload the page to try again.": "无法加载商品，请刷新页面重试。", "Now: ": "当前：", "Found: ": "识别到：", "item": "商品", "Search by name, brand or item ID": "按名称、品牌或商品ID搜索", "Swapped": "已替换", "Swap": "替换", "Change": "更换", "Nothing swapped yet": "还没有替换", "Close": "关闭", "Current link": "当前链接", "Swapped to": "已替换为", "Price": "价格", "Your item link": "你的商品链接", "Paste a Weidian, Taobao or 1688 link": "粘贴微店、淘宝或1688链接", "Undo swap": "撤销替换", "Couldn't swap: ": "替换失败：", "Swapped. The Buy buttons now go to your item.": "已替换，购买按钮现在跳转到你的商品。", "Couldn't undo: ": "撤销失败：", "Swap undone": "已撤销替换", "Sent. It goes live once it is approved.": "已提交，审核通过后生效。", "Owner": "管理员", "Partner": "合作伙伴", "You see every swap and can undo any of them.": "你可以看到所有替换，并可撤销任何一个。", "Marketplace": "平台", "Category": "分类", "Sort": "排序", "Minimum price in yuan": "最低价格（元）", "Maximum price in yuan": "最高价格（元）", "Partner code": "合作伙伴代码", "Newest": "最新", "Search": "搜索", "The partner database isn't answering right now. Try again in a few minutes.": "合作伙伴数据库暂时没有响应，请几分钟后再试。"};
 Object.assign(Z,{"Price on the site": "网站显示价格", "from your item": "来自你的商品", "Updates to your item's price within 15 minutes": "15 分钟内更新为你商品的价格", "Taobao and 1688 prices are not read automatically": "淘宝和 1688 的价格无法自动读取", "Recommended": "推荐"});
 /* 28 Nov 2026: the Priority tab (data/partner_priority.json) */
 Object.assign(Z,{"Priority":"优先","Priority 2":"优先 2","Not on the site yet":"尚未上架网站","Open on 1688":"在 1688 打开","Open on Taobao":"在淘宝打开","Find it on Taobao by photo":"用图片在淘宝搜索","Search by photo":"用图片搜索",
@@ -465,13 +465,25 @@ let tt; function toast(m,act){ const t=$("toast"); clearTimeout(tt); t.textConte
   t.classList.add("on"); tt=setTimeout(()=>t.classList.remove("on","act"),act?6000:2600); }
 
 /* every call goes through the partner_* database functions with the code; the tables themselves are closed */
-async function rpc(fn,args){
+/* the database can stop answering for a while (23 Nov and 3 Dec 2026): every call is tried again for about a minute
+   before the portal says so (owner, 3 Dec 2026: "how do we make sure it never goes down") */
+const DOWN=()=>{ const e=new Error(tr("The partner database isn't answering right now. Try again in a few minutes.")); e.down=true; return e; };
+async function rpc(fn,args,o){
+  const waits=(o&&o.once)?[]:[2,4,8,15,15,15]; let shown=false;
+  for(let i=0;;i++){
+    try{ const d=await rpc1(fn,args); if(shown) toast(tr("Connected again")); return d; }
+    catch(e){ if(!e.down||i>=waits.length) throw e;
+      if(!shown){ shown=true; toast(tr("The database is slow. Trying again...")); }
+      await new Promise(r=>setTimeout(r,waits[i]*1000)); }
+  }
+}
+async function rpc1(fn,args){
   /* 15 s timeout: when the database does not answer (Supabase Disk IO budget used up, 23 Nov 2026) say so instead of hanging */
   const ac=typeof AbortController==="function"?new AbortController():null, tm=ac?setTimeout(()=>ac.abort(),15000):0;
   let r,t; try{ r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{}),signal:ac?ac.signal:undefined}); t=await r.text(); }
-  catch(e){ throw new Error(tr("The partner database isn't answering right now. Try again in a few minutes.")); }
+  catch(e){ throw DOWN(); }
   finally{ clearTimeout(tm); }
-  if(r.status>=500) throw new Error(tr("The partner database isn't answering right now. Try again in a few minutes."));
+  if(r.status>=500) throw DOWN();
   let d=null; try{ d=t?JSON.parse(t):null; }catch(e){}
   if(!r.ok){ const m=(d&&(d.message||d.hint))||("error "+r.status);
     throw new Error(/wrong code/.test(m)?tr("That code doesn't work."):/could not find|does not exist|PGRST202/i.test(m+" "+(d&&d.code))?tr("The partner portal isn't switched on yet (database setup missing)."):m); }
@@ -762,11 +774,26 @@ function openSheet(id,isQ){
   inp.addEventListener("input",check);
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!go.disabled) go.click(); });
   go.onclick=async()=>{ const r=check(); if(!r) return; go.disabled=true; err("");
-    try{ await rpc("partner_submit",{p_code:CODE,p_pid:p.id,p_platform:r[0],p_item:r[1],p_note:ov.querySelector("#sh-note").value.trim()}); }
-    catch(e){ hint.textContent=tr("Couldn't swap: ")+e.message; hint.className="hint"; go.disabled=false; return; }
+    const sw={p_code:CODE,p_pid:p.id,p_platform:r[0],p_item:r[1],p_note:ov.querySelector("#sh-note").value.trim()};
+    try{ await rpc("partner_submit",sw); }
+    catch(e){ if(e.down){ keepSwap(sw); close(); toast(tr("Saved on this device. It is sent by itself when the database answers again.")); return; }
+      hint.textContent=tr("Couldn't swap: ")+e.message; hint.className="hint"; go.disabled=false; return; }
     close(); await loadSwaps(true); flip($("grid"),()=>{ counts(); render(false,{anim:true}); }); const live=LIVE[p.id]&&LIVE[p.id].platform===r[0]&&LIVE[p.id].item_id===r[1]; const fast=live&&await ping(); toast(tr(live?(p.q?(fast?"Swapped. It goes on the site with your link in a few minutes.":"Swapped. It goes on the site with your link soon."):"Swapped. The Buy buttons now go to your item."):"Sent. It goes live once it is approved.")); };
   setTimeout(()=>inp.focus(),60);
 }
+/* swaps made while the database was down wait on this device (localStorage "pc.partner.pending", 3 Dec 2026) and are
+   sent every 30 s and on every start until the database takes them */
+const PEND_KEY="pc.partner.pending";
+const pending=()=>{ try{ return JSON.parse(localStorage.getItem(PEND_KEY)||"[]")||[]; }catch(e){ return []; } };
+const setPending=a=>{ try{ a.length?localStorage.setItem(PEND_KEY,JSON.stringify(a)):localStorage.removeItem(PEND_KEY); }catch(e){} };
+function keepSwap(sw){ setPending(pending().filter(x=>x.p_pid!==sw.p_pid).concat([sw])); }
+let flushing=false;
+async function flushPending(){ if(flushing||!CODE) return; const a=pending(); if(!a.length) return; flushing=true; let sent=0;
+  try{ for(const sw of a){ try{ await rpc("partner_submit",{...sw,p_code:CODE},{once:true}); sent++; setPending(pending().filter(x=>x.p_pid!==sw.p_pid)); }
+      catch(e){ if(e.down) break; setPending(pending().filter(x=>x.p_pid!==sw.p_pid)); err(tr("Couldn't swap: ")+e.message); } }
+    if(sent){ await loadSwaps(true); counts(); render(false,{anim:true}); ping(); toast(tr("Saved swaps sent: ")+sent); } }
+  finally{ flushing=false; } }
+setInterval(flushPending,30000);
 /* start the Swaps job now (functions/api/swap-ping.js, owner 29 Nov 2026): the new link, a new find, its title and photos
    go on the site in a few minutes instead of waiting for GitHub's next scheduled run */
 async function ping(){ try{ const r=await fetch("/api/swap-ping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE})}); const d=await r.json(); return !!(d&&d.started); }catch(e){ return false; } }
@@ -796,6 +823,7 @@ async function start(code){
   try{ await Promise.all([catP,swP,delP]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
   counts();
   render(true,{anim:true});
+  flushPending();
   prioP.then(()=>{ PRIO_OK=true; counts(); if(TAB==="priority"||TAB==="all"||TAB==="deleted") render(false,{anim:TAB==="priority"}); });
 }
 $("codeform").addEventListener("submit",e=>{ e.preventDefault(); start($("code").value); });

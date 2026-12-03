@@ -11,7 +11,12 @@ on:
   workflow_run:
     workflows: ["Finds carousel"]
     types: [requested]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      again:
+        description: 'how many times this run was started again after a push clash (set by the job itself)'
+        required: false
+        default: '0'
 permissions:
   contents: write
   actions: write
@@ -70,6 +75,8 @@ jobs:
           EOF
           if [ "$(cat queue_new.txt)" = "1" ]; then echo "QUEUE_NEW=1" >> "$GITHUB_ENV"; else git checkout -- data/partner_queue_list.json; fi
       - name: Commit if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add data/link_swaps.json functions/_lib/link_swaps.js index.html functions/_lib/catalog.js products.json sitemap.xml data/partner_queue_list.json \
             functions/_lib/store_gallery.js store-gallery.json data/catalog_ai_review.json data/catalog_ai_applied.json data/store_photos_applied.json 2>/dev/null || true
@@ -81,7 +88,28 @@ jobs:
             msg="chore: refresh partner link swaps"
             n=$(grep -oP 'queue apply: \K[0-9]+' apply.log 2>/dev/null || true); [ -n "$n" ] && [ "$n" != "0" ] && msg="feat: $n swapped Priority finds go on the site, and the partner link swaps"
             git commit -m "$msg"
-            ok=0; for i in 1 2 3 4 5; do if git pull --rebase --autostash && git push; then ok=1; break; fi; echo "push raced, retry $i"; sleep $((i*5)); done; [ "$ok" = 1 ]
+            # A clash on the generated files (another job changed link_swaps.json, the catalogue or the queue list at the
+            # same time) used to leave the rebase half done, so every retry failed and the swaps waited for the next run
+            # (3 failures on 2 and 3 Dec 2026). Now the rebase is undone and the job starts itself again from the newest
+            # main, where it bakes everything afresh (at most twice in a row).
+            ok=0; clash=0
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash; then
+                if git push; then ok=1; break; fi
+              else
+                git rebase --abort 2>/dev/null || true; clash=1; break
+              fi
+              echo "push raced, retry $i"; sleep $((i*5))
+            done
+            if [ "$ok" != 1 ] && [ "$clash" = 1 ]; then
+              n="${{ github.event.inputs.again || '0' }}"
+              if [ "$n" -lt 2 ]; then
+                gh workflow run swaps.yml --ref main -f again=$((n+1))
+                echo "::warning::the swaps clashed with another commit; started the Swaps job again from the newest main"
+                exit 0
+              fi
+            fi
+            [ "$ok" = 1 ]
           fi
       - name: Prepare his listings
         if: env.QUEUE_NEW == '1'

@@ -6,12 +6,15 @@
  * Stored in a private Supabase storage bucket "feedback" (made on first use), one JSON file per month (feedback/2026-11.json).
  * No IP or user agent is stored. Without ADMIN_TOKEN set nobody can read it back (401), the owner reads it on /admin.
  * Env: SUPABASE_SERVICE_KEY, ADMIN_TOKEN.
+ * The pop-up was removed (owner, 3 Dec 2026: "remove the feedback feature on the site"): POST stores nothing now, GET still
+ * reads the answers collected until then for /admin.
  */
 import { nicheOrigin } from "../_lib/niche_hosts.js";   // the owner's niche sites (1 Dec 2026)
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const BUCKET = "feedback";
 const ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(puroclassico\.com|manifest-bq9\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const BOT = /bot|crawl|spider|headless|puppeteer|playwright|selenium|lighthouse|preview/i;
+const OFF = true;   // removed by the owner, 3 Dec 2026
 const MAX_BODY = 4096, MAX_PER_MONTH = 2000;
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const OK = () => json({ ok: true });
@@ -37,7 +40,7 @@ async function write(env, m, list) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.SUPABASE_SERVICE_KEY) return OK();
+  if (OFF || !env.SUPABASE_SERVICE_KEY) return OK();
   const o = request.headers.get("origin") || "";
   if (!(ORIGIN.test(o) || nicheOrigin(o)) || BOT.test(request.headers.get("user-agent") || "")) return OK();
   const raw = await request.text(); if (raw.length > MAX_BODY) return OK();
