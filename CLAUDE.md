@@ -309,7 +309,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   framed or filled boxes with corners under 3px found this one). On tool pages a step's number stands before its
   words (it sat on the icon tile's corner and, without the tile, on the words), the phone title starts at the page's
   left edge (it stood 52px in, beside the hidden icon's place), and parts with a hairline on one side have straight
-  ends (FAQ rows, the side list of a guide, the four steps on /tools: rounded corners bent the line's ends). With no filter chosen the count is "11,424 finds", not "11,424 of 11,424
+  ends (FAQ rows, the side list of a guide, the four steps on /tools: rounded corners bent the line's ends). The closing
+  section of a tool page and of /brands ends in its "Browse all finds" button (the shared look hides that section's
+  whole right side, so the title and one sentence stood alone with nothing to tap). With no filter chosen the count is "11,424 finds", not "11,424 of 11,424
   finds": `patches` in SITES (`COUNT_PATCHES`, two lines of the app; the test tries it in ten languages). Old Money
   Sheet still has the tablet gaps (two filter controls from 561 to 760px, categories wrapping, header icons packed
   left from 561 to 719px, no menu words and no Menu from 1000 to 1099px) and the 56px against 72px header: the same
