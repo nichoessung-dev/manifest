@@ -15,7 +15,7 @@ import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./
 import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and address
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n18";
+export const NICHE_VER = "n19";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -64,6 +64,7 @@ export function styleMatch(p, k) {
 // Its hosts and address are in niche_hosts.js (the same key).
 // look: the tokens of the app (index.html) and of the server pages (ds.css) in the site's colours, light and dark.
 const SERIF = `"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif`;
+const SANS = `Inter,"Inter Fallback",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;   // the general site's one font (every page loads Inter)
 const SITES = [{
   key: "oldmoney",
   name: "Old Money Sheet",
@@ -112,6 +113,55 @@ const SITES = [{
 --bg:#0F1726;--hover:#1F2C45;--header:rgba(15,23,38,.72);--header-solid:#0F1726;--pill-out:rgba(243,235,219,.16);--pill-out-fill:rgba(23,34,54,.72);--card:#172236;--text:#F3EBDB;--bg2:#172236;
 --om-gold:#C9B07A;--om-err:#F19A8C;color-scheme:dark`,
   cut: "#1F2C45",   // the dark tile under a cut-out photo in dark mode (Puro Classico's is #262626)
+}, {
+  // The general site (owner, 3 Dec 2026: "a general rep site that has no niche ... a simple design eveybody can like ...
+  // based on simplisity and make it feel effortless"). Every find. `all`: nothing is from outside the group, so the
+  // passes that keep a niche site to its own finds are skipped. `display`: its font in place of the serif (Inter, which
+  // every page already loads). `skin`: its own shapes, after the shared look (REP_SKIN below). No `acct`: no list of
+  // its own yet, so no sign-in, stars or tour. Working address therepspreadsheet.com (free on 3 Dec 2026).
+  key: "repsheet",
+  name: "Rep Spreadsheet",
+  all: true,
+  keep: () => true,
+  brandOk: () => true,
+  sheet: "Rep spreadsheet",
+  title: c => `Rep Spreadsheet: ${c.plus} Finds With QC Photos`,
+  desc: c => `The rep spreadsheet: ${c.plus} finds from Weidian, Taobao and 1688 in one simple sheet, with real buyer QC photos and one-tap buy links for your agent.`,
+  h1: "The rep spreadsheet",
+  sub: c => `${c.plus} finds from Weidian, Taobao and 1688, with real buyer QC photos.`,
+  line: "Finds from Weidian, Taobao and 1688 in one simple sheet. Buy links via your agent.",
+  about: c => `<h2>One simple sheet for every find</h2>` +
+    `<p class="seo-p1">Rep Spreadsheet is a searchable sheet of ${c.plus} <strong>finds from Weidian, Taobao and 1688</strong>: sneakers, hoodies, jackets, pants, bags and accessories from more than a hundred brands. ` +
+    `Many finds have real <strong>buyer QC photos</strong>, and every find opens on your shopping agent in one tap.</p>`,
+  faq: [
+    ["What is a rep spreadsheet?", "A list of finds from Chinese marketplaces, sorted so you can search and filter them. Each find has a photo, a price and a link that opens the exact listing on your shopping agent."],
+    ["How do I order a find?", "Open a find and tap Buy. It opens on your shopping agent (Oopbuy, KakoBuy, MyCNBox and more) with the item ready. The agent buys it from the seller, photographs it at its warehouse and ships it to you."],
+    ["What are QC photos?", "Real photos of an item taken at the agent's warehouse before it ships. They show what buyers got, so you can check the stitching, the colour and the logo before you order."],
+    ["Is the spreadsheet free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
+  ],
+  hint: "Try Moncler or Jordan 4",
+  words: { v9_all_p: "Every find, filtered your way." },
+  theme: { light: "#FFFFFF", dark: "#0B0B0C" },
+  icons: { fav: "/img/niche/repsheet-favicon.png", apple: "/img/niche/repsheet-180.png", i192: "/img/niche/repsheet-192.png", i512: "/img/niche/repsheet-512.png", og: "/img/niche/repsheet-og.png" },
+  display: SANS,
+  skin: site => REP_SKIN,
+  light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
+--line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
+--fill:#111113;--fill-ink:#FFFFFF;--fill-hover:#2C2C31;--accent:#111113;--brand-red:#111113;--brand-red-hover:#2C2C31;
+--well:#F5F5F7;--tile-bg:#F5F5F7;--studio-a:#F5F5F7;--studio-b:#F5F5F7;
+--hdr:rgba(255,255,255,.8);--hdr-solid:#FFFFFF;--glass:rgba(255,255,255,.8);--glass-fill:rgba(255,255,255,.92);--glass-solid:#FFFFFF;--pill-line:rgba(17,17,19,.1);--pill-bg:rgba(255,255,255,.8);
+--v8-chip:#FFFFFF;--v8-ring-well:#111113;--v8-ring-gap:#FFFFFF;--photo-edge:rgba(17,17,19,.06);
+--bg:#FFFFFF;--hover:#F5F5F7;--header:rgba(255,255,255,.8);--header-solid:#FFFFFF;--pill-out:rgba(17,17,19,.1);--pill-out-fill:rgba(255,255,255,.8);--card:#FFFFFF;--text:#111113;--bg2:#FFFFFF;
+--om-gold:#6B6B70;--om-err:#C2362B;color-scheme:light`,
+  dark: `--ground:#0B0B0C;--surface:#161618;--surface-2:#1E1E21;--muted-bg:#1E1E21;--ink:#F5F5F7;--ink-2:#DCDCE1;--muted:#A1A1A6;--faint:#A1A1A6;
+--line:rgba(245,245,247,.1);--line-2:rgba(245,245,247,.16);--input:rgba(245,245,247,.16);--ring:#8E8E93;--input-line:rgba(245,245,247,.42);
+--fill:#F5F5F7;--fill-ink:#0B0B0C;--fill-hover:#E2E2E7;--accent:#F5F5F7;--brand-red:#F5F5F7;--brand-red-hover:#E2E2E7;
+--well:#F0F0F2;--tile-bg:#F0F0F2;--studio-a:#F0F0F2;--studio-b:#F0F0F2;
+--hdr:rgba(11,11,12,.8);--hdr-solid:#0B0B0C;--glass:rgba(11,11,12,.8);--glass-fill:rgba(22,22,24,.92);--glass-solid:#161618;--pill-line:rgba(245,245,247,.16);--pill-bg:rgba(22,22,24,.8);
+--v8-chip:#161618;--v8-ring-well:#0B0B0C;--v8-ring-gap:#F5F5F7;--photo-edge:rgba(245,245,247,.1);
+--bg:#0B0B0C;--hover:#1E1E21;--header:rgba(11,11,12,.8);--header-solid:#0B0B0C;--pill-out:rgba(245,245,247,.16);--pill-out-fill:rgba(22,22,24,.8);--card:#161618;--text:#F5F5F7;--bg2:#161618;
+--om-gold:#A1A1A6;--om-err:#F19A8C;color-scheme:dark`,
+  cut: "#1C1C1E",
 }].map(s => ({ ...NICHE_HOSTS.find(h => h.key === s.key), ...s }));
 export const nicheOf = url => SITES.find(s => s.host.test(url.hostname)) || null;
 export const nicheBare = url => SITES.find(s => s.bare === url.hostname) || null;   // example.com -> www.example.com
@@ -184,6 +234,7 @@ async function tablesReady(env, site) {
   return ok;
 }
 export async function nicheAccounts(env, url, site) {
+  if (!site.acct) return { on: false, live: false };   // a site without a card and a list of its own has no account parts at all
   const live = !!(env && env[site.key.toUpperCase() + "_PLUNK_API_KEY"] && env.SUPABASE_SERVICE_KEY) && await tablesReady(env, site);
   const q = url.searchParams.get("acct");   // ?acct=1 shows the account parts anywhere, ?acct=0 the state without them
   const look = q !== "0" && (/\.pages\.dev$|\.localhost$/i.test(url.hostname) || q === "1");
@@ -242,7 +293,7 @@ export function nicheRedirect(site, path) {
   let m;
   if (/^\/(partner|admin|stats|reddit|links|extension|archive-stats|lab|feed)(\/|\.html|$)/.test(path)) return "/";
   if (/^\/about\/?$/.test(path)) return MAIN + "/about";   // who runs the sites: one page, on the main site
-  if (/^\/(old-money|grisch-spreadsheet|stockholm-spreadsheet)(\/\d+)?\/?$/.test(path)) return "/";   // the whole site is that list
+  if ((m = path.match(/^\/(old-money|grisch-spreadsheet|stockholm-spreadsheet)(\/\d+)?\/?$/))) return site.all ? (m[2] ? "/" + m[1] : null) : "/";   // the whole site is that list (a site with every find keeps the style pages, without pages 2 and up)
   if (/^\/(best|new|qc-spreadsheet|cnfans-spreadsheet)(\/|$)/.test(path)) return "/spreadsheet";
   if ((m = path.match(/^\/brand\/([a-z0-9-]+)(\/\d+)?\/?$/))) {
     const b = idx().slugBrand.get(m[1]);
@@ -823,7 +874,7 @@ const FIT_JS = `<script>(function(){var d=document,h=d.documentElement,a=d.getEl
   `function fit(){var c=h.classList;if(!q.matches){c.remove("nx-tight","nx-roomy");return}c.remove("nx-tight");c.add("nx-roomy");var t=a.scrollWidth>a.clientWidth;c.toggle("nx-tight",t);c.toggle("nx-roomy",!t)}` +
   `fit();addEventListener("resize",fit);addEventListener("load",fit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit);` +
   `try{new MutationObserver(fit).observe(a,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["data-in"]})}catch(e){}})()</script>`;
-const nicheCss = site => `<style id="niche-css">
+const sharedCss = site => `<style id="niche-css">
 :root,:root[data-theme="light"]{${site.light}}
 :root[data-theme="dark"]{${site.dark}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${site.dark}}}
@@ -984,10 +1035,105 @@ ${tourCss}${findCss(site)}${baseCss(site)}/* the footer */
 ${N} footer .seo-disc{display:block!important}
 ${N} footer .seo-disc a{display:inline!important;color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 </style>`;
-// In the head before the first paint: the serif, the site mark on <html> (the styles above hang on it) and the theme colour.
-const nicheHead = site => `<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>` +
+// The general site's own shapes (Rep Spreadsheet, 3 Dec 2026). The shared look above is square and serif; here the same
+// parts are soft and sans: one bold line, one filled search field, the categories as words with a soft pill under the
+// chosen one, rounded photo tiles, round buttons. White and near black, nothing else.
+// --rs-r: what the shared look's square corners become on this site (faced() below swaps them for this variable).
+const R = `html[data-niche="repsheet"] body`, RH = `html[data-niche="repsheet"]`;
+const REP_SKIN = `
+/* ---- Rep Spreadsheet: its own shapes ---- */
+${RH}{--rs-r:12px;--rs-b:14px;--rs-c:24px}
+/* round buttons: the Buy button and its bar, the page buttons. The menu that opens from Buy is a soft box */
+${R} :is(.buy-dd[data-ag],.buy-split[data-ag],.d-buybar,.buybar,.btn,.tw-btn,.nh-code button){--rs-b:999px}
+${R} :is(.buy-dd .buy-dd-menu,.buy-split .buy-more>div,.buy-split .buy-more>ul,.buy-menu){--rs-b:16px}
+${R} .ms-ck{--rs-b:5px}
+${R} :is(.d-buybar,.buybar){padding:8px 8px 8px 22px!important;border-color:var(--line)!important;box-shadow:0 12px 40px -12px rgba(0,0,0,.22)!important}
+${FD} .pp-bar::after{font:700 18px/1 ${SANS}!important;letter-spacing:-.035em!important}
+${N} #gate .gate-logo-img::after{font:700 19px/1 ${SANS}!important;letter-spacing:-.035em!important}
+/* the find: the brand as a quiet word, the name bold, the price plain */
+${FD} .d-brand{font:500 13.5px/1.3 ${SANS}!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important}
+${FD} h1.d-title{font-size:clamp(28px,2.4vw,40px)!important;line-height:1.08!important;letter-spacing:-.03em!important}
+${FD} .d-price .p{font:600 30px/1 ${SANS}!important;letter-spacing:-.03em!important}
+${R} :is(.d-buybar,.buybar) .bb-price{font:600 21px/1.1 ${SANS}!important;letter-spacing:-.025em!important}
+${FD} :is(.gmain,.sim-thumb){--rs-r:20px}
+${FD} .qcthumb-btn{--rs-r:12px;overflow:hidden}
+${FD} .qcthumb-btn.on{box-shadow:inset 0 0 0 2px var(--ink)!important}
+/* a find's own page: the same parts */
+${FP} :is(.pd-media>.pimg,.pd-media .pimg){--rs-r:20px}
+${FP} .thumbs>:is(a,button){--rs-r:12px;overflow:hidden}
+${FP} .thumbs>.on,${FP} .qcs a.on{box-shadow:inset 0 0 0 2px var(--ink)!important}
+${FP} .qcs a{--rs-r:12px;overflow:hidden}
+/* type */
+${R} :is(h1,h2,.v9-hero-h,.hx-top h1,.hx-title,.hx-h2,.sp-h,.pp-title,.pt h1,.gh1,.seo-in h2){font-weight:650!important;letter-spacing:-.022em!important}
+${R} :is(h2.sec-label,summary h2,summary h3,.v9-vh){font-weight:600!important;letter-spacing:-.005em!important}
+${R} .hero h1.hero-h.v9-hero-h{font-weight:680!important;letter-spacing:-.038em!important;font-size:clamp(38px,3.4vw + 18px,72px)!important;line-height:1.03!important}
+html.hub[data-niche="repsheet"] body .hero h1.hero-h.v9-hero-h{font-size:clamp(30px,2vw + 18px,48px)!important}
+html[data-niche="repsheet"][data-sp] body .hero h1.spx-h1{font-weight:680!important;letter-spacing:-.038em!important;font-size:clamp(38px,3.4vw + 18px,72px)!important}
+/* header: the name on the left, bold */
+${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font:700 19px/1 ${SANS};letter-spacing:-.035em}
+@media (min-width:1000px){
+  ${R} .mast-row>a.brand,${R} header.h .w>a:first-child{position:static!important;transform:none!important;margin:0 40px 0 0!important}
+}
+@media (max-width:999px){${R} .mast-row>a.brand::after,${R} header.h .w>a:first-child::after{width:auto;font-size:18px}}
+@media (max-width:339.98px){${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font-size:16.5px}}
+/* the homepage: the line, then the search field */
+html:not(.hub)[data-niche="repsheet"] body .hero .v9-hero-in{padding:clamp(40px,7vh,92px) var(--_gut,24px) 26px!important}
+html:not(.hub)[data-niche="repsheet"] body .v9-hero-sub{margin:16px auto 0!important;max-width:46ch!important;font-size:16.5px!important}
+html[data-niche="repsheet"][data-sp] body .hero .v9-hero-in{padding:clamp(40px,7vh,92px) var(--_gut,24px) 26px!important}
+${R} :is(.v9-hero-search,.spx-form){width:min(580px,100%)!important;max-width:580px!important;height:58px!important;margin:32px auto 0!important;padding:0 9px 0 22px!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--surface-2)!important;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+${R} :is(.v9-hero-search,.spx-form):focus-within{background:var(--surface)!important;border-color:var(--line-2)!important;box-shadow:0 8px 30px rgba(0,0,0,.08)!important}
+${R} :is(.v9-hero-search,.spx-form)>svg{display:block!important;position:static!important;transform:none!important;flex:none;width:20px;height:20px;margin:0 12px 0 0!important;color:var(--muted)}
+${R} :is(.v9-hero-search,.spx-form) input{font-size:17px!important;letter-spacing:-.005em}
+${R} :is(.v9-hero-search .v9-s-go,.spx-form .spx-go){width:40px!important;height:40px!important;border-radius:50%!important;color:var(--muted)!important;transition:background .18s ease,color .18s ease}
+${R} :is(.v9-hero-search,.spx-form) input:not(:placeholder-shown)~:is(.v9-s-go,.spx-go){background:var(--fill)!important;color:var(--fill-ink)!important}
+/* the search that opens from the header: the same filled field */
+${R} .pcs-ov .pcs-fld{height:48px!important;padding:0 18px!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--surface-2)!important}
+${R} .pcs-ov .pcs-fld:focus-within{border-color:var(--line-2)!important}
+${R} .pcs-ov .pcs-fld>svg{display:block!important;flex:none;width:18px;height:18px;margin-right:10px;color:var(--muted)}
+/* the categories: words, a soft pill under the one you point at, ink under the chosen one */
+${R} .v9-cats{padding:22px 0 2px!important}
+${R} .v9-cat-row{gap:4px!important}
+${R} .v9-cat{padding:10px 16px!important;border-radius:999px!important;transition:background .15s ease}
+${R} .v9-cat-l{font:500 14.5px/1 ${SANS}!important;letter-spacing:-.005em!important;text-transform:none!important;opacity:.74}
+@media (hover:hover){${R} .v9-cat:hover{background:var(--surface-2)!important}${R} .v9-cat:hover .v9-cat-l{opacity:1}}
+${R} .v9-cat.is-on{background:var(--fill)!important}
+${R} .v9-cat.is-on .v9-cat-l{color:var(--fill-ink)!important;opacity:1;text-decoration:none!important}
+@media (max-width:640px){${R} .v9-cat-row{gap:2px!important;padding:0 10px!important}}
+/* the finds: rounded tiles, the name and the price */
+${R} ${G}{gap:40px 20px!important}
+${R} ${G}>.card .thumb{border-radius:20px!important}
+${R} ${G}>.card .body{padding:13px 4px 0!important;gap:4px 10px!important}
+${R} ${G}>.card .brand-line{font:500 12.5px/1.2 ${SANS}!important;letter-spacing:0!important;text-transform:none!important}
+${R} ${G}>.card a.title{font:500 15px/1.32 ${SANS}!important;letter-spacing:-.008em!important}
+${R} ${G}>.card .price{font:600 14.5px/1 ${SANS}!important}
+${R} ${G}>.card .price-row{align-self:center}
+${R} ${G}>.card .buy-pill{display:inline-flex!important;align-items:center;height:28px!important;padding:0 13px!important;border-radius:999px!important;background:var(--surface-2)!important;font:600 12.5px/1 ${SANS}!important;letter-spacing:0!important;text-transform:none!important;opacity:1!important;text-decoration:none!important;transition:background .15s ease,color .15s ease}
+@media (hover:hover){${R} ${G}>.card .buy-pill:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
+@media (max-width:700px){${R} ${G}{gap:26px 12px!important}${R} ${G}>.card .thumb{border-radius:16px!important}${R} ${G}>.card a.title{font-size:14px!important}}
+`;
+// A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
+// place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
+const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],
+  ["4px 4px 0 0", "var(--rs-c,4px) var(--rs-c,4px) 0 0"], ["0 0 4px 4px", "0 0 var(--rs-c,4px) var(--rs-c,4px)"]];
+const faced = (site, css) => {
+  if (!site.display) return css;
+  // the serif's regular is this font's semibold; the small capital labels are plain small words
+  css = css.split(SERIF).join("\u0001").replace(/font:400 ([\d.]+px\/[\d.]+) \u0001/g, `font:600 $1 ${site.display}`).split("\u0001").join(site.display);
+  css = css.replace(/text-transform:uppercase/g, "text-transform:none").replace(/letter-spacing:\.(?:0[5-9]|1\d?|3)em/g, "letter-spacing:0")
+    .replace(/font:500 10\.5px\//g, "font:500 12.5px/").replace(/font:(400|500) 11\.5px\/1 /g, "font:$1 12.5px/1 ");
+  // ... but a part drawn as one line under it (a list row, a field with an underline) keeps straight ends
+  return css.replace(/\{[^{}]*\}/g, rule => {
+    if (/border-bottom:1px|box-shadow:inset 0 -\d/.test(rule)) return rule;
+    for (const [from, to] of CORNERS) rule = rule.split(`border-radius:${from}!important`).join(`border-radius:${to}!important`);
+    return rule;
+  });
+};
+const nicheCss = site => { const css = faced(site, sharedCss(site)); return site.skin ? css.replace(/<\/style>$/, () => site.skin(site) + "</style>") : css; };
+// In the head before the first paint: the serif (a site with its own font loads none), the site mark on <html> (the
+// styles above hang on it) and the theme colour.
+const nicheHead = site => (site.display ? "" : `<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>` +
   `<style>@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin.woff2) format("woff2")}` +
-  `@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic-latin.woff2) format("woff2")}</style>` +
+  `@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic-latin.woff2) format("woff2")}</style>`) +
   `<script>(function(e){e.setAttribute("data-niche","${site.key}");e.setAttribute("data-pg",location.pathname.split("/")[1]||"home")})(document.documentElement)</script>`;
 
 // ---------------------------------------------------------------- the rewrite
@@ -1062,7 +1208,7 @@ function footLinks(site) {
   return [
     col("Categories", [["Tops", "/category/tops"], ["Jackets & outerwear", "/category/jackets"], ["Sneakers & shoes", "/category/sneakers"], ["Pants & jeans", "/category/pants"], ["Shorts", "/category/shorts"], ["Bags", "/category/bags"], ["Accessories", "/category/accessories"], ["Hats", "/category/hats"]]),
     col("Brands", brands.map(([b, s]) => [b, "/brand/" + s]).concat([["All brands", "/brands"]])),
-    col("Spreadsheets", [["Old money spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["Litbuy spreadsheet", "/litbuy-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"]]),
+    col("Spreadsheets", [[site.sheet || "Old money spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["Litbuy spreadsheet", "/litbuy-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"]]),
     col("Guides", [["How to order", "/how-to-order"], ["How to read QC photos", "/guides/how-to-qc"], ["Sizing guide", "/guides/sizing"], ["Best shopping agent", "/guides/best-shopping-agent"], ["Oopbuy coupon code", "/guides/oopbuy-coupon-code"], ["All guides", "/guides"]]),
     col("Tools", [["Link Converter", "/tools/link-converter"], ["QC Finder", "/tools/qc-checker"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]]),
   ];
@@ -1196,7 +1342,7 @@ export const nicheParts = { elEnd, ownGuideFinds, dropSection, ownProductRows, o
 function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
   s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
-  const css = nicheCss(site) + (acct.on ? acctCss(site) : ACCT_OFF_CSS);
+  const css = nicheCss(site) + (acct.on ? faced(site, acctCss(site)) : ACCT_OFF_CSS);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<div class="masthead"/, css + '<div class="masthead"');   // index.html has no </head>
   // the phone header's fit check, right after the header (the app's masthead ends with the account menu)
   s = s.includes('id="acct-menu" hidden></div>') ? s.replace('id="acct-menu" hidden></div>', m => m + FIT_JS) : s.replace("</header>", m => m + FIT_JS);
@@ -1206,14 +1352,14 @@ function page(s, url, site, c, acct = { on: false }) {
   s = s.replace(/(\b(?:src|href)="\/(?:app|pcs|track)\.js\?v=[^"&]+)"/g, `$1&nv=${site.key}-${NICHE_VER}"`);
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
   if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
-  if (s.includes('class="tk-qcs"')) s = ownExamples(s, site);
-  if (url.pathname.startsWith("/tools/")) s = ownQcList(s, site);
-  if (url.pathname.startsWith("/guides/")) {
+  if (!site.all && s.includes('class="tk-qcs"')) s = ownExamples(s, site);
+  if (!site.all && url.pathname.startsWith("/tools/")) s = ownQcList(s, site);
+  if (!site.all && url.pathname.startsWith("/guides/")) {
     s = ownGuideFinds(s, url, site, c);
     // the explainer's two sections of the main site's numbers (its count per category, this week's new finds) are not this site's
     if (url.pathname === "/guides/what-is-a-rep-spreadsheet") s = dropSection(dropSection(s, "what-is-in-this-rep-spreadsheet"), "new-finds-this-week");
   }
-  if (url.pathname.startsWith("/product/")) s = ownProductRows(s, url, site, c);
+  if (!site.all && url.pathname.startsWith("/product/")) s = ownProductRows(s, url, site, c);
   s = ownLinks(s, site);
   // this site's page has no video, and its indexes carry plain names
   s = s.split("How to order (video)").join("How to order").split("A 56-second walkthrough: find").join("Five steps: find");
@@ -1259,10 +1405,10 @@ function page(s, url, site, c, acct = { on: false }) {
   // the server pages' footer (site.js): the same lists
   s = s.replace(/(<details class="fall"><summary>[\s\S]*?<\/summary><div class="cols">)[\s\S]*?(<\/div>\s*<\/details>)/, (m, a, z) => a + cols.map(([h, l]) => `<div><h4>${esc(h)}</h4>${l.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div>`).join("") + z);
   // /brands: only the brands of this site
-  if (url.pathname === "/brands") s = brandsPage(s, site);
+  if (url.pathname === "/brands" && !site.all) s = brandsPage(s, site);
   s = s.split('placeholder="Try Moncler or Jordan 4"').join(`placeholder="${esc(site.hint)}"`);
   // the /spreadsheet hero's trending searches: this site's, not Puro Classico's
-  s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
+  if (site.trend) s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
     site.trend.map(([label, q]) => `<a class="spx-chip" href="/spreadsheet?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(label)}</a>`).join("") + end);
   return s;
 }
@@ -1350,6 +1496,7 @@ function searchIndex(raw, site) {
 }
 // The search panel's Popular chips come from the week's top searches of Puro Classico: here the site's own.
 function dashboard(raw, site) {
+  if (!site.trend) return raw;   // a site with every find: the real top searches are its own
   try { const j = JSON.parse(raw); if (j && j.search) j.search.top = site.trend.map(([, q]) => [q, 9, 9, 9]); return JSON.stringify(j); } catch (e) { return raw; }
 }
 

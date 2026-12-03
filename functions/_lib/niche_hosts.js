@@ -9,6 +9,8 @@
 export const NICHE_HOSTS = [
   { key: "oldmoney", host: /^(www\.)?oldmoneysheet\.com$|^oldmoney\.manifest-bq9\.pages\.dev$|^oldmoney\.localhost$/i, bare: "oldmoneysheet.com", origin: "https://www.oldmoneysheet.com",
     mail: { name: "Old Money Sheet", from: "hello@oldmoneysheet.com" } },
+  // The general site (3 Dec 2026): every find. No list of its own yet, so no sign-in there (niche.js nicheAccounts).
+  { key: "repsheet", host: /^(www\.)?therepspreadsheet\.com$|^repsheet\.manifest-bq9\.pages\.dev$|^repsheet\.localhost$/i, bare: "therepspreadsheet.com", origin: "https://www.therepspreadsheet.com" },
 ];
 export const nicheKey = hostname => { const s = NICHE_HOSTS.find(x => x.host.test(hostname)); return s ? s.key : ""; };
 // Counting (functions/api/visit.js and click.js): a niche site's visits and Buy clicks go into Puro Classico's tables with

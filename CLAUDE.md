@@ -217,6 +217,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   looking at a change before it goes live. /reddit's kit links the domain. hersheet.com was free on 1 Dec 2026 for the
   women's site, which comes next and needs more finds first (540 core finds on 1 Dec 2026, 2% of the views).
   Ask him for the third group.
+- 3 Dec 2026 (owner: "i also want a general rep site that has no niche but has a good like "repspreadsheet.com" or like a
+  good general name and a simple design eveybody can like ... based on simplisity and make it feel effortless"): Rep
+  Spreadsheet, key `repsheet`, every find (see "The general site" under Niche sites). It is on its preview
+  https://repsheet.manifest-bq9.pages.dev (branch `repsheet`). Its working address is therepspreadsheet.com: free on
+  3 Dec 2026, not bought (repspreadsheet.com, repsheet.com and therepsheet.com were taken). When he buys a name: the
+  one line in niche_hosts.js, then the steps of "To put a site on its domain".
 
 ## Systems worth knowing
 - Niche sites (1 Dec 2026): the owner's own sites for one group of finds each, on this deployment (docs/PLAYBOOK.md 3.1,
@@ -256,6 +262,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   in APP_PATCHES) and `findCss` (the app's find view and the /product/ pages; `data-pg` on <html> names the page, the
   Details list gets `open`, server cards `.g>.c` are the sheet's tiles). Tests: `node scripts/test_niche_mail.mjs`
   (stand-ins for Supabase and Plunk). To switch a site's email on: the steps in the workflow's header.
+  Old Money Sheet's is on since 3 Dec 2026 (the key is in Cloudflare Pages and GitHub, the tables exist):
+  /api/niche-auth answers {"email":true}, the site shows Sign in, stars and the card. His part a session cannot see:
+  `k=` in the three workflow addresses of its Plunk project (and Enable), and `https://www.oldmoneysheet.com/**` in
+  Supabase's Redirect URLs.
   The owner reads a site's email drafts on a private page, not as files (2 Dec 2026): `python scripts/niche_mail_review.py
   <key> DIR` builds it (every email in the order a member gets it, when and to whom, sender, subject and preview line, a
   phone picture in light and dark, the text to copy, a "read" mark per email); a session publishes DIR/emails.html with
@@ -272,8 +282,20 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   dark, then the same pages of Puro Classico and Wishifinds from a clean copy of main must come out byte for byte the same.
   `?acct=0` shows a site as it is before its email is set up (no sign-in, stars, size prompt or tour). The look stays
   inline in each page on purpose (about 13 KB compressed): one request less on a first visit, and a stylesheet that
-  failed to load would leave the site in Puro Classico's look. A polish loop wakes this work up again by a reminder
-  held outside the container (`send_later`, one pending at a time), until the owner's setup is verified.
+  failed to load would leave the site in Puro Classico's look.
+  The general site (3 Dec 2026): `repsheet` in SITES is a site with every find (`all: true`: `keep` and `brandOk` say
+  yes to all, the steps that keep a page to a site's own finds are skipped, the style pages /old-money,
+  /grisch-spreadsheet and /stockholm-spreadsheet stay without pages 2 and up, the real top searches show). Its look is
+  the shared niche look with another face: `display` (Inter in place of the serif) and `skin` (`REP_SKIN`, written
+  after the shared rules). `faced()` turns the shared rules for it: the serif 400 to the sans 600, capital labels to
+  plain words, and the square corners to the variables `--rs-r` (0), `--rs-b` (2px) and `--rs-c` (4px), which the skin
+  sets (12px, 14px, 24px; Buy and page buttons 999px); a rule with a bottom hairline keeps its straight ends. A custom
+  property is inherited: set one on the part it is for, never on every button (thumbnails inside one turned round).
+  White and ink (#FFFFFF, #111113; dark #0B0B0C), the search as a filled pill, categories as soft pills, tiles with
+  20px corners, one ink Buy pill. No `acct`: no sign-in, stars, card or tour (`nicheAccounts` is off without it) and no
+  list of its own; to add them, give it `acct`, `joined`, `nudge` and `mail` like Old Money Sheet (the tour's "no style
+  step" patch is Old Money's). Icons: `node scripts/niche_icons.mjs repsheet` (a key makes one site only; `sans` draws
+  the mark and the share image in Inter). The crawl and the test know a site with every find.
   The phone header is one row (2 Dec 2026): at 360px the globe wrapped under the name, in Norwegian from 375px, in French
   from 390px, and on a first visit the header jumped when the serif arrived (layout shift 0.35). The name keeps its width
   whatever font shows it, the search takes the free room, and "Sign in" (or a member's name) becomes a figure when its

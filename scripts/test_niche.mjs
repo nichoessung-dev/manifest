@@ -88,6 +88,37 @@ for (const host of ["www.oldmoneysheet.com", "www.puroclassico.com"]) {
   assert.ok(own > 0 && own < list.length);
   assert.ok(ns.sub.includes(own.toLocaleString("en-US")) && !ns.sub.includes(list.length.toLocaleString("en-US")), `the category hub says ${own} finds: ${ns.sub}`);
 }
+// 3b. the general site (3 Dec 2026): every find is its own, no list of members yet, its own face on the shared look
+{ const rs = nicheOf(U("www.therepspreadsheet.com"));
+  assert.ok(rs && rs.key === "repsheet" && rs.all === true);
+  for (const h of ["therepspreadsheet.com", "repsheet.manifest-bq9.pages.dev", "repsheet.localhost"]) assert.equal(nicheOf(U(h)), rs, `${h} is the general site`);
+  assert.equal(nicheBare(U("therepspreadsheet.com")), rs, "the bare domain goes to www");
+  assert.equal(nicheBare(U("www.therepspreadsheet.com")), null);
+  assert.notEqual(nicheOf(U("www.oldmoneysheet.com")), rs);
+  const all = P.filter(shown), c = nicheCounts(rs);
+  assert.equal(all.filter(rs.keep).length, all.length, "every find the main site shows is its own");
+  assert.equal(c.n, all.length); assert.match(c.plus, /^[\d,]+\+$/);
+  assert.equal(nicheRows(rs, [{ brand: "Polo", title: "x" }, { brand: "Nike", title: "Dunk Low" }]).length, 2, "no find is left out of the catalogue rows");
+  for (const t of [rs.name, rs.sheet, rs.title(c), rs.desc(c), rs.h1, rs.sub(c), rs.line, rs.hint, rs.about(c), ...rs.faq.flat(), ...Object.values(rs.words)]) {
+    assert.ok(!/[\u2013\u2014]/.test(t), `no dashes: ${t.slice(0, 60)}`);
+    assert.ok(!/replica|\bfake\b|1:1/i.test(t), `copy rules: ${t.slice(0, 60)}`);
+  }
+  assert.ok(rs.title(c).length <= 60, `title fits: ${rs.title(c)}`);
+  assert.ok(rs.desc(c).length <= 170, `description fits (${rs.desc(c).length})`);
+  assert.ok(nicheRobots(rs).includes(rs.origin + "/sitemap.xml"));
+  assert.equal(JSON.parse(nicheManifest(rs)).name, rs.name);
+  for (const f of Object.values(rs.icons)) assert.ok(fs.existsSync(new URL("../" + f.slice(1), import.meta.url)), `${f} exists`);
+  assert.ok(!rs.acct && !rs.joined && !rs.nudge, "no sign-up card of its own yet: nobody joins a list from it (niche.js nicheAccounts)");
+  // its pages: every brand, category and style page of the first page of a list; the long lists stay the main site's
+  for (const ok of ["/", "/spreadsheet", "/product/760438413422", "/category/tops", "/category/toys", "/brand/nike", "/brand/ralph-lauren", "/kakobuy-spreadsheet", "/kakobuy-spreadsheet/nike", "/old-money", "/grisch-spreadsheet", "/guides", "/tools", "/brands", "/how-to-order"])
+    assert.equal(nicheRedirect(rs, ok), null, `${ok} is a page of the general site`);
+  for (const [from, to] of [["/category/tops/2", "/category/tops"], ["/brand/nike/3", "/brand/nike"], ["/old-money/2", "/old-money"], ["/best", "/spreadsheet"], ["/new", "/spreadsheet"],
+    ["/partner", "/"], ["/admin.html", "/"], ["/stats", "/"], ["/reddit", "/"], ["/weidian-spreadsheet/2", "/weidian-spreadsheet"]]) assert.equal(nicheRedirect(rs, from), to, `${from} goes to ${to}`);
+  assert.equal(nicheRedirect(rs, "/about"), "https://www.puroclassico.com/about");
+  // a hub's count is the whole list
+  const spec = hubSpec("/category/tops"), list = hubList(spec).list, ns = nicheSpec(rs, spec, list);
+  assert.ok(ns.sub.includes(list.length.toLocaleString("en-US")), `the category hub says ${list.length} finds: ${ns.sub}`);
+  assert.equal(ns.h, "Tops"); assert.match(ns.title, /^Tops: [\d,]+ finds \| Rep Spreadsheet$/); }
 // 4. the pages the site rewrites by naming their words (2 Dec 2026): its own How to order page, the plain names of the
 //    brand and tool indexes, the email words of the privacy page, the plain hub names
 const howPage = read("how-to-order.html"), priv = read("privacy.html"), pagesJs = read("functions/_lib/pages.js");
@@ -174,4 +205,4 @@ assert.equal(nicheRedirect(om, "/brand/ralph-lauren"), null);
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren/2"), "/brand/ralph-lauren");
 assert.equal(nicheRedirect(om, "/old-money"), "/");
 assert.equal(nicheRedirect(om, "/kakobuy-spreadsheet/ralph-lauren"), null);
-console.log(`niche sites ok: ${n} style checks, ${P.filter(p => om.keep(p) && shown(p)).length} old money finds`);
+console.log(`niche sites ok: ${n} style checks, ${P.filter(p => om.keep(p) && shown(p)).length} old money finds, ${P.filter(shown).length} on the general site`);

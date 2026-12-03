@@ -41,7 +41,7 @@ while (queue.length && pages < 140) {
   if (p === "/") {
     const ph = (body.match(/placeholder="Search ([\d,]+\+?) finds"/) || [])[1], sub = (body.match(/<p class="hero-sub[^>]*>([\d,]+\+?) /) || [])[1];
     if (ph && sub && ph !== sub) { bad++; console.log(`/: the search line says ${ph} finds, the line under the title ${sub}`); }
-    if (body.includes(`Search ${FINDS_PLUS} finds`)) { bad++; console.log(`/: the main site's count (${FINDS_PLUS}) is on the page`); }
+    if (!site.all && body.includes(`Search ${FINDS_PLUS} finds`)) { bad++; console.log(`/: the main site's count (${FINDS_PLUS}) is on the page`); }   // a site with every find has the main site's count
   }
   // more pages to read: every guide and tool, and a few brands, types, agent and brand pages and finds
   const add = (kind, rx) => { for (const m of body.matchAll(rx)) { if (more[kind] >= CAP[kind]) break; if (!seen.has(m[1]) && !queue.includes(m[1]) && !turned(m[1])) { queue.push(m[1]); more[kind]++; } } };
