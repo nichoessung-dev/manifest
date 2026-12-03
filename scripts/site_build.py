@@ -56,6 +56,16 @@ def build(key, out):
         k = seen.get(r["cat"], 0); seen[r["cat"]] = k + 1
         return (k + 0.5) / size[r["cat"]]
     rows = [r for _, _, r in sorted(((place(r), n, r) for n, r in enumerate(rows)), key=lambda t: t[:2])]
+    # the site's own QC photos (scripts/site_qc.py): its list is the build's QC bank, and a find's count its "qc"
+    qc = {}
+    try: qc = json.load(open(os.path.join(ROOT, "data", "sites", key + "_qc.json"), encoding="utf8")).get("items") or {}
+    except Exception: pass  # noqa: BLE001 (no QC photos yet)
+    for r in rows:
+        e = qc.get(r["platform"] + "/" + r["id"])
+        r["qc"] = int(e[0] or e[1]) if e and e[1] else 0
+    bank = {"updated": "", "items": qc, "ver": {}, "checked": {}}
+    for name in ("qc_bank.json", "qc_counts.json"):
+        json.dump(bank if name == "qc_bank.json" else {"updated": "", "items": qc}, open(os.path.join(out, "data", name), "w", encoding="utf8"), separators=(",", ":"))
     ids = [r["id"] for r in rows]
     if len(set(ids)) != len(ids): sys.exit("a find is in the list twice")
 

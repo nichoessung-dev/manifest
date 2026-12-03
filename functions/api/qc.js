@@ -21,6 +21,7 @@
  */
 
 import { P } from "../_lib/site.js";
+import { nicheKey, NICHE_HOSTS } from "../_lib/niche_hosts.js";   // a site with finds of its own has its own QC list (fromSiteBank)
 
 const STOREFRONTS = new Set(["weidian", "taobao", "1688"]);
 const UPSTREAM = "https://backend.qualit.ly/api/v1";
@@ -95,6 +96,26 @@ async function liveOnly(urls) {
 // has a higher number, carried as ?b=, so a copy of an old photo kept by /api/img or a browser is not shown; 3 without one.
 const BANK_PHOTO = "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/qc/";
 let bank = null, bankVer = {}, bankAt = 0;
+// A site with finds of its own (functions/_lib/site_build.js; 3 Dec 2026) has a list of its own, data/sites/<key>_qc.json
+// (scripts/site_qc.py, the same format and the same photo store): asked first on that site's host, never on another's.
+const siteBank = {};
+async function fromSiteBank(context, url, storefront, id) {
+  const key = nicheKey(url.hostname), site = key && NICHE_HOSTS.find(x => x.key === key && x.build);
+  if (!site) return null;
+  try {
+    let b = siteBank[key];
+    if (!b || Date.now() - b.at > 600000) {
+      const r = await context.env.ASSETS.fetch(new Request(url.origin + "/data/sites/" + key + "_qc.json"));
+      b = siteBank[key] = { at: Date.now(), items: (r.ok ? await r.json() : {}).items || {} };
+    }
+    const e = b.items[storefront + "/" + id];
+    if (!e) return null;
+    if (!e[1]) return json({ error: "upstream error", status: 404 }, 404, { "cache-control": "public, max-age=3600" });
+    const thumbs = [];
+    for (let k = 0; k < e[1]; k++) thumbs.push(url.origin + "/api/img?u=" + encodeURIComponent(`${BANK_PHOTO}${storefront}-${id}-${k}.webp?b=3`));
+    return json({ storefront, listing_id: id, qc_count: e[0] || e[1], thumbnails: thumbs, banked: true }, 200, { "cache-control": "public, max-age=3600" });
+  } catch (err) { return null; }
+}
 // findId: the find this listing belongs to (find_id in the answer, so Haul Helper can link the find's page). Answers
 // without photos carry it too: Haul Helper links a page only when the site has one for the item.
 async function fromBank(context, url, storefront, id, findId) {
@@ -311,6 +332,8 @@ export async function onRequestGet(context) {
   // --- QC photo bank (25 Oct 2026): finds looked up once by scripts/qc_bank.py, photos stored in our Supabase storage.
   // Answered for every visitor (and for &cached=1) without spending the qualit.ly quota. ---
   // A listing a swapped find sells on now: the photos banked for that find's own listing (what the find's page shows).
+  const own = await fromSiteBank(context, url, storefront, id);
+  if (own) return own;
   const finds = findsFor(storefront, id);
   for (const p of finds) {
     if (!p.qcSrc) continue;
