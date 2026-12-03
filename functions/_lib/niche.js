@@ -16,7 +16,7 @@ import { NICHE_HOSTS } from "./niche_hosts.js";   // each site's hosts and addre
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n26";
+export const NICHE_VER = "n27";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1438,6 +1438,8 @@ function ownLinks(s, site) {
     t = t.replace(/<div class="hx-chips">([\s\S]*?)<\/div>/g, (m, inner) => { const kept = inner.replace(A, (x, a, h) => out(h) ? "" : x); return kept.trim() ? `<div class="hx-chips">${kept}</div>` : ""; });
     t = t.replace(/<nav class="hx-row[^"]*"[^>]*>\s*<\/nav>/g, "");
     t = t.replace(/(<\/h[23]>)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g, (m, end, h) => out(h) ? end : m);
+    // (a one-agent site: every such link in the header's menu goes whole)
+    if (site.agent) t = t.replace(/<nav id="pc-nav"[\s\S]*?<\/nav>/, nav => nav.replace(A, (x, a, h) => out(h) ? "" : x));
     // one of a row of links with dots between them ("Litbuy spreadsheet · CNFans spreadsheet"): the link, its dot and a note in brackets after it
     t = t.replace(/\s*(?:·|&middot;)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?/g, (m, h) => out(h) ? "" : m);
     t = t.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?\s*(?:·|&middot;)\s*/g, (m, h) => out(h) ? "" : m);
