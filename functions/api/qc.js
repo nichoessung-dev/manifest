@@ -305,7 +305,10 @@ async function live(context, url, storefront, id, findId) {
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  if (!env.QUALITLY_KEY) return json({ error: "server not configured" }, 500);
+  // Stored photos need no key: a preview deployment (a niche site before its domain, Cloudflare gives previews no
+  // secrets) answers them too. Only the usage numbers and a lookup at the source need the key (3 Dec 2026: Haul Helper
+  // showed no QC photos, every answer on its preview was this 500).
+  if (!env.QUALITLY_KEY && url.searchParams.get("usage")) return json({ error: "server not configured" }, 500);
 
   const cache = caches.default;
   if (url.searchParams.get("usage")) {
@@ -342,6 +345,7 @@ export async function onRequestGet(context) {
   }
   const banked = await fromBank(context, url, storefront, id, finds.length ? finds[0].id : null);
   if (banked) return banked;
+  if (!env.QUALITLY_KEY) return json({ cached: false }, 404, { "cache-control": "public, max-age=300" });
 
   // --- edge cache: one qualit.ly call per (storefront,id) per week across all visitors ---
   const cacheKey = new Request(`https://qc-cache.internal/v2/${storefront}/${id}`, { method: "GET" });
