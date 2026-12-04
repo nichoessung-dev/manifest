@@ -88,6 +88,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Deep pass (owner, 4 Dec 2026: "are you sure we dont have the items?"): a listing still without a match is searched with
   each of his photos against every photo the site has of a find (store photos too; friend_cands.json "d", only finds the
   site shows without a swap) and the finds 0.88 or closer get the same AI check (match_friend.py `deep_one`).
+  Source pass (owner, 4 Dec 2026: "Is there any other way we can connect them? Remember the file I sendt him yesterday"):
+  he made his listings from the marketplace links in "rest of finds.xlsx" (scratchpad file of 3 Dec: every find not his or
+  swapped), photos included, so a leftover listing whose photo is the exact photo (difference hash) of the 1688 or Taobao
+  listing a find opens is that find's copy: friend_cands.json "s", checked by the stronger model (`source_one`,
+  `source_check`). 195 of the 556 leftovers had such a photo on 4 Dec 2026. The 1688 and Taobao photos came from the
+  earlier image searches (kept outside the repo).
 - Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
   right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)
