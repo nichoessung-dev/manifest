@@ -12,8 +12,12 @@
 // without it: 503 and the site shows no sign-in) and <KEY>_FROM (default: mail.from in niche_hosts.js, its domain
 // verified in that project). Old Money Sheet: OLDMONEY_PLUNK_API_KEY, OLDMONEY_FROM (hello@oldmoneysheet.com).
 // Limits: 6 codes per network address in 10 minutes and 3 per email address in 15 minutes (a 429 says so). The answer
-// never says whether an address has an account.
+// never says whether an address has an account. Since 4 Dec 2026 an IPv6 address counts by its /64 (one line could
+// rotate through its addresses and mail codes to a list of strangers), and a site sends at most DAY codes a day per
+// data centre: a brake far above a normal day, as every code is an email from the site's own domain.
 import { NICHE_HOSTS, nicheMail, nicheVar, nicheHome } from "../_lib/niche_hosts.js";
+import { netKey } from "../_lib/guard.js";
+const DAY = 3000;
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const PLUNK = "https://next-api.useplunk.com/v1/send";
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
@@ -108,8 +112,8 @@ export async function onRequestPost(context) {
   try { const t = await request.text(); if (t.length > 2000) return json(413, { error: "too large" }); body = JSON.parse(t); } catch (e) {}
   const email = String(body && body.email || "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return json(400, { error: "That email doesn't look right." });
-  const ip = request.headers.get("cf-connecting-ip") || "";
-  if ((ip && await over(site.key + ":ip", ip, 6, 600000)) || await over(site.key + ":em", email, 3, 900000))
+  const ip = netKey(request.headers.get("cf-connecting-ip") || "");
+  if ((ip && await over(site.key + ":ip", ip, 6, 600000)) || await over(site.key + ":em", email, 3, 900000) || await over(site.key + ":day", "all", DAY, 86400000))
     return json(429, { error: "Too many codes. Wait a few minutes, then try again." });
   // a new address becomes an unconfirmed user (the code confirms it); an existing one is left as it is (422)
   try { await admin(env, "users", { email, email_confirm: false, user_metadata: { marketing_opt_in: !!(body && body.optin), joined_on: site.bare } }); } catch (e) {}

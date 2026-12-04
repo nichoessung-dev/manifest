@@ -115,7 +115,9 @@ async function siteProxy(ctx, url, site) {
   for (const k of ["accept", "accept-language", "if-none-match", "if-modified-since", "user-agent", "range"]) { const v = ctx.request.headers.get(k); if (v) h.set(k, v); }
   h.set("x-site-host", url.hostname);
   // the build has no keys: main tells it whether the site's own list is on (sign-in, stars, the card)
-  if (site.acct && /html/i.test(ctx.request.headers.get("accept") || "")) { try { if ((await nicheAccounts(ctx.env, url, site)).live) h.set("x-site-acct", "1"); } catch (e) {} }
+  // (with every request, 4 Dec 2026: it was sent only when the Accept header named html, so a page asked for by a
+  // monitor or curl was made without sign-in and then kept 30 minutes for every visitor of that data centre)
+  if (site.acct) { try { if ((await nicheAccounts(ctx.env, url, site)).live) h.set("x-site-acct", "1"); } catch (e) {} }
   const r = await fetch(site.build + url.pathname + url.search, { method: ctx.request.method, headers: h, redirect: "manual" });
   const out = new Response(r.body, r), loc = out.headers.get("location");
   if (loc && loc.startsWith(site.build)) out.headers.set("location", url.origin + loc.slice(site.build.length));
@@ -170,7 +172,9 @@ export async function onRequest(ctx0) {
     if (/^\/sitemap[\w-]*\.xml$/.test(u0.pathname) || u0.pathname === "/llms.txt") return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   }
   let res = (arch && await archCachedPage(ctx, u0)) || (niche && await nicheCachedPage(ctx, u0, niche)) || await route(ctx);   // kept pages answer before they are made again (29 Nov 2026)
-  if (res.status === 404) { const to = rescue(new URL(ctx.request.url).pathname); if (to) return Response.redirect(new URL(to, ctx.request.url).toString(), 301); }
+  // (4 Dec 2026: the address is built from this site's origin and a path with single slashes. "//example.com/1" used to
+  // come back from rescue() as "//example.com", which a browser reads as another site: an open redirect on every host.)
+  if (res.status === 404) { const u = new URL(ctx.request.url), to = rescue(u.pathname.replace(/[\/\\]{2,}/g, "/")); if (to) return Response.redirect(u.origin + to, 301); }
   if (res.status === 404 && (res.headers.get("content-type") || "").includes("text/html")) { const m = await missApp(ctx); if (m) res = m; }
   if (arch) res = await archiveRewrite(ctx, res, u0);
   if (niche) res = await nicheRewrite(ctx, res, u0, niche);

@@ -480,6 +480,27 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
   leaving out hubs with a /best twin, machine clicks as a warning only, `swapFirst` calling `swapFirst0`, the import's
   `--set`), so read the rule before changing code. Run them before a push that touches what they cover.
+- Security pass (4 Dec 2026, owner: "better security"; a read-only review of functions/, each finding tried before it was
+  changed). `functions/_lib/guard.js`: `netKey` (an IPv6 address counts by its /64: one line can use every address of
+  its block), `fromOurPages` (Origin, else the Referer's origin), `budget` (a ceiling per day and data centre in the
+  edge cache: a brake, not exact), `isOwner` (the x-admin-token header equal to ADMIN_TOKEN). What changed:
+  the 404 rescue in the middleware forwarded `//example.com/1` to another site on every host (now this site's origin
+  plus a path with single slashes); /api/hio-check answered anyone with ?beta=1 (the HioBuy account and its trial
+  units: now the owner's header only); /api/qc-check, the AI QC check that is paused in the app, made a paid Sonnet
+  call for anyone and `fresh=1` skipped its cache (a new check and fresh are the owner's while `OPEN` is false: set it
+  there when the feature launches); the chat, the photo search, the sign-in codes (niche-auth, archive-auth) and the
+  sign-up backup count an IPv6 line once and have a ceiling (chat 3,000 a day, photo search 1,000, codes 3,000 a
+  site, backup 150 an hour and 3 a day per address); /api/click takes clicks only from our pages, 30 a minute per
+  line (a creator's numbers still come from the browser: pay on the agent's own numbers); an email link with a wrong
+  signature no longer reaches a social host (/e/, `OPEN_HOSTS`: any Discord invite could ride on our address), our
+  pages and the agents as before; /api/img passes photos only (no SVG) and says they are never a document; Bob's
+  pages get the accounts flag with every request (a page asked for without "html" in Accept was kept 30 minutes
+  without sign-in). Test: `node scripts/test_guard.mjs`. The owner's part: `scripts/profiles_signup_fix2.sql` (a
+  sign-up on a niche site got a Puro Classico profile and with it Puro Classico's welcome emails: the guard of
+  29 Nov knew Archive Finds only), `scripts/security_check.sql` (read only: tables without RLS, every policy, the
+  functions a visitor may call) and a monthly spend limit on the Anthropic key's workspace. Left as it is:
+  signup_backup.py keeps trying while Supabase says healthy but refuses the sign-in (that is what an outage looks
+  like), and the security headers (CSP, HSTS, no framing) were in place already.
 - Brand spellings (2 Dec 2026): the checked titles of swapped Priority finds write a brand the way the brand does ("AMI",
   "LOEWE", "ASICS", "adidas"), which made a second brand of it: 43 finds, 41 of them his, stood outside their brand's hub
   and filter. The 13 letter-case variants are in `BRAND_ALIAS`, which is the same map in four files (site.js, index.html

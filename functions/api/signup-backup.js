@@ -11,12 +11,17 @@
  * GH_DISPATCH_TOKEN. The job waits for Supabase and then asks it for the same sign-in email the page would have
  * (scripts/signup_backup.py). Nothing is stored in this repository; the address is never in a log.
  */
+import { netKey } from "../_lib/guard.js";
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const ANON = "sb_publishable_qFcO570Cpl0_VWS6e_sAUg_noD-2XmY";   // the site's public key (also in index.html)
 const REPO = "nichoessung-dev/manifest", WORKFLOW = "signup-backup.yml";
 const ORIGIN = /^https:\/\/(www\.)?puroclassico\.com$|^https:\/\/([a-z0-9-]+\.)?manifest-bq9\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
-const PER_HOUR = 6;   // sign-ups from one network address in an hour
+const PER_HOUR = 6;   // sign-ups from one network address in an hour (an IPv6 address counts by its /64)
+// 4 Dec 2026 (security pass): every sign-up kept here becomes a GitHub job that can wait for hours, so a script must not
+// be able to queue them without end: at most PER_EMAIL a day for one address and ALL_HOUR an hour for everyone together
+// (per data centre; far above a real hour of sign-ups).
+const PER_EMAIL = 3, ALL_HOUR = 150;
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -45,11 +50,11 @@ export async function otp(email, optin, redirect, ms = 8000) {
   } catch (e) { return "down"; }
 }
 
-async function tooMany(ip) {
-  const key = new Request("https://signup-backup.internal/ip/" + b64u(await sha("ip:" + ip)), { method: "GET" });
+async function tooMany(what, limit = PER_HOUR, seconds = 3600) {
+  const key = new Request("https://signup-backup.internal/ip/" + b64u(await sha("ip:" + what)), { method: "GET" });
   const hit = await caches.default.match(key).catch(() => null), n = hit ? +(await hit.text()) || 0 : 0;
-  if (n >= PER_HOUR) return true;
-  await caches.default.put(key, new Response(String(n + 1), { headers: { "cache-control": "public, max-age=3600" } })).catch(() => {});
+  if (n >= limit) return true;
+  await caches.default.put(key, new Response(String(n + 1), { headers: { "cache-control": "public, max-age=" + seconds } })).catch(() => {});
   return false;
 }
 
@@ -61,7 +66,7 @@ export async function onRequestPost({ request, env }) {
   const email = String(b.email || "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return json({ ok: false, why: "email" }, 400);
   const optin = typeof b.optin === "boolean" ? b.optin : undefined;
-  if (await tooMany(request.headers.get("cf-connecting-ip") || "?")) return json({ ok: false, why: "rate" }, 429);
+  if (await tooMany(netKey(request.headers.get("cf-connecting-ip") || "") || "?")) return json({ ok: false, why: "rate" }, 429);
   const redirect = /^https:\/\/(www\.)?puroclassico\.com$/.test(origin) ? "https://www.puroclassico.com" : origin;
 
   const r = await otp(email, optin, redirect);
@@ -70,6 +75,7 @@ export async function onRequestPost({ request, env }) {
   if (r === "bad") return json({ ok: false, why: "email" }, 400);
 
   if (!env.GH_DISPATCH_TOKEN || !env.UNSUB_SECRET) return json({ ok: false, why: "not set up" }, 503);
+  if (await tooMany("em:" + email, PER_EMAIL, 86400) || await tooMany("all", ALL_HOUR, 3600)) return json({ ok: false, why: "rate" }, 429);
   const blob = await encrypt(env.UNSUB_SECRET, { e: email, o: optin, r: redirect, t: Date.now() });
   try {
     const d = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {

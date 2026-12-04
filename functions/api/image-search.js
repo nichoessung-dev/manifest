@@ -10,11 +10,13 @@
  * Env: ANTHROPIC_API_KEY (already set for the chat), IMAGE_SEARCH_MODEL (optional).
  */
 import { P } from "../_lib/site.js";
+import { netKey, budget } from "../_lib/guard.js";
 
 const API = "https://api.anthropic.com/v1/messages";
 const DEFAULT_MODEL = "claude-haiku-5-5";
 const MAX_BODY = 600 * 1024;
 const LIMIT = 10, WINDOW = 10 * 60 * 1000;
+const DAY = 1000;   // photo searches a day per data centre (4 Dec 2026): each one is a paid vision call
 const J = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: J });
 const seen = new Map();
@@ -27,6 +29,7 @@ const PROMPT = "This photo shows a fashion item (clothing, shoes, bag or accesso
   "Never guess a brand from colour or shape alone. Lowercase words, no punctuation.";
 
 async function limited(ip) {
+  ip = netKey(ip);   // an IPv6 address counts by its /64 (4 Dec 2026)
   if (!ip) return false;
   const now = Date.now();
   if (seen.size > 5000) for (const [k, v] of seen) if (now - v.t > WINDOW) seen.delete(k);
@@ -66,6 +69,7 @@ export async function onRequestPost({ request, env }) {
   if (!oh || oh !== new URL(request.url).host) return json(403, { error: "forbidden" });
   if ((+request.headers.get("content-length") || 0) > MAX_BODY) return json(413, { error: "That photo is too large." });
   if (await limited(request.headers.get("cf-connecting-ip") || "")) return json(429, { error: "Too many photo searches. Try again in a few minutes." });
+  if (!(await budget("image-search", DAY))) return json(429, { error: "Photo search is busy today. Try again tomorrow." });   // a brake on a loop, far above a normal day
   let body; try { const t = await request.text(); if (t.length > MAX_BODY) return json(413, { error: "That photo is too large." }); body = JSON.parse(t); } catch (e) { return json(400, { error: "bad request" }); }
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body && body.img || ""));
   if (!m) return json(400, { error: "Send a JPEG, PNG or WebP photo." });

@@ -10,6 +10,8 @@
 // Limits: 6 codes per network address in 10 minutes and 3 per email address in 15 minutes (a 429 says so). The answer
 // never says whether an address has an account.
 import { SITE_NAME } from "../_lib/archive.js";   // his site's name (Wishifinds, owner 29 Nov 2026)
+import { netKey } from "../_lib/guard.js";
+const DAY = 3000;   // codes a day per data centre: a brake far above a normal day
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
 const PLUNK = "https://next-api.useplunk.com/v1/send";
 const SITE = "https://www.archive-finds.com";
@@ -78,8 +80,9 @@ export async function onRequestPost(context) {
   try { const t = await request.text(); if (t.length > 2000) return json(413, { error: "too large" }); body = JSON.parse(t); } catch (e) {}
   const email = String(body && body.email || "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return json(400, { error: "That email doesn't look right." });
-  const ip = request.headers.get("cf-connecting-ip") || "";
-  if ((ip && await over("ip", ip, 6, 600000)) || await over("em", email, 3, 900000))
+  // (4 Dec 2026: an IPv6 address counts by its /64, and at most DAY codes a day per data centre, as in niche-auth.js)
+  const ip = netKey(request.headers.get("cf-connecting-ip") || "");
+  if ((ip && await over("ip", ip, 6, 600000)) || await over("em", email, 3, 900000) || await over("day", "all", DAY, 86400000))
     return json(429, { error: "Too many codes. Wait a few minutes, then try again." });
   // a new address becomes an unconfirmed user (the code confirms it); an existing one is left as it is (422)
   try { await admin(env, "users", { email, email_confirm: false, user_metadata: { marketing_opt_in: !!(body && body.optin), joined_on: "archive-finds.com" } }); } catch (e) {}

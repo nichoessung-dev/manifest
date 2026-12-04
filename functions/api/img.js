@@ -6,6 +6,8 @@
 // Errors are never cached, so an upstream outage can't get stuck at the edge.
 const ALLOW = ["si.geilicdn.com", "geilicdn.com", "img.alicdn.com", "alicdn.com", "cdn.qualit.ly"];
 const SUPABASE = ["uptpghuduqjqmrxwatbm.supabase.co", "uiiegkpjqtgrkazccinf.supabase.co", "ckiynlgfmlvlyaozuduc.supabase.co"];
+const RASTER = /^image\/(jpeg|jpg|pjpeg|png|webp|gif|avif|bmp)\b/i;
+const NO_DOC = "default-src 'none'; sandbox";   // opened as a page of its own, a photo can load and run nothing
 
 // Supabase product, cleaned and QC photos that scripts/mirror_photos.py has copied into the site (img/m/...) are served
 // from the site's own static files, so Supabase is only asked for photos that have no copy yet. Same rule as
@@ -47,12 +49,13 @@ export async function onRequestGet({ request, env }) {
     try {
       const a = await env.ASSETS.fetch(new Request(new URL(mp, url.origin).toString()));
       const act = a.headers.get("content-type") || "";
-      if (a.ok && act.startsWith("image/")) {
+      if (a.ok && RASTER.test(act)) {
         const own = new Response(a.body, { status: 200, headers: {
           "content-type": act,
           "cache-control": "public, max-age=86400, s-maxage=86400",
           "access-control-allow-origin": "*",
           "x-content-type-options": "nosniff",
+          "content-security-policy": NO_DOC,
           "x-pc-photo": "site"
         } });
         try { await cache.put(ckey, own.clone()); } catch (e) {}
@@ -78,7 +81,8 @@ export async function onRequestGet({ request, env }) {
   }
   if (!up.ok) return new Response("upstream " + up.status, { status: 502, headers: { "cache-control": "no-store" } });
   const ct = up.headers.get("content-type") || "image/jpeg";
-  if (!ct.startsWith("image/")) return new Response("not an image", { status: 502, headers: { "cache-control": "no-store" } });
+  // photos only (4 Dec 2026): an SVG is a document that can carry a script, and it would run on our own address
+  if (!RASTER.test(ct)) return new Response("not an image", { status: 502, headers: { "cache-control": "no-store" } });
   const body = await up.arrayBuffer();
   const resp = new Response(body, {
     status: 200,
@@ -86,7 +90,8 @@ export async function onRequestGet({ request, env }) {
       "content-type": ct,
       "cache-control": "public, max-age=604800, s-maxage=2592000",
       "access-control-allow-origin": "*",
-      "x-content-type-options": "nosniff"
+      "x-content-type-options": "nosniff",
+      "content-security-policy": NO_DOC
     }
   });
   try { await cache.put(ckey, resp.clone()); } catch (e) {}

@@ -6,9 +6,16 @@
  * the listing photo for colour and shape. Claude only describes what it can see; it never says real or fake and never
  * promises quality. Answers kept for good in data/qc_ai.json (scripts/qc_ai.py) are served first; a find not done yet is
  * checked live and cached at the edge. 10 new checks per IP per 10 minutes.
- * Env: ANTHROPIC_API_KEY (set for the chat), QC_CHECK_MODEL (optional, default below).
+ * 4 Dec 2026 (security pass): the check is paused in the app (pcBetaQc is never called), yet anyone could run it with
+ * ?beta=1, and &fresh=1 skipped both the stored answers and the edge cache, so one script could make paid Sonnet vision
+ * calls without end. While it is paused a NEW check (the paid call) and fresh=1 are the owner's only: the x-admin-token
+ * header (ADMIN_TOKEN in Cloudflare Pages). Stored answers and answers kept at the edge are served to everyone as before.
+ * To launch it for visitors: OPEN = true below (then DAY new checks a day per data centre, and LIMIT per network line),
+ * and better an exact counter like qc_lookup_take (scripts/qc_live.sql).
+ * Env: ANTHROPIC_API_KEY (set for the chat), QC_CHECK_MODEL (optional, default below), ADMIN_TOKEN.
  */
 import { P } from "../_lib/site.js";
+import { netKey, budget, isOwner } from "../_lib/guard.js";
 
 const API = "https://api.anthropic.com/v1/messages";
 const DEFAULT_MODEL = "claude-sonnet-5-5";   // vision detail matters more here than in the photo search
@@ -16,6 +23,7 @@ const MAX_PHOTOS = 5, LIMIT = 10, WINDOW = 10 * 60 * 1000, TTL = 60 * 60 * 24 * 
 const J = { "content-type": "application/json; charset=utf-8" };
 const json = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { ...J, "cache-control": cache || "no-store" } });
 const seen = new Map();
+const OPEN = false, DAY = 400;   // OPEN: visitors may start a new check (see the header)
 
 const PROMPT = (title) => "Image 1 is the seller's listing photo of: " + title + ". The other images are buyer quality-check (QC) photos " +
   "of the same item, taken at the agent's warehouse. Write short, careful notes a first-time buyer can use. Rules: only describe " +
@@ -26,6 +34,7 @@ const PROMPT = (title) => "Image 1 is the seller's listing photo of: " + title +
   "3 to 6 checks. Use watch only for something visible that a buyer should look at more closely.";
 
 async function limited(ip) {
+  ip = netKey(ip);   // an IPv6 address counts by its /64
   if (!ip) return false;
   const now = Date.now();
   if (seen.size > 5000) for (const [k, v] of seen) if (now - v.t > WINDOW) seen.delete(k);
@@ -85,8 +94,9 @@ export async function onRequestGet({ request, env }) {
   const p = P.find(x => String(x.id) === pid);
   if (!p) return json(404, { error: "Find not on the sheet." });
 
+  const owner = isOwner(request, env), fresh = owner && !!url.searchParams.get("fresh");
   // Kept for good: data/qc_ai.json (scripts/qc_ai.py, daily) answers every find it has done, at no cost per visitor.
-  if (!url.searchParams.get("fresh")) {
+  if (!fresh) {
     try {
       if (!stored || Date.now() - storedAt > 600000) { const r = await env.ASSETS.fetch(new Request(url.origin + "/data/qc_ai.json")); stored = r.ok ? ((await r.json()).items || {}) : {}; storedAt = Date.now(); }
       const s = stored[pid]; if (s && Array.isArray(s.checks)) return json(200, { ...s, stored: true }, "public, max-age=3600");
@@ -94,8 +104,12 @@ export async function onRequestGet({ request, env }) {
   }
   const cache = caches.default, key = new Request("https://qc-check.internal/v1/" + sf + "/" + id);
   const hit = await cache.match(key);
-  if (hit && !url.searchParams.get("fresh")) return hit;
-  if (await limited(request.headers.get("cf-connecting-ip") || "")) return json(429, { error: "Too many checks. Try again in a few minutes." });
+  if (hit && !fresh) return hit;
+  if (!owner) {
+    if (!OPEN) return json(503, { error: "The AI check is paused for now." });
+    if (await limited(request.headers.get("cf-connecting-ip") || "")) return json(429, { error: "Too many checks. Try again in a few minutes." });
+    if (!(await budget("qc-check", DAY))) return json(429, { error: "Too many checks today. Try again tomorrow." });
+  }
 
   const thumbs = await bankThumbs(env, url.origin, sf, id);   // only finds whose QC photos are stored (the ones the site shows)
   if (!thumbs.length) return json(404, { error: "No QC photos stored for this find yet." });

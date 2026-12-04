@@ -10,6 +10,7 @@
 // The signature (HMAC-SHA256 with the key "e1:" + UNSUB_SECRET, first 16 base64url characters) covers send, campaign,
 // link and destination, so this cannot be used as an open redirect; the destination must also be one of our own hosts
 // or an agent we link to. A bad link still lands somewhere useful: our homepage. The redirect never waits for logging.
+// (A link with a wrong signature is still followed to our own pages and to an agent, never to a social host.)
 // Raw facts are stored (user agent, network number, country, age of the email, a daily-salted network hash); whether
 // a click was a person or a mail scanner is decided later, by scripts/email_stats.py, which sees every click of a send.
 // Env (Cloudflare Pages): UNSUB_SECRET, SUPABASE_SERVICE_KEY. Table: public.email_events (scripts/email_v2.sql).
@@ -30,6 +31,9 @@ const siteOf = url => {
 };
 const isNiche = hostname => !!nicheKey(hostname);
 const ALLOW = /^(www\.)?archive-finds\.com$|^(www\.)?tiktok\.com$|^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$|^(www\.|fb\.)?puroclassico\.com$|^(m\.)?mycnbox\.com$|^ikako\.vip$|^(www\.)?(kakobuy|oopbuy|lovegobuy|sugargoo|litbuy|hipobuy|boonbuy|joyagoo|usfans|gtbuy|itaobuy|cssbuy|hubbuy|bbdbuy|bbdbuyeu|superbuy|fishgoo)\.com$/i;   // bbdbuyeu: BBDBuy's sign-up link
+// Hosts where anyone can put up a page of their own (an invite to their server, a profile, a post): a link to one is
+// followed only with a right signature (4 Dec 2026). Without it, /e/... on our address forwarded to any Discord invite.
+const OPEN_HOSTS = /^(www\.)?tiktok\.com$|^(www\.)?discord\.(gg|com)$|^(www\.)?reddit\.com$/i;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const GIF = Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), c => c.charCodeAt(0));
 
@@ -116,10 +120,12 @@ export async function onRequest(ctx) {
   let target = null;
   try { const d = new URL(dest); if (d.protocol === "https:" && (ALLOW.test(d.hostname) || isNiche(d.hostname))) target = d.toString(); } catch (e) {}
   if (!send || !SLUG.test(campaign || "") || !SLUG.test(link || "") || !target) return go(site.home);
-  // A wrong signature means the link was changed: no logging, and only a destination on the allow list is honoured.
+  // A wrong signature means the link was changed: no logging, and only a destination on the allow list is honoured
+  // (our own pages and the agents: a member whose mail app mangled the link still lands where the email pointed).
+  // Never a social host without the signature: there the page behind the link is whoever's.
   const good = secret ? same(url.searchParams.get("h") || "", await hmac(secret, `${sid}|${campaign}|${link}|${dest}`)) : false;
   const to = tagged(target, campaign, link);
-  if (!good) return go(to);
+  if (!good) return go(OPEN_HOSTS.test(new URL(target).hostname) ? site.home : to);
   if (request.method === "GET") {
     const f = facts(request);
     log(ctx, env, { send_id: send.uuid, type: "click", link, ...f,

@@ -1,5 +1,6 @@
 /**
- * Cloudflare Pages Function: HioBuy API trial test (owner, 8 Nov 2026). Owner-only (beta=1), read-only: no orders, no
+ * Cloudflare Pages Function: HioBuy API trial test (owner, 8 Nov 2026). Owner-only (beta=1 and the x-admin-token header,
+ * 4 Dec 2026: curl -H "x-admin-token: <ADMIN_TOKEN>" "<site>/api/hio-check?beta=1&mode=usage"), read-only: no orders, no
  * payments. Checks whether HioBuy can read our finds (Taobao, Weidian, 1688), compares live price and stock with the
  * sheet, and tries an international shipping quote. Guarded to at most 80 billable units a day (the trial has 100).
  *   /api/hio-check?beta=1&mode=usage                      today's usage (free)
@@ -9,6 +10,7 @@
  * Env: HIOBUY_API_KEY (secret).
  */
 import { P } from "../_lib/site.js";
+import { isOwner } from "../_lib/guard.js";
 
 const API = "https://api.hiobuy.com";
 const DAY_CAP = 80;
@@ -52,6 +54,9 @@ const req = p => ({ channel: p.platform, product_id: String(p.itemId || p.id), l
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url), q = url.searchParams;
   if (q.get("beta") !== "1") return json(404, { error: "not found" });
+  // 4 Dec 2026: anyone could read the account's usage and spend the trial's units with ?beta=1. Now the owner only:
+  // the x-admin-token header (ADMIN_TOKEN in Cloudflare Pages, the one /admin uses).
+  if (!isOwner(request, env)) return json(404, { error: "not found" });
   if (!env || !env.HIOBUY_API_KEY) return json(503, { error: "HIOBUY_API_KEY is not set (Cloudflare Pages > Settings > Variables and Secrets, Production)" });
   const mode = q.get("mode") || "usage";
   if (mode === "usage") { const r = await hio(env, "/v1/usage/today"); const a = await hio(env, "/v1/app"); return json(200, { usage: r, app: a }); }

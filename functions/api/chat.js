@@ -36,6 +36,7 @@
  */
 import { P, gone, score, views, idx, ensureStats, CATS, AGENTS, USD_RATE, isPH, imgSrc, thumbSrc, SITE, DEFAULT_AGENT, swapped, DISCORD_INVITE } from "../_lib/site.js";
 import { loadKb, pickTips, tipsNote } from "../_lib/reddit_kb.js";
+import { netKey, budget } from "../_lib/guard.js";
 
 const API = "https://api.anthropic.com/v1/messages";
 const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -57,6 +58,7 @@ const MAX_ROUNDS = 3;               // tool rounds; one more call after that ans
 const MAX_TOKENS = 1536;            // thinking counts toward it; answers are a few sentences
 const CALL_TIMEOUT = 25000;
 const LIMIT = 20, WINDOW = 10 * 60 * 1000;
+const DAY = 3000;   // chat messages a day per data centre (4 Dec 2026): a brake on a script in a loop, far above a normal day
 const MAX_RESULTS = 6, MAX_CARDS = 8;
 const J = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
@@ -479,7 +481,7 @@ async function hash(s) {
 // Per IP, per isolate in memory, and per data centre through the edge cache (isolates come and go). Counts only, no content.
 async function limited(ip) {
   if (!ip) return false;
-  const now = Date.now(), h = await hash(ip);
+  const now = Date.now(), h = await hash(netKey(ip));   // an IPv6 address counts by its /64 (4 Dec 2026)
   if (seen.size > 5000) for (const [k, v] of seen) if (now - v.t > WINDOW) seen.delete(k);
   let v = seen.get(h);
   if (!v || now - v.t > WINDOW) { v = { t: now, n: 0 }; seen.set(h, v); }
@@ -685,6 +687,7 @@ export async function onRequestPost(context) {
   if (!messages) return json(400, { error: "Bad request." });
   const ctx = cleanCtx(b.ctx), v2 = +b.v >= 2;
   if (await limited(request.headers.get("cf-connecting-ip") || "")) return json(429, { error: MSG.limit }, { "retry-after": "600" });
+  if (!(await budget("chat", DAY))) return json(429, { error: MSG.limit }, { "retry-after": "3600" });
 
   const origin = new URL(request.url).origin;
   let kb = [];
