@@ -50,7 +50,7 @@ jobs:
       - name: Check
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ROUND_CAP_USD: '75'   # the whole round, every run together (owner, 4 Dec 2026: raised from 60 to finish every find)
+          ROUND_CAP_USD: '78'   # the whole round, every run together (owner, 4 Dec 2026: raised from 60 to 75, then 78 for the last 461 finds)
           SCOPE: ${{ inputs.scope }}
           IDS: ${{ inputs.ids }}
           MAX_USD: ${{ inputs.max_usd }}
@@ -105,6 +105,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if grep -q "limit reached" out-round.log; then
+          if grep -q "limit reached; the next run goes on" out-round.log; then
             gh workflow run find-round.yml --ref main -f scope="${{ inputs.scope }}" -f max_usd="${{ inputs.max_usd }}" -f max_minutes="${{ inputs.max_minutes }}" -f apply="${{ inputs.apply }}" -f chain=yes
           fi
