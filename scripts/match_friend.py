@@ -19,7 +19,7 @@ out/friend-match/report.html (his photo next to the chosen find) for spot checks
 
   python scripts/match_friend.py [--max-minutes 50] [--limit N] [--max-usd 15] [--redo-errors]
 """
-import argparse, base64, io, json, os, re, sys, time, urllib.parse, urllib.request
+import argparse, base64, concurrent.futures as cf, io, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from html import escape
 from PIL import Image
 
@@ -39,6 +39,7 @@ CLIP_MIN = 0.75     # the 3 closest finds of the photo search, and the next ones
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
+LOCK = threading.Lock()   # several listings are checked at once (--workers): the spend counter is shared
 
 
 def wd(item_id):
@@ -79,9 +80,15 @@ def claude(content, max_tokens=2000, model=None):
     body = json.dumps({"model": model or MODEL, "max_tokens": max_tokens, "messages": [{"role": "user", "content": content}], **(think_off(model) if model else {})}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r: d = json.load(r)
+    for wait in (0, 10, 30, 60):   # rate limits and overloads with several workers: wait and try again
+        if wait: time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r: d = json.load(r)
+            break
+        except urllib.error.HTTPError as ex:
+            if ex.code not in (429, 500, 502, 503, 529) or wait == 60: raise
     u = d.get("usage") or {}; mult = 3.0 if model and "sonnet" in model else 1.0
-    spent += mult * (u.get("input_tokens", 0) * 1.0 + u.get("output_tokens", 0) * 5.0) / 1e6
+    with LOCK: spent += mult * (u.get("input_tokens", 0) * 1.0 + u.get("output_tokens", 0) * 5.0) / 1e6
     txt = "".join(c.get("text", "") for c in d.get("content", []))
     m = re.search(r"\{.*\}", txt, re.S)
     try: return json.loads(m.group(0)) if m else {"_raw": "[" + str(d.get("stop_reason")) + "] " + txt[:220], "_stop": d.get("stop_reason")}
@@ -164,6 +171,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-minutes", type=float, default=50); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--max-usd", type=float, default=15); ap.add_argument("--pause", type=float, default=0.6)
+    ap.add_argument("--workers", type=int, default=8, help="listings checked at once")
     ap.add_argument("--redo-errors", action="store_true")
     ap.add_argument("--ids", default="", help="only these listings, done again")
     a = ap.parse_args()
@@ -190,17 +198,17 @@ def main():
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
     t0, n, rows, img_cache = time.time(), 0, [], {}
-    for x in todo:
-        if time.time() - t0 > a.max_minutes * 60 or (a.limit and n >= a.limit) or spent >= a.max_usd:
-            print("time, count or budget limit reached; the next run goes on"); break
-        n += 1; rec = {"date": time.strftime("%Y-%m-%d")}
+
+    def one(x):
+        """Checks one listing; returns its record and, for a match, the report row."""
+        rec = {"date": time.strftime("%Y-%m-%d")}; row = None
         try:
-            if x in taken_items: rec.update(status="already", reason="already a partner swap"); items[x] = rec; continue
+            if x in taken_items: rec.update(status="already", reason="already a partner swap"); return rec, None
             res = wd(x); time.sleep(a.pause)
             if res is None: raise RuntimeError("weidian did not answer")
             stock = res.get("itemStock")
             if not (res.get("itemTitle") or res.get("itemMainPic")) or (isinstance(stock, (int, float)) and stock <= 0):
-                rec.update(status="gone", reason="listing gone or sold out"); items[x] = rec; continue
+                rec.update(status="gone", reason="listing gone or sold out"); return rec, None
             im = get_img(res["itemMainPic"]); rec["pic"] = res["itemMainPic"]
             cls = classify(im, res.get("itemTitle") or ""); rec["cls"] = cls
             if "_raw" in cls: raise RuntimeError("naming failed: " + str(cls.get("_raw")))
@@ -209,14 +217,15 @@ def main():
             if (clip.get(x) or {}).get("c"): rec["clip"] = 1
             cs = (cc + [p for p in cs if p not in cc])[:8]
             rec["cands"] = [str(p["id"]) for p in cs]
-            if not cs: rec.update(status="nomatch", reason="no candidate"); items[x] = rec; continue
+            if not cs: rec.update(status="nomatch", reason="no candidate"); return rec, None
             loaded = []
             for p in cs:
                 try:
                     k = key_of(p["img"])   # our own 400 px copy: never Cloudflare resizing (it bills) nor Supabase directly
                     u = SITE + "/img/r/400/" + k + ".webp" if k else (p["img"] if p["img"].startswith("http") else SITE + p["img"])
-                    if u not in img_cache: img_cache[u] = get_img(u, {"User-Agent": UA})
-                    loaded.append((p, img_cache[u]))
+                    im2 = img_cache.get(u)
+                    if im2 is None: im2 = img_cache[u] = get_img(u, {"User-Agent": UA})
+                    loaded.append((p, im2))
                 except Exception: pass
             if not loaded: raise RuntimeError("candidate photos failed")
             v = pick(im, loaded, cls); k = int(v.get("choice") or 0)
@@ -228,23 +237,42 @@ def main():
             if ok:
                 f = loaded[k - 1][0]
                 rec.update(status="matched", find=str(f["id"]), conf=v.get("confidence"), reason=str(v.get("reason") or "")[:160])
-                rows.append((x, dict(rec, find_p=f)))
+                row = (x, dict(rec, find_p=f))
             else:
                 rec.update(status="nomatch" if "_raw" not in v else "error", conf=v.get("confidence"), reason=str(v.get("reason") or v.get("_raw") or "")[:240])
                 rec["verdict"] = {k: v.get(k) for k in ("choice", "same_design", "same_colour", "confidence")}
         except Exception as ex:   # noqa: BLE001
             rec.update(status="error", reason=str(ex)[:160])
-        if rec.get("status") == "error":
-            # a listing that keeps failing (its photo 404s, say) would keep the chained runs restarting forever
-            tries = int((items.get(x) or {}).get("tries") or 0) + 1
-            rec["tries"] = tries
-            if "404" in str(rec.get("reason")) or tries >= 3:
-                rec.update(status="gone", reason="gave up after %d tries: %s" % (tries, rec.get("reason")))
-        items[x] = rec
-        if n % 25 == 0:
-            print(f"  {n} done, ${spent:.2f}, {time.time() - t0:.0f} s")
-            json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
-        if len(img_cache) > 400: img_cache.clear()
+        return rec, row
+
+    # 4 Dec 2026 (owner: "is there anything we can do to speed up the process"): one listing took about 13 s, nearly all of
+    # it waiting on Weidian and the vision calls, so --workers listings are checked at once (8: about 8 times as many a run)
+    def limit():
+        return time.time() - t0 > a.max_minutes * 60 or (a.limit and n >= a.limit) or spent >= a.max_usd
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        live, it, stop = {}, iter(todo), False
+        while True:
+            while not stop and len(live) < a.workers * 2:
+                if limit(): stop = True; print("time, count or budget limit reached; the next run goes on"); break
+                x = next(it, None)
+                if x is None: stop = True; break
+                n += 1; live[ex.submit(one, x)] = x
+            if not live: break
+            done, _ = cf.wait(live, return_when=cf.FIRST_COMPLETED)
+            for fu in done:
+                x = live.pop(fu); rec, row = fu.result()
+                if row: rows.append(row)
+                if rec.get("status") == "error":
+                    # a listing that keeps failing (its photo 404s, say) would keep the chained runs restarting forever
+                    tries = int((items.get(x) or {}).get("tries") or 0) + 1
+                    rec["tries"] = tries
+                    if "404" in str(rec.get("reason")) or tries >= 3:
+                        rec.update(status="gone", reason="gave up after %d tries: %s" % (tries, rec.get("reason")))
+                items[x] = rec
+                if (n - len(live)) % 25 == 0:
+                    print(f"  {n - len(live)} done, ${spent:.2f}, {time.time() - t0:.0f} s")
+                    json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
+            if len(img_cache) > 400: img_cache.clear()
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
     report(rows)
     from collections import Counter
