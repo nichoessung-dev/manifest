@@ -4423,6 +4423,19 @@ Object.assign(T.fr,{see_more_agents:"Voir plus d'agents"}); Object.assign(T.it,{
     T[k].gw_bar=r(P?w[1]:w[0]); T[k].gw_ends=r(w[2]); T[k].gw_enter=w[3]; T[k].gw_card_h=r(P?w[5]:w[4]); T[k].gw_card_p=w[6]; T[k].gw_card_end=r(w[7]); T[k].gw_card_btn=w[8];
     T[k].gw_title=w[4]; T[k].gw_bar_s=(G.st&&G.st[k])||G.short||r(P?w[5]:w[4]); T[k].gw_left=DN>=2?DL[k].replace("{n}",DN):r(w[2]); });
 })();
+/* in-app browsers (owner, 4 Dec 2026, chose "Small hint at Buy"): TikTok, Instagram and Facebook open links in a browser of
+   their own, where the agent's sign-in and ours do not stay; one quiet line under Buy there, nothing that blocks the page */
+(function(){ var H={en:"Tip: tap \u2022\u2022\u2022 at the top and open this page in your browser to stay signed in.",
+  no:"Tips: trykk \u2022\u2022\u2022 \u00f8verst og \u00e5pne siden i nettleseren, s\u00e5 forblir du innlogget.",
+  sv:"Tips: tryck p\u00e5 \u2022\u2022\u2022 h\u00f6gst upp och \u00f6ppna sidan i webbl\u00e4saren, s\u00e5 f\u00f6rblir du inloggad.",
+  da:"Tip: tryk p\u00e5 \u2022\u2022\u2022 \u00f8verst og \u00e5bn siden i din browser, s\u00e5 forbliver du logget ind.",
+  de:"Tipp: Tippe oben auf \u2022\u2022\u2022 und \u00f6ffne die Seite im Browser, dann bleibst du angemeldet.",
+  nl:"Tip: tik bovenaan op \u2022\u2022\u2022 en open de pagina in je browser, dan blijf je ingelogd.",
+  fr:"Astuce : touchez \u2022\u2022\u2022 en haut et ouvrez la page dans votre navigateur pour rester connect\u00e9.",
+  it:"Consiglio: tocca \u2022\u2022\u2022 in alto e apri la pagina nel browser per restare connesso.",
+  es:"Consejo: toca \u2022\u2022\u2022 arriba y abre la p\u00e1gina en tu navegador para mantener la sesi\u00f3n.",
+  zh:"\u63d0\u793a\uff1a\u70b9\u51fb\u9876\u90e8\u7684 \u2022\u2022\u2022\uff0c\u5728\u6d4f\u89c8\u5668\u4e2d\u6253\u5f00\u6b64\u9875\u9762\uff0c\u4fdd\u6301\u767b\u5f55\u3002"};
+  Object.keys(H).forEach(function(k){ if(T[k]) T[k].inapp_hint=H[k]; }); })();
 /* r6 i18n GROUP A begin */
 Object.assign(T.en,{filters:"Filters",qc_only:"QC photos",price_h:"Price",price_reset:"Reset",p_min:"Min",p_max:"Max",price_upto:"Up to {b}",price_from:"From {a}",price_range2:"{a} to {b}",price_under:"Under {a}",price_between:"{a} to {b}",price_plus:"{a}+",show_n:"Show {n} finds",clear_all:"Clear all",ms_clear:"Clear",ms_done:"Done",ms_selected:"Selected",ms_remove:"remove",search_colours:"Search colours",load_more:"Load more finds",back_top:"Back to top",sort_pre:"Sort:",dens_label:"Card size",dens_lg:"Bigger cards",dens_sm:"Compact cards",ex_remove:"Remove a filter",ex_popular:"Popular searches",f_type:"Type",f_brand:"Brand",f_colour:"Colour",f_source:"Source",f_for:"For",f_sort:"Sort",open_find:"Open find",fs_close:"Close"});
 Object.assign(T.no,{filters:"Filtre",qc_only:"QC-bilder",price_h:"Pris",price_reset:"Nullstill",p_min:"Min",p_max:"Maks",price_upto:"Opptil {b}",price_from:"Fra {a}",price_range2:"{a} til {b}",price_under:"Under {a}",price_between:"{a} til {b}",show_n:"Vis {n} funn",clear_all:"Fjern alle",ms_clear:"Fjern",ms_done:"Ferdig",ms_selected:"Valgt",ms_remove:"fjern",search_colours:"Søk etter farge",load_more:"Last inn flere funn",back_top:"Til toppen",sort_pre:"Sorter:",dens_label:"Kortstørrelse",dens_lg:"Større kort",dens_sm:"Kompakte kort",ex_remove:"Fjern et filter",ex_popular:"Populære søk",f_type:"Type",f_brand:"Merke",f_colour:"Farge",f_source:"Kilde",f_for:"For",f_sort:"Sorter",open_find:"Åpne funnet",fs_close:"Lukk"});
@@ -5834,7 +5847,7 @@ const _gridSig=()=>{ normState(); return JSON.stringify([pcStyleSig(),subActive(
 /* ================= drawer ================= */
 const overlay=$("#overlay"), drawer=$("#drawer"); let lastFocus=null;
 function agentRow(p){
-  if(LOCK_AGENT){ const a=AGENTS[LOCK_AGENT]; return `<div class="buy-dd" data-ag="${LOCK_AGENT}"><a class="agent primary" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span></a></div>${affLabel()}${couponHint(LOCK_AGENT,p.id)}`; }
+  if(LOCK_AGENT){ const a=AGENTS[LOCK_AGENT]; return `<div class="buy-dd" data-ag="${LOCK_AGENT}"><a class="agent primary" href="${a.build(p)}" target="_blank" rel="sponsored nofollow noopener">${agentLogo(a)}<span class="agent-name">${t("buy_via").replace("{a}",a.name)}</span></a></div>${affLabel()}${couponHint(LOCK_AGENT,p.id)}${inAppHint()}`; }
   const sel=AGENTS[state.agent]?state.agent:DEFAULT_AGENT;
   const main=AGENTS[sel];
   const others=Object.keys(AGENTS).filter(k=>k!==sel);
@@ -5850,8 +5863,11 @@ function agentRow(p){
     ${row(sel,"agent primary")}
     <button type="button" class="buy-dd-caret" id="buy-dd-caret" aria-expanded="false" aria-label="${t("more")}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>
     <div class="buy-dd-menu" id="buy-dd-menu" hidden>${others.map((k,i)=>row(k,"buy-dd-item",i>=AG_SHOW-1)).join("")}${others.length>AG_SHOW-1?`<button type="button" class="buy-dd-more"><span>${t("see_more_agents")}</span><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></button>`:""}</div>
-  </div>${affLabel()}${hint}`;
+  </div>${affLabel()}${hint}${inAppHint()}`;
 }
+/* TikTok, Instagram and Facebook's own browsers (owner, 4 Dec 2026): one quiet line under Buy, see inapp_hint */
+const PC_INAPP=/musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent||"");
+function inAppHint(){ return PC_INAPP?`<p class="buy-inapp" style="margin:8px 2px 0;font-size:12px;line-height:1.4;color:var(--muted)">${esc(t("inapp_hint"))}</p>`:""; }
 /* item 17: quiet "Affiliate link" label right under the buy button (before the coupon hint); the popover script is delegated */
 function affLabel(){ return ""; }   /* owner 30 Oct 2026: label removed; disclosure stays in the footer and /terms */
 /* the MyCNBox welcome offer, right under the buy button (21 Oct 2026): the coupons go to accounts made with our invite link */

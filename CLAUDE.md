@@ -89,6 +89,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   On our own agent hubs (LOCK_AGENT) the account step is for the hub's agent and the agent step is skipped; "Show my finds"
   keeps an open find or a hub instead of loading /spreadsheet (money audit, 30 Nov 2026).
 - The chat assistant shows on desktop only.
+- In-app browsers (owner, 4 Dec 2026, chose "Small hint at Buy" over a blocking popup: TikTok was 0.3% of Buy clicks): in
+  TikTok, Instagram and Facebook's own browsers one quiet line under Buy says to open the page in the browser (`inAppHint()`
+  and `inapp_hint` in index.html, `.buy-inapp` on product pages). Nothing blurs or blocks the page.
 - QC numbers (owner, 2 Dec 2026: "why does it say 161 qc photos make it only say the amount we have on the website"): every QC
   photo number a visitor sees is the number of photos the site stores and shows: the app's `p.qcN` (stat row, QC tab), the
   server's `p.qcN` (site.js `loadQcN()` reads data/qc_counts.json with the view numbers; product stat row, brand picks and
