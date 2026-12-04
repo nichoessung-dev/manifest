@@ -36,14 +36,14 @@ def post(payload):
 
 
 def embed(p, image):
-    line, price = " · ".join(D.facts(p)), D.price(p)
+    """Compact (owner, 4 Dec 2026, "Compact too"): the price and facts on one line, the photo small at the side."""
+    price = D.price(p)
     return {
         "title": D.name(p)[:250],
         "url": D.link(p, "discord"),
-        "description": (line + "\n" if line else "") + ("**%s**" % price if price else ""),
+        "description": "  ·  ".join(x for x in (("**%s**" % price) if price else "", " · ".join(D.facts(p))) if x),
         "color": NAVY,
-        "image": {"url": image},
-        "footer": {"text": "Puro Classico · today's finds"},
+        "thumbnail": {"url": image},
     }
 
 
