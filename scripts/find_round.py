@@ -188,10 +188,17 @@ def check(a):
         want = set(a.ids.split(",")); byid = {str(p["id"]): p for p in load_catalog()[1]}
         finds = [(dict(byid[i], _partner=i in sw), i in sw) for i in want if i in byid]
     if a.scope == "partner": finds = [f for f in finds if f[1]]
+    applied = (load_json(APPLIED, {}) or {}).get("changes") or {}
+
+    def ours(p, r):
+        """True when the find only differs from what was checked by the fix apply() made from that answer (no new look)."""
+        c = applied.get(str(p["id"]))
+        if not c or not r.get("sig"): return False
+        return all(p.get(k) == v for k, v in (c.get("new") or {}).items()) and r["sig"] == sig(dict(p, **(c.get("old") or {})))
     todo = []
     for p, part in finds:
         i = str(p["id"]); r = items.get(i) or {}
-        if r.get("sig") == sig(p) and (r.get("model") == a.model or (not part and r.get("model") == a.triage_model and not triage_hit(r.get("a"), p))):
+        if (r.get("sig") == sig(p) or ours(p, r)) and (r.get("model") == a.model or (not part and r.get("model") == a.triage_model and not triage_hit(r.get("a"), p))):
             continue
         todo.append((p, part))
     print(f"round: {len(finds)} finds in scope, {len(todo)} to check, spent so far ${db['spent']:.2f} of ${CAP:.0f}", flush=True)
