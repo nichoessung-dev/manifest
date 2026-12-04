@@ -157,7 +157,10 @@ def main():
     # only the listings scripts/match_friend.py found NO existing find for: a matched one takes over that find instead
     # (a partner swap), and a listing it has not looked at yet waits for it
     mt = (json.load(open(os.path.join(ROOT, "data", "friend_match.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "friend_match.json")) else {}).get("items") or {}
-    todo = [x for x in ids if x not in have and (mt.get(x) or {}).get("status") == "nomatch" and (items.get(x) or {}).get("status") not in ("ok", "gone", "badphoto")]
+    # the 4 Dec export ("match_only") is copies of finds already on the site (owner: "all of the links should have a match"):
+    # never added as new finds, only swapped onto the find they copy
+    match_only = set(map(str, json.load(open(LIST, encoding="utf-8")).get("match_only") or []))
+    todo = [x for x in ids if x not in have and x not in match_only and (mt.get(x) or {}).get("status") == "nomatch" and (items.get(x) or {}).get("status") not in ("ok", "gone", "badphoto")]
     redo = [x for x in a.redo.replace(" ", "").split(",") if x]
     if redo: todo = redo
     files = repo_files()
@@ -251,7 +254,7 @@ def main():
         open(path, "w", encoding="utf-8").write(html[:s] + new_raw + html[e:])
     from collections import Counter
     cnt = Counter(r.get("status") for r in items.values())
-    left = sum(1 for x in ids if x not in have and (items.get(x) or {}).get("status") not in ("ok", "gone", "badphoto"))
+    left = sum(1 for x in ids if x not in have and x not in match_only and (items.get(x) or {}).get("status") not in ("ok", "gone", "badphoto"))
     print(f"done: {done} processed this run, {len(add)} finds added to index.html; states {dict(cnt)}; left {left} "
           f"(${spent:.2f}, {time.time() - t0:.0f} s)")
 
