@@ -467,6 +467,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   that mark kept his whole site out of Google on its own domain for its first day. `siteProxy` takes it off a page that
   is found (4 Dec 2026; a longer rule and a missing page keep theirs). Test: `node scripts/test_site_proxy.mjs`. After
   a change to the proxy look at the live headers: `curl -sI https://www.oldmoneysheet.com/ | grep -i robots` prints nothing.
+  His sitemap lists his own pages (4 Dec 2026; it listed the homepage only, like the sites whose other pages point at
+  www.puroclassico.com): `ownSitemap` in the middleware, for a site with `own`, takes the engine's list of pages made
+  from his finds, keeps the kinds of page his site has (`OWN_PAGES`, and `nicheRedirect` says the page is there) and adds
+  the finds whose page may be indexed: 81 pages and 526 finds that day. niche_crawl.mjs checks every site's sitemap
+  (an `own` site: each address found, indexable and its own canonical; any other site: the homepage only).
   Run site_build.py after EVERY change to the engine that his site should get (a push to main alone does not
   change his pages), deploy the build before a main change that depends on it, and bump `NICHE_VER` after editing
   niche.js. Workflows: Site sheet (site-sheet.yml, nightly: the sheet, then the build) and Site QC photos

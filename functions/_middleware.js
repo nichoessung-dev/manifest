@@ -128,6 +128,23 @@ async function siteProxy(ctx, url, site) {
   if (r.status === 200 && !url.hostname.endsWith("." + PAGES_DEV) && (out.headers.get("x-robots-tag") || "").trim().toLowerCase() === "noindex") out.headers.delete("x-robots-tag");
   return out;
 }
+// The sitemap of a site with its own canonicals (niche.js `own`: Bob Grisch, whose pages are made from his finds on his
+// build). It listed the homepage only, like the sites whose other pages point Google at www.puroclassico.com, so nothing
+// told Google about his brands, categories and finds (4 Dec 2026). Now: the engine's list of pages, made from this
+// build's finds, kept to the kinds of page this site has (OWN_PAGES, and nicheRedirect says the page is here), then the
+// finds whose own page may be indexed. Each address is the site's own, as its canonical tags say.
+const OWN_PAGES = /^\/($|(spreadsheet|brands|how-to-order|privacy|terms)$|[a-z0-9]+-spreadsheet(\/[a-z0-9-]+)?$|category\/[a-z0-9-]+(\/[a-z0-9-]+)?$|brand\/[a-z0-9-]+$)/;
+async function ownSitemap(ctx, url, site) {
+  await ensureStats(url.origin);
+  const rep = await reportedIds(ctx.env, url.origin); setHidden(rep);
+  const MAIN_RE = /https:\/\/www\.puroclassico\.com(?=\/)/g;
+  const rows = async res => [...(await res.text()).matchAll(/<url><loc>https:\/\/www\.puroclassico\.com(\/[^<]*)<\/loc>(.*?)<\/url>/g)];
+  const pages = (await rows(sitemapPages())).filter(m => OWN_PAGES.test(m[1]) && !/\/\d+$/.test(m[1]) && nicheRedirect(site, m[1]) === null);
+  const finds = await rows(sitemapProducts(rep));
+  const body = [...pages, ...finds].map(m => `<url><loc>${site.origin}${m[1]}</loc>${m[2].replace(MAIN_RE, site.origin)}</url>`).join("\n");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${body}\n</urlset>\n`,
+    { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
 function siteCtx(ctx) {
   const h = SITE_BUILD && ctx.request.headers.get("x-site-host"), s = h && NICHE_HOSTS.find(x => x.key === SITE_BUILD);
   if (!s || !s.host.test(h) || !/^[a-z0-9.-]{4,80}$/i.test(h)) return ctx;
@@ -172,7 +189,7 @@ export async function onRequest(ctx0) {
     const to = nicheRedirect(niche, u0.pathname);
     if (to) return Response.redirect(/^https?:\/\//.test(to) ? to : u0.origin + to, 302);
     if (u0.pathname === "/robots.txt") return new Response(nicheRobots(niche), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
-    if (u0.pathname === "/sitemap.xml") return nicheSitemap(niche);   // its homepage: every other page points at www.puroclassico.com
+    if (u0.pathname === "/sitemap.xml") return niche.own ? ownSitemap(ctx, u0, niche) : nicheSitemap(niche);   // its homepage: every other page points at www.puroclassico.com; a site with its own canonicals lists its pages
     if (u0.pathname === "/manifest.webmanifest") return new Response(nicheManifest(niche), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
     if (/^\/sitemap[\w-]*\.xml$/.test(u0.pathname) || u0.pathname === "/llms.txt") return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   }

@@ -51,5 +51,30 @@ while (queue.length && pages < 140) {
   if (/-spreadsheet$/.test(p)) add("ab", /href="(\/[a-z0-9]+-spreadsheet\/[a-z0-9-]+)"/g);
   if (p === "/" || p.startsWith("/brand/")) add("product", /href="(\/product\/[^"#?]+)"/g);
 }
-console.log(`${site.name}, ${u0.host}: ${pages} pages, ${finds} links to finds, ${links} other links. ${bad ? bad + " pages to fix" : "No find from outside the group and no link to a page the site does not have"}.`);
+// The sitemap (4 Dec 2026). A site with its own canonicals (`own`) lists its own pages and finds: each must be found,
+// may be indexed and names itself as canonical (every page, and the first 30 finds). Every other site lists its
+// homepage only (and /extension where it has that page), since its other pages point Google at the main site.
+let smNote = "";
+{ let sm = ""; try { sm = (await get("/sitemap.xml")).text; } catch (e) {}
+  const o = site.origin, locs = [...sm.matchAll(/<url><loc>([^<]+)<\/loc>/g)].map(m => m[1]), foreign = locs.filter(l => !l.startsWith(o + "/"));
+  if (!locs.length || foreign.length) { bad++; console.log(`/sitemap.xml: ${locs.length ? `${foreign.length} addresses are not on ${o}: ${foreign.slice(0, 3).join(" ")}` : "no addresses"}`); }
+  const paths = locs.filter(l => l.startsWith(o + "/")).map(l => l.slice(o.length));
+  if (site.own) {
+    const fp = paths.filter(p => p.startsWith("/product/")), rest = paths.filter(p => !p.startsWith("/product/"));
+    if (rest.length < 10) { bad++; console.log(`/sitemap.xml: only ${rest.length} pages`); }
+    let wrong = 0;
+    for (const p of [...rest, ...fp.slice(0, 30)]) {
+      let r; try { r = await get(p); } catch (e) { r = { status: 0, text: "" }; }
+      const meta = (r.text.match(/<meta name="robots" content="([^"]*)"/) || [])[1] || "", canon = (r.text.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || "";
+      const why = r.status !== 200 ? `answers ${r.status}` : /noindex/i.test(meta) ? `says ${meta}` : canon !== o + p ? `names ${canon || "no canonical"}` : "";
+      if (why && wrong++ < 8) console.log(`/sitemap.xml lists ${p}, which ${why}`);
+    }
+    if (wrong) bad++;
+    smNote = ` Its sitemap: ${rest.length} pages and ${fp.length} finds.`;
+  } else {
+    const extra = paths.filter(p => p !== "/" && !(site.ext && p === "/extension"));
+    if (extra.length) { bad++; console.log(`/sitemap.xml lists more than the homepage: ${extra.slice(0, 4).join(" ")}`); }
+  }
+}
+console.log(`${site.name}, ${u0.host}: ${pages} pages, ${finds} links to finds, ${links} other links. ${bad ? bad + " pages to fix" : "No find from outside the group and no link to a page the site does not have"}.${smNote}`);
 process.exit(bad ? 1 : 0);
