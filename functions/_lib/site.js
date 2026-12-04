@@ -32,12 +32,17 @@ export const DISCORD_INVITE = "https://discord.gg/YrM3JD3Ge";
 // GIVEAWAY_END: the same end). end: 24 Dec 2026 18:00 CET. prize "" says "Christmas giveaway" and "Prize announced soon";
 // a prize ("a Moncler jacket") makes it "Win a Moncler jacket". It shows only before the end and while DISCORD_INVITE is
 // set; ?giveaway=1 on any page shows it anyway, to look at it. Never on the niche sites or Archive Finds.
-// The prize (owner, 3 Dec 2026: "make the giveaway free 5kg shipping"); prizeT: its words in the app's other languages.
-export const GIVEAWAY = { end: "2026-12-24T17:00:00Z", prize: "free shipping for a 5 kg parcel",
-  prizeNote: "We pay the shipping of one parcel up to 5 kg from your agent's warehouse to your home.",
-  prizeT: { no: "gratis frakt på en pakke på 5 kg", sv: "gratis frakt för ett paket på 5 kg", da: "gratis fragt på en pakke på 5 kg",
-    de: "kostenlosen Versand für ein 5-kg-Paket", nl: "gratis verzending voor een pakket van 5 kg", fr: "la livraison gratuite d'un colis de 5 kg",
-    it: "la spedizione gratuita di un pacco da 5 kg", es: "el envío gratis de un paquete de 5 kg", zh: "5 公斤包裹的免费运费" } };
+// The prize (owner, 3 Dec 2026: "make the giveaway free 5kg shipping"; 4 Dec 2026: "make the giveaway 10kg shipping");
+// prizeT: its words in the app's other languages. short / shortT: the bar's one line (all widths, a phone included).
+export const GIVEAWAY = { end: "2026-12-24T17:00:00Z", prize: "free shipping for a 10 kg parcel",
+  prizeNote: "We pay the shipping of one parcel up to 10 kg from your agent's warehouse to your home.",
+  prizeT: { no: "gratis frakt på en pakke på 10 kg", sv: "gratis frakt för ett paket på 10 kg", da: "gratis fragt på en pakke på 10 kg",
+    de: "kostenlosen Versand für ein 10-kg-Paket", nl: "gratis verzending voor een pakket van 10 kg", fr: "la livraison gratuite d'un colis de 10 kg",
+    it: "la spedizione gratuita di un pacco da 10 kg", es: "el envío gratis de un paquete de 10 kg", zh: "10 公斤包裹的免费运费" },
+  short: "Win free shipping up to 10 kg",
+  shortT: { no: "Vinn gratis frakt opptil 10 kg", sv: "Vinn gratis frakt upp till 10 kg", da: "Vind gratis fragt op til 10 kg",
+    de: "Gewinne Gratisversand bis 10 kg", nl: "Win gratis verzending tot 10 kg", fr: "Gagnez 10 kg de livraison offerte",
+    it: "Vinci la spedizione gratis fino a 10 kg", es: "Gana envío gratis hasta 10 kg", zh: "赢取 10 公斤免费运费" } };
 export const giveawayOpen = (now = globalThis.__PC_NOW || Date.now()) => now < Date.parse(GIVEAWAY.end);
 export const giveawayLive = now => !!DISCORD_INVITE && giveawayOpen(now);
 export { BUILT };

@@ -4415,8 +4415,13 @@ Object.assign(T.fr,{see_more_agents:"Voir plus d'agents"}); Object.assign(T.it,{
     es:["Sorteo de Navidad en Discord.","Gana {p} en nuestro sorteo de Navidad en Discord.","Termina el {d}","Participar","Sorteo de Navidad","Gana {p}","Únete a nuestro Discord y reacciona con 🎉 a la publicación del sorteo. Cada amigo que invites y se una es una participación más.","Termina el {d} a las {t} CET.","Participar en el sorteo"],
     zh:["Discord 圣诞抽奖进行中。","参加 Discord 圣诞抽奖，赢取 {p}。","{d}截止","参加","圣诞抽奖","赢取 {p}","加入我们的 Discord，在抽奖帖下回应 🎉 即可参加。每邀请一位朋友加入，多一次机会。","{d} {t}（中欧时间）截止。","参加抽奖"]
   };
+  /* 4 Dec 2026 (owner: "make the thing on top look nicer"): the bar is "Christmas giveaway · <short line> · 19 days left · Enter";
+     the short line is GIVEAWAY.short / shortT (site.js), the days left only from 2 days on (then "Ends 24 Dec") */
+  var DL={en:"{n} days left",no:"{n} dager igjen",sv:"{n} dagar kvar",da:"{n} dage tilbage",de:"Noch {n} Tage",nl:"Nog {n} dagen",fr:"Plus que {n} jours",it:"Ancora {n} giorni",es:"Quedan {n} días",zh:"还剩 {n} 天"};
+  var DN=Math.floor((Date.parse(E)-Date.now())/864e5);
   Object.keys(W).forEach(function(k){ if(!T[k]) return; var P=(G.pt&&G.pt[k])||G.prize||"", w=W[k], d=f(L[k],{day:"numeric",month:"short"})||"24 Dec", t=f(L[k],{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})||"18:00", r=function(x){ return x.replace("{p}",P).replace("{d}",d).replace("{t}",t); };
-    T[k].gw_bar=r(P?w[1]:w[0]); T[k].gw_ends=r(w[2]); T[k].gw_enter=w[3]; T[k].gw_card_h=r(P?w[5]:w[4]); T[k].gw_card_p=w[6]; T[k].gw_card_end=r(w[7]); T[k].gw_card_btn=w[8]; });
+    T[k].gw_bar=r(P?w[1]:w[0]); T[k].gw_ends=r(w[2]); T[k].gw_enter=w[3]; T[k].gw_card_h=r(P?w[5]:w[4]); T[k].gw_card_p=w[6]; T[k].gw_card_end=r(w[7]); T[k].gw_card_btn=w[8];
+    T[k].gw_title=w[4]; T[k].gw_bar_s=(G.st&&G.st[k])||G.short||r(P?w[5]:w[4]); T[k].gw_left=DN>=2?DL[k].replace("{n}",DN):r(w[2]); });
 })();
 /* r6 i18n GROUP A begin */
 Object.assign(T.en,{filters:"Filters",qc_only:"QC photos",price_h:"Price",price_reset:"Reset",p_min:"Min",p_max:"Max",price_upto:"Up to {b}",price_from:"From {a}",price_range2:"{a} to {b}",price_under:"Under {a}",price_between:"{a} to {b}",price_plus:"{a}+",show_n:"Show {n} finds",clear_all:"Clear all",ms_clear:"Clear",ms_done:"Done",ms_selected:"Selected",ms_remove:"remove",search_colours:"Search colours",load_more:"Load more finds",back_top:"Back to top",sort_pre:"Sort:",dens_label:"Card size",dens_lg:"Bigger cards",dens_sm:"Compact cards",ex_remove:"Remove a filter",ex_popular:"Popular searches",f_type:"Type",f_brand:"Brand",f_colour:"Colour",f_source:"Source",f_for:"For",f_sort:"Sort",open_find:"Open find",fs_close:"Close"});

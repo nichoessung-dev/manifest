@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import discord_common as C  # noqa: E402
 
 STATE = "data/discord_giveaway.json"
-PRIZE = "Free shipping for one parcel up to 5 kg (we pay the shipping from your agent's warehouse to your home)"                      # the owner fills it in, then runs "post" again to update the post
+PRIZE = "Free shipping for one parcel up to 10 kg (we pay the shipping from your agent's warehouse to your home)"                      # the owner fills it in, then runs "post" again to update the post
 END = datetime(2026, 12, 24, 17, 0, tzinfo=timezone.utc)   # 24 Dec 2026, 18:00 CET
 YEAR = 2026
 EMOJI = "\U0001f389"            # 🎉
