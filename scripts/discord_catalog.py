@@ -6,7 +6,8 @@ first", "Forum per category" and "every night".
 
   Forums    a category "Catalogue" with one forum per group of the site's categories (FORUMS: Pants and Shorts share one,
             Headwear and Toys go with Accessories, a category the table does not know too). Members read, react and use
-            the tags; only the bot posts (@everyone may not create posts or reply). Gallery layout, a star as the default
+            the tags; only the bot posts (@everyone may not create posts or reply). List layout (owner, 4 Dec 2026: "quite
+            compact and not take up alot of the space in the overview"), a star as the default
             reaction, a short guideline. Tags (Discord allows 20 a forum): "Store pick", the site's subcategories
             (functions/_lib/subcats.js, from the item types of weights.js), the other categories a forum holds, then the
             forum's most common brands. A post gets 1 to 3 of them.
@@ -232,12 +233,12 @@ def post_of(p, tags, link, cards):
     suffix = ", $%d" % p["_usd"]
     title = (name if len(name) + len(suffix) <= 100 else name[:100 - len(suffix) - 1].rstrip() + "…") + suffix
     facts = " · ".join(x for x in (p.get("brand") or "", p["_sub"] or p.get("cat") or "") if x)
-    lines = ["**$%d**  ·  ¥%d" % (p["_usd"], round(p["_cny"])), facts]
-    if p["_qcn"]: lines.append("%d QC photo%s on the site" % (p["_qcn"], "" if p["_qcn"] == 1 else "s"))
+    # compact (owner, 4 Dec 2026): the facts on one line and the photo as the small picture at the embed's side
+    qc = "%d QC photo%s" % (p["_qcn"], "" if p["_qcn"] == 1 else "s") if p["_qcn"] else ""
+    line = "  ·  ".join(x for x in ("**$%d**  ·  ¥%d" % (p["_usd"], round(p["_cny"])), facts, qc) if x)
     img = photo_url(p, cards)
     if SHOP_HOST.search(img): raise ValueError("a shop photo address for find %s" % p["_id"])
-    embed = {"title": name[:256], "url": link, "description": "\n".join(x for x in lines if x), "color": C.NAVY,
-             "image": {"url": img}, "footer": {"text": "puroclassico.com"}}
+    embed = {"title": name[:256], "url": link, "description": line, "color": C.NAVY, "thumbnail": {"url": img}}
     body = {"embeds": [embed], "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": BUTTON, "url": link}]}]}
     t = post_tags(p, tags)
     h = hashlib.sha1(json.dumps([title, t, body], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
@@ -311,7 +312,7 @@ def forum_body(key, display, what, parent, everyone, me, tags, existing_tags, he
     over = [{"id": everyone, "type": 0, "deny": str(C.SEND | C.SEND_THREADS | C.THREADS_PUB | C.THREADS_PRIV), "allow": "0"},
             {"id": me, "type": 1, "allow": str(C.VIEW | C.SEND | C.SEND_THREADS | C.THREADS_PUB | C.EMBED | C.MANAGE_THREADS | C.HISTORY | C.REACT), "deny": "0"}]
     return {"name": display, "type": 15, "topic": GUIDE.format(what=what, help=help_txt)[:4096], "parent_id": parent,
-            "default_forum_layout": 2, "default_sort_order": 0, "default_reaction_emoji": {"emoji_id": None, "emoji_name": STAR},
+            "default_forum_layout": 1, "default_sort_order": 0, "default_reaction_emoji": {"emoji_id": None, "emoji_name": STAR},
             "available_tags": avail, "permission_overwrites": over}
 
 
@@ -466,7 +467,7 @@ def dry():
     for p, r in top[:20]:
         title, tags, body, h = post_of(p, tags_by[p["_forum"]], p["_link"], False)
         e = body["embeds"][0]
-        print("  #%d %s | %s | %s | %s | %s" % (r + 1, p["_forum"], title, ", ".join(tags), e["description"].replace("\n", " / "), e["image"]["url"]))
+        print("  #%d %s | %s | %s | %s | %s" % (r + 1, p["_forum"], title, ", ".join(tags), e["description"].replace("\n", " / "), e["thumbnail"]["url"]))
     print("  link: %s" % top[0][0]["_link"] if top else "")
 
 
@@ -530,7 +531,7 @@ def selftest():
     assert len(plan_sync(ranked, {}, tags_by, False, 2, n=5)[0]) == 2
     # forum settings
     body = forum_body("tops", "👕・tops", "tops", "50", "1", "99", tags_by["tops"], [{"id": "7", "name": STORE}], "")
-    assert body["type"] == 15 and body["default_forum_layout"] == 2 and body["default_sort_order"] == 0 and body["available_tags"][0] == {"name": STORE, "moderated": True, "id": "7"}
+    assert body["type"] == 15 and body["default_forum_layout"] == 1 and body["default_sort_order"] == 0 and body["available_tags"][0] == {"name": STORE, "moderated": True, "id": "7"}
     assert int(body["permission_overwrites"][0]["deny"]) & C.SEND and int(body["permission_overwrites"][0]["deny"]) & C.SEND_THREADS
     same = dict(body, available_tags=[dict(t, id="1") for t in body["available_tags"]])
     assert forum_diff(same, body, "1") == {}, forum_diff(same, body, "1")
