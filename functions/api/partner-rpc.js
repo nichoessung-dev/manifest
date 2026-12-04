@@ -79,19 +79,21 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // reads: two tries, then the last good copy
   const key = new Request(`https://partner-rpc.internal/v1/${fn}/${await hash(fn + "|" + qs + "|" + body)}`, { method: "GET" });
-  const skip = await isDown();
-  let r = skip ? null : await call(fn, qs, body, 8000);
-  if (r && r.status >= 500) r = await call(fn, qs, body, 8000);   // a quick error: once more (a time-out is not tried again)
-  if (r && r.status < 500) {
-    if (r.status >= 200 && r.status < 300) {
-      const keep = new Response(r.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=" + KEEP } });
-      const put = caches.default.put(key, keep).catch(() => {});
-      if (waitUntil) waitUntil(put);
-    }
-    return json(r.body || "null", r.status);
-  }
-  if (!skip) { const m = markDown(); if (waitUntil) waitUntil(m); else await m; }
-  const old = await caches.default.match(key).catch(() => null);
+  const skip = await isDown(), later = p => (waitUntil ? waitUntil(p) : p);
+  const oldP = caches.default.match(key).catch(() => null);
+  const live = skip ? Promise.resolve(null) : (async () => {
+    let r = await call(fn, qs, body, 8000);
+    if (r && r.status >= 500) r = await call(fn, qs, body, 8000);   // a quick error: once more (a time-out is not tried again)
+    if (r && r.status >= 200 && r.status < 300)
+      await caches.default.put(key, new Response(r.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=" + KEEP } })).catch(() => {});
+    if (!r || r.status >= 500) await markDown();
+    return r;
+  })();
+  // with a saved copy, the database gets 3.5 s; after that the copy is sent and the answer still refreshes it
+  const old = await oldP;
+  let r = old ? await Promise.race([live, new Promise(res => setTimeout(() => res("slow"), 3500))]) : await live;
+  if (r === "slow") { later(live.catch(() => {})); r = null; }
+  if (r && r.status < 500) return json(r.body || "null", r.status);
   if (old) return json(await old.text(), 200, { "x-pc-stale": "1" });
   if (fn === "approved_swaps") { const rows = await bakedSwaps(env, u.origin, qs); if (rows) return json(rows, 200, { "x-pc-stale": "1" }); }
   if (fn === "partner_list") return json([], 200, { "x-pc-stale": "1" });
