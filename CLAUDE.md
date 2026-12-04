@@ -75,7 +75,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (`qs`), its old link for the price difference (swap_diff.py) and its reseller flag (reseller_flags.json).
   Colour pass (owner, 4 Dec 2026: "are you sure the site doesnt have them?"): his main photo is often every colour in one
   picture, so a listing without a match is checked again per colour photo (friend_clip.py "v", match_friend.py
-  `colour_one`); one listing can take one find per colour ("finds"), and friend_swaps.py swaps each.
+  `colour_one`); one listing can take one find per colour ("finds"), and friend_swaps.py swaps each. A photo 0.97+ like a
+  find is a match without the vision check (owner: "the ones that are 99-97% are usally the corrrect ones"; all 31 such
+  main photos checked on 4 Dec 2026 were that product, and the vision check had said no to 3): `AUTO_SIM`.
 - Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
   right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)

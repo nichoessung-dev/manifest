@@ -18,7 +18,8 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
      picture, so a listing of the 4 Dec export without a match is checked again one colour photo at a time (friend_clip.py's
      "v": the finds closest to each colour photo). Each colour can match its own find, so one listing can take several
      finds: "finds": [{find, colour, conf, reason}] (friend_swaps.py swaps each). Colours whose closest find is under
-     COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing.
+     COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing. A photo (main or colour) AUTO_SIM or closer to a find is
+     that find without the vision check.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
 out/friend-match/report.html (his photo next to the chosen find) for spot checks. Nothing on the site changes here.
 
@@ -42,6 +43,10 @@ CATS = ["Tops", "Outerwear", "Shoes", "Pants", "Shorts", "Bags", "Accessories", 
 MODEL = os.environ.get("FRIEND_MODEL", "claude-haiku-5-5")
 CLIP_MIN = 0.75     # the 3 closest finds of the photo search, and the next ones at least this close (CLIP cosine), go to the vision check
 COLOUR_MIN, COLOUR_CAND, COLOUR_MAX = 0.88, 0.85, 8   # colour pass: a colour photo's closest find, the candidates shown, colours a listing
+# owner, 4 Dec 2026: "the ones that are 99-97% are usally the corrrect ones". Checked that day: all 31 listings whose main photo
+# was 0.97+ like a find were that product (the vision check had said no to 3 of them), so a photo (main or colour) this close
+# to a find is a match without the vision check
+AUTO_SIM = 0.97
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -219,9 +224,11 @@ def main():
     def colour_redo(x):
         """A listing of the 4 Dec export still without a match, whose colour photos were searched: the colour pass."""
         r = items.get(x) or {}
-        return (x in match_only and r.get("status") == "nomatch" and r.get("clip") and not r.get("colour_pass") and x not in taken_items
-                and int(r.get("colour_tries") or 0) < 3
-                and any(v.get("c") and v["c"][0][1] >= COLOUR_MIN for v in (clip.get(x) or {}).get("v") or []))
+        c = clip.get(x) or {}
+        return (x in match_only and r.get("status") == "nomatch" and r.get("clip") and int(r.get("colour_pass") or 0) < 2
+                and x not in taken_items and int(r.get("colour_tries") or 0) < 3
+                and (any(v.get("c") and v["c"][0][1] >= COLOUR_MIN for v in c.get("v") or [])
+                     or bool(c.get("c") and c["c"][0][1] >= AUTO_SIM)))
     todo = [x for x in ids if clip_redo(x) or colour_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
@@ -236,17 +243,30 @@ def main():
         return im2
 
     def colour_one(x):
-        """The colour pass: each colour photo of the listing against the finds closest to it; a listing can take several."""
+        """The colour pass: each colour photo of the listing against the finds closest to it; a listing can take several.
+        A photo AUTO_SIM or closer to a find is that find at once; the rest go to the vision check (at most COLOUR_MAX)."""
         rec = dict(items.get(x) or {}); rec["date"] = time.strftime("%Y-%m-%d")
-        found, tried, errs, row = [], [], 0, None
+        ai_done = rec.get("colour_pass") == 1   # checked by the vision check already: only the photo rule is new
+        found = [f for f in rec.get("finds") or []]
+        tried, errs, row, ai = [t for t in rec.get("colour_tried") or [] if ai_done], 0, None, 0
         cls = rec.get("cls") or {}
-        vs = sorted(((clip.get(x) or {}).get("v") or []), key=lambda v: -(v["c"][0][1] if v.get("c") else 0))
-        vs = [v for v in vs if v.get("c") and v["c"][0][1] >= COLOUR_MIN][:COLOUR_MAX]
-        used = set()
+        vs = [v for v in ((clip.get(x) or {}).get("v") or []) if v.get("c") and v["c"][0][1] >= COLOUR_MIN]
+        main = clip.get(x) or {}
+        if main.get("c") and main["c"][0][1] >= AUTO_SIM: vs.append({"name": "main", "img": main.get("pic"), "c": main["c"], "main": 1})
+        vs.sort(key=lambda v: -v["c"][0][1])
+        used = {f["find"] for f in found}
         for v in vs:
+            free = [(f, sim) for f, sim in v["c"] if f in by_id and f not in used and f not in taken_pids]
+            if free and free[0][1] >= AUTO_SIM:
+                f = free[0][0]; used.add(f)
+                found.append({"find": f, "colour": v.get("name"), "img": v["img"], "conf": free[0][1], "auto": 1,
+                              "reason": f"photo {free[0][1]:.3f} like the find"})
+                continue
+            if v.get("main") or ai_done or ai >= COLOUR_MAX: continue
             try:
-                cs = [by_id[f] for f, sim in v["c"] if sim >= COLOUR_CAND and f in by_id and f not in used and f not in taken_pids][:5]
+                cs = [by_id[f] for f, sim in free if sim >= COLOUR_CAND][:5]
                 if not cs: continue
+                ai += 1
                 vim = get_img(v["img"])
                 loaded = []
                 for p in cs:
@@ -264,10 +284,10 @@ def main():
             except Exception as ex:   # noqa: BLE001
                 errs += 1; tried.append({"colour": v.get("name"), "err": str(ex)[:120]})
         rec["colour_tried"] = tried
-        if errs and not found and errs == len(tried):   # nothing got checked: the next run tries again, at most 3 times
-            rec["colour_tries"] = int(rec.get("colour_tries") or 0) + 1
+        if errs and not found and errs == ai:
+            rec["colour_tries"] = int(rec.get("colour_tries") or 0) + 1   # nothing got checked: the next run tries again, at most 3 times
             return rec, None
-        rec["colour_pass"] = 1
+        rec["colour_pass"] = 2
         if found:
             rec.update(status="matched", find=found[0]["find"], conf=found[0]["conf"], reason="colour: " + found[0]["reason"], finds=found)
             row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
