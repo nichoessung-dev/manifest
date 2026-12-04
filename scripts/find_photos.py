@@ -363,7 +363,9 @@ def fix_one(p, r, sw, audit, web, strict=False):
             if isinstance(kk, int) and 0 <= kk < len(W):
                 ok, v = verify(ref, W[kk][1], (p.get("title"), S)); rec["verify_web"] = v
                 if ok: im, how, src = W[kk][1], "web", W[kk][2]
-    if im is None: return dict(rec, status="kept", note="no better photo of the same product: " + (c.get("why") or ""))
+    # The photo was judged not fine (now_ok false above) and nothing better passed: rank it last like strict mode does
+    # (owner, 4 Dec 2026: "only the top quality is accepted"). Was "kept", which let 249 bad photos rank normally.
+    if im is None: return dict(rec, status="low", note="no top quality photo: no better photo of the same product: " + (c.get("why") or ""))
     new, cut = cut_and_store(i, im, p.get("cat") or "")
     return dict(rec, status="ready", new=new, cut=cut, how=how, src=src[:300])
 
