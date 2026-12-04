@@ -6,9 +6,12 @@
  * page stayed on its grey tiles. Now the browser only talks to www.puroclassico.com (Cloudflare), and Cloudflare talks
  * to Supabase. Only the five partner functions go through (the tables themselves stay closed, as before), with the
  * portal's own public key.
- * Never stuck: each try has a time limit and reads are tried twice. Every good read answer is kept at the edge as the
- * last good copy; when the database does not answer, that copy is sent (header x-pc-stale: 1), so the portal still opens
- * with the finds and swaps it had. Writes (partner_submit, partner_undo) are tried once and never cached: the portal
+ * Never stuck: each try has a time limit, and a read is tried again only after a quick error. Every good read answer is
+ * kept at the edge as the last good copy; when the database does not answer, that copy is sent (header x-pc-stale: 1).
+ * Without a copy: approved_swaps comes from the Swaps workflow's own file (data/link_swaps.json, every swap in force) and
+ * partner_list is an empty list, so the portal opens with every live swap; partner_whoami says "down" (the page then lets
+ * in a code that worked on that device before). After a failure the database is skipped for 45 s (one slow try, not one
+ * per page of rows). On 4 Dec 2026 the database itself stopped answering (PGRST002), from everywhere. Writes (partner_submit, partner_undo) are tried once and never cached: the portal
  * itself asks again and says when the database is down.
  */
 const SUPA = "https://uptpghuduqjqmrxwatbm.supabase.co";
@@ -40,6 +43,21 @@ async function call(fn, qs, body, ms) {
   }
 }
 
+const DOWN_KEY = new Request("https://partner-rpc.internal/v1/down", { method: "GET" });
+const isDown = async () => !!(await caches.default.match(DOWN_KEY).catch(() => null));
+const markDown = () => caches.default.put(DOWN_KEY, new Response("1", { headers: { "cache-control": "public, max-age=45" } })).catch(() => {});
+
+// approved_swaps without the database: the Swaps workflow's file (the same swaps, as rows)
+async function bakedSwaps(env, origin, qs) {
+  if (/offset=[1-9]/.test(qs)) return [];
+  try {
+    const r = await (env && env.ASSETS ? env.ASSETS.fetch(new Request(origin + "/data/link_swaps.json")) : fetch(origin + "/data/link_swaps.json"));
+    if (!r.ok) return null;
+    const d = await r.json(), sw = (d && d.swaps) || {};
+    return Object.keys(sw).map(pid => ({ pid, platform: sw[pid][0], item_id: String(sw[pid][1]), status: "approved" }));
+  } catch (e) { return null; }
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get("origin") || "";
   if (origin && !ORIGIN.test(origin)) return json({ message: "origin" }, 403);
@@ -53,15 +71,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const body = JSON.stringify(args);
 
   if (WRITE.has(fn)) {
+    if (await isDown()) return json({ message: "down" }, 503);   // the portal keeps the swap on the device and sends it later
     const r = await call(fn, qs, body, 25000);
-    if (!r || r.status >= 500) return json({ message: "down" }, 503);
+    if (!r || r.status >= 500) { const m = markDown(); if (waitUntil) waitUntil(m); else await m; return json({ message: "down" }, 503); }
     return json(r.body || "null", r.status);
   }
 
   // reads: two tries, then the last good copy
   const key = new Request(`https://partner-rpc.internal/v1/${fn}/${await hash(fn + "|" + qs + "|" + body)}`, { method: "GET" });
-  let r = await call(fn, qs, body, 9000);
-  if (!r || r.status >= 500) r = await call(fn, qs, body, 12000);
+  const skip = await isDown();
+  let r = skip ? null : await call(fn, qs, body, 9000);
+  if (r && r.status >= 500) r = await call(fn, qs, body, 9000);   // a quick error: once more (a time-out is not tried again)
   if (r && r.status < 500) {
     if (r.status >= 200 && r.status < 300) {
       const keep = new Response(r.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=" + KEEP } });
@@ -70,8 +90,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
     return json(r.body || "null", r.status);
   }
+  if (!skip) { const m = markDown(); if (waitUntil) waitUntil(m); else await m; }
   const old = await caches.default.match(key).catch(() => null);
   if (old) return json(await old.text(), 200, { "x-pc-stale": "1" });
+  if (fn === "approved_swaps") { const rows = await bakedSwaps(env, u.origin, qs); if (rows) return json(rows, 200, { "x-pc-stale": "1" }); }
+  if (fn === "partner_list") return json([], 200, { "x-pc-stale": "1" });
   return json({ message: "down" }, 503);
 }
 

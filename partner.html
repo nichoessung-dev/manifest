@@ -577,10 +577,11 @@ async function loadCatalog0(){
   return CAT;
 }
 /* the swaps: ROWS from the database; LIVE[find id] = the row that is in force (latest decision per find, if an approval) */
-async function loadSwaps(fresh){
+let SWERR=null;   /* the swaps list could not be read: the page still opens with every live swap (approved_swaps) */
+async function loadSwaps(fresh){ SWERR=null;
   /* every swap, page by page: the API hands out at most 1000 rows a call (19 Nov 2026); the pages, the baked file, the
      differences and his store's list all at once (1 Dec 2026) */
-  const [bk,rows,appr,df,fr]=await Promise.all([pre("/data/link_swaps.json",fresh),pages("partner_list",{p_code:CODE},"l"),
+  const [bk,rows,appr,df,fr]=await Promise.all([pre("/data/link_swaps.json",fresh),pages("partner_list",{p_code:CODE},"l").catch(e=>{ SWERR=e; return []; }),
     pages("approved_swaps",{},"a").catch(()=>null),pre("/data/swap_diff.json"),pre("/data/friend_finds.json")]);
   BAKED=bk; ROWS=rows;
   const last={}; ROWS.filter(r=>r.status==="approved"||r.status==="removed").forEach(r=>{ const d=r.decided_at||r.created_at, o=last[r.pid]; if(!o||(o.decided_at||o.created_at)<d) last[r.pid]=r; });
@@ -597,6 +598,7 @@ async function loadSwaps(fresh){
      2,756 links): the ones added as new finds, the ones that already had that link, and the swapped ones */
   DIFF=(df&&df.items)||{};
   if(fr) FRIEND=new Set(((fr&&fr.ids)||[]).map(String));
+  if(SWERR) throw SWERR;
 }
 function mine(p){ return FRIEND.has(p.id)||FRIEND.has(p.i)||!!LIVE[p.id]||TARGET.has(p.i)||TARGET.has(p.id); }
 /* the Priority list as it stands: every ranked find that is not his (a swap takes it off at once), best first */
@@ -836,8 +838,12 @@ async function start(code){
   const back=m=>{ $("tool").hidden=true; $("tabs").hidden=true; $("who").textContent=""; if(m) err(m); $("signin").hidden=false; };
   /* a code that worked on this device before opens at once when the database does not answer (4 Dec 2026) */
   const mk="pc.partner.me."+CODE; let me;
-  try{ me=(await rpc("partner_whoami",{p_code:CODE}))||[]; if(me.length) try{ localStorage.setItem(mk,JSON.stringify(me)); }catch(x){} }
-  catch(e){ let m0=null; try{ m0=JSON.parse(localStorage.getItem(mk)||"null"); }catch(x){} if(e.down&&Array.isArray(m0)&&m0.length) me=m0; else { back(e.message); return; } }
+  /* a code saved on this device worked here before (it is saved only after a good sign-in): it opens as that partner */
+  let m0=null; try{ m0=JSON.parse(localStorage.getItem(mk)||"null"); }catch(x){}
+  let known=false; try{ known=localStorage.getItem("pc.partner.code")===CODE; }catch(x){}
+  if(!(Array.isArray(m0)&&m0.length)&&known) m0=[{role:"partner",name:""}];
+  try{ me=(await rpc("partner_whoami",{p_code:CODE},{once:!!m0}))||[]; if(me.length) try{ localStorage.setItem(mk,JSON.stringify(me)); }catch(x){} }
+  catch(e){ if(e.down&&m0) me=m0; else { back(e.message); return; } }
   finally{ ob.disabled=false; ob.removeAttribute("aria-busy"); }
   if(!me.length){ try{ localStorage.removeItem("pc.partner.code"); }catch(e){} back(tr("That code doesn't work.")); return; }
   ME=me[0]; ROLE=ME.role;
