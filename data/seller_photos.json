@@ -170,6 +170,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
    "status": "skipped"
   },
+  "3964878553": {
+   "candidates": [],
+   "date": "2026-12-04T05:37:46Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "3964878553",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
   "4234052477": {
    "candidates": [],
    "date": "2026-11-09T22:19:11Z",
@@ -506,6 +518,18 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "4892913011": {
+   "candidates": [],
+   "date": "2026-12-04T05:28:57Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "4892913011",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
   "5014331360": {
    "candidates": [
     [
@@ -799,6 +823,26 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "6255984322": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/weidian1435166537-38400000018377e2f1450a23136f_1288_1288.jpg",
+     1288,
+     1288,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:35:37Z",
+   "dropped": {},
+   "found": 1,
+   "item": "6255984322",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black Rick Owens pants but has a green patterned rug background, a hanging tag, and a busy backdrop, failing the clean-photo rule.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "6256007976": {
    "candidates": [
     [
@@ -897,6 +941,18 @@
    "item": "6359260105",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
+  "6404757622": {
+   "candidates": [],
+   "date": "2026-12-04T05:40:41Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 2,
+   "item": "6404757622",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
    "status": "skipped"
   },
   "6411281628": {
@@ -1013,6 +1069,37 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
    "status": "skipped"
+  },
+  "6636724241": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1816638588-1234478995-27890000018aae3a282a0a8133b5_960_960.jpg",
+     960,
+     960,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1816638588-1234478995-6bb80000018aae3a85930a23028d_1080_1080.jpg",
+     1080,
+     1080,
+     "白黄色 / 白黄色;36 / 白黄色;37 / 白黄色;38 / 白黄色;39 / 白黄色;40 / 白黄色;41 / 白黄色;42 / 白黄色;43 / 白黄"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:24:55Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 3,
+   "h": 960,
+   "item": "6636724241",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full white Air Force 1 with multicolour swoosh alone on plain light background, no text or hands.",
+   "reason": "quality gate: item only 725 px in the photo (under 800; never upscaled)",
+   "src": "https://si.geilicdn.com/open1816638588-1234478995-27890000018aae3a282a0a8133b5_960_960.jpg",
+   "status": "skipped",
+   "w": 960
   },
   "6636729895": {
    "candidates": [
@@ -1468,6 +1555,18 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7243229486": {
+   "candidates": [],
+   "date": "2026-12-04T05:28:58Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "7243229486",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
   "7249566541": {
    "candidates": [
     [
@@ -1519,6 +1618,36 @@
    "picker": "Candidate 0 is a grid of multiple products; candidates 1-5 show different designs or colours, none matching the Black Cadillac graphic tee.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
+  },
+  "7264381293": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1368652331-017800000191958868700a23057e_1080_1440.jpg",
+     1080,
+     1440,
+     ""
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:32:49Z",
+   "dropped": {},
+   "found": 1,
+   "h": 1440,
+   "item": "7264381293",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full navy Polo Bear hoodie alone on a plain light background, sharp and uncut, and clearly better than the current damaged cutout.",
+   "reason": "final check: not clearly better or damaged (Image 2 has holes and torn-looking missing chunks in the sleeves and body, so it is worse.)",
+   "src": "https://si.geilicdn.com/wdseller1368652331-017800000191958868700a23057e_1080_1440.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.95,
+    "cutout_damage": true,
+    "reason": "Image 2 has holes and torn-looking missing chunks in the sleeves and body, so it is worse.",
+    "same_item_and_colour": true
+   },
+   "w": 1080
   },
   "7265679792": {
    "candidates": [],
@@ -1712,6 +1841,44 @@
    "src": "https://si.geilicdn.com/weidian332477526-2d5600000192bc6749b60a8134f0_1080_1080.jpg",
    "status": "skipped",
    "w": 1080
+  },
+  "7303445138": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/weidian939978252-78450000019324855de50a2102c5_1442_1922.jpg",
+     1442,
+     1922,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/weidian939978252-6add00000193248524500a23041a_1442_1922.jpg",
+     1442,
+     1922,
+     "2号色。不退不换，接受再拍！"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:38:58Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 3,
+   "h": 1922,
+   "item": "7303445138",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same orange Chrome Hearts scarf alone on a plain light wall, whole item visible, no text or packaging.",
+   "reason": "final check: not clearly better or damaged (Image 2 has jagged edges and leftover dashed background artifacts along the sides, so not clearly better.)",
+   "src": "https://si.geilicdn.com/weidian939978252-78450000019324855de50a2102c5_1442_1922.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": true,
+    "reason": "Image 2 has jagged edges and leftover dashed background artifacts along the sides, so not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1442
   },
   "7314898217": {
    "candidates": [
@@ -2081,6 +2248,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 13)",
    "status": "skipped"
   },
+  "7439665211": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:03Z",
+   "dropped": {
+    "under 900 px (by name)": 5
+   },
+   "found": 5,
+   "item": "7439665211",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
+   "status": "skipped"
+  },
   "7453464353": {
    "candidates": [
     [
@@ -2142,6 +2321,26 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 shows the navy polo, but it has a hanger and a busy shop background with shelves and products.",
    "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7460109779": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1940384309-465b00000196a546b07b0a230449_1284_1284.jpg",
+     1284,
+     1284,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.55,
+   "date": "2026-12-04T05:26:06Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7460109779",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black hoodie alone, fully visible, plain green background, back view; design on the back is not visible, so item identity is uncertain.",
+   "reason": "picker confidence 0.55 under 0.80",
    "status": "skipped"
   },
   "7462030054": {
@@ -2266,6 +2465,44 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 9)",
    "status": "skipped"
   },
+  "7474602707": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1952026559-5b900000019d4352bf9e0a231177_1600_1600.jpg",
+     1600,
+     1600,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XL / 白色;2XL / 白色;3XL / 白色;4XL / 白色;5XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1952026559-0b2b0000019d4352d8190a23041a_1600_1600.jpg",
+     1600,
+     1600,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL / 黑色;2XL / 黑色;3XL / 黑色;4XL / 黑色;5XL"
+    ]
+   ],
+   "choice": 1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:35:29Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 4,
+   "h": 1600,
+   "item": "7474602707",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 shows the black Burberry tee alone, front view, whole item visible, plain light background, no text or hanger issues beyond a wooden hanger neck sup",
+   "reason": "final check: not clearly better or damaged (Image 2 shows a different design: side plaid stripes and small embroidered logo, not the front Burberry print.)",
+   "src": "https://si.geilicdn.com/pcitem1952026559-0b2b0000019d4352d8190a23041a_1600_1600.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.55,
+    "cutout_damage": false,
+    "reason": "Image 2 shows a different design: side plaid stripes and small embroidered logo, not the front Burberry print.",
+    "same_item_and_colour": false
+   },
+   "w": 1600
+  },
   "7477727846": {
    "candidates": [
     [
@@ -2300,6 +2537,64 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
    "status": "skipped"
+  },
+  "7492115282": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1940384309-18a200000197649540e10a23010f_1320_1320.jpg",
+     1320,
+     1320,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1940384309-484700000198237cc3540a230417_2560_2560.jpg",
+     2560,
+     2560,
+     "黑色 / S;黑色 / M;黑色 / L;黑色 / XL;黑色"
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1940384309-485e00000198237d393b0a23c286_2560_2560.jpg",
+     2560,
+     2560,
+     "花灰 / S;花灰 / M;花灰 / L;花灰 / XL;花灰"
+    ]
+   ],
+   "choice": 1,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:29:13Z",
+   "dropped": {},
+   "fidelity": 0.0,
+   "file": "img/p2/7492115282.webp",
+   "found": 3,
+   "h": 2560,
+   "item": "7492115282",
+   "kb": 40,
+   "mask": {
+    "cover": 0.174,
+    "fill": 0.505,
+    "largest_share": 1.0,
+    "off_x": 0.005,
+    "off_y": -0.07,
+    "parts": 1,
+    "soft": 0.073,
+    "solidity": 0.786,
+    "specks": 0,
+    "touches": 0
+   },
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 shows the black UVU Training Club tee alone, whole item visible, plain green background, back view with print only, no text overlays or packaging.",
+   "reason": "rembg:isnet-general-use; clean mask",
+   "src": "https://si.geilicdn.com/wdseller1940384309-484700000198237cc3540a230417_2560_2560.jpg",
+   "status": "ok",
+   "v": 1,
+   "verdict": {
+    "clearly_better": true,
+    "confidence": 0.85,
+    "cutout_damage": false,
+    "reason": "Image 2 is a clean cutout with the whole tank visible on plain white, matching the title.",
+    "same_item_and_colour": true
+   },
+   "w": 2560
   },
   "7501466174": {
    "candidates": [
@@ -2700,6 +2995,26 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7512554363": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/ch1929716344-0450000001983687c5e90a2301b4_1440_1920.jpg",
+     1440,
+     1920,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:33:53Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7512554363",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is held by a hand, hangs on a rack, and has a busy background with other products, failing the clean-photo rules.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7512677169": {
    "candidates": [
     [
@@ -2882,6 +3197,42 @@
     "same_item_and_colour": true
    },
    "w": 1320
+  },
+  "7517540897": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1944479080-3137000001985bcedfe60a23038e_1276_1702.jpg",
+     1276,
+     1702,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1944479080-2ead000001985bcee3ac0a23037f_1276_1702.jpg",
+     1276,
+     1702,
+     "hellstar 头套 经典黑色头套"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:36:15Z",
+   "dropped": {},
+   "found": 2,
+   "h": 1702,
+   "item": "7517540897",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the Hellstar balaclava alone on a mannequin, full view, no logos or text added, plain blurred background; colour appears black, close to navy.",
+   "reason": "final check: not clearly better or damaged (Both show the same navy Hellstar balaclava on a mannequin; image 2 is not clearly sharper or cleaner.)",
+   "src": "https://si.geilicdn.com/pcitem1944479080-3137000001985bcedfe60a23038e_1276_1702.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Both show the same navy Hellstar balaclava on a mannequin; image 2 is not clearly sharper or cleaner.",
+    "same_item_and_colour": true
+   },
+   "w": 1276
   },
   "7520311265": {
    "candidates": [
@@ -3115,6 +3466,29 @@
    "picker": "Candidate 0 is a Prada black jacket but is held by a hand and set against a busy shelf background, failing the clean-photo rule.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
+  },
+  "7522991768": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller901926435916-4dbc0000019882b314570a2301f1_4143_3189.jpg",
+     2560,
+     1971,
+     ""
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:35:00Z",
+   "dropped": {},
+   "found": 1,
+   "h": 1971,
+   "item": "7522991768",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full navy Hermes long sleeve top, uncropped, plain light background, no text or person; clearly better than the current cropped photo.",
+   "reason": "quality gate: item cut off at the photo edge",
+   "src": "https://si.geilicdn.com/wdseller901926435916-4dbc0000019882b314570a2301f1_4143_3189.jpg",
+   "status": "skipped",
+   "w": 2560
   },
   "7523917431": {
    "candidates": [
@@ -3674,6 +4048,60 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7542114648": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1869801865-251a000001991221ca2d0a20e7c7_1180_1572.jpg",
+     1180,
+     1572,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1869801865-23690000019912228f150a20e273_1440_1442.jpg",
+     1440,
+     1442,
+     "黑 275418 / 黑 275418;s / 黑 275418;m / 黑 275418;l / 黑 275418;xl / 黑 275418;2xl"
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1869801865-311a00000199591d580d0a231177_1080_1080.jpg",
+     1080,
+     1080,
+     "黑 275752 / 黑 275752;s / 黑 275752;m / 黑 275752;l / 黑 275752;xl / 黑 275752;2xl"
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1869801865-049500000199591d62520a231316_1080_1080.jpg",
+     1080,
+     1080,
+     "红 275752 / 红 275752;s / 红 275752;m / 红 275752;l / 红 275752;xl / 红 275752;2xl"
+    ],
+    [
+     "https://si.geilicdn.com/wdseller1869801865-031c00000199591d6e060a811411_1080_1080.jpg",
+     1080,
+     1080,
+     "卡其 275752 / 卡其 275752;s / 卡其 275752;m / 卡其 275752;l / 卡其 275752;xl / 卡其 275752;2"
+    ]
+   ],
+   "choice": 2,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:36:21Z",
+   "dropped": {},
+   "found": 5,
+   "h": 1080,
+   "item": "7542114648",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 2 shows the black Chrome Hearts sweater alone, front view, plain light background, no hanger or text overlay.",
+   "reason": "final check: not clearly better or damaged (Image 2 shows a different design (front logo, not back print) on a sweatshirt; not the same product.)",
+   "src": "https://si.geilicdn.com/wdseller1869801865-311a00000199591d580d0a231177_1080_1080.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Image 2 shows a different design (front logo, not back print) on a sweatshirt; not the same product.",
+    "same_item_and_colour": false
+   },
+   "w": 1080
+  },
   "7543393563": {
    "candidates": [
     [
@@ -3738,6 +4166,56 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 is black and candidate 1 is light blue with a grey/red print; neither is a white Supreme polo.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7549423093": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-0bf900000198b433b51b0a8133b0_1074_1074.jpg",
+     1074,
+     1074,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-0f5e00000198b433c7060a231226_1074_1074.jpg",
+     1074,
+     1074,
+     "如图1 / 如图1;版本1 / 如图1;GOOD"
+    ],
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-74c300000198b433cc410aa0c791_1440_1441.jpg",
+     1440,
+     1441,
+     "如图2 / 如图2;版本1 / 如图2;GOOD"
+    ],
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-556100000198b433d3ae0aa043f9_1642_1643.jpg",
+     1642,
+     1643,
+     "如图3 / 如图3;版本1 / 如图3;GOOD"
+    ],
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-0c1d00000198b433dc8f0a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "如图5 / 如图5;版本1 / 如图5;GOOD"
+    ],
+    [
+     "https://si.geilicdn.com/open1612029405-1234478995-10a500000198b433d98c0a22d249_1080_1080.jpg",
+     1080,
+     1080,
+     "如图4 / 如图4;版本1 / 如图4;GOOD"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.45,
+   "date": "2026-12-04T05:40:42Z",
+   "dropped": {},
+   "found": 41,
+   "item": "7549423093",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the Burberry tan check scarf draped on a chair, but has a potted plant and busy background and a label; not fully clean.",
+   "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
   "7550924953": {
@@ -4168,6 +4646,29 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7566559372": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1688018469-252808396-5e21000001973a4da7040a23b491_1032_1032.jpg",
+     1032,
+     1032,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:28:07Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 1
+   },
+   "found": 3,
+   "item": "7566559372",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate 0 is shown hanging on a rack in a store background with a visible hook, so it fails the clean-photo rule.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7566586664": {
    "candidates": [
     [
@@ -4348,6 +4849,58 @@
    "status": "skipped",
    "w": 1440
   },
+  "7569415453": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1412063705-57c4000001a21773d1260a23b55c_1080_1080.jpg",
+     1080,
+     1080,
+     "A白色 / A白色;S / A白色;M / A白色;L / A白色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-68ee000001a21773e4610aa10523_1500_1500.jpg",
+     1500,
+     1500,
+     "A宝蓝色 / A宝蓝色;S / A宝蓝色;M / A宝蓝色;L / A宝蓝色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-58c4000001a2177431bf0aa10192_1500_1500.jpg",
+     1500,
+     1500,
+     "A湖蓝 / A湖蓝;S / A湖蓝;M / A湖蓝;L / A湖蓝;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-58ca000001a2177476970a23a276_1500_1500.jpg",
+     1500,
+     1500,
+     "A浅紫 / A浅紫;S / A浅紫;M / A浅紫;L / A浅紫;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-5a05000001a21774f4dd0a2103bd_1080_1080.jpg",
+     1080,
+     1080,
+     "B天蓝 / B天蓝;S / B天蓝;M / B天蓝;L / B天蓝;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-5a2e000001a21777bf420a239698_1080_1080.jpg",
+     1080,
+     1080,
+     "P白色 / P白色;S / P白色;M / P白色;L / P白色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:31:58Z",
+   "dropped": {
+    "under 900 px (by name)": 11
+   },
+   "found": 41,
+   "item": "7569415453",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidates are mostly in other colours (white, navy, blue, purple) or worn by a person or on hangers; none is a clean black item photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7569436663": {
    "candidates": [
     [
@@ -4394,6 +4947,32 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 shows coral/pink pants, not the grey colour of the find, so it does not match.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7569476737": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-532f00000195cb624e0f0aa08290_1441_1920.jpg",
+     1441,
+     1920,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-3ec200000195cb627c2e0a231226_1200_1200.jpg",
+     1200,
+     1200,
+     "牛仔色 / 牛仔色;xs / 牛仔色;S / 牛仔色;M / 牛仔色;L"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:31:32Z",
+   "dropped": {},
+   "found": 2,
+   "item": "7569476737",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 has a Chinese watermark text overlay and a textured grey background; candidate 1 is cut off on sides and has a hanger.",
+   "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
   "7569510087": {
@@ -4718,6 +5297,50 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
   },
+  "7571669265": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1821584665-1cd80000018f6c1964e40a2315ef_1280_1624.jpg",
+     1280,
+     1624,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1620179513-252808396-51460000018f43a8349c0a239631_1080_1080.jpg",
+     1080,
+     1080,
+     "黑上衣短袖 / 黑上衣短袖;S / 黑上衣短袖;M / 黑上衣短袖;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1620179513-252808396-287f0000018f43a836de0a8115b5_1080_1080.jpg",
+     1080,
+     1080,
+     "红上衣短袖 / 红上衣短袖;S / 红上衣短袖;M / 红上衣短袖;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1620179513-252808396-5e5c0000018f43a839a90a8133b5_1080_1080.jpg",
+     1080,
+     1080,
+     "黑上衣长袖 / 黑上衣长袖;S / 黑上衣长袖;M / 黑上衣长袖;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1620179513-252808396-5d110000018f43a83c0e0aa0233d_1080_1080.jpg",
+     1080,
+     1080,
+     "黑短裤 / 黑短裤;S / 黑短裤;M / 黑短裤;L"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.5,
+   "date": "2026-12-04T05:36:35Z",
+   "dropped": {},
+   "found": 5,
+   "item": "7571669265",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 3 is a clean black long-sleeve top on plain background, but the find is a black-white jersey; candidate 3 is black with white piping, matching the lon",
+   "reason": "picker unsure: same_item not true",
+   "status": "skipped"
+  },
   "7571671179": {
    "candidates": [],
    "date": "2026-11-26T14:09:23Z",
@@ -4730,6 +5353,74 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
    "status": "skipped"
   },
+  "7571720191": {
+   "candidates": [],
+   "date": "2026-12-04T05:28:36Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 2,
+   "item": "7571720191",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
+   "status": "skipped"
+  },
+  "7571763949": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1810691551-70ad0000019110f725560a2315ef_1024_1024.jpg",
+     1024,
+     1024,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1810691551-6b660000019110f7e3680a81347d_1024_1024.jpg",
+     1024,
+     1024,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL / 黑色;XXL / 黑色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1810691551-68800000019110f7f3ac0a2396f4_1024_1024.jpg",
+     1024,
+     1024,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XL / 白色;XXL / 白色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1810691551-752e00000191a37205810a20e672_1920_1920.jpg",
+     1920,
+     1920,
+     "s185#白色 / s185#白色;S / s185#白色;M / s185#白色;L / s185#白色;XL / s185#白色;XXL / s185#白色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1810691551-768d00000191a3721a270a8134f0_1920_1920.jpg",
+     1920,
+     1920,
+     "s185 #黑色 / s185 #黑色;S / s185 #黑色;M / s185 #黑色;L / s185 #黑色;XL / s185 #黑色;XXL / s"
+    ]
+   ],
+   "choice": 1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:40:53Z",
+   "dropped": {
+    "under 900 px (by name)": 34
+   },
+   "found": 39,
+   "h": 1024,
+   "item": "7571763949",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 shows the black polo alone, front and back view, plain background, no added text or watermark, sharp and fully visible.",
+   "reason": "final check: not clearly better or damaged (Same black polo with matching print; image 2 is slightly sharper but not clearly better overall.)",
+   "src": "https://si.geilicdn.com/pcitem1810691551-6b660000019110f7e3680a81347d_1024_1024.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.82,
+    "cutout_damage": false,
+    "reason": "Same black polo with matching print; image 2 is slightly sharper but not clearly better overall.",
+    "same_item_and_colour": true
+   },
+   "w": 1024
+  },
   "7571841466": {
    "candidates": [],
    "date": "2026-11-26T14:19:20Z",
@@ -4740,6 +5431,58 @@
    "item": "7571841466",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
+   "status": "skipped"
+  },
+  "7571947664": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-73fe00000195a9a6f6020a8115c2_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8210 / BR8210;30 / BR8210;32 / BR8210;34 / BR8210;36 / BR8210;38"
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-62d900000195a9a6fd660a23b491_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8188 / BR8188;30 / BR8188;32 / BR8188;34 / BR8188;36 / BR8188;38"
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-7a9200000195a9a7010a0a8133b0_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8187 / BR8187;30 / BR8187;32 / BR8187;34 / BR8187;36 / BR8187;38"
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-715c00000195a9a704e90a22d249_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8186 / BR8186;30 / BR8186;32 / BR8186;34 / BR8186;36 / BR8186;38"
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-745300000195a9a70b660aa0834c_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8185 / BR8185;30 / BR8185;32 / BR8185;34 / BR8185;36 / BR8185;38"
+    ],
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-62f100000195a9a70ef30a23b491_1500_1500.jpg",
+     1500,
+     1500,
+     "BR8183 / BR8183;30 / BR8183;32 / BR8183;34 / BR8183;36 / BR8183;38"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:24:24Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 41,
+   "item": "7571947664",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show front and back views side by side, and candidate 0 and 4 have shade differences; none is a clean single-view product photo.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7572503217": {
@@ -4852,6 +5595,40 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7573575012": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-4e3800000195a9838fb00aa08290_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:24:51Z",
+   "dropped": {
+    "under 900 px (by name)": 12
+   },
+   "found": 13,
+   "item": "7573575012",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate 0 is a multi-view grid collage with multiple colourways, not a clean single-view product photo of the grey tracksuit.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7573610686": {
+   "candidates": [],
+   "date": "2026-12-04T05:26:09Z",
+   "dropped": {
+    "under 900 px (by name)": 16
+   },
+   "found": 16,
+   "item": "7573610686",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 16)",
+   "status": "skipped"
+  },
   "7573626244": {
    "candidates": [],
    "date": "2026-11-19T13:36:24Z",
@@ -4930,6 +5707,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 6)",
    "status": "skipped"
   },
+  "7573660154": {
+   "candidates": [],
+   "date": "2026-12-04T05:41:03Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 2,
+   "item": "7573660154",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
+   "status": "skipped"
+  },
   "7573665804": {
    "candidates": [
     [
@@ -4947,6 +5736,83 @@
    "item": "7573665804",
    "model": "claude-haiku-5-5",
    "picker": "Only candidate 0 is available and it shows the pants on a hanger against a grey wall with a visible shop background, failing the clean background and no-hanger ",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7574369414": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1840251789-215100000195aec99c820a239846_960_966.jpg",
+     960,
+     966,
+     "款5白色 / 款5白色;M / 款5白色;L / 款5白色;XL / 款5白色;XXL / 款5白色;XXXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:25:33Z",
+   "dropped": {
+    "under 900 px (by name)": 39
+   },
+   "found": 40,
+   "item": "7574369414",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate is white camo colourway, not the black find; colour mismatch means no qualifying photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7574377474": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-7ed500000195b3f1a6e60aa0834c_1858_1858.jpg",
+     1858,
+     1858,
+     ""
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:25:39Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 1
+   },
+   "found": 3,
+   "h": 1858,
+   "item": "7574377474",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full black NBA Essentials hoodie flat on a plain grey background, front view, no person or added text, clearly better than current photo w",
+   "reason": "final check: not clearly better or damaged (Same black NBA Essentials hoodie; new image is similar quality with cleaner background, not clearly better.)",
+   "src": "https://si.geilicdn.com/open1875660057-252808396-7ed500000195b3f1a6e60aa0834c_1858_1858.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Same black NBA Essentials hoodie; new image is similar quality with cleaner background, not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1858
+  },
+  "7574391258": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-675e00000195b8f2b0400aa0834c_1080_1080.jpg",
+     1080,
+     1080,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:30:47Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 2,
+   "item": "7574391258",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is on a hanger against a busy wall with a visible brand tag, so it fails the clean-photo rules.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -5142,6 +6008,26 @@
    "item": "7583722493",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
+  "7584032167": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1481084957-3b3d0000019a244563000a2304aa_1074_1074.jpg",
+     1074,
+     1074,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:28:33Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7584032167",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate 0 shows a hand holding the beanie and a price tag attached, violating the clean product photo rules.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7584191861": {
@@ -5429,6 +6315,18 @@
    },
    "found": 1,
    "item": "7596037672",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
+  "7596800567": {
+   "candidates": [],
+   "date": "2026-12-04T05:39:06Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "7596800567",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
    "status": "skipped"
@@ -5770,6 +6668,56 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7615136358": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1999511207-41570000019a95efc1e30a23037f_2160_2880.jpg",
+     2160,
+     2880,
+     "05"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1999511207-3ff70000019a95efdb4d0a23047e_2160_2880.jpg",
+     2160,
+     2880,
+     "01"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1999511207-35170000019a95efd44e0a239846_2160_2880.jpg",
+     2160,
+     2880,
+     "02"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1999511207-4a6a0000019a95efcefa0a23111a_2160_2880.jpg",
+     2160,
+     2880,
+     "03"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1999511207-42070000019a95efc8170a23038e_2160_2880.jpg",
+     2160,
+     2880,
+     "04"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1999511207-19620000019a95efba420a20e2c5_2160_2880.jpg",
+     2160,
+     2880,
+     "06"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:32:56Z",
+   "dropped": {},
+   "found": 7,
+   "item": "7615136358",
+   "model": "claude-haiku-5-5",
+   "picker": "Every candidate has a box, bag, price-card or other products in frame, or a hand or label; none is a clean lone product shot.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7615683664": {
    "candidates": [
     [
@@ -5921,6 +6869,62 @@
    "status": "skipped",
    "w": 1000
   },
+  "7615800670": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-268800000195a95228d50a23b4de_1440_1920.jpg",
+     1440,
+     1920,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XS"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-1cde00000195a9522d280a8115c2_1440_1920.jpg",
+     1440,
+     1920,
+     "灰色 / 灰色;S / 灰色;M / 灰色;L / 灰色;XS"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-1ce800000195a95231b80a8115c2_1440_1920.jpg",
+     1440,
+     1920,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XS"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.1,
+   "date": "2026-12-04T05:26:01Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7615800670",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is white pants on a hanger with a rack and other products; not black.",
+   "reason": "picker unsure: same_colour, clean not true",
+   "status": "skipped"
+  },
+  "7615818800": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-58f600000195cb62b5e40aa0834c_1440_1440.jpg",
+     1440,
+     1440,
+     "图片色;46 / 图片色;48 / 图片色;50 / 图片色;52"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.35,
+   "date": "2026-12-04T05:41:04Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 2,
+   "item": "7615818800",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows same jeans and blue wash but has a watermark text overlay at bottom, violating clean rule.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7615824650": {
    "candidates": [
     [
@@ -5959,6 +6963,90 @@
    "item": "7615862328",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 15)",
+   "status": "skipped"
+  },
+  "7615868242": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-392a00000195665fe9c00a23b4de_1920_1920.jpg",
+     1920,
+     1920,
+     "145-2黄色 / 145-2黄色;S / 145-2黄色;M / 145-2黄色;L / 145-2黄色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-2d4700000195665ff0590aa08290_1920_1920.jpg",
+     1920,
+     1920,
+     "145-2灰色 / 145-2灰色;S / 145-2灰色;M / 145-2灰色;L / 145-2灰色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-153d000001956660058e0a231226_1920_1920.jpg",
+     1920,
+     1920,
+     "143# 黑色 / 143# 黑色;S / 143# 黑色;M / 143# 黑色;L / 143# 黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-30aa00000195666009090a8115c2_1920_1920.jpg",
+     1920,
+     1920,
+     "143-2黑色 / 143-2黑色;S / 143-2黑色;M / 143-2黑色;L / 143-2黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-2d5f00000195666020500aa08290_1500_1500.jpg",
+     1500,
+     1500,
+     "3816 粉色 / 3816 粉色;S / 3816 粉色;M / 3816 粉色;L / 3816 粉色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-2e6600000195666023840a22d249_1500_1500.jpg",
+     1500,
+     1500,
+     "3817 粉色 / 3817 粉色;S / 3817 粉色;M / 3817 粉色;L / 3817 粉色;XL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:28:11Z",
+   "dropped": {
+    "under 900 px (by name)": 20
+   },
+   "found": 41,
+   "h": 1920,
+   "item": "7615868242",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a yellow hoodie-style product photo, plain background, item fully visible, no person or hanger in frame.",
+   "reason": "final check: not clearly better or damaged (Image 2 shows yellow sweatpants, not the hoodie in image 1 and the title.)",
+   "src": "https://si.geilicdn.com/open1875660057-252808396-392a00000195665fe9c00a23b4de_1920_1920.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.9,
+    "cutout_damage": false,
+    "reason": "Image 2 shows yellow sweatpants, not the hoodie in image 1 and the title.",
+    "same_item_and_colour": false
+   },
+   "w": 1920
+  },
+  "7615884258": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1862210469-252808396-5eba00000195b8e665180a8115c2_1440_1920.jpg",
+     1440,
+     1920,
+     "蓝 / XS;蓝 / S;蓝 / M;蓝 / L;蓝"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:37:48Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 2,
+   "item": "7615884258",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 still shows a hanger and a rack with a figurine and shelving in the background, so it fails the clean product photo rule.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7615886128": {
@@ -6017,6 +7105,60 @@
    "item": "7615911838",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
+  "7616435022": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem2012502471-409f0000019aaadb4de00a207569_1440_1920.jpg",
+     1440,
+     1920,
+     "01"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem2012502471-4ab00000019aaadb48140a2315ef_1440_1920.jpg",
+     1440,
+     1920,
+     "02"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem2012502471-3e200000019aaadb44ee0a2102c5_1440_1920.jpg",
+     1440,
+     1920,
+     "03"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:41:07Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7616435022",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates include a charm or are on a box/bag backdrop with text; none is a clean black-item photo meeting every rule.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7616765087": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1988304808-26ff0000019abf5fb7050a240147_1080_1440.jpg",
+     1080,
+     1440,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:33:10Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7616765087",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a Moncler jacket on a hanger-free display but shows a studio environment and a tag hanging from the item, not a plain background.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7616777851": {
@@ -6098,6 +7240,36 @@
    "picker": "Candidate 0 shows the black boots with a visible shoebox underneath and a dust bag in the background, so not fully clean.",
    "reason": "picker unsure: clean not true",
    "status": "skipped"
+  },
+  "7623964976": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem2008539307-0afd0000019add4b93a30a23057e-unadjust_1280_1280.png",
+     1280,
+     1280,
+     "S / M / L / XL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:39:08Z",
+   "dropped": {},
+   "found": 1,
+   "h": 1280,
+   "item": "7623964976",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full shirt alone, front view, on a plain grey background with no hanger, text, or person; navy plaid with cream sleeves matches the find.",
+   "reason": "final check: not clearly better or damaged (Image 2 has distorted sleeves, lost structure, and jagged cut-out edges, not clearly better.)",
+   "src": "https://si.geilicdn.com/pcitem2008539307-0afd0000019add4b93a30a23057e-unadjust_1280_1280.png",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": true,
+    "reason": "Image 2 has distorted sleeves, lost structure, and jagged cut-out edges, not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1280
   },
   "7627169993": {
    "candidates": [
@@ -6269,6 +7441,50 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 8)",
    "status": "skipped"
   },
+  "7632910567": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901986936975-7a8800000199f26ce1df0a239846_1440_1440.jpg",
+     1440,
+     1440,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901986936975-232d00000199f26a8f360a2103bd_2000_2000.jpg",
+     2000,
+     2000,
+     "黑红色格纹 / 黑红色格纹;M / 黑红色格纹;L / 黑红色格纹;XL / 黑红色格纹;2XL / 黑红色格纹;3XL / 黑红色格纹;4XL / 黑红色格纹"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901986936975-04ab00000199f26c87700a2303ee_1080_1080.jpg",
+     1080,
+     1080,
+     "黑白格纹 / 黑白格纹;M / 黑白格纹;L / 黑白格纹;XL / 黑白格纹;2XL / 黑白格纹;3XL / 黑白格纹;4XL / 黑白格纹;5XL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:26:11Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "h": 1440,
+   "item": "7632910567",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black Burberry puffer alone, whole item visible, plain light background, no hanger or text overlay; a clean front view.",
+   "reason": "final check: not clearly better or damaged (Image 2 is cleaner and sharper, but shows a different jacket style with a detachable hood and sleeves.)",
+   "src": "https://si.geilicdn.com/pcitem901986936975-7a8800000199f26ce1df0a239846_1440_1440.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": true,
+    "confidence": 0.6,
+    "cutout_damage": false,
+    "reason": "Image 2 is cleaner and sharper, but shows a different jacket style with a detachable hood and sleeves.",
+    "same_item_and_colour": false
+   },
+   "w": 1440
+  },
   "7633868485": {
    "candidates": [
     [
@@ -6421,6 +7637,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
    "status": "skipped"
   },
+  "7636019265": {
+   "candidates": [],
+   "date": "2026-12-04T05:41:13Z",
+   "dropped": {
+    "under 900 px (by name)": 5
+   },
+   "found": 5,
+   "item": "7636019265",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
+   "status": "skipped"
+  },
   "7636061061": {
    "candidates": [
     [
@@ -6470,6 +7698,92 @@
    "item": "7636061061",
    "model": "claude-haiku-5-5",
    "picker": "All candidates have watermarks, text overlays, or a visible tag/hanger; none is a clean product photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7636094277": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1887801363-4e02000001928a627a4a0a20e2c5_1080_1080.jpg",
+     1080,
+     1080,
+     "1 / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1887801363-44d1000001928a62970e0a8133cc_1170_1184.jpg",
+     1170,
+     1184,
+     "2 / 2;M / 2;L / 2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1887801363-11d1000001928a62b1ec0a21146b_1080_1080.jpg",
+     1080,
+     1080,
+     "3 / 3;M / 3;L / 3;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1887801363-3e11000001928a62d0820a811411_1080_1080.jpg",
+     1080,
+     1080,
+     "4 / 4;M / 4;L / 4;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1887801363-5358000001928a62ec700a2315ef_1080_1080.jpg",
+     1080,
+     1080,
+     "5 / 5;M / 5;L / 5;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1887801363-4f41000001928a631dee0a22d172_1080_1080.jpg",
+     1080,
+     1080,
+     "6 / 6;M / 6;L / 6;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:27:05Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 37,
+   "item": "7636094277",
+   "model": "claude-haiku-5-5",
+   "picker": "No candidate is a clean navy Givenchy sweatshirt; candidates are white, black, cream or of other brands.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7636836102": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1794867236-1234478995-376c00000195062be5e30a8133b0_2400_2400.jpg",
+     2400,
+     2400,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1794867236-1234478995-2f3300000195062c01dc0aa08290_1080_1080.jpg",
+     1080,
+     1080,
+     "35 / 35;S / 35;M / 35;L / 35;XL / 35;2XL / 35;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1794867236-1234478995-377e00000195062c20d40a8133b0_940_940.jpg",
+     940,
+     940,
+     "36 / 36;S / 36;M / 36;L / 36;XL / 36;2XL / 36;3XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:29:00Z",
+   "dropped": {
+    "under 900 px (by name)": 35
+   },
+   "found": 38,
+   "item": "7636836102",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a grid of many colours; candidate 1 shows only black trousers; candidate 2 shows a grey zip hoodie with a floor and KAWS figure, not the tracksui",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -6557,6 +7871,44 @@
    "status": "skipped",
    "w": 2560
   },
+  "7637419298": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1874236696-6d83000001933d15ae4f0a20e284_1080_1080.jpg",
+     1080,
+     1080,
+     "18 / 18;30 / 18;32 / 18;34 / 18;36"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1874236696-015a000001933d15c6b20a210139_1080_1080.jpg",
+     1080,
+     1080,
+     "19 / 19;30 / 19;32 / 19;34 / 19;36"
+    ]
+   ],
+   "choice": 1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:41:15Z",
+   "dropped": {
+    "under 900 px (by name)": 17
+   },
+   "found": 19,
+   "h": 1080,
+   "item": "7637419298",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 shows the same blue LV denim jeans, front view, whole item visible, plain light background, no text or people.",
+   "reason": "final check: not clearly better or damaged (Image 2 shows different jeans: a uniform dark wash with rhinestones and different monogram layout, not the faded pattern)",
+   "src": "https://si.geilicdn.com/pcitem1874236696-015a000001933d15c6b20a210139_1080_1080.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Image 2 shows different jeans: a uniform dark wash with rhinestones and different monogram layout, not the faded pattern in image 1.",
+    "same_item_and_colour": false
+   },
+   "w": 1080
+  },
   "7637936022": {
    "candidates": [
     [
@@ -6589,6 +7941,58 @@
    "item": "7638050240",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 9)",
+   "status": "skipped"
+  },
+  "7638133831": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-448800000194eed8f7d70a22d234_1280_1706.jpg",
+     1280,
+     1706,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-0218000001980dc7a5f90a8115c2_1280_1707.jpg",
+     1280,
+     1707,
+     "5 / 5;S / 5;M / 5;L / 5;XL / 5;XXL / 5;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-4d38000001980dc7a60d0aa043f9_1280_1707.jpg",
+     1280,
+     1707,
+     "6 / 6;S / 6;M / 6;L / 6;XL / 6;XXL / 6;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-03f9000001980dc7a6260a23b4de_1280_1707.jpg",
+     1280,
+     1707,
+     "7 / 7;S / 7;M / 7;L / 7;XL / 7;XXL / 7;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-01aa000001980dc7a77f0a23b491_1280_1707.jpg",
+     1280,
+     1707,
+     "8 / 8;S / 8;M / 8;L / 8;XL / 8;XXL / 8;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-021a000001980dc7a8a00a8115c2_1280_1707.jpg",
+     1280,
+     1707,
+     "9 / 9;S / 9;M / 9;L / 9;XL / 9;XXL / 9;XXXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:33:58Z",
+   "dropped": {
+    "under 900 px (by name)": 4
+   },
+   "found": 13,
+   "item": "7638133831",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidates show multiple colours on a rack with products, text and boxes; none is a clean single black item photo.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7638679091": {
@@ -6889,6 +8293,58 @@
    },
    "w": 2000
   },
+  "7641722734": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-0a1a000001919e4c34290a210298_1000_1000.jpg",
+     1000,
+     1000,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-66d6000001919e4c8ad30a8133b5_1000_1000.jpg",
+     1000,
+     1000,
+     "1930 白色 / 1930 白色;M / 1930 白色;L / 1930 白色;XL / 1930 白色;XXL / 1930 白色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-0a50000001919e4c8dcc0a210298_1000_1000.jpg",
+     1000,
+     1000,
+     "1930 深灰色 / 1930 深灰色;M / 1930 深灰色;L / 1930 深灰色;XL / 1930 深灰色;XXL / 1930 深灰色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-5e73000001919e4c93c10a232357_1097_1097.jpg",
+     1097,
+     1097,
+     "161 黑色 / 161 黑色;M / 161 黑色;L / 161 黑色;XL / 161 黑色;XXL / 161 黑色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-5e75000001919e4c97650a232357_1097_1097.jpg",
+     1097,
+     1097,
+     "161 白色 / 161 白色;M / 161 白色;L / 161 白色;XL / 161 白色;XXL / 161 白色;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1875660057-252808396-7110000001919e4c9a680a239383_1097_1097.jpg",
+     1097,
+     1097,
+     "162 黑 / 162 黑;M / 162 黑;L / 162 黑;XL / 162 黑;XXL / 162 黑;XXXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.1,
+   "date": "2026-12-04T05:28:38Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 41,
+   "item": "7641722734",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is pink camo Miami jersey-style shirt, not white Bape tee; no candidate matches white colour and item.",
+   "reason": "picker unsure: same_item, same_colour, clean not true",
+   "status": "skipped"
+  },
   "7642349097": {
    "candidates": [
     [
@@ -7073,6 +8529,59 @@
    "picker": "Only candidate 0 shows two coats on a hanger with a rack, a second coat in grey, and background clutter; not a clean single-item photo.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
+  },
+  "7645793325": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-47110000019821c555b90a8115c2_1104_1080.jpg",
+     1104,
+     1080,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-7d6b0000019821c4451d0aa0c791_1080_1080.jpg",
+     1080,
+     1080,
+     "1"
+    ],
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-104f0000019821c451290aa043f9_1080_1080.jpg",
+     1080,
+     1080,
+     "2"
+    ],
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-45d80000019821c459d00a8133b0_1440_1440.jpg",
+     1440,
+     1440,
+     "3"
+    ],
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-458f0000019821c462460a8115c2_1440_1440.jpg",
+     1440,
+     1440,
+     "4"
+    ],
+    [
+     "https://si.geilicdn.com/open1701901822-210308704-48f90000019821c46a2b0a22d249_1440_1440.jpg",
+     1440,
+     1440,
+     "5"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:41:23Z",
+   "dropped": {},
+   "found": 41,
+   "h": 1080,
+   "item": "7645793325",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the full silver Paris necklace alone on a plain white background, front view, no text or packaging.",
+   "reason": "quality gate: item cut off at the photo edge; hazy mask (47% half-transparent)",
+   "src": "https://si.geilicdn.com/open1701901822-210308704-47110000019821c555b90a8115c2_1104_1080.jpg",
+   "status": "skipped",
+   "w": 1104
   },
   "7645808671": {
    "candidates": [
@@ -9121,6 +10630,28 @@
    "reason": "picker confidence 0.70 under 0.80",
    "status": "skipped"
   },
+  "7692753274": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-6b0f000001976dbbfd1b0a8115c2_1200_1600.jpg",
+     1200,
+     1600,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.95,
+   "date": "2026-12-04T05:37:51Z",
+   "dropped": {
+    "under 900 px (by name)": 5
+   },
+   "found": 6,
+   "item": "7692753274",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate is a close-up of a black cap, not the jeans; the item is not fully visible and does not match.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7697625403": {
    "candidates": [
     [
@@ -9138,6 +10669,46 @@
    "item": "7697625403",
    "model": "claude-haiku-5-5",
    "picker": "Only candidate 0 is a lifestyle shot on a patterned concrete floor with a chair and a Ralph Lauren text overlay, so it fails the clean-background and no-added-t",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7697633091": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/weidian2044617893-04930000019ca27f50c10a81347d_1080_1080.jpg",
+     1080,
+     1080,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:34:07Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7697633091",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same cream jacket with burgundy collar but has added Ralph Lauren text overlay and a busy background, so it fails the clean rule.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7697704121": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/weidian2044617893-19b30000019ca2e260af0a23913e_1512_2015.jpg",
+     1512,
+     2015,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:36:41Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7697704121",
+   "model": "claude-haiku-5-5",
+   "picker": "Only one candidate; it shows the jacket on a metal rack with a hanger and a busy room background, failing the clean-photo rules.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -9357,6 +10928,56 @@
    "item": "7703298226",
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 shows the same white Mammut quarter zip but has a rack, hangers, a mannequin and background clutter behind it.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7704246972": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-3cbb00000197d58073770aa043f9_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-70cf00000197d5807a660a8115c2_1512_2016.jpg",
+     1512,
+     2016,
+     "010305040 / 010305040;XS / 010305040;S / 010305040;M / 010305040;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-3cc500000197d58081860aa043f9_1512_2016.jpg",
+     1512,
+     2016,
+     "010305039 / 010305039;XS / 010305039;S / 010305039;M / 010305039;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-767000000197d58087e20a22d249_1512_2016.jpg",
+     1512,
+     2016,
+     "010305016 / 010305016;XS / 010305016;S / 010305016;M / 010305016;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-718000000197d5808f8f0a23b491_1512_2016.jpg",
+     1512,
+     2016,
+     "010305017 / 010305017;XS / 010305017;S / 010305017;M / 010305017;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1704625661-1234478995-767800000197d58094bc0a22d249_1512_2016.jpg",
+     1512,
+     2016,
+     "010305018 / 010305018;XS / 010305018;S / 010305018;M / 010305018;L"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:26:42Z",
+   "dropped": {},
+   "found": 35,
+   "item": "7704246972",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a collage grid of multiple products, violating the one-view rule.",
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
@@ -9760,6 +11381,58 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7708023277": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-13e30000019cf1ddd97c0a8133b0_1536_2048.jpg",
+     1536,
+     2048,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-178d0000019cf1dda53e0aa08676_1536_2048.jpg",
+     1536,
+     2048,
+     "2 / 2;39 / 2;40 / 2;41 / 2;42 / 2;43 / 2;44"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-22d70000019cf1dda83c0a23b491_1512_2016.jpg",
+     1512,
+     2016,
+     "3 / 3;35-40（女） / 3;39-45（男）"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-23070000019cf1ddabd40a23b491_1512_2016.jpg",
+     1512,
+     2016,
+     "4 / 4;35-40（女） / 4;39-45（男）"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-181f0000019cf1ddaf630aa08676_1080_1080.jpg",
+     1080,
+     1080,
+     "5 / 5;35-40（女） / 5;40-45（男）"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-23650000019cf1ddb2c20a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "6 / 6;35-40（女） / 6;40-45（男）"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.6,
+   "date": "2026-12-04T05:41:39Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 24,
+   "item": "7708023277",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 5 shows a chestnut suede UGG boot on a plain backdrop, but it has a box and rock background and a different sole; not ideal, low confidence.",
+   "reason": "picker confidence 0.60 under 0.80",
+   "status": "skipped"
+  },
   "7708050869": {
    "candidates": [
     [
@@ -9894,6 +11567,58 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 4 shows the beige Burberry puffer alone in the right colour, but a box and a tag are visible near it, and the background is wooden flooring.",
    "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7708936677": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-3dd40000019cf7a325620a8115c2_1440_1440.jpg",
+     1440,
+     1440,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-40a10000019cf7a30bfc0a8133b0_1440_1440.jpg",
+     1440,
+     1440,
+     "2 / 2;38 / 2;39 / 2;40 / 2;41 / 2;42 / 2;43 / 2;44 / 2;45 / 2;46"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-53e40000019cf7a30f710a23b4de_1440_1440.jpg",
+     1440,
+     1440,
+     "3 / 3;38 / 3;39 / 3;40 / 3;41 / 3;42 / 3;43 / 3;44 / 3;45 / 3;46"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-53f60000019cf7a3132d0a23b4de_1440_1440.jpg",
+     1440,
+     1440,
+     "4 / 4;38 / 4;39 / 4;40 / 4;41 / 4;42 / 4;43 / 4;44 / 4;45 / 4;46"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-465d0000019cf7a316240aa08676_1440_1440.jpg",
+     1440,
+     1440,
+     "5 / 5;38 / 5;39 / 5;40 / 5;41 / 5;42 / 5;43 / 5;44 / 5;45 / 5;46"
+    ],
+    [
+     "https://si.geilicdn.com/open1766142523-252808396-52e40000019cf7a318f80a231226_1440_1440.jpg",
+     1440,
+     1440,
+     "6 / 6;38 / 6;39 / 6;40 / 6;41 / 6;42 / 6;43 / 6;44 / 6;45 / 6;46"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:27:29Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 10,
+   "item": "7708936677",
+   "model": "claude-haiku-5-5",
+   "picker": "Every candidate shows the shoes on or beside a green Gucci box and/or dust bag, or the item is in a different colour (navy, brown) or has a visible tag, so none",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7708951659": {
@@ -10338,6 +12063,46 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 7)",
    "status": "skipped"
   },
+  "7712593072": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1686744075-1234478995-476e0000019cfafa8e620a23b4de_1024_1024.jpg",
+     1024,
+     1024,
+     "彩虹白色 / 彩虹白色;38 / 彩虹白色;39 / 彩虹白色;40 / 彩虹白色;41 / 彩虹白色;42 / 彩虹白色;43 / 彩虹白色;44 / 彩虹白"
+    ],
+    [
+     "https://si.geilicdn.com/open1686744075-1234478995-472e0000019cfafa9fd40aa08239_1024_1024.jpg",
+     1024,
+     1024,
+     "白银色 / 白银色;38 / 白银色;39 / 白银色;40 / 白银色;41 / 白银色;42 / 白银色;43 / 白银色;44 / 白银色;45可定制，不"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:39:14Z",
+   "dropped": {
+    "under 900 px (by name)": 16
+   },
+   "found": 18,
+   "item": "7712593072",
+   "model": "claude-haiku-5-5",
+   "picker": "Both candidates show hands holding the shoes, and both are in different colourways (rainbow white and silver white) rather than black and white.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7712790274": {
+   "candidates": [],
+   "date": "2026-12-04T05:39:21Z",
+   "dropped": {
+    "under 900 px (by name)": 10
+   },
+   "found": 10,
+   "item": "7712790274",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 10)",
+   "status": "skipped"
+  },
   "7713753036": {
    "candidates": [
     [
@@ -10460,6 +12225,18 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidates 0 and 1 show taupe Birkin but include props, a rug and a backdrop painting with a lock and strap in front; none is a plain clean product shot.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7714742705": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:43Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 3,
+   "item": "7714742705",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
   },
   "7714940540": {
@@ -11015,6 +12792,34 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7717229213": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-6e3400000199ff7176d70a231177_1280_1600.jpg",
+     1280,
+     1600,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XXL / 黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-6e7a00000199ff7174fd0a230115_1280_1599.jpg",
+     1280,
+     1599,
+     "藏青色 / 藏青色;S / 藏青色;M / 藏青色;L / 藏青色;XXL / 藏青色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:25:46Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 3,
+   "item": "7717229213",
+   "model": "claude-haiku-5-5",
+   "picker": "Both candidates show the jacket on a hanger/rack in a room setting, with a hanging tag and background furniture, so neither is a clean product photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7717231207": {
    "candidates": [
     [
@@ -11193,6 +12998,46 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7717233263": {
+   "candidates": [],
+   "date": "2026-12-04T05:37:55Z",
+   "dropped": {
+    "under 900 px (by name)": 5
+   },
+   "found": 5,
+   "item": "7717233263",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
+   "status": "skipped"
+  },
+  "7717237159": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-59db0000019ba0e211ea0a23037f_4096_2732.jpg",
+     2560,
+     1708,
+     "03 / 03;S / 03;M / 03;L / 03;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-26a70000019ba0e232c30a811411_3000_3000.jpg",
+     2560,
+     2560,
+     "04 / 04;S / 04;M / 04;L / 04;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:36:45Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 5,
+   "item": "7717237159",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is navy blue, not black; candidate 1 is white. Neither matches the black find.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7717239193": {
    "candidates": [],
    "date": "2026-11-19T13:52:43Z",
@@ -11203,6 +13048,18 @@
    "item": "7717239193",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 4)",
+   "status": "skipped"
+  },
+  "7717239201": {
+   "candidates": [],
+   "date": "2026-12-04T05:37:56Z",
+   "dropped": {
+    "under 900 px (by name)": 6
+   },
+   "found": 6,
+   "item": "7717239201",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 6)",
    "status": "skipped"
   },
   "7717241091": {
@@ -11550,6 +13407,59 @@
     "same_item_and_colour": true
    },
    "w": 2560
+  },
+  "7717249035": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-13dd0000019559d387e40a22d249_1284_1278.jpg",
+     1284,
+     1278,
+     "958#白色 / 958#白色;S / 958#白色;M / 958#白色;L / 958#白色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-13bf0000019559d38b5d0aa08290_1284_1281.jpg",
+     1284,
+     1281,
+     "958#黄色 / 958#黄色;S / 958#黄色;M / 958#黄色;L / 958#黄色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-06530000019559d38ee20a23b491_1284_1278.jpg",
+     1284,
+     1278,
+     "958#大红 / 958#大红;S / 958#大红;M / 958#大红;L / 958#大红;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-1b5b0000019559d392a20a8133b0_1284_1270.jpg",
+     1284,
+     1270,
+     "958#黑色 / 958#黑色;S / 958#黑色;M / 958#黑色;L / 958#黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-1e210000019559d399520a23b4de_1284_1693.jpg",
+     1284,
+     1693,
+     "960#黑色 / 960#黑色;S / 960#黑色;M / 960#黑色;L / 960#黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-15d60000019559d3d76c0aa0834c_1175_1159.jpg",
+     1175,
+     1159,
+     "967#紫色 / 967#紫色;S / 967#紫色;M / 967#紫色;L / 967#紫色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.7,
+   "date": "2026-12-04T05:34:46Z",
+   "dropped": {
+    "same photo twice": 2,
+    "under 900 px (by name)": 30
+   },
+   "found": 41,
+   "item": "7717249035",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a clean front-only white Stussy tee on plain background; find is white/black, the white option matches the white colourway shown.",
+   "reason": "picker confidence 0.70 under 0.80",
+   "status": "skipped"
   },
   "7717250999": {
    "candidates": [
@@ -11913,6 +13823,84 @@
    },
    "w": 1080
   },
+  "7717276545": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-668200000199ff4aa2ef0a23037f_1440_1920.jpg",
+     1440,
+     1920,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-718600000199ff4aa5550a23111a_1440_1920.jpg",
+     1440,
+     1920,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:30:51Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 3,
+   "item": "7717276545",
+   "model": "claude-haiku-5-5",
+   "picker": "Both candidates show the item with a hanger and shoes/toy props in the frame, so neither is a clean standalone photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7717280860": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-446f000001993a04d1420aa0229a_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-1bd0000001993a053f000aa043f9_1080_1080.jpg",
+     1080,
+     1080,
+     "1 / 1;S / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-4485000001993a0541120aa0229a_1080_1080.jpg",
+     1080,
+     1080,
+     "2 / 2;S / 2;M / 2;L / 2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-5869000001993a0547cd0a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "3 / 3;S / 3;M / 3;L / 3;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-5e42000001993a0549d10a22d249_1080_1080.jpg",
+     1080,
+     1080,
+     "4 / 4;S / 4;M / 4;L / 4;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1697598833-1234478995-59c8000001993a054c350a23b4de_1080_1080.jpg",
+     1080,
+     1080,
+     "5 / 5;S / 5;M / 5;L / 5;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:31:48Z",
+   "dropped": {},
+   "found": 41,
+   "item": "7717280860",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 2 is a clean single-view product photo but shows a white sweatshirt, not black, so it does not match the colour.",
+   "reason": "picker unsure: same_colour not true",
+   "status": "skipped"
+  },
   "7717282675": {
    "candidates": [
     [
@@ -11977,6 +13965,58 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
    "status": "skipped"
   },
+  "7717288533": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901976728963-5b1100000199e200ccc50a239646_3024_3024.jpg",
+     2560,
+     2560,
+     "1 / 1;S / 1;M / 1;L / 1;XL / 1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-029300000199e200e9210a2103bd_1276_1276.jpg",
+     1276,
+     1276,
+     "2 / 2;S / 2;M / 2;L / 2;XL / 2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-62cf00000199e20104f70a23038e_1276_1276.jpg",
+     1276,
+     1276,
+     "3 / 3;S / 3;M / 3;L / 3;XL / 3;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-58f600000199e2011eab0a20e7c7_1276_1276.jpg",
+     1276,
+     1276,
+     "4 / 4;S / 4;M / 4;L / 4;XL / 4;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-609c00000199e2013ce90a207569_1276_1276.jpg",
+     1276,
+     1276,
+     "5 / 5;S / 5;M / 5;L / 5;XL / 5;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-3d5a00000199e2015d6f0a2304aa_1276_1276.jpg",
+     1276,
+     1276,
+     "6 / 6;S / 6;M / 6;L / 6;XL / 6;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.2,
+   "date": "2026-12-04T05:24:43Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 17,
+   "item": "7717288533",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 3 shows a white tee but has a Christian Dior logo print on the photo and a backdrop; none fully meet all rules, low confidence.",
+   "reason": "picker unsure: same_colour, clean not true",
+   "status": "skipped"
+  },
   "7717288599": {
    "candidates": [
     [
@@ -12029,6 +14069,51 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7717290603": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1685879877-252808396-3e4f00000192a3c6bb770a232357_1500_1500.jpg",
+     1500,
+     1500,
+     "1 / 1;S / 1;M / 1;L / 1;XL / 1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1685879877-252808396-4c0100000192a3c6c09f0a8133b5_1500_1500.jpg",
+     1500,
+     1500,
+     "3 / 3;S / 3;M / 3;L / 3;XL / 3;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1685879877-252808396-526e00000192a3c6c4110a239383_1500_1500.jpg",
+     1500,
+     1500,
+     "4 / 4;S / 4;M / 4;L / 4;XL / 4;XXL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:30:56Z",
+   "dropped": {
+    "same photo twice": 9,
+    "under 900 px (by name)": 5
+   },
+   "found": 41,
+   "h": 1500,
+   "item": "7717290603",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black Polo Bear tee, whole item visible, plain background, no added text or person.",
+   "reason": "final check: not clearly better or damaged (Both show the same black Polo Bear tee; image 2 is a cleaner cutout but not clearly better.)",
+   "src": "https://si.geilicdn.com/open1685879877-252808396-3e4f00000192a3c6bb770a232357_1500_1500.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Both show the same black Polo Bear tee; image 2 is a cleaner cutout but not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1500
+  },
   "7717294503": {
    "candidates": [
     [
@@ -12051,6 +14136,70 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7717294527": {
+   "candidates": [],
+   "date": "2026-12-04T05:36:49Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 2,
+   "item": "7717294527",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
+   "status": "skipped"
+  },
+  "7717294555": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-6b3f000001973abe0e190a231226_1080_1080.jpg",
+     1080,
+     1080,
+     "13"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-635c000001973abe11fb0aa08290_1080_1080.jpg",
+     1080,
+     1080,
+     "14"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-622b000001973abe14650a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "15"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-66c6000001973abe28930a22d249_1080_1080.jpg",
+     1080,
+     1080,
+     "16"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-6354000001973abe013d0aa08290_1080_1080.jpg",
+     1080,
+     1080,
+     "17"
+    ],
+    [
+     "https://si.geilicdn.com/open1624782517-1624782517-619e000001973abe2ac50a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "18"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:24:35Z",
+   "dropped": {
+    "under 900 px (by name)": 10
+   },
+   "found": 35,
+   "item": "7717294555",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidates 0, 2, 3, 5 show gold/rose/two-tone watches on busy backgrounds with props, box, and text; none is a clean isolated gold photo meeting all rules.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7717296467": {
    "candidates": [],
    "date": "2026-11-12T19:07:48Z",
@@ -12061,6 +14210,62 @@
    "item": "7717296467",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 6)",
+   "status": "skipped"
+  },
+  "7717298441": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1615844877-252808396-7dba0000019b260a89e00a23b4de_1280_1280.jpg",
+     1280,
+     1280,
+     "黑粉色 / 黑粉色;S / 黑粉色;M / 黑粉色;L / 黑粉色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1615844877-252808396-6e930000019b260a8d7b0a8133b0_1280_1280.jpg",
+     1280,
+     1280,
+     "黑灰色 / 黑灰色;S / 黑灰色;M / 黑灰色;L / 黑灰色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1615844877-252808396-304a0000019b260a90360aa08245_1280_1280.jpg",
+     1280,
+     1280,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.55,
+   "date": "2026-12-04T05:31:37Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7717298441",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black pink Stussy jacket, but a hanger and tag are visible and the background is a rug on wood floor.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7717298445": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-4eb4000001994c40da6f0a23041a_1280_1280.jpg",
+     1280,
+     1280,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:38:44Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 2,
+   "item": "7717298445",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows two jackets together on a craft paper background with a Celine magazine and Universal Studios clapperboard as props, violating the single-item",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7717298447": {
@@ -12488,6 +14693,40 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7717312205": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901965426907-760d0000019a6b89fb420a8133cc_1080_1080.jpg",
+     1080,
+     1080,
+     "桔红色 / 桔红色;M / 桔红色;L / 桔红色;XL / 桔红色;2XL / 桔红色;3XL / 桔红色;4XL / 桔红色;5XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901965426907-76250000019a6b89f2aa0a20e284_1080_1080.jpg",
+     1080,
+     1080,
+     "卡其色 / 卡其色;M / 卡其色;L / 卡其色;XL / 卡其色;2XL / 卡其色;3XL / 卡其色;4XL / 卡其色;5XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901965426907-6ae60000019a6b89ff830a20e7c7_1080_1080.jpg",
+     1080,
+     1080,
+     "柳丁黄 / 柳丁黄;M / 柳丁黄;L / 柳丁黄;XL / 柳丁黄;2XL / 柳丁黄;3XL / 柳丁黄;4XL / 柳丁黄;5XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.6,
+   "date": "2026-12-04T05:39:23Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7717312205",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the orange jacket on a grey sofa with a dark patterned cushion; background is busy and a tag hangs visibly, so it is not fully clean.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7717312231": {
    "candidates": [
     [
@@ -12537,6 +14776,70 @@
    "item": "7717312231",
    "model": "claude-haiku-5-5",
    "picker": "All candidates show close-up crops of the buckle with the shop box text visible; none is a whole-item clean product photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7717312239": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:01Z",
+   "dropped": {
+    "under 900 px (by name)": 26
+   },
+   "found": 26,
+   "item": "7717312239",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 26)",
+   "status": "skipped"
+  },
+  "7717317989": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940614729-33fe0000019ce01669170a231177-unadjust_3406_2555.png",
+     3406,
+     2555,
+     "A-1 / A-1;S / A-1;M / A-1;L / A-1;XL / A-1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-3d650000019a00982d950a23041a_4590_3442.jpg",
+     2560,
+     1920,
+     "A-2 / A-2;S / A-2;M / A-2;L / A-2;XL / A-2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-3b700000019a009849110a23057e_4590_3442.jpg",
+     2560,
+     1920,
+     "A-3 / A-3;S / A-3;M / A-3;L / A-3;XL / A-3;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-3b770000019a009861a10a23057e_4590_3442.jpg",
+     2560,
+     1920,
+     "B-1 / B-1;S / B-1;M / B-1;L / B-1;XL / B-1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940614729-7c41000001a10ef28d010a239646-unadjust_2560_1920.png",
+     2560,
+     1920,
+     "B-2 / B-2;S / B-2;M / B-2;L / B-2;XL / B-2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-41000000019a0098a3a10a2303ee_4590_3442.jpg",
+     2560,
+     1920,
+     "B-3 / B-3;S / B-3;M / B-3;L / B-3;XL / B-3;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:27:20Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 14,
+   "item": "7717317989",
+   "model": "claude-haiku-5-5",
+   "picker": "Every candidate shows two-view collage or a non-black colourway; none is a clean single-view photo of the black tee.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -13096,6 +15399,18 @@
    },
    "w": 1000
   },
+  "7717335729": {
+   "candidates": [],
+   "date": "2026-12-04T05:33:13Z",
+   "dropped": {
+    "under 900 px (by name)": 39
+   },
+   "found": 39,
+   "item": "7717335729",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 39)",
+   "status": "skipped"
+  },
   "7717337609": {
    "candidates": [
     [
@@ -13652,6 +15967,41 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
   },
+  "7720201464": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-10eb00000199e0dfe2240a231177_1200_1200.jpg",
+     1200,
+     1200,
+     "1 / 1;S / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-0e2b00000199e0dff4e60a239646_1200_1200.jpg",
+     1200,
+     1200,
+     "2 / 2;S / 2;M / 2;L / 2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-586f00000199e0e008fd0a21146b_1200_1200.jpg",
+     1200,
+     1200,
+     "3 / 3;S / 3;M / 3;L / 3;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:32:23Z",
+   "dropped": {
+    "same photo twice": 9,
+    "under 900 px (by name)": 1
+   },
+   "found": 40,
+   "item": "7720201464",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show a Supreme logo stamp in the corner, which violates the no-logo rule.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7720203508": {
    "candidates": [
     [
@@ -13882,6 +16232,68 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7720213340": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-04660000019a7c7b1f680a23057e-unadjust_1280_1280.png",
+     1280,
+     1280,
+     "1 / 1;普通装 / 1;礼盒装"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-49560000019932d8340c0a2315ef_1280_1280.jpg",
+     1280,
+     1280,
+     "2 / 2;普通装 / 2;礼盒装"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-49610000019932d84de00a2315ef_1280_1280.jpg",
+     1280,
+     1280,
+     "3 / 3;普通装 / 3;礼盒装"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-0a510000019932d863310a21146b_1280_1280.jpg",
+     1280,
+     1280,
+     "4 / 4;普通装 / 4;礼盒装"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-164d0000019932d875780a231316_1280_1280.jpg",
+     1280,
+     1280,
+     "5 / 5;普通装 / 5;礼盒装"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-0a890000019932d8db0b0a21146b_1280_1280.jpg",
+     1280,
+     1280,
+     "6 / 6;普通装 / 6;礼盒装"
+    ]
+   ],
+   "choice": 3,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:41:57Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 9,
+   "h": 1280,
+   "item": "7720213340",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 3 shows the beige check scarf alone, fully visible, plain background, sharp, with no added text or packaging.",
+   "reason": "final check: not clearly better or damaged (Image 2 is navy, not beige; cutout has holes and missing fabric areas.)",
+   "src": "https://si.geilicdn.com/pcitem901940024420-0a510000019932d863310a21146b_1280_1280.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.9,
+    "cutout_damage": true,
+    "reason": "Image 2 is navy, not beige; cutout has holes and missing fabric areas.",
+    "same_item_and_colour": false
+   },
+   "w": 1280
+  },
   "7720215172": {
    "candidates": [
     [
@@ -14090,6 +16502,40 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
   },
+  "7720221198": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-4bfb000001978799ab470a2303ee_3000_3000.jpg",
+     2560,
+     2560,
+     "1 / 1;M / 1;L / 1;XL / 1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-3eb2000001978799b1d90a23041a_3000_3000.jpg",
+     2560,
+     2560,
+     "2 / 2;M / 2;L / 2;XL / 2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-53e6000001978799b86c0a20e672_3000_3000.jpg",
+     2560,
+     2560,
+     "3 / 3;M / 3;L / 3;XL / 3;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.6,
+   "date": "2026-12-04T05:34:10Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7720221198",
+   "model": "claude-haiku-5-5",
+   "picker": "Grey V-neck Stone Island sweater; candidate 2 matches colour and item but hanger is visible at top, so not fully clean.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7720225168": {
    "candidates": [
     [
@@ -14140,6 +16586,45 @@
    },
    "w": 1919
   },
+  "7720227138": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-391a00000198111aacac0a2304aa_1920_1920.jpg",
+     1920,
+     1920,
+     "1 / 1;S / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-3a0a00000198111af90d0a210256_1920_1920.jpg",
+     1920,
+     1920,
+     "4 / 4;S / 4;M / 4;L / 4;XL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:26:25Z",
+   "dropped": {
+    "same photo twice": 4,
+    "under 900 px (by name)": 7
+   },
+   "found": 13,
+   "h": 1920,
+   "item": "7720227138",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black Maison Margiela hoodie with printed numbers, whole item visible, plain background, no added text or watermark.",
+   "reason": "final check: not clearly better or damaged (Same black hoodie with identical print; image 2 is slightly smaller but clean, not clearly better.)",
+   "src": "https://si.geilicdn.com/pcitem901940024420-391a00000198111aacac0a2304aa_1920_1920.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Same black hoodie with identical print; image 2 is slightly smaller but clean, not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1920
+  },
   "7720227152": {
    "candidates": [
     [
@@ -14188,6 +16673,41 @@
    "src": "https://si.geilicdn.com/pcitem901878418355-19ed000001933dcdca2e0a239846_1536_1920.jpg",
    "status": "skipped",
    "w": 1536
+  },
+  "7720229140": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-2774000001993262902d0a2103bd_3442_4590.jpg",
+     2560,
+     3414,
+     "1 / 1;S / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-0768000001993262b02a0a2303ee_3442_4590.jpg",
+     2560,
+     3414,
+     "2 / 2;S / 2;M / 2;L / 2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-0c0d000001993262d4430a23111a_3442_4590.jpg",
+     2560,
+     3414,
+     "3 / 3;S / 3;M / 3;L / 3;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:27:48Z",
+   "dropped": {
+    "same photo twice": 9,
+    "under 900 px (by name)": 1
+   },
+   "found": 41,
+   "item": "7720229140",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates are multi-view collages showing front and back side by side, with printed graphics and text; none is a single clean product photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
   },
   "7720229198": {
    "candidates": [
@@ -14485,6 +17005,70 @@
    },
    "w": 1000
   },
+  "7720239040": {
+   "candidates": [],
+   "date": "2026-12-04T05:26:18Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 3,
+   "item": "7720239040",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
+   "status": "skipped"
+  },
+  "7720239070": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901944018858-32b20000019738c7971e0a20e284_1279_1706.jpg",
+     1279,
+     1706,
+     "1 / 1;105CM / 1;110CM / 1;115CM / 1;120CM / 1;125CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944018858-0a400000019701174f8c0a23038e_1280_1280.jpg",
+     1280,
+     1280,
+     "New 3 / New 3;105CM / New 3;110CM / New 3;115CM / New 3;120CM / New 3;125CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1820417972-4fbc0000018e66b571630a22d30f_1280_1280.jpg",
+     1280,
+     1280,
+     "20 / 20;105CM / 20;110CM / 20;115CM / 20;120CM / 20;125CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1820417972-4e6f0000018e66b599b30a22e433_1280_1280.jpg",
+     1280,
+     1280,
+     "22 / 22;105CM / 22;110CM / 22;115CM / 22;120CM / 22;125CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1820417972-51170000018e66b60eb60a813276_1280_1280.jpg",
+     1280,
+     1280,
+     "26 / 26;105CM / 26;110CM / 26;115CM / 26;120CM / 26;125CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1820417972-4f0a0000018e66b69f3b0a22d160_1280_1280.jpg",
+     1280,
+     1280,
+     "31 / 31;105CM / 31;110CM / 31;115CM / 31;120CM / 31;125CM"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:26:49Z",
+   "dropped": {
+    "under 900 px (by name)": 22
+   },
+   "found": 41,
+   "item": "7720239070",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show gift boxes, bags, cards or other products; none is a clean single-item photo of the black belt.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7720240988": {
    "candidates": [
     [
@@ -14569,6 +17153,58 @@
    "item": "7720242846",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
+   "status": "skipped"
+  },
+  "7720242970": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901948827435-446c00000196b42cb8890a231316_1074_1074.jpg",
+     1074,
+     1074,
+     "2 / 2;27*18.5*4.5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901948827435-481f00000196b42cb6170a239846_1074_1074.jpg",
+     1074,
+     1074,
+     "3 / 3;27*18.5*4.5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901948827435-486400000196b42cb3bf0a20e7c7_1074_1074.jpg",
+     1074,
+     1074,
+     "4 / 4;27*18.5*4.5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901948827435-447600000196b42cb1c30a2395a3_1074_1074.jpg",
+     1074,
+     1074,
+     "5 / 5;27*18.5*4.5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901948827435-3f2000000196b42caf7b0a2304aa_1074_1074.jpg",
+     1074,
+     1074,
+     "6 / 6;27*18.5*4.5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901948827435-4e8c00000196b42cab5a0a23047e_1074_1074.jpg",
+     1074,
+     1074,
+     "8 / 8;27*18.5*4.5"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:32:11Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 9,
+   "item": "7720242970",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidates show grey, blue, green-gradient, brown and orange versions; the green-gradient candidate 1 has text overlays and a booth background, none are clean g",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7720242974": {
@@ -14799,6 +17435,46 @@
    "status": "skipped",
    "w": 1280
   },
+  "7720250898": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-22f3000001993814ee770a210139_1080_1072.jpg",
+     1080,
+     1072,
+     "4 / 4;M / 4;L / 4;XL / 4;XXL / 4;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-24e200000199381502bc0a811411_1080_1432.jpg",
+     1080,
+     1432,
+     "5 / 5;M / 5;L / 5;XL / 5;XXL / 5;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-69ee000001993bf41eeb0a81347d_1080_1060.jpg",
+     1080,
+     1060,
+     "6 / 6;M / 6;L / 6;XL / 6;XXL / 6;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-691b000001993bf434db0a23038e_1080_1068.jpg",
+     1080,
+     1068,
+     "7 / 7;M / 7;L / 7;XL / 7;XXL / 7;XXXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:26:20Z",
+   "dropped": {
+    "under 900 px (by name)": 4
+   },
+   "found": 8,
+   "item": "7720250898",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates are worn by a person or mannequin with cluttered store or gym backgrounds, or show the wrong colour (black or navy), so none is a clean grey prod",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7720250908": {
    "candidates": [
     [
@@ -14819,6 +17495,18 @@
    "model": "claude-haiku-5-5",
    "picker": "Only candidate 0 has a rack, shoes, box, and watermark; it fails the clean-photo rules.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7720250938": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:04Z",
+   "dropped": {
+    "under 900 px (by name)": 5
+   },
+   "found": 5,
+   "item": "7720250938",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
    "status": "skipped"
   },
   "7720250940": {
@@ -15124,6 +17812,38 @@
    "picker": "Candidate 1 is a black hoodie, not white, and has a flat-lay background; no candidate fully qualifies.",
    "reason": "picker unsure: same_colour, clean not true",
    "status": "skipped"
+  },
+  "7720260712": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901976728963-4a250000019cac8788d30a207569_4143_4143.jpg",
+     2560,
+     2560,
+     "棕色"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:28:02Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 2,
+   "h": 2560,
+   "item": "7720260712",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black Derschutze duffle alone, whole item visible, front view, plain light backdrop; sharp and no text or people.",
+   "reason": "final check: not clearly better or damaged (Image 2 has a missing central embroidered panel showing white background, damaging the product.)",
+   "src": "https://si.geilicdn.com/pcitem901976728963-4a250000019cac8788d30a207569_4143_4143.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.9,
+    "cutout_damage": true,
+    "reason": "Image 2 has a missing central embroidered panel showing white background, damaging the product.",
+    "same_item_and_colour": true
+   },
+   "w": 2560
   },
   "7720262664": {
    "candidates": [
@@ -15489,6 +18209,96 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7720278570": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-232500000194e41c1e520a8133b5_1440_1920.jpg",
+     1440,
+     1920,
+     "B765黑色 / B765黑色;S / B765黑色;M / B765黑色;L / B765黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-232b00000194e41c231d0a8133b5_1440_1920.jpg",
+     1440,
+     1920,
+     "B765白色 / B765白色;S / B765白色;M / B765白色;L / B765白色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-2a1b00000194e41c297e0a239383_1440_1920.jpg",
+     1440,
+     1920,
+     "B765灰色 / B765灰色;S / B765灰色;M / B765灰色;L / B765灰色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-55c700000194e41c33410aa0834c_1440_1920.jpg",
+     1440,
+     1920,
+     "B737灰色 / B737灰色;S / B737灰色;M / B737灰色;L / B737灰色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-235700000194e41c37880a8133b5_1440_1920.jpg",
+     1440,
+     1920,
+     "B737杏色 / B737杏色;S / B737杏色;M / B737杏色;L / B737杏色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-237100000194e41c45890a8133b5_1440_1920.jpg",
+     1440,
+     1920,
+     "B560黑色 / B560黑色;S / B560黑色;M / B560黑色;L / B560黑色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:26:56Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 8,
+   "item": "7720278570",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show a model-stand mannequin, back view, or a studio prop; none is a clean front product photo of the black tee.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7720280644": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1868424702-2ad700000194cc3edb3c0a239646_1080_1080.jpg",
+     1080,
+     1080,
+     "a / a;M / a;L / a;S / a;XS"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1868424702-2d5a00000194cc3ed7390a8134f0_1080_1080.jpg",
+     1080,
+     1080,
+     "3 / 3;XS / 3;S / 3;M / 3;L"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:36:50Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 3,
+   "h": 1080,
+   "item": "7720280644",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same light blue Vivienne Westwood Orb tee, front view, plain background, fully visible, no added text or packaging.",
+   "reason": "final check: not clearly better or damaged (Image 2 has a large chopped, missing bottom section and leftover background blotches, so it is worse.)",
+   "src": "https://si.geilicdn.com/pcitem1868424702-2ad700000194cc3edb3c0a239646_1080_1080.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.9,
+    "cutout_damage": true,
+    "reason": "Image 2 has a large chopped, missing bottom section and leftover background blotches, so it is worse.",
+    "same_item_and_colour": true
+   },
+   "w": 1080
+  },
   "7720284498": {
    "candidates": [
     [
@@ -15757,6 +18567,18 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidates 0 and 4 show black pants but both are front-and-back pairs; candidate 0 has a Chinese watermark and the rest are wrong colours or designs.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7720294430": {
+   "candidates": [],
+   "date": "2026-12-04T05:32:35Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 2,
+   "item": "7720294430",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 2)",
    "status": "skipped"
   },
   "7720304140": {
@@ -16162,6 +18984,80 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
   },
+  "7720312040": {
+   "candidates": [],
+   "date": "2026-12-04T05:34:16Z",
+   "dropped": {
+    "under 900 px (by name)": 13
+   },
+   "found": 13,
+   "item": "7720312040",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 13)",
+   "status": "skipped"
+  },
+  "7720319842": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901976728963-4c1f00000198d0d60ce50a231316_3023_3023.jpg",
+     2560,
+     2560,
+     "1 / 1;S / 1;M / 1;L / 1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-4f0200000198d0d6282b0a20e2c5_2951_2951.jpg",
+     2560,
+     2560,
+     "2 / 2;S / 2;M / 2;L / 2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-78cc00000198d0d64c3f0a23038e_3023_3023.jpg",
+     2560,
+     2560,
+     "3 / 3;S / 3;M / 3;L / 3;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-75f000000198d0d66a5a0a20e7c7_3023_3023.jpg",
+     2560,
+     2560,
+     "4 / 4;S / 4;M / 4;L / 4;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-752c00000198d0d67d7e0a20e273_2777_2777.jpg",
+     2560,
+     2560,
+     "5 / 5;S / 5;M / 5;L / 5;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-77af00000198d0d69bbf0a8134f0_3023_3023.jpg",
+     2560,
+     2560,
+     "6 / 6;S / 6;M / 6;L / 6;XL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:25:50Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 7,
+   "h": 2560,
+   "item": "7720319842",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black MM6 logo sweatshirt flat on a plain background, whole item visible, no text or packaging.",
+   "reason": "final check: not clearly better or damaged (Same black MM6 sweatshirt; new cutout is cleaner but not clearly better overall.)",
+   "src": "https://si.geilicdn.com/pcitem901976728963-4c1f00000198d0d60ce50a231316_3023_3023.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Same black MM6 sweatshirt; new cutout is cleaner but not clearly better overall.",
+    "same_item_and_colour": true
+   },
+   "w": 2560
+  },
   "7720319872": {
    "candidates": [
     [
@@ -16413,6 +19309,26 @@
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
+  "7721409990": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1659291133-1234478995-66af0000019832f6df4c0a22d249_1440_1920.jpg",
+     1440,
+     1920,
+     "1 银色CD小珍珠吊坠项链"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:30:41Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7721409990",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows a Dior necklace with a pendant but has a busy background with other products and a sample pearl charm visible, and the item is not fully clean",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7722182271": {
    "candidates": [
     [
@@ -16653,6 +19569,31 @@
    "src": "https://si.geilicdn.com/pcitem901940024420-056e000001986d8b30110a2301b4_1024_1365.jpg",
    "status": "skipped",
    "w": 1024
+  },
+  "7726568292": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1851173126-00040000019207ff1ed40a8133cc_1000_1000.jpg",
+     1000,
+     1000,
+     "Black without plush / Black plush / Black without plush;S / Black without plush;"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:27:13Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 3,
+   "h": 1000,
+   "item": "7726568292",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same grey Nike sweatpants alone, full item visible, plain studio-like background, front view, no text or packaging.",
+   "reason": "quality gate: item cut off at the photo edge",
+   "src": "https://si.geilicdn.com/pcitem1851173126-00040000019207ff1ed40a8133cc_1000_1000.jpg",
+   "status": "skipped",
+   "w": 1000
   },
   "7727501017": {
    "candidates": [
@@ -17087,6 +20028,28 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7728613923": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-389100000199ff471f6b0a231316_1280_1599.jpg",
+     1280,
+     1599,
+     "黑色 / 黑色;1 / 黑色;2 / 黑色;3 / 黑色;4"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.2,
+   "date": "2026-12-04T05:37:58Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 2,
+   "item": "7728613923",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate 0 is available; it has a Supreme sticker, a hang tag, and a busy grey floor background with shoe racks, violating the clean-photo rules.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7728619813": {
    "candidates": [
     [
@@ -17184,6 +20147,52 @@
    },
    "w": 1080
   },
+  "7728679615": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem2049013171-79c80000019f8dde74470a207569_1080_1080.jpg",
+     1080,
+     1080,
+     "黑色 / 黑色;L（56-58cm）"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-151c0000019559e216990a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "白色 / 白色;L（56-58cm）"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-245c0000019559e21c070aa0834c_1080_1080.jpg",
+     1080,
+     1080,
+     "卡其 / 卡其;L（56-58cm）"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-2a1b0000019559e2226b0a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "粉色 / 粉色;L（56-58cm）"
+    ],
+    [
+     "https://si.geilicdn.com/open1839861941-252808396-22ad0000019559e22efb0aa08290_1080_1080.jpg",
+     1080,
+     1080,
+     "棕色 / 棕色;L（56-58cm）"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:36:57Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 7,
+   "item": "7728679615",
+   "model": "claude-haiku-5-5",
+   "picker": "No candidate shows a navy Celine cap cleanly; candidates are black, white, khaki, pink, brown, and all are held or boxed.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7730597661": {
    "candidates": [
     [
@@ -17254,6 +20263,60 @@
     "same_item_and_colour": true
    },
    "w": 1440
+  },
+  "7731431294": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1755535419-1234478995-5f160000019d2525ce7e0a8115c2_1080_1080.jpg",
+     1080,
+     1080,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1755535419-1234478995-5ee50000019d2525c7650a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "长袖小马刺绣【黑色】 / 长袖小马刺绣【黑色】;S / 长袖小马刺绣【黑色】;M / 长袖小马刺绣【黑色】;L / 长袖小马刺绣【黑色】;XL / 长袖小马刺绣"
+    ],
+    [
+     "https://si.geilicdn.com/open1755535419-1234478995-798e0000019d2525d6ae0a23b4de_1080_1080.jpg",
+     1080,
+     1080,
+     "长袖小马刺绣【白色】 / 长袖小马刺绣【白色】;S / 长袖小马刺绣【白色】;M / 长袖小马刺绣【白色】;L / 长袖小马刺绣【白色】;XL / 长袖小马刺绣"
+    ],
+    [
+     "https://si.geilicdn.com/open1755535419-1234478995-75960000019d2525beef0a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "长袖小马刺绣【藏蓝色】 / 长袖小马刺绣【藏蓝色】;S / 长袖小马刺绣【藏蓝色】;M / 长袖小马刺绣【藏蓝色】;L / 长袖小马刺绣【藏蓝色】;XL / 长"
+    ],
+    [
+     "https://si.geilicdn.com/open1755535419-1234478995-79170000019d2525e8640aa08239_1080_1080.jpg",
+     1080,
+     1080,
+     "长袖小马刺绣【花灰】 / 长袖小马刺绣【花灰】;S / 长袖小马刺绣【花灰】;M / 长袖小马刺绣【花灰】;L / 长袖小马刺绣【花灰】;XL / 长袖小马刺绣"
+    ]
+   ],
+   "choice": 4,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:39:28Z",
+   "dropped": {},
+   "found": 5,
+   "h": 1080,
+   "item": "7731431294",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 4 shows the same heather grey Polo long sleeve tee, front view, plain background, no person or packaging.",
+   "reason": "final check: not clearly better or damaged (Image 2 has missing chunks and jagged leftover background at the hem, so it is not better.)",
+   "src": "https://si.geilicdn.com/open1755535419-1234478995-79170000019d2525e8640aa08239_1080_1080.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.92,
+    "cutout_damage": true,
+    "reason": "Image 2 has missing chunks and jagged leftover background at the hem, so it is not better.",
+    "same_item_and_colour": true
+   },
+   "w": 1080
   },
   "7731478698": {
    "candidates": [
@@ -17692,6 +20755,56 @@
    "status": "skipped",
    "w": 1300
   },
+  "7738696545": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-25ff000001968c3c51cc0a22d249_1000_1000.jpg",
+     1000,
+     1000,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-261d000001968c3c6b8a0a22d249_1000_1000.jpg",
+     1000,
+     1000,
+     "1 / 1;28 / 1;30 / 1;32 / 1;34 / 1;36"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-16b5000001968c3c6d840a23b491_1000_1000.jpg",
+     1000,
+     1000,
+     "2 / 2;28 / 2;30 / 2;32 / 2;34 / 2;36"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-1aaf000001968c3c6f480a231226_1000_1000.jpg",
+     1000,
+     1000,
+     "3 / 3;28 / 3;30 / 3;32 / 3;34 / 3;36"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-3554000001968c3c717e0a8133b0_1000_1000.jpg",
+     1000,
+     1000,
+     "4 / 4;28 / 4;30 / 4;32 / 4;34 / 4;36"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-2ff7000001968c3c72d20aa0834c_1000_1000.jpg",
+     1000,
+     1000,
+     "5 / 5;28 / 5;30 / 5;32 / 5;34 / 5;36"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:35:40Z",
+   "dropped": {},
+   "found": 27,
+   "item": "7738696545",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a grid of many jeans; candidate 1 is front and back side by side; candidates 2-5 are front and back pairs or wrong colours; none is a clean singl",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7742892345": {
    "candidates": [
     [
@@ -17809,6 +20922,46 @@
    "item": "7742971735",
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 is worn by a mannequin head and torso; not a clean product photo, so none qualifies cleanly. Candidate 1 is black.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7742971743": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-51d00000019d389b78960a21146b_1089_1080.jpg",
+     1089,
+     1080,
+     "浅蓝色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-11d40000019d389b7a9f0a239646_1099_1080.jpg",
+     1099,
+     1080,
+     "宝蓝色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-7b900000019d389b7e870a20e672_1103_1080.jpg",
+     1103,
+     1080,
+     "咖啡色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-25fc0000019d389b7c8f0a8133cc_1136_1080.jpg",
+     1136,
+     1080,
+     "黑色"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.55,
+   "date": "2026-12-04T05:39:36Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 5,
+   "item": "7742971743",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 matches the light blue tie but sits on a yellow Louis Vuitton box, which is packaging in the background, so it is not fully clean.",
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
@@ -17946,6 +21099,52 @@
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
+  "7745930036": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-47720000019d389eaa290a2103bd_1080_1080.jpg",
+     1080,
+     1080,
+     "白色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-75790000019d389eb4070a20e2c5_1080_1080.jpg",
+     1080,
+     1080,
+     "黑白"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-4d7b0000019d389eb0640a2394a4_1080_1080.jpg",
+     1080,
+     1080,
+     "黑色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-226c0000019d389eae660a2301b4_1080_1080.jpg",
+     1080,
+     1080,
+     "深蓝色"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-3ba10000019d389eb2540a8132bd_1080_1080.jpg",
+     1080,
+     1080,
+     "红色"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:32:42Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 6,
+   "item": "7745930036",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidates show navy tie only with orange box or bag behind it; candidate 3 has box, candidate 0 is grey, no clean navy photo available.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7746892174": {
    "candidates": [
     [
@@ -18040,6 +21239,28 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 has a Supreme watermark logo in the corner and a model-like graphic; not clean. Candidates 1 and 2 are wrong colours.",
    "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7746965908": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-52b3000001994c3d285d0a20e672_1280_1280.jpg",
+     1280,
+     1280,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:34:55Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 2,
+   "item": "7746965908",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate shows two jackets on hangers with a poster, clapperboard and busy background; not a clean single-item photo.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7746996952": {
@@ -18203,6 +21424,56 @@
     "same_item_and_colour": true
    },
    "w": 1080
+  },
+  "7755266186": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901954779155-0a1d000001979c247ec30a20e7c7_1170_1505.jpg",
+     1170,
+     1505,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1704030045-1234478995-06070000019795f9b8d60a8133b0_1600_1600.jpg",
+     1600,
+     1600,
+     "A / A;M / A;XL / A;L / A;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1704030045-1234478995-0de70000019795f9c7b40a231226_1600_1600.jpg",
+     1600,
+     1600,
+     "B / B;M / B;XL / B;L / B;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1704030045-1234478995-06130000019795f9ca4b0a8133b0_1600_1600.jpg",
+     1600,
+     1600,
+     "C / C;M / C;XL / C;L / C;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1704030045-1234478995-06020000019795f9cc520a23b4de_2160_2160.jpg",
+     2160,
+     2160,
+     "D / D;M / D;XL / D;L / D;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1704030045-1234478995-04330000019795f9cf220a8115c2_2160_2160.jpg",
+     2160,
+     2160,
+     "E / E;M / E;XL / E;L / E;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.5,
+   "date": "2026-12-04T05:39:40Z",
+   "dropped": {},
+   "found": 28,
+   "item": "7755266186",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is navy Moncler vest but shows hanger and wall background, not clean product shot.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
   },
   "7755303278": {
    "candidates": [
@@ -18737,6 +22008,28 @@
    "item": "7767919227",
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 is shorts, not sweatpants; it shows a hanger and a textured grey wall background, so it fails the item and clean checks.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7767929167": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem2068952840-6f790000019e78dc94ac0a239646_1200_1600.jpg",
+     1200,
+     1600,
+     "黑色 / 黑色;18*6*12"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:27:17Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 3,
+   "item": "7767929167",
+   "model": "claude-haiku-5-5",
+   "picker": "Only candidate 0 is shown held by a hand, violating the no-person rule.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -20448,6 +23741,68 @@
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
+  "7774473485": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-1a390000019e70f4de460a231226_1280_1280.jpg",
+     1280,
+     1280,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-1a3b0000019e70f4f4020a231226_1280_1280.jpg",
+     1280,
+     1280,
+     "粉红色 / 粉红色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-08b60000019e70f4f8480a8115c2_1280_1280.jpg",
+     1280,
+     1280,
+     "深灰色 / 深灰色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-00900000019e70f4fc800a8133b0_1280_1280.jpg",
+     1280,
+     1280,
+     "卡其色 / 卡其色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-22430000019e70f500ec0a23b4de_1280_1280.jpg",
+     1280,
+     1280,
+     "浅灰色 / 浅灰色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open450311621-1234478995-21480000019e70f505590a23b491_1280_1280.jpg",
+     1280,
+     1280,
+     "深红色 / 深红色;均码"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:35:48Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 7,
+   "h": 1280,
+   "item": "7774473485",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same light blue and black GG beanie, whole item visible, plain fabric background, no text or packaging.",
+   "reason": "final check: not clearly better or damaged (Image 2 has visible cut-out damage: missing chunks of the GG pattern and blurred patches, not clearly better.)",
+   "src": "https://si.geilicdn.com/open450311621-1234478995-1a390000019e70f4de460a231226_1280_1280.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.85,
+    "cutout_damage": true,
+    "reason": "Image 2 has visible cut-out damage: missing chunks of the GG pattern and blurred patches, not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1280
+  },
   "7775071489": {
    "candidates": [
     [
@@ -20638,6 +23993,56 @@
    "model": "claude-haiku-5-5",
    "picker": "All candidates show the item in a box, on a book, or on a wooden surface with props; none is a plain clean product shot.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7775370853": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-4add0000019575769cab0aa0834c_1080_1440.jpg",
+     1080,
+     1440,
+     "7 / 7;S 45-57.5kg / 7;M 57.5-67.5kg / 7;L 67.5-77.5kg / 7;XL 77.5-87.5kg / 7;2XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-4beb000001957576d9660a8115c2_1080_1440.jpg",
+     1080,
+     1440,
+     "1 / 1;S 45-57.5kg / 1;M 57.5-67.5kg / 1;L 67.5-77.5kg / 1;XL 77.5-87.5kg / 1;2XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-535f000001957576e06e0a23b4de_1080_1440.jpg",
+     1080,
+     1440,
+     "2 / 2;S 45-57.5kg / 2;M 57.5-67.5kg / 2;L 67.5-77.5kg / 2;XL 77.5-87.5kg / 2;2XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-4bfd000001957576e6580a8115c2_1080_1440.jpg",
+     1080,
+     1440,
+     "3 / 3;S 45-57.5kg / 3;M 57.5-67.5kg / 3;L 67.5-77.5kg / 3;XL 77.5-87.5kg / 3;2XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-3bb2000001957576eda00a23b491_1080_1440.jpg",
+     1080,
+     1440,
+     "4 / 4;S 45-57.5kg / 4;M 57.5-67.5kg / 4;L 67.5-77.5kg / 4;XL 77.5-87.5kg / 4;2XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-5345000001957576ceba0a23b4de_1080_1440.jpg",
+     1080,
+     1440,
+     "5 / 5;S 45-57.5kg / 5;M 57.5-67.5kg / 5;L 67.5-77.5kg / 5;XL 77.5-87.5kg / 5;2XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.45,
+   "date": "2026-12-04T05:28:46Z",
+   "dropped": {},
+   "found": 10,
+   "item": "7775370853",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black cross pants but has a Balenciaga backdrop with text, plus slight blur and distressing; not fully clean.",
+   "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
   "7775376727": {
@@ -21291,6 +24696,56 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7775491919": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-239e0000019497919e960a232357_1080_1080.jpg",
+     1080,
+     1080,
+     "1 / 1;M / 1;L / 1;XL / 1;XXL / 1;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-3ff1000001949791a2060a239383_1080_1080.jpg",
+     1080,
+     1080,
+     "2 / 2;M / 2;L / 2;XL / 2;XXL / 2;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-3863000001949791af4a0a8133b5_1080_1080.jpg",
+     1080,
+     1080,
+     "3 / 3;M / 3;L / 3;XL / 3;XXL / 3;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-3fff000001949791bc510a239383_1080_1080.jpg",
+     1080,
+     1080,
+     "8 / 8;M / 8;L / 8;XL / 8;XXL / 8;XXXL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:36:00Z",
+   "dropped": {
+    "under 900 px (by name)": 7
+   },
+   "found": 11,
+   "h": 1080,
+   "item": "7775491919",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a clean front view of the red camo Bape sweatshirt on a plain light background, fully visible and sharp.",
+   "reason": "final check: not clearly better or damaged (Same red camo Bape sweatshirt; image 2 is sharper but not clearly superior overall.)",
+   "src": "https://si.geilicdn.com/open1648936853-1234478995-239e0000019497919e960a232357_1080_1080.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": false,
+    "reason": "Same red camo Bape sweatshirt; image 2 is sharper but not clearly superior overall.",
+    "same_item_and_colour": true
+   },
+   "w": 1080
+  },
   "7775493835": {
    "candidates": [
     [
@@ -21394,6 +24849,44 @@
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
+  "7776011149": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-07260000019dda5203010a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "白色 / 白色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-03ee0000019dda52066a0a231226_1080_1080.jpg",
+     1080,
+     1080,
+     "黑色 / 黑色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-03fa0000019dda520d150a231226_1080_1080.jpg",
+     1080,
+     1080,
+     "咖色 / 咖色;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-710e0000019dda5209bf0a8115c2_1080_1080.jpg",
+     1080,
+     1080,
+     "棕色 / 棕色;均码"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:32:36Z",
+   "dropped": {},
+   "found": 4,
+   "item": "7776011149",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show hanger, rack or busy background; none is a clean product photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7776104997": {
    "candidates": [
     [
@@ -21452,6 +24945,56 @@
     "confidence": 0.8,
     "cutout_damage": true,
     "reason": "Image 2 is cleaner and sharper, but the cutout shows jagged edges and a leftover hanger hook at top.",
+    "same_item_and_colour": true
+   },
+   "w": 1280
+  },
+  "7776161299": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-26a600000198733618d20a21146b-unadjust_1280_1278.png",
+     1280,
+     1278,
+     "621-1 / 621-1;毛圈;S / 621-1;毛圈;M / 621-1;毛圈;L / 621-1;毛圈;XL / 621-1;毛圈;2XL / 621-"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-617200000198733b3cc90a239846-unadjust_1280_1278.png",
+     1280,
+     1278,
+     "621-2 / 621-2;毛圈;S / 621-2;毛圈;M / 621-2;毛圈;L / 621-2;毛圈;XL / 621-2;毛圈;2XL / 621-"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-638600000198733b52860a81347d-unadjust_1280_1278.png",
+     1280,
+     1278,
+     "621-3 / 621-3;毛圈;S / 621-3;毛圈;M / 621-3;毛圈;L / 621-3;毛圈;XL / 621-3;毛圈;2XL / 621-"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-61eb00000198733b67f70a2395e5-unadjust_1280_1278.png",
+     1280,
+     1278,
+     "637-2 / 637-2;毛圈;S / 637-2;毛圈;M / 637-2;毛圈;L / 637-2;毛圈;XL / 637-2;毛圈;2XL / 637-"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:34:26Z",
+   "dropped": {
+    "same photo twice": 8
+   },
+   "found": 39,
+   "h": 1278,
+   "item": "7776161299",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same grey hoodie with the printed graphic, front view, plain light background, no text overlay or person.",
+   "reason": "final check: not clearly better or damaged (Same grey hoodie; new image is cleaner on white but similar sharpness and size.)",
+   "src": "https://si.geilicdn.com/pcitem901940024420-26a600000198733618d20a21146b-unadjust_1280_1278.png",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.85,
+    "cutout_damage": false,
+    "reason": "Same grey hoodie; new image is cleaner on white but similar sharpness and size.",
     "same_item_and_colour": true
    },
    "w": 1280
@@ -21928,6 +25471,32 @@
    },
    "w": 1080
   },
+  "7776267895": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-47810000019da9f8bc9b0a22d249_1066_1066.jpg",
+     1066,
+     1066,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-462f0000019da9fd1c6b0aa08239_1440_1920.jpg",
+     1440,
+     1920,
+     "黑色 / 黑色;28 / 黑色;30 / 黑色;32 / 黑色;34 / 黑色;36"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.6,
+   "date": "2026-12-04T05:36:10Z",
+   "dropped": {},
+   "found": 2,
+   "item": "7776267895",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 shows the same grey cross-print jeans but still has a hanger and a busy background.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7776276539": {
    "candidates": [
     [
@@ -22244,6 +25813,61 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 10)",
    "status": "skipped"
+  },
+  "7776697158": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-17f000000198c20ed6b50a22d249_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-150300000198c20ede2c0a23b4de_1276_1702.jpg",
+     1276,
+     1702,
+     "11 / 11;M / 11;L / 11;XL / 11;2XL / 11;3XL / 11;4XL / 11;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-180400000198c20ee17c0a22d249_1276_1702.jpg",
+     1276,
+     1702,
+     "12 / 12;M / 12;L / 12;XL / 12;2XL / 12;3XL / 12;4XL / 12;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-151500000198c20ee6aa0a23b4de_1200_1200.jpg",
+     1200,
+     1200,
+     "1 / 1;M / 1;L / 1;XL / 1;2XL / 1;3XL / 1;4XL / 1;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-740200000198c20ee8ae0aa0c791_1200_1200.jpg",
+     1200,
+     1200,
+     "2 / 2;M / 2;L / 2;XL / 2;2XL / 2;3XL / 2;4XL / 2;均码"
+    ],
+    [
+     "https://si.geilicdn.com/open1816157699-1234478995-134b00000198c20eea7a0a23b491_1200_1200.jpg",
+     1200,
+     1200,
+     "3 / 3;M / 3;L / 3;XL / 3;2XL / 3;3XL / 3;4XL / 3;均码"
+    ]
+   ],
+   "choice": 3,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:33:16Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 39,
+   "h": 1200,
+   "item": "7776697158",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 3 shows the black North Face Nuptse jacket alone, front view, plain light background, no hanger text or watermark.",
+   "reason": "quality gate: item cut off at the photo edge",
+   "src": "https://si.geilicdn.com/open1816157699-1234478995-151500000198c20ee6aa0a23b4de_1200_1200.jpg",
+   "status": "skipped",
+   "w": 1200
   },
   "7776723880": {
    "candidates": [
@@ -23184,6 +26808,120 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7778369566": {
+   "candidates": [],
+   "date": "2026-12-04T05:42:07Z",
+   "dropped": {
+    "under 900 px (by name)": 13
+   },
+   "found": 13,
+   "item": "7778369566",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 13)",
+   "status": "skipped"
+  },
+  "7778386448": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-2531000001967f3462700a231226_1087_1087.jpg",
+     1087,
+     1087,
+     "黑色 / 黑色;XS / 黑色;S / 黑色;M / 黑色;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-2163000001967f34739a0a23b491_1119_1119.jpg",
+     1119,
+     1119,
+     "白色 / 白色;XS / 白色;S / 白色;M / 白色;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1675274933-1234478995-2575000001967f34781a0a231226_1080_1080.jpg",
+     1080,
+     1080,
+     "红色 / 红色;XS / 红色;S / 红色;M / 红色;L"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:31:09Z",
+   "dropped": {},
+   "found": 3,
+   "h": 1087,
+   "item": "7778386448",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black Fortnite Balenciaga tee alone, whole item visible, plain light background, no hanger body or added text beyond product print.",
+   "reason": "final check: not clearly better or damaged (Image 2 is smaller and the hanger is removed, but the cutout shows jagged edges and clipped sleeves.)",
+   "src": "https://si.geilicdn.com/open1675274933-1234478995-2531000001967f3462700a231226_1087_1087.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": true,
+    "reason": "Image 2 is smaller and the hanger is removed, but the cutout shows jagged edges and clipped sleeves.",
+    "same_item_and_colour": true
+   },
+   "w": 1087
+  },
+  "7778387490": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-1b8e000001950f100bf80aa08290_1512_2016.jpg",
+     1512,
+     2016,
+     "A4 / A4;XS / A4;S / A4;M / A4;L / A4;XL / A4;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-23f0000001950f1016a10a8133b0_1512_2016.jpg",
+     1512,
+     2016,
+     "A1 / A1;XS / A1;S / A1;M / A1;L / A1;XL / A1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-0d8a000001950f1020060a23b491_1512_2016.jpg",
+     1512,
+     2016,
+     "A2 / A2;XS / A2;S / A2;M / A2;L / A2;XL / A2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-1b86000001950f100f4e0a22d249_1512_2016.jpg",
+     1512,
+     2016,
+     "A3 / A3;XS / A3;S / A3;M / A3;L / A3;XL / A3;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-1b9e000001950f105b150a22d249_2500_2500.jpg",
+     2500,
+     2500,
+     "1 / 1;XS / 1;S / 1;M / 1;L / 1;XL / 1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1823866485-1234478995-240e000001950f1060fd0a8133b0_2500_2500.jpg",
+     2500,
+     2500,
+     "2 / 2;XS / 2;S / 2;M / 2;L / 2;XL / 2;XXL"
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:28:22Z",
+   "dropped": {},
+   "found": 16,
+   "h": 2016,
+   "item": "7778387490",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the white Balenciaga Paris BB hoodie alone, front view, plain background, no hanger or text overlay.",
+   "reason": "final check: not clearly better or damaged (Image 2 is the same hoodie but has missing edges and chopped hood/cuff areas, not clearly better.)",
+   "src": "https://si.geilicdn.com/open1823866485-1234478995-1b8e000001950f100bf80aa08290_1512_2016.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.72,
+    "cutout_damage": true,
+    "reason": "Image 2 is the same hoodie but has missing edges and chopped hood/cuff areas, not clearly better.",
+    "same_item_and_colour": true
+   },
+   "w": 1512
+  },
   "7778392674": {
    "candidates": [
     [
@@ -23495,6 +27233,56 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7778421840": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-159a0000019928423ec50a8133b0_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-02400000019928427cd40aa0229a_1200_1200.jpg",
+     1200,
+     1200,
+     "3804：宝蓝 / 3804：宝蓝;S / 3804：宝蓝;M / 3804：宝蓝;L / 3804：宝蓝;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-1a9d000001992842890f0a231226_1200_1200.jpg",
+     1200,
+     1200,
+     "3804：粉色 / 3804：粉色;S / 3804：粉色;M / 3804：粉色;L / 3804：粉色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-15ba00000199284291c80a8133b0_1200_1200.jpg",
+     1200,
+     1200,
+     "3806：宝蓝 / 3806：宝蓝;S / 3806：宝蓝;M / 3806：宝蓝;L / 3806：宝蓝;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-17c50000019928429c430a23b4de_1200_1200.jpg",
+     1200,
+     1200,
+     "3806：咖啡色 / 3806：咖啡色;S / 3806：咖啡色;M / 3806：咖啡色;L / 3806：咖啡色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open315631804-1234478995-141f000001992842a6b30a8115c2_1200_1200.jpg",
+     1200,
+     1200,
+     "3808：黑色 / 3808：黑色;S / 3808：黑色;M / 3808：黑色;L / 3808：黑色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:33:28Z",
+   "dropped": {},
+   "found": 38,
+   "item": "7778421840",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates are multi-view or collage images, or show a different colourway; none is a clean single-view photo of the black pink hoodie.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7778423900": {
    "candidates": [
     [
@@ -23669,6 +27457,18 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7778430710": {
+   "candidates": [],
+   "date": "2026-12-04T05:27:47Z",
+   "dropped": {
+    "under 900 px (by name)": 6
+   },
+   "found": 6,
+   "item": "7778430710",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 6)",
+   "status": "skipped"
+  },
   "7778444444": {
    "candidates": [],
    "date": "2026-11-12T19:31:04Z",
@@ -23743,6 +27543,46 @@
    },
    "w": 1000
   },
+  "7778455628": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1853146973-1234478995-3bc100000198a244f6210a231226_1080_1080.jpg",
+     1080,
+     1080,
+     "藏青 / 藏青;S / 藏青;M / 藏青;L / 藏青;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1984319327-1020000001998f6e1c710a2396f4_1000_1000.jpg",
+     1000,
+     1000,
+     "灰色 / 灰色;S / 灰色;M / 灰色;L / 灰色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1984319327-67de000001998f6dc7550a811411_1000_1000.jpg",
+     1000,
+     1000,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1984319327-15d8000001998f6e098f0a230115_1000_1000.jpg",
+     1000,
+     1000,
+     "宝蓝色 / 宝蓝色;S / 宝蓝色;M / 宝蓝色;L / 宝蓝色;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:37:04Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 5,
+   "item": "7778455628",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is navy and same item but is a styled photo on wood floor with shadows, not a plain background.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7778466112": {
    "candidates": [
     [
@@ -23805,6 +27645,58 @@
    "item": "7778475898",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 41)",
+   "status": "skipped"
+  },
+  "7778481842": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1842056477-40370000018e50cb850e0a22d30f_1512_2016.jpg",
+     1512,
+     2016,
+     "04 / 04;EU 90CM / 04;EU 95CM / 04;EU 100CM / 04;EU 105CM / 04;EU 110CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1842056477-3f130000018e50cb888d0a20e2c5_1080_1080.jpg",
+     1080,
+     1080,
+     "05 / 05;EU 90CM / 05;EU 95CM / 05;EU 100CM / 05;EU 105CM / 05;EU 110CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1842056477-40460000018e50cb8a590a8134f0_1080_1080.jpg",
+     1080,
+     1080,
+     "06 / 06;EU 90CM / 06;EU 95CM / 06;EU 100CM / 06;EU 105CM / 06;EU 110CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1842056477-40860000018e50cb8bf30a23136f_1080_1080.jpg",
+     1080,
+     1080,
+     "07 / 07;EU 90CM / 07;EU 95CM / 07;EU 100CM / 07;EU 105CM / 07;EU 110CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1842056477-40940000018e50cb8e3f0a20e273_1080_1080.jpg",
+     1080,
+     1080,
+     "08 / 08;EU 90CM / 08;EU 95CM / 08;EU 100CM / 08;EU 105CM / 08;EU 110CM"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1842056477-3f650000018e50cb90bd0a2102d0_1536_2048.jpg",
+     1536,
+     2048,
+     "09 / 09;EU 90CM / 09;EU 95CM / 09;EU 100CM / 09;EU 105CM / 09;EU 110CM"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:39:51Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 15,
+   "item": "7778481842",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is black with a silver buckle and includes a shopping bag in the background; not brown.",
+   "reason": "picker unsure: same_colour, clean not true",
    "status": "skipped"
   },
   "7778484004": {
@@ -24123,6 +28015,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 4)",
    "status": "skipped"
   },
+  "7778955358": {
+   "candidates": [],
+   "date": "2026-12-04T05:31:42Z",
+   "dropped": {
+    "under 900 px (by name)": 26
+   },
+   "found": 26,
+   "item": "7778955358",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 26)",
+   "status": "skipped"
+  },
   "7779001520": {
    "candidates": [],
    "date": "2026-11-12T12:59:36Z",
@@ -24365,6 +28269,32 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 36)",
    "status": "skipped"
   },
+  "7779175324": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-688b0000019dd96cda940aa08239_1080_1080.jpg",
+     1080,
+     1080,
+     "蓝色 / 蓝色;S / 蓝色;M / 蓝色;L"
+    ],
+    [
+     "https://si.geilicdn.com/open1629140231-1234478995-61ea0000019dd96cdedf0aa08269_1080_1080.jpg",
+     1080,
+     1080,
+     "白色 / 白色;S / 白色;M / 白色;L"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.6,
+   "date": "2026-12-04T05:28:53Z",
+   "dropped": {},
+   "found": 2,
+   "item": "7779175324",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 matches the light blue tee but shows a hanger and a wall/rack background, so it is not clean.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
   "7779184980": {
    "candidates": [
     [
@@ -24415,6 +28345,59 @@
    "model": "claude-haiku-5-5",
    "picker": "No candidate shows a black Nike vest cleanly; candidates show other garments or are not a matching black vest.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7779188576": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-07c1000001976c4df6360a23b4de_1920_1280.jpg",
+     1920,
+     1280,
+     "1 / 1;S / 1;M / 1;L / 1;XL / 1;XXL / 1;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-05f7000001976c4df84a0a8115c2_1500_1500.jpg",
+     1500,
+     1500,
+     "2 / 2;S / 2;M / 2;L / 2;XL / 2;XXL / 2;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-05b4000001976c4dfa450a23b491_1920_1280.jpg",
+     1920,
+     1280,
+     "3 / 3;S / 3;M / 3;L / 3;XL / 3;XXL / 3;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-3ab6000001976c4dfc9a0aa0c79f_1920_1280.jpg",
+     1920,
+     1280,
+     "4 / 4;S / 4;M / 4;L / 4;XL / 4;XXL / 4;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-1008000001976c4e01bb0a231226_1920_1280.jpg",
+     1920,
+     1280,
+     "6 / 6;S / 6;M / 6;L / 6;XL / 6;XXL / 6;XXXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1648936853-1234478995-07dd000001976c4e047c0a8133b0_1500_1500.jpg",
+     1500,
+     1500,
+     "7 / 7;S / 7;M / 7;L / 7;XL / 7;XXL / 7;XXXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:37:13Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 1
+   },
+   "found": 39,
+   "item": "7779188576",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a black hoodie but shows a collage-style print and stray hardware; back view only, not a clean front product shot.",
+   "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
   "7779188625": {
@@ -25249,6 +29232,18 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7780752928": {
+   "candidates": [],
+   "date": "2026-12-04T05:42:09Z",
+   "dropped": {
+    "under 900 px (by name)": 10
+   },
+   "found": 10,
+   "item": "7780752928",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 10)",
+   "status": "skipped"
+  },
   "7780770710": {
    "candidates": [
     [
@@ -25545,6 +29540,18 @@
    "reason": "picker unsure: same_colour not true",
    "status": "skipped"
   },
+  "7781819648": {
+   "candidates": [],
+   "date": "2026-12-04T05:33:38Z",
+   "dropped": {
+    "under 900 px (by name)": 21
+   },
+   "found": 21,
+   "item": "7781819648",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 21)",
+   "status": "skipped"
+  },
   "7782075432": {
    "candidates": [
     [
@@ -25797,6 +29804,32 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7782262086": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901983308669-5bfe00000199938e3c1f0a23047e_1080_1080.jpg",
+     1080,
+     1080,
+     "2"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901983308669-5e2900000199938e3e3a0a207569_1080_1080.jpg",
+     1080,
+     1080,
+     "1"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:37:23Z",
+   "dropped": {},
+   "found": 2,
+   "item": "7782262086",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows a hand, a box and a bag behind the item; candidate 1 shows a hand holding the item, a box and a bag, and a beige colourway, so neither qualifi",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7782851148": {
    "candidates": [
     [
@@ -25937,6 +29970,18 @@
    },
    "w": 1000
   },
+  "7785612869": {
+   "candidates": [],
+   "date": "2026-12-04T05:33:41Z",
+   "dropped": {
+    "under 900 px (by name)": 25
+   },
+   "found": 25,
+   "item": "7785612869",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 25)",
+   "status": "skipped"
+  },
   "7785713672": {
    "candidates": [
     [
@@ -25963,6 +30008,58 @@
    "item": "7785713672",
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 shows black Arc'teryx shorts but hangs on a wooden hanger with a striped wall background, breaking the clean-product rule.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
+  },
+  "7786134839": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901944276143-5fbd00000196728284460a20e2c5_1080_1440.jpg",
+     1080,
+     1440,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944276143-5fec000001967283200b0a20e2c5_1080_1440.jpg",
+     1080,
+     1440,
+     "1 / 1;S / 1;M / 1;L / 1;XL / 1;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944276143-5d3a00000196728333090a210256_1080_1440.jpg",
+     1080,
+     1440,
+     "2 / 2;S / 2;M / 2;L / 2;XL / 2;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944276143-6f6000000196728359d90a23037f_1512_1512.jpg",
+     1512,
+     1512,
+     "4 / 4;S / 4;M / 4;L / 4;XL / 4;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944276143-5e9e0000019672838ac30a231316_1512_2016.jpg",
+     1512,
+     2016,
+     "5 / 5;S / 5;M / 5;L / 5;XL / 5;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901944276143-58fd0000019672839e590a2304aa_1080_1440.jpg",
+     1080,
+     1440,
+     "6 / 6;S / 6;M / 6;L / 6;XL / 6;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:37:27Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 20,
+   "item": "7786134839",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is the same white Burberry tee with blue print but still shows a hanger, rack and shop boxes in background, so not clean.",
    "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
@@ -26723,6 +30820,40 @@
    },
    "w": 1080
   },
+  "7791516904": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901940024420-21f10000019e5cdcda080a20e672_1080_1438.jpg",
+     1080,
+     1438,
+     "白色 / 白色;S / 白色;M / 白色;L / 白色;XL / 白色;2XL / 白色;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-4b900000019e5cdcde670a207569_1080_1439.jpg",
+     1080,
+     1439,
+     "灰色 / 灰色;S / 灰色;M / 灰色;L / 灰色;XL / 灰色;2XL / 灰色;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901940024420-54a90000019e5cdce36c0a2301b4_1080_1440.jpg",
+     1080,
+     1440,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL / 黑色;2XL / 黑色;3XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:34:18Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 4,
+   "item": "7791516904",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is white and shows a hanger and rack, not a clean photo; colour does not match cream.",
+   "reason": "picker unsure: same_colour, clean not true",
+   "status": "skipped"
+  },
   "7791520766": {
    "candidates": [
     [
@@ -26988,6 +31119,58 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 4)",
    "status": "skipped"
   },
+  "7796470281": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5ee30000019f0e1bcb4a0a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-6fc50000019f0e1be60b0a8115c2_1080_1439.jpg",
+     1080,
+     1439,
+     "黑色 / 黑色;S / 黑色;M / 黑色;L / 黑色;XL / 黑色;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-013e0000019f0e1bf0280aa08239_1080_1439.jpg",
+     1080,
+     1439,
+     "粉色 / 粉色;S / 粉色;M / 粉色;L / 粉色;XL / 粉色;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5ef30000019f0e1bf49e0a8133b0_1080_1439.jpg",
+     1080,
+     1439,
+     "蓝色 / 蓝色;S / 蓝色;M / 蓝色;L / 蓝色;XL / 蓝色;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-7ab60000019f0e1bf8520a23b491_1080_1439.jpg",
+     1080,
+     1439,
+     "紫色 / 紫色;S / 紫色;M / 紫色;L / 紫色;XL / 紫色;XXL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5ef50000019f0e1bfc930a8133b0_1080_1439.jpg",
+     1080,
+     1439,
+     "灰色 / 灰色;S / 灰色;M / 灰色;L / 灰色;XL / 灰色;XXL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:31:16Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 9,
+   "item": "7796470281",
+   "model": "claude-haiku-5-5",
+   "picker": "No candidate shows the white Aspire top alone on a plain background; all are styled flatlays, lifestyle, or multi-colour collages with boxes and other products.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7796555395": {
    "candidates": [
     [
@@ -27036,6 +31219,18 @@
    },
    "w": 1500
   },
+  "7796573583": {
+   "candidates": [],
+   "date": "2026-12-04T05:34:25Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "7796573583",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
   "7796593507": {
    "candidates": [],
    "date": "2026-11-19T13:50:22Z",
@@ -27070,6 +31265,70 @@
    "item": "7796601323",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
+   "status": "skipped"
+  },
+  "7796621011": {
+   "candidates": [],
+   "date": "2026-12-04T05:35:05Z",
+   "dropped": {
+    "under 900 px (by name)": 14
+   },
+   "found": 14,
+   "item": "7796621011",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 14)",
+   "status": "skipped"
+  },
+  "7796621295": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-70b90000019f0e6b0e310a8133b0_1920_1920.jpg",
+     1920,
+     1920,
+     "8963黑/卫衣 / 8963黑/卫衣;S / 8963黑/卫衣;M / 8963黑/卫衣;L / 8963黑/卫衣;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-06b00000019f0e6b1a5b0a231226_1920_1920.jpg",
+     1920,
+     1920,
+     "5787灰/裤子 / 5787灰/裤子;S / 5787灰/裤子;M / 5787灰/裤子;L / 5787灰/裤子;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-131c0000019f0e6b27d30aa08239_1920_1920.jpg",
+     1920,
+     1920,
+     "5787黑/裤子 / 5787黑/裤子;S / 5787黑/裤子;M / 5787黑/裤子;L / 5787黑/裤子;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-0a890000019f0e6b32830aa08269_1920_1920.jpg",
+     1920,
+     1920,
+     "237灰/短袖 / 237灰/短袖;S / 237灰/短袖;M / 237灰/短袖;L / 237灰/短袖;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-0c8b0000019f0e6b3d5f0a23b491_1920_1920.jpg",
+     1920,
+     1920,
+     "070灰/短裤 / 070灰/短裤;S / 070灰/短裤;M / 070灰/短裤;L / 070灰/短裤;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-01c60000019f0e6b47ac0a8115c2_1920_1920.jpg",
+     1920,
+     1920,
+     "8992灰/马甲 / 8992灰/马甲;S / 8992灰/马甲;M / 8992灰/马甲;L / 8992灰/马甲;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:35:07Z",
+   "dropped": {
+    "under 900 px (by name)": 6
+   },
+   "found": 41,
+   "item": "7796621295",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a clean black sweatshirt, but the find is a grey and black tracksuit; no candidate shows the full set in matching colours.",
+   "reason": "picker unsure: same_item, same_colour not true",
    "status": "skipped"
   },
   "7796622639": {
@@ -27415,6 +31674,59 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7796693767": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-66840000019f0df5e7b60aa08269_1066_1066.jpg",
+     1066,
+     1066,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-5dc10000019f0df5fcd40a8115c2_1280_1630.jpg",
+     1280,
+     1630,
+     "蓬蓬熊18cm / 蓬蓬熊18cm;赠3B蓝袋"
+    ],
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-668e0000019f0df6017a0aa08269_1080_1440.jpg",
+     1080,
+     1440,
+     "巴熊幼崽18cm / 巴熊幼崽18cm;赠3B蓝袋"
+    ],
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-62bb0000019f0df605a50a231226_1179_1431.jpg",
+     1179,
+     1431,
+     "圣诞毛衣熊26cm / 圣诞毛衣熊26cm;赠3B蓝袋"
+    ],
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-68a60000019f0df609ef0a23b491_1080_1218.jpg",
+     1080,
+     1218,
+     "格子熊26cm / 格子熊26cm;赠3B蓝袋"
+    ],
+    [
+     "https://si.geilicdn.com/open1863366795-1234478995-70640000019f0df61b6a0a22d249_1080_1080.jpg",
+     1080,
+     1080,
+     "升级版巴塞罗熊28cm / 巴塞罗熊36cm / 巴塞罗熊47cm / 巴塞罗熊56cm / 升级版巴塞罗熊28cm;赠3B蓝袋 / 巴塞罗熊36cm;赠3B蓝"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:29:07Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 2
+   },
+   "found": 38,
+   "item": "7796693767",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows multiple bears with other items and a busy setting; candidate 2 is a beige bear held in a hand; candidate 5 is in a paper bag; others show clo",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7796696439": {
    "candidates": [
     [
@@ -27500,6 +31812,59 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 2 is a clean single-view pair of socks on plain background, but beige rather than multicolour; candidates are all single-colour pairs.",
    "reason": "picker unsure: same_colour not true",
+   "status": "skipped"
+  },
+  "7796710375": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-554d0000019f0effdb3c0aa08239_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-515e0000019f0efff4730a23b4de_1920_1920.jpg",
+     1920,
+     1920,
+     "黑色902 / 黑色902;S / 黑色902;M / 黑色902;L / 黑色902;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-44480000019f0efff9d50a8115c2_1920_1920.jpg",
+     1920,
+     1920,
+     "白色902 / 白色902;S / 白色902;M / 白色902;L / 白色902;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-49110000019f0f001b0e0a231226_1920_1920.jpg",
+     1920,
+     1920,
+     "黑色905 / 黑色905;S / 黑色905;M / 黑色905;L / 黑色905;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-51620000019f0f0025340a23b4de_1080_1080.jpg",
+     1080,
+     1080,
+     "黑色906 / 黑色906;S / 黑色906;M / 黑色906;L / 黑色906;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-4cc80000019f0f002fec0aa08269_1920_1920.jpg",
+     1920,
+     1920,
+     "黑色907 / 黑色907;S / 黑色907;M / 黑色907;L / 黑色907;XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:37:35Z",
+   "dropped": {
+    "same photo twice": 6,
+    "under 900 px (by name)": 1
+   },
+   "found": 41,
+   "item": "7796710375",
+   "model": "claude-haiku-5-5",
+   "picker": "No candidate shows a beige item; all candidates are black or white, and the multi-view grid and text-heavy photos fail the rules.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7796711929": {
@@ -27662,6 +32027,93 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7797561437": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1820943995-1820943995-73cb0000019e0e4eb8a40a22d249_1440_1920.jpg",
+     1440,
+     1920,
+     "白色 / 白色;小号 / 白色;大号"
+    ],
+    [
+     "https://si.geilicdn.com/open1820943995-1820943995-697c0000019e0e4ebf970aa08239_1920_1920.jpg",
+     1920,
+     1920,
+     "黑色 / 黑色;小号 / 黑色;大号"
+    ],
+    [
+     "https://si.geilicdn.com/open1820943995-1820943995-6afd0000019e0e4ec9a80a23b4de_1920_1920.jpg",
+     1920,
+     1920,
+     "橘色 / 橘色;小号 / 橘色;大号"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:38:06Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 6,
+   "item": "7797561437",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show a person wearing the bag or a lifestyle scene with props; none is a clean product-only photo.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7797608068": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-26b600000198748c62a60a231226_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-26c000000198748c73260a231226-unadjust_1890_1890.png",
+     1890,
+     1890,
+     "BB-021 / BB-021;S / BB-021;M / BB-021;L / BB-021;XL / BB-021;2XL / BB-021;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-27ea00000198748c93060a22d249-unadjust_1890_1890.png",
+     1890,
+     1890,
+     "BB-022 / BB-022;S / BB-022;M / BB-022;L / BB-022;XL / BB-022;2XL / BB-022;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-27fe00000198748cbb400a22d249-unadjust_1890_1890.png",
+     1890,
+     1890,
+     "BB-024 / BB-024;S / BB-024;M / BB-024;L / BB-024;XL / BB-024;2XL / BB-024;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-21bf00000198748cd7ec0a8115c2-unadjust_1890_1890.png",
+     1890,
+     1890,
+     "BB-027 / BB-027;S / BB-027;M / BB-027;L / BB-027;XL / BB-027;2XL / BB-027;3XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1863333901-1234478995-288c00000198748d86740a22d249-unadjust_1890_1890.png",
+     1890,
+     1890,
+     "BB-029 / BB-029;S / BB-029;M / BB-029;L / BB-029;XL / BB-029;2XL / BB-029;3XL"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.2,
+   "date": "2026-12-04T05:40:03Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 23
+   },
+   "found": 35,
+   "item": "7797608068",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 3 is navy, not black; no candidate is a clean black item matching the find's colour.",
+   "reason": "picker unsure: same_colour not true",
+   "status": "skipped"
+  },
   "7798819714": {
    "candidates": [
     [
@@ -27756,6 +32208,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
    "status": "skipped"
   },
+  "7799587498": {
+   "candidates": [],
+   "date": "2026-12-04T05:27:03Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 1,
+   "item": "7799587498",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
   "7799591524": {
    "candidates": [
     [
@@ -27787,6 +32251,26 @@
    "item": "7799591524",
    "model": "claude-haiku-5-5",
    "picker": "All candidates show PlayStation game discs with watermarks and text, not a Game Disc Rug product.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7799593418": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1743530443-1234478995-66910000019f0e012d150a8115c2_1920_1920.jpg",
+     1920,
+     1920,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.85,
+   "date": "2026-12-04T05:27:43Z",
+   "dropped": {},
+   "found": 1,
+   "item": "7799593418",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows four bracelets stacked on a textured dark background, with a mix of gold and silver; it is not a single-item clean view and the background is ",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
@@ -27971,6 +32455,30 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7799636802": {
+   "candidates": [],
+   "date": "2026-12-04T05:33:44Z",
+   "dropped": {
+    "under 900 px (by name)": 41
+   },
+   "found": 41,
+   "item": "7799636802",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 41)",
+   "status": "skipped"
+  },
+  "7799648678": {
+   "candidates": [],
+   "date": "2026-12-04T05:35:27Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 3,
+   "item": "7799648678",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
+   "status": "skipped"
+  },
   "7799668472": {
    "candidates": [
     [
@@ -28021,6 +32529,18 @@
    "model": "claude-haiku-5-5",
    "picker": "Current find is multicolour; no candidate shows a multicolour set. Candidates are single-colour shorts, so none match the find.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7799676768": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:12Z",
+   "dropped": {
+    "under 900 px (by name)": 41
+   },
+   "found": 41,
+   "item": "7799676768",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 41)",
    "status": "skipped"
   },
   "7799678128": {
@@ -28129,6 +32649,56 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 17)",
    "status": "skipped"
   },
+  "7799706308": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1412063705-4691000001a1fd2571b50a23724b_1440_1440.jpg",
+     1440,
+     1440,
+     "10灰色布标 / 10灰色布标;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-4a8b000001a1fd21fe110a22c254_3024_3024.jpg",
+     2560,
+     2560,
+     "2-93 / 2-93;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-4b93000001a1fd222bf60a207569_3024_3024.jpg",
+     2560,
+     2560,
+     "2-101 / 2-101;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-4d38000001a1fd2258dc0a813420_3024_3024.jpg",
+     2560,
+     2560,
+     "2-94 / 2-94;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-2e2d000001a1fd2282ae0a239589_1440_1440.jpg",
+     1440,
+     1440,
+     "2-112 / 2-112;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1412063705-47ec000001a1fd22b4aa0a8133c8_1440_1440.jpg",
+     1440,
+     1440,
+     "2-110 / 2-110;均码"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:38:17Z",
+   "dropped": {},
+   "found": 21,
+   "item": "7799706308",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates show a single sock in one colour, not the multicolour set; none match the find's multicolour assortment.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7799709726": {
    "candidates": [
     [
@@ -28177,6 +32747,34 @@
    "model": "claude-haiku-5-5",
    "picker": "No candidate is a clean standalone photo of the brown monogram basketball; all show other colours, bags, pumps, or cluttered scenes.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7799710066": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-10720000019f0ea6b5c10a8115c2_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-7fa30000019f0ea70e800a8133b0_1279_1620.jpg",
+     1279,
+     1620,
+     "2526皇马宝蓝色【球员版】AD在左右袖口 / 2526皇马宝蓝色【球员版】AD在左右袖口;10 / 2526皇马宝蓝色【球员版】AD在左右袖口;12 / 25"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.3,
+   "date": "2026-12-04T05:38:33Z",
+   "dropped": {
+    "under 900 px (by name)": 27
+   },
+   "found": 29,
+   "item": "7799710066",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 is a clean flat-lay of a tracksuit but in navy blue, not black.",
+   "reason": "picker unsure: same_colour not true",
    "status": "skipped"
   },
   "7799711690": {
@@ -28235,6 +32833,58 @@
    "item": "7799729740",
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 1)",
+   "status": "skipped"
+  },
+  "7799734232": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-49e60000019f0f12109c0a8115c2_1624_1000.jpg",
+     1624,
+     1000,
+     "1 / 1;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5c0e0000019f0f1214320a22d249_1920_1280.jpg",
+     1920,
+     1280,
+     "2 / 2;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5c100000019f0f1217b30a22d249_1920_1280.jpg",
+     1920,
+     1280,
+     "3 / 3;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-38970000019f0f121c6b0a8133b0_1440_960.jpg",
+     1440,
+     960,
+     "4 / 4;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-4e610000019f0f121fc90a231226_1440_960.jpg",
+     1440,
+     960,
+     "5 / 5;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-5ae70000019f0f1223710aa08239_1440_960.jpg",
+     1440,
+     960,
+     "6 / 6;可调节"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:40:13Z",
+   "dropped": {
+    "under 900 px (by name)": 1
+   },
+   "found": 41,
+   "item": "7799734232",
+   "model": "claude-haiku-5-5",
+   "picker": "All candidates are Supreme camp caps in different colours, none is the beige Burberry cap.",
+   "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
   "7799749752": {
@@ -28301,6 +32951,69 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 4)",
    "status": "skipped"
+  },
+  "7799763746": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-08990000019f0e3943390a22d249_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-00fb0000019f0e3956ba0a23b491_1000_1000.jpg",
+     1000,
+     1000,
+     "401-1 / 401-1;S / 401-1;M / 401-1;L / 401-1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-76130000019f0e3959f00a8115c2_1000_1000.jpg",
+     1000,
+     1000,
+     "401-2 / 401-2;S / 401-2;M / 401-2;L / 401-2;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-03a90000019f0e395d7e0a23b4de_1000_1000.jpg",
+     1000,
+     1000,
+     "386 / 386;S / 386;M / 386;L / 386;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-089f0000019f0e3960c90a22d249_1000_1000.jpg",
+     1000,
+     1000,
+     "351-1 / 351-1;S / 351-1;M / 351-1;L / 351-1;XL"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-76190000019f0e39718c0a8115c2_1000_1000.jpg",
+     1000,
+     1000,
+     "387-1 / 387-1;S / 387-1;M / 387-1;L / 387-1;XL"
+    ]
+   ],
+   "choice": 4,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:40:22Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 3
+   },
+   "found": 41,
+   "h": 1000,
+   "item": "7799763746",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 4 shows a black Margiela numbered sweatshirt alone on a plain background, full item visible, no added text or packaging.",
+   "reason": "final check: not clearly better or damaged (Same black sweater; image 2 has rough, uneven edges and cropped sleeve areas.)",
+   "src": "https://si.geilicdn.com/open1874246272-1234478995-089f0000019f0e3960c90a22d249_1000_1000.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.8,
+    "cutout_damage": true,
+    "reason": "Same black sweater; image 2 has rough, uneven edges and cropped sleeve areas.",
+    "same_item_and_colour": true
+   },
+   "w": 1000
   },
   "7800302812": {
    "candidates": [
@@ -28789,6 +33502,18 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 6)",
    "status": "skipped"
   },
+  "7807525165": {
+   "candidates": [],
+   "date": "2026-12-04T05:42:10Z",
+   "dropped": {
+    "under 900 px (by name)": 3
+   },
+   "found": 3,
+   "item": "7807525165",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
+   "status": "skipped"
+  },
   "7807565166": {
    "candidates": [
     [
@@ -29000,6 +33725,36 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 3)",
    "status": "skipped"
+  },
+  "7810706375": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1953099039-5a2a0000019f890a46840a23c286_1179_1179.jpg",
+     1179,
+     1179,
+     ""
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:33:47Z",
+   "dropped": {},
+   "found": 1,
+   "h": 1179,
+   "item": "7810706375",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the same black Moncler tee alone, front view, whole item visible, on a plain wood background with no added text or packaging.",
+   "reason": "final check: not clearly better or damaged (Same black Moncler tee; image 2 shows jagged edges and a sleeve cutout artifact.)",
+   "src": "https://si.geilicdn.com/wdseller1953099039-5a2a0000019f890a46840a23c286_1179_1179.jpg",
+   "status": "skipped",
+   "verdict": {
+    "clearly_better": false,
+    "confidence": 0.7,
+    "cutout_damage": true,
+    "reason": "Same black Moncler tee; image 2 shows jagged edges and a sleeve cutout artifact.",
+    "same_item_and_colour": true
+   },
+   "w": 1179
   },
   "7811289566": {
    "candidates": [
@@ -29373,6 +34128,34 @@
    },
    "w": 1080
   },
+  "7813346223": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem901976728963-6d590000019f8dd936f00a20e2c5_1279_1706.jpg",
+     1279,
+     1706,
+     "2 / 2;可调节"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem901976728963-1a020000019f8dd939240a8132bd_1280_1707.jpg",
+     1280,
+     1707,
+     "3 / 3;可调节"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:40:37Z",
+   "dropped": {
+    "under 900 px (by name)": 2
+   },
+   "found": 4,
+   "item": "7813346223",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is a hand-held photo in navy/orange, candidate 1 is blue with a box and tag; neither is a black cap.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7814932350": {
    "candidates": [
     [
@@ -29391,6 +34174,40 @@
    "model": "claude-haiku-5-5",
    "picker": "Candidate 0 is a worn-style shot with a person's legs, shoes, and a carpeted floor background, so it is not a clean product photo.",
    "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
+  "7815331487": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/pcitem1963031416-7a650000019fb218ad620a811411_1074_1074.jpg",
+     1074,
+     1074,
+     "1 / 1;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1963031416-22f60000019fb218c2dd0a2301b4_1074_1074.jpg",
+     1074,
+     1074,
+     "2 / 2;均码"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem1963031416-30d40000019fb218e8740a22d535_1074_1074.jpg",
+     1074,
+     1074,
+     "3 / 3;均码"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:26:35Z",
+   "dropped": {
+    "under 900 px (by name)": 38
+   },
+   "found": 41,
+   "item": "7815331487",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 is the same black beanie but shows a busy background with shelf, bag and wallet visible, so it is not clean.",
+   "reason": "picker unsure: clean not true",
    "status": "skipped"
   },
   "7815470475": {
@@ -30397,6 +35214,31 @@
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
   },
+  "7826034663": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/wdseller1869801865-44de000001958e655fe20a2301b4_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ]
+   ],
+   "choice": 0,
+   "confidence": 0.93,
+   "date": "2026-12-04T05:31:26Z",
+   "dropped": {
+    "same photo twice": 1
+   },
+   "found": 2,
+   "h": 1200,
+   "item": "7826034663",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows the black Burberry tracksuit alone, fully visible, front view, plain background, no hanger or text visible, clearly better than current photo.",
+   "reason": "quality gate: item cut off at the photo edge",
+   "src": "https://si.geilicdn.com/wdseller1869801865-44de000001958e655fe20a2301b4_1200_1200.jpg",
+   "status": "skipped",
+   "w": 1200
+  },
   "7828009109": {
    "candidates": [
     [
@@ -30552,6 +35394,59 @@
    "model": "claude-haiku-5-5",
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
    "status": "skipped"
+  },
+  "7830317425": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1844104775-252808396-66ca000001a012a856b60a23b4de_1280_1280.jpg",
+     1280,
+     1280,
+     ""
+    ],
+    [
+     "https://si.geilicdn.com/open1844104775-252808396-691d000001a012a7c2f10a22d249_1080_1080.jpg",
+     1080,
+     1080,
+     "M-01白色 / M-01白色;1码/S / M-01白色;2码/M / M-01白色;3码/L / M-01白色;4码/XL / M-01白色;5码/2XL "
+    ],
+    [
+     "https://si.geilicdn.com/open1844104775-252808396-47ca000001a012a7c7520a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "M-01黑色 / M-01黑色;1码/S / M-01黑色;2码/M / M-01黑色;3码/L / M-01黑色;4码/XL / M-01黑色;5码/2XL "
+    ],
+    [
+     "https://si.geilicdn.com/open1844104775-252808396-660a000001a012a7ca8a0a23b491_1080_1080.jpg",
+     1080,
+     1080,
+     "M-01藏青色 / M-01藏青色;1码/S / M-01藏青色;2码/M / M-01藏青色;3码/L / M-01藏青色;4码/XL / M-01藏青色;5"
+    ],
+    [
+     "https://si.geilicdn.com/open1844104775-252808396-47e2000001a012a7cd900a8133b0_1080_1080.jpg",
+     1080,
+     1080,
+     "M-01军绿色 / M-01军绿色;1码/S / M-01军绿色;2码/M / M-01军绿色;3码/L / M-01军绿色;4码/XL / M-01军绿色;5"
+    ],
+    [
+     "https://si.geilicdn.com/pcitem2066837189-4ac2000001a012b9ea1e0a20e7c7_1079_1079.jpg",
+     1079,
+     1079,
+     "M-02乳白色 / M-02乳白色;2码/M / M-02乳白色;3码/L / M-02乳白色;4码/XL / M-02乳白色;5码/2XL / M-02乳白色"
+    ]
+   ],
+   "choice": 2,
+   "confidence": 0.8,
+   "date": "2026-12-04T05:38:48Z",
+   "dropped": {},
+   "found": 36,
+   "h": 1080,
+   "item": "7830317425",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 2 shows a black Moncler hooded jacket alone, front view, plain background, no text or hanger.",
+   "reason": "quality gate: item cut off at the photo edge",
+   "src": "https://si.geilicdn.com/open1844104775-252808396-47ca000001a012a7c7520a8133b0_1080_1080.jpg",
+   "status": "skipped",
+   "w": 1080
   },
   "7832109588": {
    "candidates": [
@@ -32944,6 +37839,29 @@
    "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 5)",
    "status": "skipped"
   },
+  "7860299392": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-6f8a000001a0c3cfb4d20aa08239_1200_1200.jpg",
+     1200,
+     1200,
+     ""
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.9,
+   "date": "2026-12-04T05:32:19Z",
+   "dropped": {
+    "same photo twice": 1,
+    "under 900 px (by name)": 2
+   },
+   "found": 4,
+   "item": "7860299392",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 0 shows three jackets side by side in multiple colourways, violating the single-item, one-view rule.",
+   "reason": "picker found no clean photo of this item",
+   "status": "skipped"
+  },
   "7860309512": {
    "candidates": [
     [
@@ -32992,6 +37910,18 @@
    "src": "https://si.geilicdn.com/open1874246272-1234478995-3858000001a0c3db79fa0a23b4de_1066_1066.jpg",
    "status": "skipped",
    "w": 1066
+  },
+  "7860339348": {
+   "candidates": [],
+   "date": "2026-12-04T05:38:41Z",
+   "dropped": {
+    "under 900 px (by name)": 8
+   },
+   "found": 8,
+   "item": "7860339348",
+   "model": "claude-haiku-5-5",
+   "reason": "no seller photo with a short side of 900 px or more (under 900 px (by name) 8)",
+   "status": "skipped"
   },
   "7860349154": {
    "candidates": [
@@ -33182,6 +38112,32 @@
    "picker": "Only candidate 0 is available and it has a hanger, rack, and magazine rack in the background, violating the clean product photo rule.",
    "reason": "picker found no clean photo of this item",
    "status": "skipped"
+  },
+  "7883520345": {
+   "candidates": [
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-611f000001a186b2fae00a23b4de_1080_1080.jpg",
+     1080,
+     1080,
+     "龙年限定 / 龙年限定;S（100-120斤） / 龙年限定;M（120-140斤） / 龙年限定;L（140-160斤） / 龙年限定;XL（160-180斤"
+    ],
+    [
+     "https://si.geilicdn.com/open1874246272-1234478995-6129000001a186b30ad50a23b4de_1286_1715.jpg",
+     1286,
+     1715,
+     "蛇年限定 / 蛇年限定;S（100-120斤） / 蛇年限定;M（120-140斤） / 蛇年限定;L（140-160斤） / 蛇年限定;XL（160-180斤"
+    ]
+   ],
+   "choice": -1,
+   "confidence": 0.4,
+   "date": "2026-12-04T05:24:17Z",
+   "dropped": {},
+   "found": 2,
+   "item": "7883520345",
+   "model": "claude-haiku-5-5",
+   "picker": "Candidate 1 matches the item and light blue grey colour but has a watermark text at the bottom, violating the clean rule.",
+   "reason": "picker unsure: clean not true",
+   "status": "skipped"
   }
  },
  "runs": [
@@ -33282,7 +38238,21 @@
    "tokens_in": 64553,
    "tokens_out": 2340,
    "usd": 0.0076
+  },
+  {
+   "asked": 150,
+   "date": "2026-12-04T05:42:12Z",
+   "errors": 0,
+   "model": "claude-haiku-5-5",
+   "ok": 1,
+   "picks": 141,
+   "requests": 625,
+   "skipped": 149,
+   "stopped": "",
+   "tokens_in": 341332,
+   "tokens_out": 12486,
+   "usd": 0.0404
   }
  ],
- "updated": "2026-11-26T23:37:08Z"
+ "updated": "2026-12-04T05:42:12Z"
 }
