@@ -1,12 +1,12 @@
 {
-"updated": "2026-12-03T07:27:00Z",
+"updated": "2026-12-04T08:09:31Z",
 "ready": true,
 "acct": {
-"members": 5,
-"new7": 5,
-"new30": 5,
-"optin": 5,
-"sent30": 8,
+"members": 6,
+"new7": 6,
+"new30": 6,
+"optin": 6,
+"sent30": 11,
 "clicks30": 1,
 "unsub30": 0,
 "bounce30": 0,
@@ -14,10 +14,14 @@
 "by_tpl": [
 [
 "Welcome (his codes)",
-5
+6
 ],
 [
 "How to order",
+2
+],
+[
+"Old money edit",
 2
 ],
 [
@@ -27,17 +31,17 @@
 ]
 },
 "p7": {
-"visits": 241,
-"returning": 86,
-"avg_s": 96,
+"visits": 316,
+"returning": 114,
+"avg_s": 103,
 "median_s": 25,
 "pages": 1.5,
-"finds": 357,
-"buy": 139,
+"finds": 509,
+"buy": 160,
 "signup": 5,
 "discord": 4,
 "codes": 6,
-"buyers": 78
+"buyers": 110
 },
 "p7prev": {
 "visits": 0,
@@ -53,17 +57,17 @@
 "buyers": 0
 },
 "p30": {
-"visits": 241,
-"returning": 86,
-"avg_s": 96,
+"visits": 316,
+"returning": 114,
+"avg_s": 103,
 "median_s": 25,
 "pages": 1.5,
-"finds": 357,
-"buy": 139,
+"finds": 509,
+"buy": 160,
 "signup": 5,
 "discord": 4,
 "codes": 6,
-"buyers": 78
+"buyers": 110
 },
 "p30prev": {
 "visits": 0,
@@ -79,12 +83,6 @@
 "buyers": 0
 },
 "daily": [
-[
-"2026-11-04",
-0,
-0,
-0
-],
 [
 "2026-11-05",
 0,
@@ -255,27 +253,37 @@
 ],
 [
 "2026-12-03",
-42,
-18,
+100,
+39,
+0
+],
+[
+"2026-12-04",
+17,
+0,
 0
 ]
 ],
 "sources": [
 [
 "direct",
-128
+154
 ],
 [
 "google",
-47
+59
 ],
 [
 "chatgpt",
-38
+59
 ],
 [
 "web",
 25
+],
+[
+"tiktok",
+17
 ],
 [
 "email",
@@ -285,7 +293,7 @@
 "entries": [
 [
 "/",
-126
+161
 ],
 [
 "/brand/supreme",
@@ -301,10 +309,18 @@
 ],
 [
 "/product/7808358710",
-7
+8
 ],
 [
 "/kakobuy-spreadsheet/chrome-hearts",
+8
+],
+[
+"/brand/jacob-cohen",
+6
+],
+[
+"/kakobuy-spreadsheet/old-money",
 5
 ],
 [
@@ -314,28 +330,20 @@
 [
 "/old-money-outfits",
 3
-],
-[
-"/brand/uvu",
-3
-],
-[
-"/archive-fashion",
-3
 ]
 ],
 "devices": {
-"desktop": 129,
-"phone": 112
+"desktop": 150,
+"phone": 166
 },
 "countries": [
 [
 "US",
-28
+32
 ],
 [
 "NO",
-27
+30
 ],
 [
 "CA",
@@ -354,11 +362,11 @@
 9
 ],
 [
-"DE",
-8
+"SE",
+9
 ],
 [
-"SE",
+"DE",
 8
 ],
 [
@@ -366,8 +374,8 @@
 7
 ],
 [
-"LV",
-5
+"FR",
+6
 ]
 ],
 "codes": [
@@ -379,21 +387,21 @@
 "finds": [
 {
 "id": "7672782483",
-"n": 9,
+"n": 10,
 "title": "Find 7672782483",
 "pid": "7672782483"
+},
+{
+"id": "7673229197",
+"n": 6,
+"title": "Golden Goose Glitter Sneaker Silver",
+"pid": "7673229197"
 },
 {
 "id": "7905877737",
 "n": 5,
 "title": "Find 7905877737",
 "pid": "7905877737"
-},
-{
-"id": "7673229197",
-"n": 5,
-"title": "Golden Goose Glitter Sneaker Silver",
-"pid": "7673229197"
 },
 {
 "id": "7908920626",
@@ -420,6 +428,12 @@
 "pid": "992853043131"
 },
 {
+"id": "7911129054",
+"n": 2,
+"title": "Find 7911129054",
+"pid": "7911129054"
+},
+{
 "id": "7911321610",
 "n": 2,
 "title": "Find 7911321610",
@@ -444,6 +458,12 @@
 "pid": "682890006794"
 },
 {
+"id": "7808358710",
+"n": 2,
+"title": "Burberry Check Duffel Bag Beige",
+"pid": "7808358710"
+},
+{
 "id": "7675115424",
 "n": 2,
 "title": "Ralph Lauren Polo Ralph Lauren White Sweater",
@@ -454,12 +474,6 @@
 "n": 2,
 "title": "Find 7919194769",
 "pid": "7919194769"
-},
-{
-"id": "7908235707",
-"n": 2,
-"title": "Find 7908235707",
-"pid": "7908235707"
 }
 ]
 }
