@@ -18,8 +18,8 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
      picture, so a listing of the 4 Dec export without a match is checked again one colour photo at a time (friend_clip.py's
      "v": the finds closest to each colour photo). Each colour can match its own find, so one listing can take several
      finds: "finds": [{find, colour, conf, reason}] (friend_swaps.py swaps each). Colours whose closest find is under
-     COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing. A photo (main or colour) AUTO_SIM or closer to a find is
-     that find without the vision check.
+     COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing. A photo (main or colour) SURE_SIM or closer to a find
+     that the first check turns down gets a second opinion from the stronger model on the two photos alone.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
 out/friend-match/report.html (his photo next to the chosen find) for spot checks. Nothing on the site changes here.
 
@@ -43,10 +43,11 @@ CATS = ["Tops", "Outerwear", "Shoes", "Pants", "Shorts", "Bags", "Accessories", 
 MODEL = os.environ.get("FRIEND_MODEL", "claude-haiku-5-5")
 CLIP_MIN = 0.75     # the 3 closest finds of the photo search, and the next ones at least this close (CLIP cosine), go to the vision check
 COLOUR_MIN, COLOUR_CAND, COLOUR_MAX = 0.88, 0.85, 8   # colour pass: a colour photo's closest find, the candidates shown, colours a listing
-# owner, 4 Dec 2026: "the ones that are 99-97% are usally the corrrect ones". Checked that day: all 31 listings whose main photo
-# was 0.97+ like a find were that product (the vision check had said no to 3 of them), so a photo (main or colour) this close
-# to a find is a match without the vision check
-AUTO_SIM = 0.97
+# owner, 4 Dec 2026: "the ones that are 99-97% are usally the corrrect ones" and "you can still do a AI check since getting the
+# rigth item is very imporant". Checked that day: all 31 listings whose main photo was 0.97+ like a find were that product,
+# and the first vision check had said no to 3 of them. So a photo (main or colour) this close to a find still goes to the
+# vision check, and when that says no, the stronger model looks at the two photos alone (confirm) and decides
+SURE_SIM = 0.97
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -228,7 +229,7 @@ def main():
         return (x in match_only and r.get("status") == "nomatch" and r.get("clip") and int(r.get("colour_pass") or 0) < 2
                 and x not in taken_items and int(r.get("colour_tries") or 0) < 3
                 and (any(v.get("c") and v["c"][0][1] >= COLOUR_MIN for v in c.get("v") or [])
-                     or bool(c.get("c") and c["c"][0][1] >= AUTO_SIM)))
+                     or bool(c.get("c") and c["c"][0][1] >= SURE_SIM)))
     todo = [x for x in ids if clip_redo(x) or colour_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
@@ -244,43 +245,52 @@ def main():
 
     def colour_one(x):
         """The colour pass: each colour photo of the listing against the finds closest to it; a listing can take several.
-        A photo AUTO_SIM or closer to a find is that find at once; the rest go to the vision check (at most COLOUR_MAX)."""
+        Every match passes a vision check; a photo SURE_SIM or closer to a find that the first check turned down (now, or
+        in the first colour pass) gets the stronger model's second opinion on the two photos alone."""
         rec = dict(items.get(x) or {}); rec["date"] = time.strftime("%Y-%m-%d")
-        ai_done = rec.get("colour_pass") == 1   # checked by the vision check already: only the photo rule is new
+        ai_done = rec.get("colour_pass") == 1   # the first colour pass checked these: only the second opinion is new
         found = [f for f in rec.get("finds") or []]
         tried, errs, row, ai = [t for t in rec.get("colour_tried") or [] if ai_done], 0, None, 0
         cls = rec.get("cls") or {}
         vs = [v for v in ((clip.get(x) or {}).get("v") or []) if v.get("c") and v["c"][0][1] >= COLOUR_MIN]
         main = clip.get(x) or {}
-        if main.get("c") and main["c"][0][1] >= AUTO_SIM: vs.append({"name": "main", "img": main.get("pic"), "c": main["c"], "main": 1})
+        if main.get("c") and main["c"][0][1] >= SURE_SIM: vs.append({"name": "main", "img": main.get("pic"), "c": main["c"], "main": 1})
         vs.sort(key=lambda v: -v["c"][0][1])
         used = {f["find"] for f in found}
         for v in vs:
             free = [(f, sim) for f, sim in v["c"] if f in by_id and f not in used and f not in taken_pids]
-            if free and free[0][1] >= AUTO_SIM:
-                f = free[0][0]; used.add(f)
-                found.append({"find": f, "colour": v.get("name"), "img": v["img"], "conf": free[0][1], "auto": 1,
-                              "reason": f"photo {free[0][1]:.3f} like the find"})
-                continue
-            if v.get("main") or ai_done or ai >= COLOUR_MAX: continue
+            sure = bool(free) and free[0][1] >= SURE_SIM
+            first = not (v.get("main") or ai_done)   # main photos and the first colour pass had their first check already
+            if not (sure or first) or (first and ai >= COLOUR_MAX and not sure): continue
             try:
                 cs = [by_id[f] for f, sim in free if sim >= COLOUR_CAND][:5]
                 if not cs: continue
                 ai += 1
                 vim = get_img(v["img"])
-                loaded = []
-                for p in cs:
-                    try: loaded.append((p, photo(p)))
-                    except Exception: pass
-                if not loaded: raise RuntimeError("candidate photos failed")
-                ccls = dict(cls, title=f"{cls.get('title') or ''} (colour: {v.get('name')})".strip())
-                ok, k, vv, c2 = decide(vim, loaded, ccls)
-                if "_raw" in vv: raise RuntimeError("vision check failed: " + str(vv.get("_raw"))[:80])
-                tried.append({"colour": v.get("name"), "choice": k, "conf": vv.get("confidence"), "ok": bool(ok)})
+                ok, k, f = False, 0, None
+                if first:
+                    loaded = []
+                    for p in cs:
+                        try: loaded.append((p, photo(p)))
+                        except Exception: pass
+                    if not loaded: raise RuntimeError("candidate photos failed")
+                    ccls = dict(cls, title=f"{cls.get('title') or ''} (colour: {v.get('name')})".strip())
+                    ok, k, vv, c2 = decide(vim, loaded, ccls)
+                    if "_raw" in vv: raise RuntimeError("vision check failed: " + str(vv.get("_raw"))[:80])
+                    t = {"colour": v.get("name"), "choice": k, "conf": vv.get("confidence"), "ok": bool(ok)}
+                    if ok: f, conf, why = loaded[k - 1][0], vv.get("confidence"), str(vv.get("reason") or "")
+                if not ok and sure:   # the photo is 0.97+ like the find: the stronger model decides on the two photos
+                    top = by_id[free[0][0]]
+                    c2 = confirm(vim, photo(top), top)
+                    if "_raw" in c2: raise RuntimeError("second opinion failed: " + str(c2.get("_raw"))[:80])
+                    t = dict(t if first else {"colour": v.get("name")}, sim=free[0][1], second={kk: c2.get(kk) for kk in ("same", "confidence")})
+                    if c2.get("same") is True and float(c2.get("confidence") or 0) >= 0.8:
+                        ok, f, conf, why = True, top, c2.get("confidence"), "photo %.3f, confirmed: %s" % (free[0][1], c2.get("reason") or "")
+                    t["ok"] = ok
+                tried.append(t)
                 if ok:
-                    f = loaded[k - 1][0]; used.add(str(f["id"]))
-                    found.append({"find": str(f["id"]), "colour": v.get("name"), "img": v["img"], "conf": vv.get("confidence"),
-                                  "reason": str(vv.get("reason") or "")[:160]})
+                    used.add(str(f["id"]))
+                    found.append({"find": str(f["id"]), "colour": v.get("name"), "img": v["img"], "conf": conf, "reason": why[:160]})
             except Exception as ex:   # noqa: BLE001
                 errs += 1; tried.append({"colour": v.get("name"), "err": str(ex)[:120]})
         rec["colour_tried"] = tried
