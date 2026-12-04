@@ -115,7 +115,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   shows what uses the database most.
 - The round (owner, 4 Dec 2026: "make a round on the products and make sure its good photos, good title, rigth brand and
   rigth catogory", after a Hermes Bouncing sneaker showed as Essentials and a plain quarter zip as Hermes in Recommended
-  finds): `scripts/find_round.py` (Find round workflow, chains itself, ROUND_CAP_USD 60 in all) checks every find the site
+  finds): `scripts/find_round.py` (Find round workflow, chains itself, ROUND_CAP_USD 75 in all: owner raised it from 60 on 4 Dec 2026) checks every find the site
   shows with the photo it shows, its brand, title and category and the Weidian listing title the Buy button opens: his and
   swapped finds with Sonnet, the others with Haiku and Sonnet for what Haiku flags. `apply` writes only confident brand,
   title and category fixes (rules in `apply_one`; his finds included, his own request), logs them in
