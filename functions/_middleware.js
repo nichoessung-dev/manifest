@@ -25,7 +25,7 @@ const STATIC_HTML = new Set(["/", "/index.html", "/privacy", "/privacy.html", "/
   "/extension", "/extension.html", "/extension/privacy", "/extension/privacy.html"]);   // Haul Helper, the browser extension (30 Nov 2026)   // /reddit: the daily Reddit post (28 Nov 2026)
 const VERIFY = { "/googleaea131de20fbf72e.html": "google-site-verification: googleaea131de20fbf72e.html" };
 // Paths answered by real Functions (exact shapes only, so /api/nope, /product/ or /product/<id>/x still 404).
-const PASS = /^\/api\/(qc|qc-check|hio-check|img|geo|chat|link|feedback|email-hook|archive-auth|niche-auth|archive-signups|archive-live|creator|swap-ping|swaps|partner-deleted|partner-rpc)$|^\/r\/[^/]+$|^\/c\/[^/]+$|^\/product\/[^/]+$|^\/unsubscribe$|^\/go\/[^/]+$|^\/e\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\/[a-z0-9-]+$|^\/e\/o\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\.gif$/;   // /e/: email click tracker and open pixel; /email-settings and /api/email-hook (Plunk webhooks): Email v2
+const PASS = /^\/api\/(qc|qc-check|hio-check|img|geo|chat|link|feedback|email-hook|archive-auth|niche-auth|archive-signups|archive-live|creator|swap-ping|swaps|partner-deleted|partner-rpc|signup-backup)$|^\/r\/[^/]+$|^\/c\/[^/]+$|^\/product\/[^/]+$|^\/unsubscribe$|^\/go\/[^/]+$|^\/e\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\/[a-z0-9-]+$|^\/e\/o\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\.gif$/;   // /e/: email click tracker and open pixel; /email-settings and /api/email-hook (Plunk webhooks): Email v2
 // Repo-internal files that Pages would otherwise serve from the repo root (scripts, workflows, the bots' state files).
 // Tested on the path as sent and on its percent-decoded form: Pages decodes the path to find the file, so
 // /%73cripts/x.py used to slip past a rule that only saw the encoded spelling.

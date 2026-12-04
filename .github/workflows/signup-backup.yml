@@ -1,0 +1,33 @@
+# Signup backup (4 Dec 2026): one sign-up made while Supabase was down, sent by functions/api/signup-backup.js.
+# The input is encrypted (only UNSUB_SECRET opens it); scripts/signup_backup.py waits for Supabase and then sends the
+# visitor's sign-in email. Needs the secret UNSUB_SECRET (already used by the Email workflow).
+name: Signup backup
+on:
+  workflow_dispatch:
+    inputs:
+      blob:
+        description: "Encrypted sign-up (from the site)"
+        required: true
+      tries:
+        description: "Earlier runs for this sign-up"
+        required: false
+        default: "0"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/signup_backup.py
+          sparse-checkout-cone-mode: false
+      - run: pip install -q cryptography
+      - run: python scripts/signup_backup.py
+        env:
+          BLOB: ${{ inputs.blob }}
+          TRIES: ${{ inputs.tries }}
+          UNSUB_SECRET: ${{ secrets.UNSUB_SECRET }}
+          GH_TOKEN: ${{ github.token }}
