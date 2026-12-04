@@ -182,8 +182,8 @@ def confirm(im, cim, p):
 
 def source_check(im, cim, p):
     """The source pass's vision check: his photo is the photo of the marketplace listing find p opens. Is p a product of it?"""
-    return claude([{"type": "text", "text": "Image A is a photo from a partner store's listing. It is the very same picture as the main "
-                    "photo of the marketplace listing that our product B links to, so the partner copied that listing. Image B is "
+    return claude([{"type": "text", "text": "Image A is a photo from a partner store's listing. It is the very same picture as a photo "
+                    "of the marketplace listing that our product B links to, so the partner copied that listing. Image B is "
                     "our product: " + json.dumps(p.get("title")) + "."}, pic(im), pic(cim),
                    {"type": "text", "text": "Is B one of the products sold in A's listing: the same design (same logos and placement, "
                     "same prints, same cut and details), in a colour A shows or that such a listing would sell? Photos may differ "

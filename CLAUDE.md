@@ -92,7 +92,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   he made his listings from the marketplace links in "rest of finds.xlsx" (scratchpad file of 3 Dec: every find not his or
   swapped), photos included, so a leftover listing whose photo is the exact photo (difference hash) of the 1688 or Taobao
   listing a find opens is that find's copy: friend_cands.json "s", checked by the stronger model (`source_one`,
-  `source_check`). 195 of the 556 leftovers had such a photo on 4 Dec 2026. The 1688 and Taobao photos came from the
+  `source_check`). 195 of the 556 leftovers had such a photo on 4 Dec 2026 (81 matched), and 32 more the photo of a Weidian listing in the
+  file (any of its photos). The 1688 and Taobao photos came from the
   earlier image searches (kept outside the repo).
 - Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
