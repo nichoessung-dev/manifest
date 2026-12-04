@@ -24,6 +24,13 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
      pass whose photos came 0.88 or closer to a find in the deep photo search (every photo the site has of a find, its store
      photos too; friend_cands.json "d": [{name, img, c: [[find, sim, the find's photo that matched]]}], only finds the site
      shows without a swap) gets the same vision check on the photos that matched, at most DEEP_MAX of his photos.
+  7. Source pass (4 Dec 2026, owner: "Is there any other way we can connect them? Remember the file I sendt him yesterday
+     those finds I got now were to replace them"): the file ("rest of finds.xlsx") gave him each find's marketplace link,
+     and he copied those listings, photos included. So a listing still without a match whose photo (main or colour) is the
+     very photo (16x16 difference hash, distance 10 or less) of the 1688 or Taobao listing a find opens is that find's
+     copy: friend_cands.json "s": [{name, img, c: [[find, distance]]}] (the listings' photos come from the earlier 1688 and
+     Taobao image searches, kept outside the repo). Every such find still passes a vision check, by the stronger model, on
+     his photo and the find's photo (`source_check`); a listing can take several.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
 out/friend-match/report.html (his photo next to the chosen find) for spot checks. Nothing on the site changes here.
 
@@ -173,6 +180,17 @@ def confirm(im, cim, p):
                     'is not the same. Answer only JSON: {"same": true/false, "confidence": 0-1, "reason": "short"}'}], 400, CONFIRM_MODEL)
 
 
+def source_check(im, cim, p):
+    """The source pass's vision check: his photo is the photo of the marketplace listing find p opens. Is p a product of it?"""
+    return claude([{"type": "text", "text": "Image A is a photo from a partner store's listing. It is the very same picture as the main "
+                    "photo of the marketplace listing that our product B links to, so the partner copied that listing. Image B is "
+                    "our product: " + json.dumps(p.get("title")) + "."}, pic(im), pic(cim),
+                   {"type": "text", "text": "Is B one of the products sold in A's listing: the same design (same logos and placement, "
+                    "same prints, same cut and details), in a colour A shows or that such a listing would sell? Photos may differ "
+                    "(angle, background, cut-out, A showing several colours at once). A different design or model is NOT the same. "
+                    'Answer only JSON: {"same": true/false, "confidence": 0-1, "reason": "short"}'}], 400, CONFIRM_MODEL)
+
+
 def decide(im, loaded, cls):
     """The vision check of a photo against loaded candidates [(find, photo)]: (accepted, choice, verdict, second opinion).
     Accepted at confidence 0.85, or a less sure pick (0.4 or more) that the stronger model confirms at 0.8."""
@@ -240,7 +258,13 @@ def main():
         r = items.get(x) or {}
         return (x in match_only and r.get("status") == "nomatch" and not colour_redo(x) and not int(r.get("deep_pass") or 0)
                 and x not in taken_items and int(r.get("deep_tries") or 0) < 3 and bool((clip.get(x) or {}).get("d")))
-    todo = [x for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
+    def source_redo(x):
+        """A listing still without a match after the deep pass whose photo is the photo of the listing a find opens."""
+        r = items.get(x) or {}
+        return (x in match_only and r.get("status") == "nomatch" and not colour_redo(x) and not deep_redo(x)
+                and not int(r.get("source_pass") or 0) and x not in taken_items and int(r.get("source_tries") or 0) < 3
+                and bool((clip.get(x) or {}).get("s")))
+    todo = [x for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or source_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
     t0, n, rows, img_cache = time.time(), 0, [], {}
@@ -367,10 +391,44 @@ def main():
             row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
         return rec, row
 
+    def source_one(x):
+        """The source pass: each of his photos that is the photo of the listing a find opens, against that find."""
+        rec = dict(items.get(x) or {}); rec["date"] = time.strftime("%Y-%m-%d")
+        found, tried, errs, ai, used = [], [], 0, 0, set()
+        for v in (clip.get(x) or {}).get("s") or []:
+            try: vim = get_img(v["img"])
+            except Exception as ex:   # noqa: BLE001
+                errs += 1; ai += 1; tried.append({"photo": v.get("name"), "err": "his photo: " + str(ex)[:100]}); continue
+            for f, dist in v["c"]:
+                if f not in by_id or f in used or f in taken_pids: continue
+                ai += 1
+                try:
+                    c2 = source_check(vim, photo(by_id[f]), by_id[f])
+                    if "_raw" in c2: raise RuntimeError("source check failed: " + str(c2.get("_raw"))[:80])
+                    ok = c2.get("same") is True and float(c2.get("confidence") or 0) >= 0.8
+                    tried.append({"photo": v.get("name"), "find": f, "dist": dist, "same": c2.get("same"), "conf": c2.get("confidence"), "ok": ok})
+                    if ok:
+                        used.add(f)
+                        found.append({"find": f, "colour": v.get("name"), "img": v["img"], "conf": c2.get("confidence"),
+                                      "reason": ("same photo as its listing (%d), confirmed: %s" % (dist, c2.get("reason") or ""))[:160]})
+                except Exception as ex:   # noqa: BLE001
+                    errs += 1; tried.append({"photo": v.get("name"), "find": f, "err": str(ex)[:120]})
+        rec["source_tried"] = tried
+        if errs and not found and errs == ai:
+            rec["source_tries"] = int(rec.get("source_tries") or 0) + 1
+            return rec, None
+        rec["source_pass"] = 1
+        row = None
+        if found:
+            rec.update(status="matched", find=found[0]["find"], conf=found[0]["conf"], reason="source: " + found[0]["reason"], finds=found)
+            row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
+        return rec, row
+
     def one(x):
         """Checks one listing; returns its record and, for a match, the report row."""
         if colour_redo(x): return colour_one(x)
         if deep_redo(x): return deep_one(x)
+        if source_redo(x): return source_one(x)
         rec = {"date": time.strftime("%Y-%m-%d")}; row = None
         try:
             if x in taken_items: rec.update(status="already", reason="already a partner swap"); return rec, None
@@ -438,7 +496,7 @@ def main():
     report(rows)
     from collections import Counter
     cnt = Counter(r.get("status") for r in items.values())
-    left = sum(1 for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or (items.get(x) or {}).get("status") not in done_states)
+    left = sum(1 for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or source_redo(x) or (items.get(x) or {}).get("status") not in done_states)
     print(f"done: {n} this run; states {dict(cnt)}; left {left} (${spent:.2f}, {time.time() - t0:.0f} s)")
 
 
