@@ -184,11 +184,11 @@ export function rowDays(p) {
 }
 // The newest finds: rows are appended to the catalogue, so the last rows are the newest. Gone listings and finds without a
 // photo are left out; `skip` takes ids removed after reports.
-export function newest(n = Infinity, brand = null, skip = null, plat = null) {   // plat (23 Nov 2026): one marketplace only
+export function newest(n = Infinity, brand = null, skip = null, plat = null) {   // plat (23 Nov 2026): one marketplace only; no PQ_LOW find (4 Dec 2026)
   const out = [];
   for (let i = P.length - 1; i >= 0 && out.length < n; i--) {
     const p = P[i];
-    if (GONE.has(p.id) || !p.img || (brand && p.brand !== brand) || (plat && p.platform !== plat) || (skip && skip.has(String(p.id)))) continue;
+    if (GONE.has(p.id) || !p.img || PQ_LOW.has(p.id) || (brand && p.brand !== brand) || (plat && p.platform !== plat) || (skip && skip.has(String(p.id)))) continue;
     out.push(p);
   }
   return out;
