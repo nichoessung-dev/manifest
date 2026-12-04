@@ -95,6 +95,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `source_check`). 195 of the 556 leftovers had such a photo on 4 Dec 2026 (81 matched), and 32 more the photo of a Weidian listing in the
   file (any of its photos). The 1688 and Taobao photos came from the
   earlier image searches (kept outside the repo).
+  The rest go on the site as his new finds (owner, 4 Dec 2026, asked about the 467 no pass connected: "Add as new finds"):
+  friend_finds.json "add_new" (449; left out the 18 that are 0.97+ like a find already swapped to another of his
+  listings), imported by import_friend.py like his earlier finds but with the photo in Supabase storage (products/pc2
+  <id>-t1.webp clean cut-out, else <id>-p1.webp the photo itself; the site is near the 20,000 file limit). friend_swaps.py
+  then gives each a swap to itself.
 - Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
   right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)

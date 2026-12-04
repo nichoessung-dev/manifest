@@ -18,6 +18,12 @@ Per find, one at a time with a pause (resumable: data/friend_import.json keeps e
      untouched, never a find already in the catalogue).
 The Import friend's finds workflow runs it, then gen_catalog.py and sync_catalog.py, and commits. Run until "left 0".
 
+The 4 Dec 2026 export ("match_only") is never added, except the listings in friend_finds.json "add_new" (owner, 4 Dec
+2026, asked about the listings no pass could connect to a find: "Add as new finds"). Their photos go to Supabase storage,
+not the repository (Cloudflare Pages allows 20,000 files): clean_photos.py's cut-out as archive_photos.py makes it,
+products/pc2/<id>-t1.webp (a clean cut-out for photo_tiles.js CUT_RX: the dark tile, homepage rows, his fresh mix), or the
+photo itself as products/pc2/<id>-p1.webp when the cut-out does not pass. Needs SUPABASE_SERVICE_KEY.
+
   python scripts/import_friend.py [--max-minutes 50] [--limit N] [--max-usd 20] [--dry-run]
 """
 import argparse, base64, io, json, os, re, sys, time, urllib.parse, urllib.request
@@ -117,6 +123,26 @@ def cutout(im):
     return canvas
 
 
+def to_storage(x, im, cat):
+    """(photo address, clean cut-out?) for a listing whose photo goes to Supabase storage; an object is never replaced."""
+    import hashlib
+    import archive_photos as AP
+    a = argparse.Namespace(rembg_model="isnet-general-use", recut=False, max_parts=3, bg="none", fill=0.86, max_fill=0.86,
+                           shadow=0.16)
+    several = cat == "Shoes"
+    try: rec, out = AP.cut(im.convert("RGBA"), a, cat, several)
+    except Exception: out = None   # noqa: BLE001 (the photo itself then)
+    names = ["products/pc2/%s-t1.webp" % x, "products/pc2/%s-r2-t1.webp" % x] if out is not None else \
+            ["products/pc2/%s-p1.webp" % x, "products/pc2/%s-r2-p1.webp" % x]
+    src = out if out is not None else im.convert("RGB")
+    if max(src.size) > 1600: src = src.copy(); src.thumbnail((1600, 1600), Image.LANCZOS)
+    b = io.BytesIO(); src.save(b, "WEBP", quality=84, method=5); data = b.getvalue()
+    sha = hashlib.sha1(data).hexdigest()
+    for name in names:
+        if AP.upload(name, data) == "uploaded" or AP.same_remote(name, sha): return AP.PUB + name, out is not None
+    raise RuntimeError("storage already has other photos under " + names[0])
+
+
 def save_webp(im, dest):
     b = io.BytesIO(); im.save(b, "WEBP", quality=82, method=5)
     open(dest + ".part", "wb").write(b.getvalue()); os.replace(dest + ".part", dest)
@@ -159,14 +185,19 @@ def main():
     mt = (json.load(open(os.path.join(ROOT, "data", "friend_match.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "friend_match.json")) else {}).get("items") or {}
     # the 4 Dec export ("match_only") is copies of finds already on the site (owner: "all of the links should have a match"):
     # never added as new finds, only swapped onto the find they copy
-    match_only = set(map(str, json.load(open(LIST, encoding="utf-8")).get("match_only") or []))
+    # ... unless the owner said to add it (friend_finds.json "add_new", 4 Dec 2026: "Add as new finds")
+    ffl = json.load(open(LIST, encoding="utf-8"))
+    add_new = set(map(str, ffl.get("add_new") or []))
+    match_only = set(map(str, ffl.get("match_only") or [])) - add_new
     todo = [x for x in ids if x not in have and x not in match_only and (mt.get(x) or {}).get("status") == "nomatch" and (items.get(x) or {}).get("status") not in ("ok", "gone", "badphoto")]
     redo = [x for x in a.redo.replace(" ", "").split(",") if x]
     if redo: todo = redo
     files = repo_files()
     print(f"friend list {len(ids)}, in catalogue {sum(1 for x in ids if x in have)}, to process {len(todo)}, site files {files}")
-    if files + len(todo) > MAX_FILES: sys.exit("stopping: the photos would pass the Cloudflare Pages file limit")
+    if files + sum(1 for x in todo if x not in add_new) > MAX_FILES: sys.exit("stopping: the photos would pass the Cloudflare Pages file limit")
     if a.dry_run: return
+    if any(x in add_new for x in todo) and not os.environ.get("SUPABASE_SERVICE_KEY"):
+        sys.exit("SUPABASE_SERVICE_KEY is not set: the add_new listings' photos go to Supabase storage")
     os.makedirs(IMG_DIR, exist_ok=True)
     t0, done = time.time(), 0
     for x in todo:
@@ -196,16 +227,20 @@ def main():
                     im = photos[k][1]
                     c["brand"] = BRAND_FIX.get(str(c.get("brand") or "").strip().lower(), str(c.get("brand") or "").strip())
                     c["colours"] = [c.get("colour")] if c.get("colour") else []
-                    cut = cutout(im)
-                    save_webp(cut if cut is not None else im.convert("RGB"), os.path.join(IMG_DIR, x + ".webp"))
+                    if x in add_new:
+                        img, cut = to_storage(x, im, c["cat"])
+                    else:
+                        cut = cutout(im)
+                        save_webp(cut if cut is not None else im.convert("RGB"), os.path.join(IMG_DIR, x + ".webp"))
+                        img = f"/img/fr/{x}.webp"
                     price = price_of(res)
                     names = [n for n in (c.get("colours") or []) if n][:12] or [c.get("colour") or "Standard"]
                     title = re.sub(r"\s+", " ", str(c["title"]).replace("—", " ").replace("–", " ")).strip()
                     row = {"id": x, "platform": "weidian", "itemId": x, "cat": c["cat"], "brand": (c.get("brand") or "").strip(),
                            "title": title, "price": price, "usd": round(price / RATE, 2), "qc": 0, "seller": "Weidian",
-                           "rating": 0, "views": 0, "variants": [[n, price] for n in names], "img": f"/img/fr/{x}.webp",
+                           "rating": 0, "views": 0, "variants": [[n, price] for n in names], "img": img,
                            "g": c.get("g") if c.get("g") in ("m", "w") else "m"}
-                    rec.update(status="ok", row=row, zh=zh, item=c.get("item"), cutout=cut is not None)
+                    rec.update(status="ok", row=row, zh=zh, item=c.get("item"), cutout=cut is not None and cut is not False)
                     done += 1
         except Exception as ex:   # noqa: BLE001 (kept as error, retried next run)
             rec.update(status="error", note=str(ex)[:160])
@@ -214,7 +249,8 @@ def main():
             print(f"  {done} done, ${spent:.2f}, {time.time() - t0:.0f} s")
             json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
-    add = [r["row"] for k, r in items.items() if r.get("status") == "ok" and k not in have and os.path.exists(os.path.join(IMG_DIR, k + ".webp"))]
+    add = [r["row"] for k, r in items.items() if r.get("status") == "ok" and k not in have
+           and (r["row"]["img"].startswith("https://") or os.path.exists(os.path.join(IMG_DIR, k + ".webp")))]
     # --redo: rows already in the catalogue are swapped for the new one (or taken out when the listing has no clean photo)
     if redo:
         rows = json.loads(raw); keep = []

@@ -46,6 +46,7 @@ jobs:
       - name: Import
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}   # the add_new listings' photos (products/pc2)
         run: |
           set -o pipefail
           python -u scripts/import_friend.py --max-minutes "${{ inputs.max_minutes || '50' }}" --limit "${{ inputs.limit || '0' }}" --max-usd "${{ inputs.max_usd || '10' }}" ${{ inputs.redo && format('--redo {0}', inputs.redo) || '' }} | tee out-import.log
