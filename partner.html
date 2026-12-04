@@ -853,7 +853,9 @@ async function start(code){
   /* never stuck on grey tiles (4 Dec 2026): a note when it takes long, each part waited for on its own, and without the
      catalogue a clear message with Try again in place of the tiles */
   const slow=setTimeout(()=>toast(tr("Still loading. The connection is slow.")),15000);
-  const [ce,se]=await Promise.all([catP,swP,delP].map(p=>p.then(()=>null,e=>e||new Error("?"))));
+  /* the Deleted list waits at most 3 s; when it comes later the lists are drawn again */
+  const delW=Promise.race([delP.then(()=>true,()=>true),new Promise(r=>setTimeout(()=>r(false),3000))]).then(ok=>{ if(!ok){ delP.then(()=>{ if(CAT){ counts(); render(false); } },()=>{}); } });
+  const [ce,se]=await Promise.all([catP,swP,delW].map(p=>p.then(()=>null,e=>e||new Error("?"))));
   clearTimeout(slow);
   if(!CAT){ CATP=null; $("grid").innerHTML='<div class="empty" style="grid-column:1/-1;padding:48px 16px;text-align:center"><p style="margin:0 0 14px">'+esc(tr("Couldn't load the finds."))+'</p><button type="button" class="btn" id="retry">'+esc(tr("Try again"))+'</button></div>';
     $("retry").onclick=()=>start(CODE); return; }

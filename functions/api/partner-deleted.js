@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   if (op !== "list" && !KEY.test(key)) return json({ ok: false, why: "key" }, 400);
   const who = await fetch(SUPA + "/rest/v1/rpc/partner_whoami", {
     method: "POST", headers: { apikey: ANON, authorization: "Bearer " + ANON, "content-type": "application/json" },
-    body: JSON.stringify({ p_code: code }), signal: AbortSignal.timeout(10000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);   // a time limit: never hang (4 Dec 2026)
+    body: JSON.stringify({ p_code: code }), signal: AbortSignal.timeout(6000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);   // a time limit: never hang (4 Dec 2026)
   if (!Array.isArray(who) || !who.length) return json({ ok: false, why: "code" }, 403);
   const H = { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY };
   try {
