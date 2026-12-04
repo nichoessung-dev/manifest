@@ -58,7 +58,8 @@ product). The web photos come from a Google Images search for it.
 Return JSON:
 - now_ok: true only when photo S is """ + TOP + """
 - photo: the number of the candidate (listing or web) that shows the SAME product as the listing photos (same item, design,
-  shape, colour, logo and its placement; another colourway or another model is not the same) AND is """ + TOP + """
+  shape, colour, logo and its placement; another colourway or another model is not the same; the colour the title names,
+  else the colour photo S shows) AND is """ + TOP + """
   Prefer an official or studio photo on white. -1 when no candidate is surely the same product and top quality.
 - backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
 - same_product_as_s: true when photo S shows the same product as the listing photos.
@@ -75,7 +76,8 @@ warehouse; a ruler, paper or the table around the item is fine, it gets cut away
 Return JSON:
 - now_ok: true only when photo S is in fact fine for a shop catalogue (the round was wrong): """ + CLEAN + """
 - photo: the number of the candidate that shows the SAME product as the find (same item, design, colour, logo and its
-  placement; the listing photos show what the shopper gets) and is """ + TOP + """ -1 when none qualifies or none is
+  placement; the listing photos show what the shopper gets; the colour the title names, else the colour photo S shows: a
+  listing often sells several colours or models, pick the find's own) and is """ + TOP + """ -1 when none qualifies or none is
   clearly better than photo S.
 - backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
 - same_product_as_s: true when photo S shows the same product as the listing photos (false when photo S shows another item).
@@ -95,6 +97,11 @@ for its main photo on a shop website, where only top quality is accepted. Check 
 must be true for it to pass. Answer JSON:
 - same_product: it is surely the same product as the listing photos: the same kind of item, design, shape, colour,
   print, logo and its placement (another colourway, size of bag, model or a similar item is false; unsure is false).
+- same_as_find: it is the find's own item and colour. The find is sold as {title}; photo S is the photo the site showed
+  (it may be bad: a watermark, a person wearing it, a box; look past that). The colour and print must be the colour the
+  title names, else the one photo S shows (when photo S shows several items or colours, one of them); the design must be
+  the item photo S shows (the same model, details, stones, print). A listing often sells many colours or models: another
+  one of those is false. Unsure is false.
 - one_product: exactly one product (a pair of shoes or a set sold together counts as one), not two or more items.
 - whole: the whole product is in the photo, not cropped, not a close-up of a detail.
 - no_person: no person, model, body part or mannequin.
@@ -104,35 +111,41 @@ must be true for it to pass. Answer JSON:
 - sharp: sharp, well lit, not tiny.
 - why: at most 12 words."""
 VERIFY_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
-    **{k: {"type": "boolean"} for k in ("same_product", "one_product", "whole", "no_person", "no_text", "clean_background",
+    **{k: {"type": "boolean"} for k in ("same_product", "same_as_find", "one_product", "whole", "no_person", "no_text", "clean_background",
                                          "no_blur_patch", "sharp")}, "why": {"type": "string"}},
-    "required": ["same_product", "one_product", "whole", "no_person", "no_text", "clean_background", "no_blur_patch",
+    "required": ["same_product", "same_as_find", "one_product", "whole", "no_person", "no_text", "clean_background", "no_blur_patch",
                  "sharp", "why"]}
 
 
-def verify(ref, im):
-    """(passed, answer) of the second look: ref = [(label, PIL image)] of the listing, im the picked photo."""
+def verify(ref, im, find):
+    """(passed, answer) of the second look: ref = [(label, PIL image)] of the listing, im the picked photo, find = (title,
+    the site's photo S). Same colour and design as the find (4 Dec 2026: a purple Ami sweater got a black one, a Chrome Hearts
+    ring another ring of the same listing; the listing sold both)."""
+    title, S = find
     try:
-        v = ask(VERIFY_MODEL, blocks(ref[:3], "Listing photo") + [{"type": "text", "text": "LAST photo (the candidate):"},
+        v = ask(VERIFY_MODEL, blocks(ref[:3], "Listing photo") + [{"type": "text", "text": "Photo S (the site's photo):"},
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(S)}},
+                {"type": "text", "text": "LAST photo (the candidate):"},
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(im)}},
-                {"type": "text", "text": VERIFY}], VERIFY_SCHEMA, 3000)
+                {"type": "text", "text": VERIFY.replace("{title}", json.dumps(title or ""))}], VERIFY_SCHEMA, 3000)
     except Exception as e:  # noqa: BLE001
         return False, {"error": str(e)[:120]}
     return all(v.get(k) is True for k in VERIFY_SCHEMA["required"] if k != "why"), v
 
 
-def first_passing(c, cands, ref):
+def first_passing(c, cands, ref, find):
     """The first of the pick and its backups that passes the second look: (index or None, [answers])."""
     order = [c.get("photo")] + list(c.get("backups") or [])
     seen, looks = set(), []
     for k in order[:3]:
         if not (isinstance(k, int) and 0 <= k < len(cands)) or k in seen: continue
         seen.add(k)
-        ok, v = verify(ref, cands[k][1]); looks.append(dict(v, k=k))
+        ok, v = verify(ref, cands[k][1], find); looks.append(dict(v, k=k))
         if ok: return k, looks
     return None, looks
 
-WEB = """The listing photos show a product sold as {title}. The web photos come from a Google Images search for it.
+WEB = """The listing photos show a product sold as {title}; when the title names a colour, that colour is the product's
+(a listing often sells several). The web photos come from a Google Images search for it.
 photo: the number of the web photo that shows the SAME product as the listing (the same design, shape, colour, logo and
 its placement; a slightly different shade from the light is fine, another colourway or another model is not) AND shows
 """ + CLEAN + """ -1 when no web photo is surely the same product.
@@ -294,7 +307,7 @@ def strict_one(p, S, L, sw):
     rec = {"pick": c, "strict": True, "web_found": len(W)}
     if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="top quality already: " + (c.get("why") or ""))
     ref = [(lab, im) for lab, im, _ in L if "Buy listing" in lab][:3] or [(lab, im) for lab, im, _ in L][:3]
-    k, looks = first_passing(c, cands, ref)
+    k, looks = first_passing(c, cands, ref, (p.get("title"), S))
     rec["verify"] = looks
     if k is None: return dict(rec, status="low", note="no top quality photo: " + (c.get("why") or "") +
                               (" (the pick failed the second look)" if looks else ""))
@@ -334,7 +347,7 @@ def fix_one(p, r, sw, audit, web, strict=False):
     if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="the photo is fine: " + (c.get("why") or ""))
     ref = [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3]
     im, how, src = None, "", ""
-    k, looks = first_passing(c, cands, ref); rec["verify"] = looks
+    k, looks = first_passing(c, cands, ref, (p.get("title"), S)); rec["verify"] = looks
     if k is not None:
         im, src = cands[k][1], cands[k][2]; how = "qc" if k >= len(L) else ("store" if "store photo" in cands[k][0] else "listing")
     if im is None and web:
@@ -348,7 +361,7 @@ def fix_one(p, r, sw, audit, web, strict=False):
             rec["web"] = w
             kk = w.get("photo")
             if isinstance(kk, int) and 0 <= kk < len(W):
-                ok, v = verify(ref, W[kk][1]); rec["verify_web"] = v
+                ok, v = verify(ref, W[kk][1], (p.get("title"), S)); rec["verify_web"] = v
                 if ok: im, how, src = W[kk][1], "web", W[kk][2]
     if im is None: return dict(rec, status="kept", note="no better photo of the same product: " + (c.get("why") or ""))
     new, cut = cut_and_store(i, im, p.get("cat") or "")
