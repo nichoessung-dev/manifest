@@ -10,7 +10,7 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
   2. A vision call names it: brand, category, item type, colour, an English title (claude-haiku-5-5).
   3. Candidates: finds already on the site, scored on brand, category, item type (data/catalog_ai.json "item"), colour
      and title words; the best 8 (score threshold) go on. Since 4 Dec 2026 the photo search of scripts/friend_clip.py
-     (data/friend_cands.json, CLIP similarity CLIP_MIN or more, up to 6) comes first, then the title candidates fill up to 8;
+     (data/friend_cands.json: the 3 closest finds, then up to 3 more with CLIP similarity CLIP_MIN or more) comes first, then the title candidates fill up to 8;
      a listing of the 4 Dec export ("match_only") that the title candidates did not match is looked at again with it.
   4. A second vision call sees his photo and the candidates' photos and picks the one that is the SAME product (same
      design, logos, prints and colour) or none. Accepted at confidence 0.85 or more.
@@ -35,7 +35,7 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 H = {"User-Agent": UA, "Referer": "https://weidian.com/"}
 CATS = ["Tops", "Outerwear", "Shoes", "Pants", "Shorts", "Bags", "Accessories", "Headwear", "Toys"]
 MODEL = os.environ.get("FRIEND_MODEL", "claude-haiku-5-5")
-CLIP_MIN = 0.75     # photo search candidates at least this close (CLIP cosine) go to the vision check
+CLIP_MIN = 0.75     # the 3 closest finds of the photo search, and the next ones at least this close (CLIP cosine), go to the vision check
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -205,7 +205,7 @@ def main():
             cls = classify(im, res.get("itemTitle") or ""); rec["cls"] = cls
             if "_raw" in cls: raise RuntimeError("naming failed: " + str(cls.get("_raw")))
             cs = candidates(cls, finds, ai)
-            cc = [by_id[f] for f, sim in (clip.get(x) or {}).get("c") or [] if sim >= CLIP_MIN and f in by_id][:6]
+            cc = [by_id[f] for i, (f, sim) in enumerate((clip.get(x) or {}).get("c") or []) if (i < 3 or sim >= CLIP_MIN) and f in by_id][:6]
             if (clip.get(x) or {}).get("c"): rec["clip"] = 1
             cs = (cc + [p for p in cs if p not in cc])[:8]
             rec["cands"] = [str(p["id"]) for p in cs]
