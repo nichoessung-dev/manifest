@@ -140,13 +140,29 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Sign-up card timing (owner chose "After first Buy", 1 Dec 2026): never over the first page a visitor sees and never over
   a find: with a find open it waits until the visitor tapped Buy and is back on the tab, or closed the find; a later page
   load opens it at once only without a find open (the gate block's `fire()` in index.html). The tour follows the card.
-- His less-seen finds get seen (owner chose "Show more of his finds", 1 Dec 2026: 84% of his finds had under 10 views in 30
-  days and his sales follow views): `swFresh`, `swDaily`, `swFreshMix` in index.html. In the popular order every 4th place of
-  a list's partner block, and 4 of the 16 in Recommended finds, go to his finds with under 10 views, a clean cut-out photo
-  and a real price, in a daily order. Not in a text search, a price sort or the saved list. Only brands that sold in his
-  store (owner, 2 Dec 2026, chose "Brands that sell": an Onitsuka Tiger shoe with 1 view, a brand he never sold, held 4th
-  place): `SW_SELLS` in index.html (brand -> lift, written by `python scripts/partner_sells.py sync`, and by every new
-  export run), and the daily order leans on his best sellers (`swDailyW`, a weighted draw, weight the lift up to 4).
+- Fair turns, then the most popular first (owner, 4 Dec 2026: "Soon every find is going to be his item, therefore we need
+  to show every item and make sure we actually show the most popular item first ... give every product a chance so we can
+  give it a score"). In the popular order of every list (browsing, categories, brands; not a text search, a price sort or
+  the saved list) every 4th of the first 200 places is a test place (`fairMix` in index.html, in place of swFreshMix): the
+  list's least-shown finds pass along those places like a conveyor (16 test places up every 30 minutes, the queue walked
+  from midnight UTC, made anew each day), so each gets the same chance. Least shown = times shown once counted 5 days
+  (`p.seen`), else opens plus Buy clicks; among equals the day's draw leans on the brands that sell in his store
+  (`swDailyW`, `SW_SELLS`, weight 0.4 to 4), so a brand that never sold there gets turns too, later. No test place for a
+  find without a photo or real price, sold out or with a bad photo (pq 0.3+); a find shown 50 times has had its chance.
+  The other places: `rkPrep`'s score, which counts Buy clicks (1.5 an open, also in `popScore`) and, once times shown are
+  counted, is interest per time shown, leaning on 40 showings at 0.6 of its brand's rate (an unproven find sits under the
+  proven ones and over the ones that were shown and not wanted). Times shown: `pcSeen` (a card half on screen 0.6 s, once a
+  visit, www.puroclassico.com only) -> /api/seen (functions/api/seen.js) -> Supabase `find_seen` per find and day
+  (scripts/find_seen.sql, the owner runs it once) -> bake_stats.py (`find_seen_30`) -> data/stats.json p[id] =
+  [all, 30d, 7d, favourites, Buy clicks 30d, times shown 30d] (the last two only when not 0) and totals `seen_days`. Until
+  the SQL has run everything works without times shown. The Stats job runs every 3 hours (it rides on the Finds carousel
+  and goes on when the live stats are 3 hours old). Partner finds still come first; the Recommended finds row keeps
+  `swFresh`. Test: `node scripts/test_fair_rank.mjs`.
+  Before (owner chose "Show more of his finds", 1 Dec 2026, then "Brands that sell", 2 Dec 2026: an Onitsuka Tiger shoe
+  with 1 view, a brand he never sold, held 4th place): every 4th place of the partner block went to his finds with under
+  10 views, a clean cut-out and a brand that sold (`swFresh`, `swFreshMix`); that rule now only fills 4 of the 16 in
+  Recommended finds. `SW_SELLS` (brand -> lift) is written by `python scripts/partner_sells.py sync` and by every new
+  export run.
 - Oopbuy (owner, 1 Dec 2026): a coupon box under the subtitle of the default agent's hub (`promo` in the pages.js agent
   spec, placed by the middleware after p.hero-sub; Wishifinds strips it), and the best shopping agent guide recommends Oopbuy.
 - Every list shows all its finds with partner finds first. Plain browsing (no filters) starts with the partner mix

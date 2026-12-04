@@ -7,6 +7,12 @@ name: Stats
 on:
   schedule:
     - cron: '23 */6 * * *'
+  # 4 Dec 2026 (owner: "give every product a chance so we can give it a score"): the "Most popular" order scores finds
+  # on these numbers, so they are made every 3 hours. GitHub runs this repo's schedules about once a day, so the job also
+  # rides on the Finds carousel (started every 15 minutes from outside) and goes on only when the live stats are 3 hours old.
+  workflow_run:
+    workflows: ["Finds carousel"]
+    types: [requested]
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -18,34 +24,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Due
+        id: due
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          g=$(curl -s --max-time 20 "https://www.puroclassico.com/data/stats.json?t=$(date +%s)" | head -c 200 | grep -o '"generated":"[^"]*"' | cut -d'"' -f4)
+          age=$(( $(date -u +%s) - $(date -u -d "${g:-1970-01-01T00:00:00Z}" +%s 2>/dev/null || echo 0) ))
+          echo "live stats: ${g:-unknown}, ${age} s old"
+          if [ "$age" -ge 10200 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.due.outputs.run == 'true'
       - uses: actions/setup-python@v5
+        if: steps.due.outputs.run == 'true'
         with:
           python-version: '3.11'
       - run: python scripts/bake_stats.py
+        if: steps.due.outputs.run == 'true'
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       # Which product pages may be indexed besides those with QC photos, and which the link check found gone
       # (functions/_lib/signals.js, see scripts/gen_signals.py).
       - run: python scripts/gen_signals.py
+        if: steps.due.outputs.run == 'true'
       # Related finds for the product pages, the app and the feed. Its own step that may fail: the stats above still go out.
       - run: python scripts/bake_also.py
+        if: steps.due.outputs.run == 'true'
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       # Email v2 (26 Nov 2026): sends, human clicks, A/B tests, warm-up and list health for the Email section of /stats
       # (data/email_stats.json, aggregates only). Its own step that may fail: the stats above still go out.
       - run: python scripts/email_stats.py
+        if: steps.due.outputs.run == 'true'
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       # Archive Finds (28 Nov 2026): his visits and clicks for www.archive-finds.com/stats (data/archive_stats.json,
       # aggregates only, from the tables in scripts/archive_stats.sql). Its own step that may fail.
       - run: python scripts/archive_stats.py
+        if: steps.due.outputs.run == 'true'
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - name: Commit if changed
+        if: steps.due.outputs.run == 'true'
         run: |
           git add functions/_lib/signals.js
           git add data/stats.json data/dashboard.json 2>/dev/null || git add data/stats.json

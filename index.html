@@ -5388,7 +5388,7 @@ function swDaily(list){ const d=new Date().toISOString().slice(0,10);
 /* the fresh picks in a daily order that leans on his best sellers: a weighted draw (key -ln(u)/w), w = the brand's lift,
    at most 4 so one brand never takes every place */
 function swDailyW(list){ const d=new Date().toISOString().slice(0,10);
-  return list.map(p=>[-Math.log((swHash(d+":"+p.id)+1)/4294967297)/Math.min(4,Math.max(0.2,swSellW(p)||0.2)),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+  return list.map(p=>[-Math.log((swHash(d+":"+p.id)+1)/4294967297)/Math.min(4,Math.max(0.4,swSellW(p)||0.4)),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
 function swFreshMix(a){
   if(!window.__pcStatsIn||a.length<8) return a;
   const fr=[], rest=[]; for(const p of a)(swFresh(p)?fr:rest).push(p);
@@ -5397,6 +5397,64 @@ function swFreshMix(a){
   while(i<rest.length||j<f.length){ if((out.length+1)%4===0&&j<f.length) out.push(f[j++]); else if(i<rest.length) out.push(rest[i++]); else out.push(f[j++]); }
   return out;
 }
+/* Fair turns (owner, 4 Dec 2026: "Soon every find is going to be his item, therefore we need to show every item and make
+   sure we actually show the most popular item first ... give every product a chance so we can give it a score"). In the
+   popular order of a list (browsing, a category, a brand; not a text search, a price sort or the saved list), every
+   TEST_EVERY-th of its first TEST_N*TEST_EVERY places is a test place for the list's least-shown finds; every other place
+   keeps the popular order (rkPrep's score). The test finds move along the test places like a conveyor: each TEST_SLOT
+   (30 minutes) they move TEST_STEP test places up, so every find passes the same places, gets the same chance, and makes
+   room for the next (the order stays put within a slot, so going back and forth keeps it). The conveyor walks the day's
+   queue from midnight UTC (about 800 finds a day in each list), and the queue is made anew each day from the numbers of
+   that day, so the ones that had their turn move back and the next ones come. Least shown first: times shown
+   (p.seen: visits whose screen showed its card in the last 30 days, counted by pcSeen and /api/seen) once that count has
+   run SEEN_DAYS days, else its opens and Buy clicks; among equals the day's draw leans on the brands that sell in his
+   store (swDailyW), and a brand that never sold there is in it too, only later. A find shown TEST_SEEN times has had
+   its chance and keeps its place in the popular order on its own score. A find without a photo or a real price, sold
+   out, or with a bad main photo (pq) takes no test place. Replaces swFreshMix in the lists (the Recommended finds row
+   still uses swFresh). */
+const TEST_EVERY=4, TEST_N=50, TEST_SLOT=18e5, TEST_STEP=16, TEST_SEEN=50, SEEN_DAYS=5;
+function pcSeenOn(){ try{ return (STATS.totals.seen_days||0)>=SEEN_DAYS&&(STATS.totals.seen_30d||0)>0; }catch(e){ return false; } }
+function pcTestN(p,on){ return on?(p.seen||0):(p.views||0)+(p.buys||0); }
+function pcTestable(p,on){
+  if(!p.img||isPH(p.price)||(p.pq||0)>=0.3) return false;
+  try{ if(SOLD.has(String(p.id))) return false; }catch(e){}
+  return pcTestN(p,on)<(on?TEST_SEEN:10); }
+function fairMix(a){
+  if(!window.__pcStatsIn||!a||a.length<TEST_EVERY*2) return a;
+  const on=pcSeenOn(), cand=[]; for(const p of a) if(pcTestable(p,on)) cand.push(p);
+  if(!cand.length||cand.length===a.length) return a;
+  const bk=p=>{ const n=pcTestN(p,on); return on?Math.floor(n/10):(n<1?0:n<3?1:n<6?2:3); };
+  const ord=new Map(swDailyW(cand).map((p,i)=>[p,i]));
+  cand.sort((x,y)=>bk(x)-bk(y)||ord.get(x)-ord.get(y));
+  const t=Math.floor((Date.now()%864e5)/TEST_SLOT), n=Math.min(TEST_N,Math.floor(a.length/TEST_EVERY)), picks=[], used=new Set();
+  for(let j=0;j<n;j++){ const q=cand[(t*TEST_STEP+j)%cand.length]; if(used.has(q)) break; used.add(q); picks.push(q); }
+  const out=[]; let i=0, j=0;
+  for(const p of a) if(!used.has(p)) out.push(p);
+  const res=[];
+  while(i<out.length||j<picks.length){ if((res.length+1)%TEST_EVERY===0&&j<picks.length) res.push(picks[j++]); else if(i<out.length) res.push(out[i++]); else res.push(picks[j++]); }
+  return res;
+}
+/* Times shown (4 Dec 2026, for the fair turns above): a find counts once per visit (this tab) when at least half of its
+   card was on screen for SEEN_MS or more (the grid and the rows: cards made by card()). The ids go to /api/seen in
+   batches of up to 200 when the tab is hidden or left, and every minute while there are new ones; from www.puroclassico.com
+   only, never from automated browsers. Nothing about the visitor is sent: the table counts finds per day
+   (scripts/find_seen.sql). */
+const pcSeen=(function(){
+  const SEEN_MS=600; let on=false;
+  try{ on=/^(www\.)?puroclassico\.com$/.test(location.hostname)&&!navigator.webdriver&&("IntersectionObserver" in window)&&!!navigator.sendBeacon; }catch(e){}
+  if(!on) return { watch(){} };
+  let sent; try{ sent=new Set(JSON.parse(sessionStorage.getItem("pc.seen")||"[]")); }catch(e){ sent=new Set(); }
+  const pend=new Set(), vis=new Map();
+  const mark=el=>{ vis.delete(el); try{ io.unobserve(el); }catch(e){} const id=el.getAttribute("data-pid"); if(id&&!sent.has(id)) pend.add(id); };
+  const io=new IntersectionObserver(es=>{ for(const e of es){ if(e.isIntersecting&&e.intersectionRatio>=0.5){ if(!vis.has(e.target)) vis.set(e.target,e.time); }
+    else { const t0=vis.get(e.target); if(t0!=null){ vis.delete(e.target); if(e.time-t0>=SEEN_MS) mark(e.target); } } } },{threshold:[0,0.5]});
+  const flush=()=>{ const now=performance.now(); for(const [el,t0] of [...vis]) if(now-t0>=SEEN_MS) mark(el);
+    while(pend.size){ const ids=[...pend].slice(0,200); ids.forEach(x=>{ pend.delete(x); sent.add(x); });
+      try{ navigator.sendBeacon("/api/seen",new Blob([JSON.stringify({i:ids})],{type:"application/json"})); }catch(e){} }
+    try{ sessionStorage.setItem("pc.seen",JSON.stringify([...sent].slice(-3000))); }catch(e){} };
+  try{ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flush(); }); addEventListener("pagehide",flush); setInterval(()=>{ if(document.visibilityState==="visible") flush(); },60000); }catch(e){}
+  return { watch(el){ try{ const id=el.getAttribute("data-pid"); if(id&&!sent.has(id)) io.observe(el); }catch(e){} } };
+})();
 /* duplicates show up way less (owner, 1 Dec 2026: "make duplicates show up way less", chose "Both"; exact copies of other
    finds were already hidden by scripts/photo_hide.py and find_dupes.py, almost every repeat left is his own store's, which
    is never hidden): the same model (brand and name, colours left out) never shows twice within SPREAD_GAP places of a
@@ -5442,7 +5500,7 @@ function swapFirst0(list){
   const psort=state.sort==="low"||state.sort==="high", arOn=!psort&&!(state.q||"").trim();
   if(!SWAPPED.size) return arOn?arFirst(list):list;
   let a=[]; const b=[]; for(const p of list)(SWAPPED.has(String(p.id))?a:b).push(p);
-  if(!psort&&!(state.q||"").trim()&&!state.saved&&(!state.sort||state.sort==="pop")) a=swFreshMix(a);
+  if(!psort&&!(state.q||"").trim()&&!state.saved&&(!state.sort||state.sort==="pop")) a=fairMix(a);   /* 4 Dec 2026: fair turns, in place of swFreshMix */
   const b2=arOn?arFirst(b):b;
   // 26 Nov 2026 (owner): a chosen category is a search too, like a brand: all its finds, partner finds first.
   const browse=!(state.q||"").trim()&&!state.saved&&!(Array.isArray(state.brand)?state.brand.length:(state.brand&&state.brand!=="all"))&&!(Array.isArray(state.cats)&&state.cats.length);
@@ -5655,6 +5713,7 @@ function card(p,i){
     if(o.__p===p&&o.__k===_cardKey(p)){ const f=o.querySelector("[data-fav]"); if(f) f.setAttribute("aria-pressed",String(FAVES.has(p.id))); const sc=o.querySelector("[data-sc]"); if(sc) sc.textContent=fmtStar(p.id); return o; }
     const im=o.querySelector("img.pimg"); if(im&&p.img&&(!o.__p||o.__p.img===p.img)) _ri=im; } }
   const el=document.createElement("div"); el.className="card"; el.setAttribute("data-pid",p.id); el.__p=p; el.__k=_cardKey(p);
+  pcSeen.watch(el);
   const sub=subprice(p.price);
   /* v9 (29 Oct 2026): the card carries its own buy link, through the visitor's agent (the hub's agent on agent hubs), and a QC
      pill when buyer QC photos are on record. Same markup as appCards() in functions/_lib/pages.js. */
@@ -7458,7 +7517,7 @@ function pcForYou(list){
   return out;
 }
 /* real popularity: aggregated product views + favourites (data/stats.json, refreshed every 6h by the Stats workflow) */
-function popScore(p){ return ((p.views||0) + (p.views7||0)) * (1 - 0.6 * (p.pq||0)); }   /* p.pq: how bad the main photo is (data/photo_quality.json, owner 10 Nov 2026: bad photos rank lower) */   /* views in the last 30 days, last 7 days count double */
+function popScore(p){ return ((p.views||0) + (p.views7||0) + 1.5 * (p.buys||0)) * (1 - 0.6 * (p.pq||0)); }   /* 4 Dec 2026: Buy clicks of the last 30 days count 1.5 views each */   /* p.pq: how bad the main photo is (data/photo_quality.json, owner 10 Nov 2026: bad photos rank lower) */   /* views in the last 30 days, last 7 days count double */
 /* r9 ranker for "Most popular" (7 Nov 2026; offline check: scripts/rank_eval.py, numbers in its header).
    What the data says (data/stats.json, the last week held out): a find's own recent views predict next week's views far
    better than anything else we have. Brand averages, QC photo counts and save rates all made that prediction worse, so
@@ -7471,15 +7530,27 @@ function popScore(p){ return ((p.views||0) + (p.views7||0)) * (1 - 0.6 * (p.pq||
        not Saved), 8 places (24th, 36th, ... 108th) go to new finds without a single view, from brands people look at,
        a different set every day (the same all day, so back and forth keeps the order);
      - ties between equal finds shuffle once a day, not on every load.
-   Only aggregate numbers from the file everyone gets are used; nothing is tracked or sent. */
+   Only aggregate numbers from the file everyone gets are used. 4 Dec 2026: the fair turns and the score per time shown
+   (above swapFirst) are now the main way a find gets seen and scored (the 8 places above stay), and they count how often
+   a card was on screen (pcSeen, per find and day, nothing about the visitor). */
 function rkH(s){ var h=0x811c9dc5; s=String(s); for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h/4294967296; }
 var RK_MEMO={k:null};
 function rkPrep(){   /* per stats load: base score per find and how much people look at each brand */
   var day=Math.floor(Date.now()/864e5), key=(STATS&&STATS.generated||"")+"|"+ALL.length+"|"+day+"|"+(SOLD?SOLD.size:0);
   if(RK_MEMO.k===key) return RK_MEMO;
   var bs={}, bn={}, tot=0, n=0, base=new Map(), bp={};
+  /* 4 Dec 2026 (fair turns, above swapFirst): once times shown have been counted SEEN_DAYS days, the score is interest per
+     time shown, (opens + 1.5 x Buy clicks) / times shown, so a find that was shown little is not behind one that was shown
+     a lot. Few showings say little, so the rate leans on RK_K showings at 0.6 x its brand's rate (an unproven find sits
+     below the proven ones and above the ones that were shown and not wanted). The interest of 30 days is scaled to the
+     days the showings cover. A touch of plain volume breaks ties. */
+  var on=pcSeenOn(), fr=on?Math.min(30,STATS.totals.seen_days)/30:1, gi={}, ge={}, ti=0, te=0, mb={}, mu0=0.05, RK_K=40;
+  var intr=function(p){ return ((p.views||0)+1.5*(p.buys||0))*(1-0.6*(p.pq||0)); };
+  if(on){ ALL.forEach(function(p){ var e=p.seen||0; if(!e) return; var i=intr(p)*fr, b=p.brand||"?"; gi[b]=(gi[b]||0)+i; ge[b]=(ge[b]||0)+e; ti+=i; te+=e; });
+    if(te) mu0=ti/te; for(var g in gi) mb[g]=(gi[g]+500*mu0)/(ge[g]+500); }
   ALL.forEach(function(p){ var h=(p.views||0)+0.05*Math.max(0,(p.viewsAll||0)-(p.views||0)), b=p.brand||"?"; bs[b]=(bs[b]||0)+h; bn[b]=(bn[b]||0)+1; tot+=h; n++;
-    var s=Math.log1p(popScore(p))+0.02*Math.log1p(p.favs||0)+0.01*Math.log1p(p.viewsAll||0)+0.001*(p.best||0)+0.0005*(p.ft||0)+(rkH(p.id+"|"+day)-.5)*0.02;
+    var s0=on?Math.log((intr(p)*fr+RK_K*0.6*(mb[b]||mu0))/((p.seen||0)+RK_K))+0.05*Math.log1p(popScore(p)):Math.log1p(popScore(p));
+    var s=s0+0.02*Math.log1p(p.favs||0)+0.01*Math.log1p(p.viewsAll||0)+0.001*(p.best||0)+0.0005*(p.ft||0)+(rkH(p.id+"|"+day)-.5)*0.02;
     if(SOLD.has(String(p.id))) s-=2;
     base.set(p,s); });
   var mu=n?tot/n:0; for(var b in bs) bp[b]=(bs[b]+6*mu)/(bn[b]+6);
@@ -7523,7 +7594,7 @@ function pcSmartPop(list, explore){
 let STATS = null;
 (window.PC_PRE&&PC_PRE.stats||fetch("/data/stats.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null)).then(s=>{
   if(!s||!s.p) return; STATS=s; window.__pcStatsIn=1;
-  ALL.forEach(p=>{ const v=s.p[p.id]; if(!v) return; p.viewsAll=v[0]||0; p.views=v[1]||0; p.views7=v[2]||0; p.favs=v[3]||0; });
+  ALL.forEach(p=>{ const v=s.p[p.id]; if(!v) return; p.viewsAll=v[0]||0; p.views=v[1]||0; p.views7=v[2]||0; p.favs=v[3]||0; p.buys=v[4]||0; p.seen=v[5]||0; });   /* 4 Dec 2026: Buy clicks and times shown in the last 30 days */
   _bgDirty=true;
   try{ buildFilters(); }catch(e){}   /* re-rank the type menu by the real view counts */
   try{ if(window.__featRendered) renderFeatured(); }catch(e){}

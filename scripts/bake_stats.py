@@ -25,6 +25,70 @@ def parse_ts(s):
     try: return datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
     except Exception: return None
 
+_BUY_ROWS = []
+def buy_rows():
+    """The last 30 days of buy_clicks, read once a run (the find scores in main() and the dashboard both use them).
+    None when the table could not be read."""
+    if _BUY_ROWS: return _BUY_ROWS[0]
+    now = datetime.datetime.now(datetime.timezone.utc); since = (now - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    q = "&created_at=gte." + since + "&order=created_at.asc"
+    try: rows = fetch_all("buy_clicks?select=created_at,agent,item_id,platform,country,ref,page,campaign" + q)
+    except Exception as e:                                         # no campaign column yet (OWNER_SQL.sql not run): as before
+        print("buy clicks: no campaign column yet:", str(e)[:60])
+        try: rows = fetch_all("buy_clicks?select=created_at,agent,item_id,platform,country,ref,page" + q)
+        except Exception as e: print("buy clicks not read:", str(e)[:80]); rows = None
+    _BUY_ROWS.append(rows); return rows
+
+def listing_finds():
+    """listing item id -> the finds whose Buy buttons open it (index.html's catalogue rows: itemId, else the find id;
+    then data/link_swaps.json's swaps, which move a find to his listing). A find also keeps its own id as a key, so Buy
+    clicks from before a move or a swap still count for it."""
+    m = collections.defaultdict(set)
+    try:
+        h = open("index.html", encoding="utf-8").read()
+        rows = json.loads(re.search(r'<script type="application/json" id="pc-catalog">(.*?)</script>', h, re.S).group(1))
+    except Exception as e: print("catalogue not read:", str(e)[:80]); return {}
+    for r in rows:
+        fid = str(r.get("id") or "")
+        if not fid: continue
+        m[str(r.get("itemId") or fid)].add(fid); m[fid].add(fid)
+    try: sw = (json.load(open("data/link_swaps.json")) or {}).get("swaps") or {}
+    except Exception: sw = {}
+    for fid, v in sw.items():
+        if isinstance(v, list) and len(v) > 1 and v[1]: m[str(v[1])].add(str(fid))
+    return m
+
+def buys_per_find():
+    """Buy clicks of the last 30 days per find (owner, 4 Dec 2026: the "Most popular" order scores a find by what people
+    do with it). A click on /product/<id> counts for that find; any other click is shared by the finds that open its
+    listing (one of his listings can be several of our finds, one per colour)."""
+    rows = buy_rows()
+    if not rows: return {}
+    lf = listing_finds(); out = collections.Counter()
+    for r in rows:
+        it = str(r.get("item_id") or "")
+        if not it: continue
+        m = re.match(r"^/product/([0-9A-Za-z_-]{1,40})$", r.get("page") or "")
+        if m: out[m.group(1)] += 1.0; continue
+        fs = lf.get(it)
+        if not fs: continue
+        for f in fs: out[f] += 1.0 / len(fs)
+    return out
+
+def seen_per_find():
+    """Times shown in the last 30 days per find (table find_seen through the view find_seen_30, scripts/find_seen.sql:
+    visits whose screen showed the find's card), and on how many days the count has run (at most 30). ({}, 0) before
+    the owner has run the SQL."""
+    try:
+        rows = fetch_all("find_seen_30?select=id,n")
+        first = json.load(urllib.request.urlopen(urllib.request.Request(f"{SUPA}/rest/v1/find_seen?select=day&order=day.asc&limit=1",
+                headers={"apikey": KEY, "Authorization": "Bearer " + KEY}), timeout=60))
+    except Exception as e: print("times shown not read:", str(e)[:80]); return {}, 0
+    if not first: return {}, 0
+    d0 = datetime.date.fromisoformat(str(first[0]["day"])[:10])
+    days = min(30, (datetime.datetime.now(datetime.timezone.utc).date() - d0).days + 1)
+    return {str(r["id"]): int(r.get("n") or 0) for r in rows if r.get("id")}, days
+
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     d7, d30 = now - datetime.timedelta(days=7), now - datetime.timedelta(days=30)
@@ -44,13 +108,22 @@ def main():
     for f in favs:
         pid = str(f.get("product_id") or "")
         if pid: per[pid][3] += 1
+    # 4 Dec 2026 (owner: "give every product a chance so we can give it a score"): [all, 30d, 7d, favourites, Buy clicks
+    # 30d, times shown 30d]; the last two only when not 0, so a find without them keeps its four numbers.
+    buys = buys_per_find(); seen, seen_days = seen_per_find()
+    for pid in set(buys) | set(seen): per[pid]
+    def row(pid, v):
+        b, n = round(buys.get(pid, 0), 1), seen.get(pid, 0)
+        b = int(b) if b == int(b) else b
+        return v + [b, n] if n else (v + [b] if b else v)
     days = [(now - datetime.timedelta(days=i)).date().isoformat() for i in range(29, -1, -1)]
     out = {
         "generated": now.replace(microsecond=0).isoformat(),
         "totals": {"views_all": len(views), "views_30d": sum(p[1] for p in per.values()), "views_7d": sum(p[2] for p in per.values()),
-                   "favourites": len(favs), "products_viewed": sum(1 for p in per.values() if p[0]), "signed_in_viewers_30d": len(users30)},
+                   "favourites": len(favs), "products_viewed": sum(1 for p in per.values() if p[0]), "signed_in_viewers_30d": len(users30),
+                   "buys_30d": int(round(sum(buys.values()))), "seen_30d": sum(seen.values()), "seen_days": seen_days},
         "daily": [[d, daily.get(d, 0)] for d in days],
-        "p": {pid: v for pid, v in sorted(per.items())},
+        "p": {pid: row(pid, v) for pid, v in sorted(per.items())},
     }
     os.makedirs("data", exist_ok=True)
     new = json.dumps(out, separators=(",", ":"))
@@ -93,13 +166,9 @@ def buy_clicks():
     """"Buy" clicks on agent links (table buy_clicks, written by functions/api/click.js): last 30 days by agent, country,
     day, item, page kind and visit source. Counts only; the table holds no ids or addresses. Member referral codes are
     counted as "member", never published (this file is public). Sign-up links (no item) are kept apart from item clicks."""
-    now = datetime.datetime.now(datetime.timezone.utc); since = (now - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    q = "&created_at=gte." + since + "&order=created_at.asc"
-    try: rows = fetch_all("buy_clicks?select=created_at,agent,item_id,country,ref,page,campaign" + q)
-    except Exception as e:                                         # no campaign column yet (OWNER_SQL.sql not run): as before
-        print("buy clicks: no campaign column yet:", str(e)[:60])
-        try: rows = fetch_all("buy_clicks?select=created_at,agent,item_id,country,ref,page" + q)
-        except Exception as e: print("buy clicks not read:", str(e)[:80]); return {}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    rows = buy_rows()
+    if rows is None: return {}
     ag, co, dy, it, pg, src = (collections.Counter() for _ in range(6))
     on_page = collections.Counter()                                  # item clicks made on /product/<id> itself, per id
     camp = collections.defaultdict(lambda: [0, 0])                   # (source, campaign) -> [item clicks, sign-up link clicks]

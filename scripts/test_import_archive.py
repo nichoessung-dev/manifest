@@ -96,7 +96,7 @@ const SW_MIX = 33; let SWAPPED = new Set(), state = { q: '', sort: 'pop', saved:
 // swapFirst is swapFirst0 plus the model spread, and swapFirst0 mixes in his less-seen finds once the view stats are in
 // (1 and 2 Dec 2026): the real functions, with no stats loaded and finds without names, so the order is swapFirst0's own
 const window = {}, SPREAD_GAP = 48, _COLW = /$^/g, _MNOISE = /$^/;
-eval(['arFirst', 'swapFirst0', 'swapFirst', 'spreadModels', 'swFreshMix', 'pcModelKey', 'pcListKey'].map(grab).join(';'));
+eval(['arFirst', 'swapFirst0', 'swapFirst', 'spreadModels', 'swFreshMix', 'fairMix', 'pcModelKey', 'pcListKey'].map(grab).join(';'));
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
 const mk = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const kinds = l => l.map(p => SWAPPED.has(p.id) ? 'P' : p.ar ? 'A' : 'o').join('');
