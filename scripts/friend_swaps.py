@@ -6,6 +6,8 @@ its views and popularity, gets the Recommended badge and the top priority group.
 link_swaps (service key; the same rows /partner writes, status approved, by the same partner as his earlier swaps), so
 the app shows them at once and the Swaps workflow (bake_swaps.py) brings them to the server pages and the look-alike rule.
 Skips a find that already has a live swap and a listing already used by one. One listing per find (the most confident).
+Colour matches (match_friend.py's colour pass, 4 Dec 2026): a listing sold in several colours can take one find per colour
+("finds"), so those swaps are made even when another find already uses the listing.
 
   python scripts/friend_swaps.py [--dry-run]
 Env: SUPABASE_SERVICE_KEY.
@@ -39,10 +41,12 @@ def main():
     best = {}
     for item, r in items.items():
         if r.get("status") != "matched" or not r.get("find"): continue
-        pid = str(r["find"])
-        if pid in have_pid or item in have_item: continue
-        c = float(r.get("conf") or 0)
-        if pid not in best or c > best[pid][1]: best[pid] = (item, c)
+        multi = bool(r.get("finds"))   # colour matches: one find per colour of the listing
+        for m in (r.get("finds") or [{"find": r["find"], "conf": r.get("conf")}]):
+            pid = str(m["find"])
+            if pid in have_pid or (item in have_item and not multi): continue
+            c = float(m.get("conf") or 0)
+            if pid not in best or c > best[pid][1]: best[pid] = (item, c)
     # new finds added from his listings (scripts/import_friend.py): a swap to itself gives the badge and the top priority
     imp = (json.load(open(os.path.join(ROOT, "data", "friend_import.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "friend_import.json")) else {}).get("items") or {}
     html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()

@@ -14,6 +14,11 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
      a listing of the 4 Dec export ("match_only") that the title candidates did not match is looked at again with it.
   4. A second vision call sees his photo and the candidates' photos and picks the one that is the SAME product (same
      design, logos, prints and colour) or none. Accepted at confidence 0.85 or more.
+  5. Colour pass (4 Dec 2026, owner: "are you sure the site doesnt have them?"): his main photo is often every colour in one
+     picture, so a listing of the 4 Dec export without a match is checked again one colour photo at a time (friend_clip.py's
+     "v": the finds closest to each colour photo). Each colour can match its own find, so one listing can take several
+     finds: "finds": [{find, colour, conf, reason}] (friend_swaps.py swaps each). Colours whose closest find is under
+     COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
 out/friend-match/report.html (his photo next to the chosen find) for spot checks. Nothing on the site changes here.
 
@@ -36,6 +41,7 @@ H = {"User-Agent": UA, "Referer": "https://weidian.com/"}
 CATS = ["Tops", "Outerwear", "Shoes", "Pants", "Shorts", "Bags", "Accessories", "Headwear", "Toys"]
 MODEL = os.environ.get("FRIEND_MODEL", "claude-haiku-5-5")
 CLIP_MIN = 0.75     # the 3 closest finds of the photo search, and the next ones at least this close (CLIP cosine), go to the vision check
+COLOUR_MIN, COLOUR_CAND, COLOUR_MAX = 0.88, 0.85, 8   # colour pass: a colour photo's closest find, the candidates shown, colours a listing
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -156,6 +162,19 @@ def confirm(im, cim, p):
                     'is not the same. Answer only JSON: {"same": true/false, "confidence": 0-1, "reason": "short"}'}], 400, CONFIRM_MODEL)
 
 
+def decide(im, loaded, cls):
+    """The vision check of a photo against loaded candidates [(find, photo)]: (accepted, choice, verdict, second opinion).
+    Accepted at confidence 0.85, or a less sure pick (0.4 or more) that the stronger model confirms at 0.8."""
+    v = pick(im, loaded, cls); k = int(v.get("choice") or 0); c2 = None
+    good = k and 1 <= k <= len(loaded) and v.get("same_design") and v.get("same_colour")
+    ok = bool(good and float(v.get("confidence") or 0) >= 0.85)
+    if not ok and good and float(v.get("confidence") or 0) >= 0.4:
+        c2 = confirm(im, loaded[k - 1][1], loaded[k - 1][0])
+        if c2.get("same") is True and float(c2.get("confidence") or 0) >= 0.8:
+            ok = True; v = dict(v, confidence=c2.get("confidence"), reason="confirmed: " + str(c2.get("reason") or ""))
+    return ok, k, v, c2
+
+
 def report(rows):
     h = ["<!doctype html><meta charset=utf-8><title>Friend matches</title><style>body{font:14px system-ui,sans-serif;background:#111;color:#eee;margin:20px}"
          ".r{display:flex;gap:14px;align-items:center;border-bottom:1px solid #333;padding:10px 0}img{width:150px;height:150px;object-fit:contain;background:#ddd;border-radius:8px}"
@@ -190,17 +209,73 @@ def main():
     done_states = ("matched", "nomatch", "gone", "already")
     by_id = {str(p["id"]): p for p in finds}
 
+    taken_pids = set(map(str, (swaps.get("swaps") or {})))   # finds with a live swap stay as they are
+
     def clip_redo(x):
         """A listing of the 4 Dec export that the title candidates did not match is looked at again with the photo search."""
         r = items.get(x) or {}
         return x in match_only and r.get("status") == "nomatch" and not r.get("clip") and bool((clip.get(x) or {}).get("c"))
-    todo = [x for x in ids if clip_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
+
+    def colour_redo(x):
+        """A listing of the 4 Dec export still without a match, whose colour photos were searched: the colour pass."""
+        r = items.get(x) or {}
+        return (x in match_only and r.get("status") == "nomatch" and r.get("clip") and not r.get("colour_pass") and x not in taken_items
+                and int(r.get("colour_tries") or 0) < 3
+                and any(v.get("c") and v["c"][0][1] >= COLOUR_MIN for v in (clip.get(x) or {}).get("v") or []))
+    todo = [x for x in ids if clip_redo(x) or colour_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
     t0, n, rows, img_cache = time.time(), 0, [], {}
 
+    def photo(p):
+        """A find's photo: our own 400 px copy, never Cloudflare resizing (it bills) nor Supabase directly."""
+        k = key_of(p["img"])
+        u = SITE + "/img/r/400/" + k + ".webp" if k else (p["img"] if p["img"].startswith("http") else SITE + p["img"])
+        im2 = img_cache.get(u)
+        if im2 is None: im2 = img_cache[u] = get_img(u, {"User-Agent": UA})
+        return im2
+
+    def colour_one(x):
+        """The colour pass: each colour photo of the listing against the finds closest to it; a listing can take several."""
+        rec = dict(items.get(x) or {}); rec["date"] = time.strftime("%Y-%m-%d")
+        found, tried, errs, row = [], [], 0, None
+        cls = rec.get("cls") or {}
+        vs = sorted(((clip.get(x) or {}).get("v") or []), key=lambda v: -(v["c"][0][1] if v.get("c") else 0))
+        vs = [v for v in vs if v.get("c") and v["c"][0][1] >= COLOUR_MIN][:COLOUR_MAX]
+        used = set()
+        for v in vs:
+            try:
+                cs = [by_id[f] for f, sim in v["c"] if sim >= COLOUR_CAND and f in by_id and f not in used and f not in taken_pids][:5]
+                if not cs: continue
+                vim = get_img(v["img"])
+                loaded = []
+                for p in cs:
+                    try: loaded.append((p, photo(p)))
+                    except Exception: pass
+                if not loaded: raise RuntimeError("candidate photos failed")
+                ccls = dict(cls, title=f"{cls.get('title') or ''} (colour: {v.get('name')})".strip())
+                ok, k, vv, c2 = decide(vim, loaded, ccls)
+                if "_raw" in vv: raise RuntimeError("vision check failed: " + str(vv.get("_raw"))[:80])
+                tried.append({"colour": v.get("name"), "choice": k, "conf": vv.get("confidence"), "ok": bool(ok)})
+                if ok:
+                    f = loaded[k - 1][0]; used.add(str(f["id"]))
+                    found.append({"find": str(f["id"]), "colour": v.get("name"), "img": v["img"], "conf": vv.get("confidence"),
+                                  "reason": str(vv.get("reason") or "")[:160]})
+            except Exception as ex:   # noqa: BLE001
+                errs += 1; tried.append({"colour": v.get("name"), "err": str(ex)[:120]})
+        rec["colour_tried"] = tried
+        if errs and not found and errs == len(tried):   # nothing got checked: the next run tries again, at most 3 times
+            rec["colour_tries"] = int(rec.get("colour_tries") or 0) + 1
+            return rec, None
+        rec["colour_pass"] = 1
+        if found:
+            rec.update(status="matched", find=found[0]["find"], conf=found[0]["conf"], reason="colour: " + found[0]["reason"], finds=found)
+            row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
+        return rec, row
+
     def one(x):
         """Checks one listing; returns its record and, for a match, the report row."""
+        if colour_redo(x): return colour_one(x)
         rec = {"date": time.strftime("%Y-%m-%d")}; row = None
         try:
             if x in taken_items: rec.update(status="already", reason="already a partner swap"); return rec, None
@@ -220,20 +295,11 @@ def main():
             if not cs: rec.update(status="nomatch", reason="no candidate"); return rec, None
             loaded = []
             for p in cs:
-                try:
-                    k = key_of(p["img"])   # our own 400 px copy: never Cloudflare resizing (it bills) nor Supabase directly
-                    u = SITE + "/img/r/400/" + k + ".webp" if k else (p["img"] if p["img"].startswith("http") else SITE + p["img"])
-                    im2 = img_cache.get(u)
-                    if im2 is None: im2 = img_cache[u] = get_img(u, {"User-Agent": UA})
-                    loaded.append((p, im2))
+                try: loaded.append((p, photo(p)))
                 except Exception: pass
             if not loaded: raise RuntimeError("candidate photos failed")
-            v = pick(im, loaded, cls); k = int(v.get("choice") or 0)
-            ok = k and 1 <= k <= len(loaded) and v.get("same_design") and v.get("same_colour") and float(v.get("confidence") or 0) >= 0.85
-            if not ok and k and 1 <= k <= len(loaded) and v.get("same_design") and v.get("same_colour") and float(v.get("confidence") or 0) >= 0.4:
-                c2 = confirm(im, loaded[k - 1][1], loaded[k - 1][0]); rec["confirm"] = {kk: c2.get(kk) for kk in ("same", "confidence", "reason")}
-                if c2.get("same") is True and float(c2.get("confidence") or 0) >= 0.8:
-                    ok = True; v = dict(v, confidence=c2.get("confidence"), reason="confirmed: " + str(c2.get("reason") or ""))
+            ok, k, v, c2 = decide(im, loaded, cls)
+            if c2: rec["confirm"] = {kk: c2.get(kk) for kk in ("same", "confidence", "reason")}
             if ok:
                 f = loaded[k - 1][0]
                 rec.update(status="matched", find=str(f["id"]), conf=v.get("confidence"), reason=str(v.get("reason") or "")[:160])
@@ -277,7 +343,7 @@ def main():
     report(rows)
     from collections import Counter
     cnt = Counter(r.get("status") for r in items.values())
-    left = sum(1 for x in ids if clip_redo(x) or (items.get(x) or {}).get("status") not in done_states)
+    left = sum(1 for x in ids if clip_redo(x) or colour_redo(x) or (items.get(x) or {}).get("status") not in done_states)
     print(f"done: {n} this run; states {dict(cnt)}; left {left} (${spent:.2f}, {time.time() - t0:.0f} s)")
 
 

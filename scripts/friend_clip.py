@@ -10,6 +10,11 @@ Xenova/clip-vit-base-patch32, ONNX) and writes the closest finds per listing to 
 
 match_friend.py puts these candidates first (before its title candidates) and its vision check still decides.
 
+Colour photos (4 Dec 2026, owner: "are you sure the site doesnt have them?"): his main photo is often one picture of every
+colour at once, which matches no single find. A listing still without a match also gets its colour photos searched (Weidian
+attrList, one photo per colour): "v": [{"name": colour, "img": photo, "c": [[find id, similarity] x 5]}], which
+match_friend.py's colour pass checks one colour at a time.
+
   python scripts/friend_clip.py [--ids a,b,c] [--all] [--k 10] [--cache DIR]
   --all     every listing of data/friend_finds.json, not only the "match_only" ones without a final answer
   --cache   keeps the finds' embeddings between runs (keyed by photo address), outside the repository
@@ -91,6 +96,24 @@ def embed_urls(clip, urls, threads=16, batch=64, label=""):
     return out
 
 
+def colours(clip, todo, items, fids, F, k=5):
+    """Each colour photo of a listing (Weidian attrList) against every find: the k closest finds per colour, as "v"."""
+    def info(x):
+        r = wd(x) or {}
+        vs = [(str(v.get("attrValue") or ""), v["img"]) for at in r.get("attrList") or [] for v in at.get("attrValues") or [] if v.get("img")]
+        return x, (r.get("itemMainPic") or "", vs[:12])
+    with cf.ThreadPoolExecutor(6) as ex: L = dict(ex.map(info, todo))
+    E = embed_urls(clip, sorted({u for _, vs in L.values() for _, u in vs}), threads=8, label="colour photos")
+    for x, (main, vs) in L.items():
+        rec = items.setdefault(x, {"pic": main, "c": [], "date": time.strftime("%Y-%m-%d")})
+        rec["v"] = []
+        for nm, u in vs:
+            if u not in E: continue
+            s = F @ E[u]; top = np.argsort(-s)[:k]
+            rec["v"].append({"name": nm, "img": u, "c": [[fids[i], round(float(s[i]), 4)] for i in top]})
+    print(f"colour photos searched for {len(L)} listings, {sum(len(items[x]['v']) for x in L)} photos", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default=""); ap.add_argument("--all", action="store_true")
@@ -112,8 +135,11 @@ def main():
     dead = set(map(str, (jload(os.path.join(ROOT, "data", "link_health.json"), {}) or {}).get("dead") or []))
     _, cat, _, _ = load_catalog()
     finds = [p for p in cat if p.get("img") and str(p["id"]) not in own and str(p["id"]) not in hide and str(p["id"]) not in dead]
-    print(f"listings to search {len(todo)}, finds {len(finds)}", flush=True)
-    if not todo: return
+    # colour photos of the listings still without a match (match_friend.py's colour pass)
+    vtodo = [] if a.ids or a.all else [x for x in map(str, ff.get("match_only") or []) if x not in taken
+                                        and (st.get(x) or {}).get("status") == "nomatch" and "v" not in (items.get(x) or {})]
+    print(f"listings to search {len(todo)}, colour photos for {len(vtodo)}, finds {len(finds)}", flush=True)
+    if not todo and not vtodo: return
     clip = Clip()
     # the finds' embeddings (cached by photo address)
     cache = {}
@@ -129,6 +155,9 @@ def main():
     fids = [str(p["id"]) for p in finds if small(p["img"]) in cache]
     F = np.stack([cache[small(p["img"])] for p in finds if small(p["img"]) in cache])
     print(f"finds embedded {len(fids)}", flush=True)
+    if vtodo: colours(clip, vtodo, items, fids, F)
+    if not todo:
+        json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); return
     # his listings' main photos (Weidian)
     def pic(x):
         r = wd(x)
