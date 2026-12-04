@@ -95,6 +95,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   `source_check`). 195 of the 556 leftovers had such a photo on 4 Dec 2026 (81 matched), and 32 more the photo of a Weidian listing in the
   file (any of its photos). The 1688 and Taobao photos came from the
   earlier image searches (kept outside the repo).
+  The left-out ones too (owner, 4 Dec 2026: "put them all on the site, alot them are very good find good photos with the API
+  key"): `scripts/friend_rescue.py` (Import friend's finds, rescue = yes) looks at every photo of each listing (colour
+  options, description photos, the repsapi.pl gallery), then its buyer QC photos, then Google Images through Serper (only a
+  photo the vision check sees as the same product), else the clearest listing photo as it is; state "ok" with `rescue`
+  (listing, qc, web, as_is) in data/friend_import.json, then friend_swaps.py.
   The rest go on the site as his new finds (owner, 4 Dec 2026, asked about the 467 no pass connected: "Add as new finds"):
   friend_finds.json "add_new" (449; left out the 18 that are 0.97+ like a find already swapped to another of his
   listings), imported by import_friend.py like his earlier finds but with the photo in Supabase storage (products/pc2
@@ -105,6 +110,14 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
   right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)
   shows what uses the database most.
+- The round (owner, 4 Dec 2026: "make a round on the products and make sure its good photos, good title, rigth brand and
+  rigth catogory", after a Hermes Bouncing sneaker showed as Essentials and a plain quarter zip as Hermes in Recommended
+  finds): `scripts/find_round.py` (Find round workflow, chains itself, ROUND_CAP_USD 60 in all) checks every find the site
+  shows with the photo it shows, its brand, title and category and the Weidian listing title the Buy button opens: his and
+  swapped finds with Sonnet, the others with Haiku and Sonnet for what Haiku flags. `apply` writes only confident brand,
+  title and category fixes (rules in `apply_one`; his finds included, his own request), logs them in
+  data/find_round_applied.json and in data/catalog_ai_review.json so no title job undoes them. Photos are only listed
+  (`report`); a photo of his still changes only with his yes.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,
