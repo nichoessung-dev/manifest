@@ -21,7 +21,7 @@ const READ = new Set(["partner_whoami", "partner_list", "approved_swaps"]);
 const WRITE = new Set(["partner_submit", "partner_undo"]);
 const KEEP = 60 * 60 * 24 * 30;   // the last good copy of a read, 30 days
 const json = (o, s = 200, h = {}) => new Response(typeof o === "string" ? o : JSON.stringify(o),
-  { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...h } });
+  { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-pc-proxy": "1", ...h } });   // x-pc-proxy: the page then knows this function answered
 
 async function hash(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -80,8 +80,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // reads: two tries, then the last good copy
   const key = new Request(`https://partner-rpc.internal/v1/${fn}/${await hash(fn + "|" + qs + "|" + body)}`, { method: "GET" });
   const skip = await isDown();
-  let r = skip ? null : await call(fn, qs, body, 9000);
-  if (r && r.status >= 500) r = await call(fn, qs, body, 9000);   // a quick error: once more (a time-out is not tried again)
+  let r = skip ? null : await call(fn, qs, body, 8000);
+  if (r && r.status >= 500) r = await call(fn, qs, body, 8000);   // a quick error: once more (a time-out is not tried again)
   if (r && r.status < 500) {
     if (r.status >= 200 && r.status < 300) {
       const keep = new Response(r.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=" + KEEP } });

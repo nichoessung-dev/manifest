@@ -490,8 +490,8 @@ async function rpc1(fn,args){
   let r,t,via="own";
   try{ ({r,t}=await tfetch("/api/partner-rpc"+qs,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fn:name,args:args||{}})},30000)); }
   catch(e){ r=null; }
-  if(!r||r.status===404||r.status===405||r.status>=500){
-    /* our function did not answer: the database directly, once */
+  if(!r||r.status===404||r.status===405||(r.status>=500&&!r.headers.get("x-pc-proxy"))){
+    /* our function itself did not answer: the database directly, once (when it answered "down", the database is down) */
     via="db";
     try{ ({r,t}=await tfetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})},12000)); }
     catch(e){ throw DOWN(); }
