@@ -121,6 +121,11 @@ async function siteProxy(ctx, url, site) {
   const r = await fetch(site.build + url.pathname + url.search, { method: ctx.request.method, headers: h, redirect: "manual" });
   const out = new Response(r.body, r), loc = out.headers.get("location");
   if (loc && loc.startsWith(site.build)) out.headers.set("location", url.origin + loc.slice(site.build.length));
+  // The build is a preview deployment, and Cloudflare marks every answer of one "x-robots-tag: noindex". Passed on, that
+  // mark kept the whole site out of Google on its own domain (found 4 Dec 2026, a day after the site moved there). A
+  // page that is found goes by its own rule again (its robots meta tag); a longer rule ("noindex, nofollow") and a
+  // missing page keep the header.
+  if (r.status === 200 && !url.hostname.endsWith("." + PAGES_DEV) && (out.headers.get("x-robots-tag") || "").trim().toLowerCase() === "noindex") out.headers.delete("x-robots-tag");
   return out;
 }
 function siteCtx(ctx) {

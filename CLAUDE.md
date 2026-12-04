@@ -463,7 +463,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   bob.manifest-bq9.pages.dev). Every line it patches must match exactly or it stops. On that build every host is the
   site. On main, a niche host entry with `build` (niche_hosts.js) makes the middleware hand page requests to the build
   with `x-site-host` (`siteProxy`, `siteCtx`); /api/, /e/, /go/, /r/, /c/ and /unsubscribe stay on main, where the keys
-  are. Run site_build.py after EVERY change to the engine that his site should get (a push to main alone does not
+  are. The build is a preview deployment, and Cloudflare marks every answer of one `x-robots-tag: noindex`: handed on,
+  that mark kept his whole site out of Google on its own domain for its first day. `siteProxy` takes it off a page that
+  is found (4 Dec 2026; a longer rule and a missing page keep theirs). Test: `node scripts/test_site_proxy.mjs`. After
+  a change to the proxy look at the live headers: `curl -sI https://www.oldmoneysheet.com/ | grep -i robots` prints nothing.
+  Run site_build.py after EVERY change to the engine that his site should get (a push to main alone does not
   change his pages), deploy the build before a main change that depends on it, and bump `NICHE_VER` after editing
   niche.js. Workflows: Site sheet (site-sheet.yml, nightly: the sheet, then the build) and Site QC photos
   (site-qc.yml: `scripts/site_qc.py`, repsapi.pl per find in 4 shards, photos with the puroclassico.com pill in
