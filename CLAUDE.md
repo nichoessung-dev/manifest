@@ -82,6 +82,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   ones that are 99-97% are usally the corrrect ones", then "you can still do a AI check since getting the rigth item is
   very imporant"; all 31 such main photos checked on 4 Dec 2026 were that product, the first check had said no to 3):
   `SURE_SIM`. Every match passes an AI check.
+  Deep pass (owner, 4 Dec 2026: "are you sure we dont have the items?"): a listing still without a match is searched with
+  each of his photos against every photo the site has of a find (store photos too; friend_cands.json "d", only finds the
+  site shows without a swap) and the finds 0.88 or closer get the same AI check (match_friend.py `deep_one`).
 - Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
   a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
   right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)

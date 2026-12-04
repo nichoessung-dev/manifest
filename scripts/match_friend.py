@@ -20,6 +20,10 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
      finds: "finds": [{find, colour, conf, reason}] (friend_swaps.py swaps each). Colours whose closest find is under
      COLOUR_MIN are skipped, at most COLOUR_MAX colours a listing. A photo (main or colour) SURE_SIM or closer to a find
      that the first check turns down gets a second opinion from the stronger model on the two photos alone.
+  6. Deep pass (4 Dec 2026, owner: "are you sure we dont have the items?"): a listing still without a match after the colour
+     pass whose photos came 0.88 or closer to a find in the deep photo search (every photo the site has of a find, its store
+     photos too; friend_cands.json "d": [{name, img, c: [[find, sim, the find's photo that matched]]}], only finds the site
+     shows without a swap) gets the same vision check on the photos that matched, at most DEEP_MAX of his photos.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
 out/friend-match/report.html (his photo next to the chosen find) for spot checks. Nothing on the site changes here.
 
@@ -48,6 +52,7 @@ COLOUR_MIN, COLOUR_CAND, COLOUR_MAX = 0.88, 0.85, 8   # colour pass: a colour ph
 # and the first vision check had said no to 3 of them. So a photo (main or colour) this close to a find still goes to the
 # vision check, and when that says no, the stronger model looks at the two photos alone (confirm) and decides
 SURE_SIM = 0.97
+DEEP_MAX = 4        # deep pass: his photos checked a listing
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -230,7 +235,12 @@ def main():
                 and x not in taken_items and int(r.get("colour_tries") or 0) < 3
                 and (any(v.get("c") and v["c"][0][1] >= COLOUR_MIN for v in c.get("v") or [])
                      or bool(c.get("c") and c["c"][0][1] >= SURE_SIM)))
-    todo = [x for x in ids if clip_redo(x) or colour_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
+    def deep_redo(x):
+        """A listing of the 4 Dec export still without a match after the colour pass, with finds close in the deep search."""
+        r = items.get(x) or {}
+        return (x in match_only and r.get("status") == "nomatch" and not colour_redo(x) and not int(r.get("deep_pass") or 0)
+                and x not in taken_items and int(r.get("deep_tries") or 0) < 3 and bool((clip.get(x) or {}).get("d")))
+    todo = [x for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
     t0, n, rows, img_cache = time.time(), 0, [], {}
@@ -303,9 +313,64 @@ def main():
             row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
         return rec, row
 
+    def shot(u):
+        """A photo of a find as the deep search saw it (its main photo or a store photo, our own copies), cached."""
+        u = u if u.startswith("http") else SITE + u
+        im2 = img_cache.get(u)
+        if im2 is None: im2 = img_cache[u] = get_img(u, {"User-Agent": UA})
+        return im2
+
+    def deep_one(x):
+        """The deep pass: each of his photos against the finds whose photos came closest, shown as the photo that matched.
+        Every match passes the vision check; a photo SURE_SIM or closer that the check turns down gets the second opinion."""
+        rec = dict(items.get(x) or {}); rec["date"] = time.strftime("%Y-%m-%d")
+        found, tried, errs, ai, used = [], [], 0, 0, set()
+        cls = rec.get("cls") or {}
+        for v in ((clip.get(x) or {}).get("d") or [])[:DEEP_MAX]:
+            free = [(f, sim, u) for f, sim, u in v["c"] if f in by_id and f not in used and f not in taken_pids]
+            if not free: continue
+            try:
+                ai += 1
+                vim = get_img(v["img"])
+                loaded = []
+                for f, sim, u in free[:5]:
+                    try: loaded.append((by_id[f], shot(u)))
+                    except Exception: pass
+                if not loaded: raise RuntimeError("candidate photos failed")
+                ccls = dict(cls, title=f"{cls.get('title') or ''} (photo: {v.get('name')})".strip())
+                ok, k, vv, c2 = decide(vim, loaded, ccls)
+                if "_raw" in vv: raise RuntimeError("vision check failed: " + str(vv.get("_raw"))[:80])
+                t = {"photo": v.get("name"), "choice": k, "conf": vv.get("confidence"), "ok": bool(ok)}
+                if ok: f, conf, why = loaded[k - 1][0], vv.get("confidence"), str(vv.get("reason") or "")
+                if not ok and free[0][1] >= SURE_SIM:
+                    top = by_id[free[0][0]]
+                    c2 = confirm(vim, shot(free[0][2]), top)
+                    if "_raw" in c2: raise RuntimeError("second opinion failed: " + str(c2.get("_raw"))[:80])
+                    t.update(sim=free[0][1], second={kk: c2.get(kk) for kk in ("same", "confidence")})
+                    if c2.get("same") is True and float(c2.get("confidence") or 0) >= 0.8:
+                        ok, f, conf, why = True, top, c2.get("confidence"), "photo %.3f, confirmed: %s" % (free[0][1], c2.get("reason") or "")
+                    t["ok"] = ok
+                tried.append(t)
+                if ok:
+                    used.add(str(f["id"]))
+                    found.append({"find": str(f["id"]), "colour": v.get("name"), "img": v["img"], "conf": conf, "reason": why[:160]})
+            except Exception as ex:   # noqa: BLE001
+                errs += 1; tried.append({"photo": v.get("name"), "err": str(ex)[:120]})
+        rec["deep_tried"] = tried
+        if errs and not found and errs == ai:
+            rec["deep_tries"] = int(rec.get("deep_tries") or 0) + 1   # nothing got checked: the next run tries again, at most 3 times
+            return rec, None
+        rec["deep_pass"] = 1
+        row = None
+        if found:
+            rec.update(status="matched", find=found[0]["find"], conf=found[0]["conf"], reason="deep: " + found[0]["reason"], finds=found)
+            row = (x, dict(rec, pic=found[0]["img"], find_p=by_id[found[0]["find"]]))
+        return rec, row
+
     def one(x):
         """Checks one listing; returns its record and, for a match, the report row."""
         if colour_redo(x): return colour_one(x)
+        if deep_redo(x): return deep_one(x)
         rec = {"date": time.strftime("%Y-%m-%d")}; row = None
         try:
             if x in taken_items: rec.update(status="already", reason="already a partner swap"); return rec, None
@@ -373,7 +438,7 @@ def main():
     report(rows)
     from collections import Counter
     cnt = Counter(r.get("status") for r in items.values())
-    left = sum(1 for x in ids if clip_redo(x) or colour_redo(x) or (items.get(x) or {}).get("status") not in done_states)
+    left = sum(1 for x in ids if clip_redo(x) or colour_redo(x) or deep_redo(x) or (items.get(x) or {}).get("status") not in done_states)
     print(f"done: {n} this run; states {dict(cnt)}; left {left} (${spent:.2f}, {time.time() - t0:.0f} s)")
 
 
