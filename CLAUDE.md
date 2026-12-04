@@ -569,6 +569,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   limits and a second try, the Deleted list is not waited for, and a failed catalogue shows Try again. Test:
   `node scripts/test_partner_rpc.mjs`; live: Playwright with `*.supabase.co` aborted. The same day Supabase itself was
   down for everyone (PostgREST PGRST002, then time-outs).
+- Sign-ups while Supabase is down (owner, 4 Dec 2026: "build it"): `otpSend()` in index.html gives Supabase 12 s from
+  the browser (the gate card and the sign-in form); on a time-out, network error, 5xx or a Supabase script that did
+  not load, `functions/api/signup-backup.js` tries Supabase once more from Cloudflare, else encrypts the sign-up (AES-GCM,
+  key from UNSUB_SECRET, in Cloudflare Pages and GitHub alike) and starts the Signup backup workflow
+  (signup-backup.yml through GH_DISPATCH_TOKEN), whose `scripts/signup_backup.py` waits for Supabase (5 h a run, starts
+  itself again, up to 10 runs) and then sends the same sign-in email. The visitor reads `saved_signup` (10 languages).
+  The session's Cloudflare token cannot use KV, R2 or D1, so nothing is stored on Cloudflare; the address is never logged.
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
