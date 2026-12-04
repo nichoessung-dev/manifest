@@ -37,7 +37,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow
+      - run: pip install pillow numpy onnxruntime huggingface_hub
+      # photo search (4 Dec 2026): the finds closest to each new listing's photo, data/friend_cands.json; nothing to do
+      # (seconds) when every listing was searched already
+      - uses: actions/cache@v4
+        with:
+          path: ~/.clip-cache
+          key: friend-clip-${{ github.run_id }}
+          restore-keys: friend-clip-
+      - name: Photo search (scripts/friend_clip.py)
+        run: python -u scripts/friend_clip.py --cache ~/.clip-cache
       - name: Match
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -72,7 +81,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/friend_match.json
+          git add data/friend_match.json data/friend_cands.json 2>/dev/null || git add data/friend_match.json
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "chore: friend matches [skip ci]"
           for n in 1 2 3 4 5; do

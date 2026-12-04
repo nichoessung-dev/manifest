@@ -66,6 +66,17 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   owner asked for one ("make it show 1 instead of 2") and said yes when asked about the rule. Its photo is
   `img/p2/4454131329-v2.webp`, logged in data/seller_photos_applied.json. A changed photo needs a new file name
   (`/img/` is kept 30 days) with a hyphen, never a dot (CUT_RX takes no dot). Any other photo of his: ask first.
+- His 4 Dec 2026 item export (owner: "replace the links we on the spreadsheet with his corresponding link", "keep the qc
+  photos, keep the link for comparising of price", "remember what links are resller", "all of the links should have a
+  match"): 2,299 new listings in data/friend_finds.json, also listed as `match_only`. Each is a copy of a find on the site:
+  `scripts/friend_clip.py` (CLIP photo search, data/friend_cands.json) gives match_friend.py the closest finds, the vision
+  check confirms, friend_swaps.py swaps that find to his listing. import_friend.py never adds a match_only listing as a new
+  find. Listings already on the site (a swap target) are skipped as "already". A swapped find keeps its QC photos
+  (`qs`), its old link for the price difference (swap_diff.py) and its reseller flag (reseller_flags.json).
+- Database size (owner, 4 Dec 2026, chose "Medium for good" after the database ran out of memory on Nano, 0.5 GB against
+  a 1.69 GB peak): Supabase compute Medium (4 GB). The scorecard of other backends (Neon + Hyperdrive + R2 first if a
+  right-sized Supabase fails again) is the local report "Backend options scorecard". `scripts/db_health.sql` (read only)
+  shows what uses the database most.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,

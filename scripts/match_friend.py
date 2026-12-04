@@ -9,7 +9,9 @@ Per listing, one at a time with a pause (resumable, data/friend_match.json keeps
   1. Weidian getItemSkuInfo: Chinese title, main photo, price. Gone or sold-out listings are skipped.
   2. A vision call names it: brand, category, item type, colour, an English title (claude-haiku-5-5).
   3. Candidates: finds already on the site, scored on brand, category, item type (data/catalog_ai.json "item"), colour
-     and title words; the best 8 (score threshold) go on.
+     and title words; the best 8 (score threshold) go on. Since 4 Dec 2026 the photo search of scripts/friend_clip.py
+     (data/friend_cands.json, CLIP similarity CLIP_MIN or more, up to 6) comes first, then the title candidates fill up to 8;
+     a listing of the 4 Dec export ("match_only") that the title candidates did not match is looked at again with it.
   4. A second vision call sees his photo and the candidates' photos and picks the one that is the SAME product (same
      design, logos, prints and colour) or none. Accepted at confidence 0.85 or more.
 Writes data/friend_match.json {"items": {item_id: {status, cls, cands, find, conf, reason, price}}} and
@@ -23,6 +25,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_common import ROOT, load_catalog  # noqa: E402
+from resize_photos import key_of  # noqa: E402
 
 LIST = os.path.join(ROOT, "data", "friend_finds.json")
 STATE = os.path.join(ROOT, "data", "friend_match.json")
@@ -32,6 +35,7 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 H = {"User-Agent": UA, "Referer": "https://weidian.com/"}
 CATS = ["Tops", "Outerwear", "Shoes", "Pants", "Shorts", "Bags", "Accessories", "Headwear", "Toys"]
 MODEL = os.environ.get("FRIEND_MODEL", "claude-haiku-5-5")
+CLIP_MIN = 0.75     # photo search candidates at least this close (CLIP cosine) go to the vision check
 ALIAS = {"essential": "essentials", "arcteryx": "arc'teryx", "cp": "cp company", "polo": "ralph lauren", "polo ralph lauren": "ralph lauren",
          "comme des garçons": "comme des garcons", "cdg": "comme des garcons", "ami paris": "ami", "carhart": "carhartt", "fear of god essentials": "essentials"}
 spent = 0.0
@@ -163,7 +167,11 @@ def main():
     ap.add_argument("--redo-errors", action="store_true")
     ap.add_argument("--ids", default="", help="only these listings, done again")
     a = ap.parse_args()
-    ids = json.load(open(LIST, encoding="utf-8"))["ids"]
+    ff = json.load(open(LIST, encoding="utf-8")); ids = ff["ids"]
+    match_only = set(map(str, ff.get("match_only") or []))
+    # photo search (scripts/friend_clip.py): the finds whose main photo is closest to the listing's, put before the title candidates
+    cpath = os.path.join(ROOT, "data", "friend_cands.json")
+    clip = ((json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}) or {}).get("items") or {}
     st = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"items": {}}
     items = st.setdefault("items", {})
     _, cat_items, _, _ = load_catalog()
@@ -172,7 +180,13 @@ def main():
     taken_items = {v[1] for v in (swaps.get("swaps") or {}).values()}
     finds = [p for p in cat_items if p.get("img") and str(p["id"]) not in set(ids)]   # never his own finds (added by import_friend.py)
     done_states = ("matched", "nomatch", "gone", "already")
-    todo = [x for x in ids if (items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error")]
+    by_id = {str(p["id"]): p for p in finds}
+
+    def clip_redo(x):
+        """A listing of the 4 Dec export that the title candidates did not match is looked at again with the photo search."""
+        r = items.get(x) or {}
+        return x in match_only and r.get("status") == "nomatch" and not r.get("clip") and bool((clip.get(x) or {}).get("c"))
+    todo = [x for x in ids if clip_redo(x) or ((items.get(x) or {}).get("status") not in done_states and (a.redo_errors or (items.get(x) or {}).get("status") != "error"))]
     if a.ids: todo = [x for x in a.ids.replace(" ", "").split(",") if x in ids]
     print(f"friend listings {len(ids)}, to do {len(todo)}, finds on the site {len(finds)}")
     t0, n, rows, img_cache = time.time(), 0, [], {}
@@ -191,12 +205,16 @@ def main():
             cls = classify(im, res.get("itemTitle") or ""); rec["cls"] = cls
             if "_raw" in cls: raise RuntimeError("naming failed: " + str(cls.get("_raw")))
             cs = candidates(cls, finds, ai)
+            cc = [by_id[f] for f, sim in (clip.get(x) or {}).get("c") or [] if sim >= CLIP_MIN and f in by_id][:6]
+            if (clip.get(x) or {}).get("c"): rec["clip"] = 1
+            cs = (cc + [p for p in cs if p not in cc])[:8]
             rec["cands"] = [str(p["id"]) for p in cs]
             if not cs: rec.update(status="nomatch", reason="no candidate"); items[x] = rec; continue
             loaded = []
             for p in cs:
                 try:
-                    u = p["img"] if p["img"].startswith("http") else SITE + "/cdn-cgi/image/width=448,format=webp" + p["img"]
+                    k = key_of(p["img"])   # our own 400 px copy: never Cloudflare resizing (it bills) nor Supabase directly
+                    u = SITE + "/img/r/400/" + k + ".webp" if k else (p["img"] if p["img"].startswith("http") else SITE + p["img"])
                     if u not in img_cache: img_cache[u] = get_img(u, {"User-Agent": UA})
                     loaded.append((p, img_cache[u]))
                 except Exception: pass
@@ -231,7 +249,7 @@ def main():
     report(rows)
     from collections import Counter
     cnt = Counter(r.get("status") for r in items.values())
-    left = sum(1 for x in ids if (items.get(x) or {}).get("status") not in done_states)
+    left = sum(1 for x in ids if clip_redo(x) or (items.get(x) or {}).get("status") not in done_states)
     print(f"done: {n} this run; states {dict(cnt)}; left {left} (${spent:.2f}, {time.time() - t0:.0f} s)")
 
 
