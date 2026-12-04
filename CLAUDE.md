@@ -514,10 +514,16 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   catalogue update (59 times in two days, while the script changed 7 times and the styles once), so every visitor
   fetched both again (about 250 KB) some 30 times a day. A page now names each by a hash of the file's own text
   (`appVers`, `appParts`, `sha16` in the middleware). `appFile` answers a year, immutable, only when the hash asked
-  for is the hash of the text it sends; any other address 5 minutes; a host that rewrites the files after it (Archive
-  Finds, the niche sites, Bob's build, fb.*) one day. So on those hosts the address must change with the rewrite:
-  Archive Finds adds `&av=ARCH_VER` to its app.js, the preload and app.css (archive.js `page()`), a niche site
-  `&nv=<key>-NICHE_VER` to app.js (it does not rewrite app.css). Bump the version after changing a rewrite, as before.
+  for is the hash of the text it sends; a host that rewrites the files after it (Archive Finds, the niche sites, Bob's
+  build, fb.*) one day; a wrong hash `no-store`; no hash 5 minutes. So on those hosts the address must change with
+  the rewrite: Archive Finds adds `&av=ARCH_VER` to its app.js, the preload and app.css (archive.js `page()`), a niche
+  site `&nv=<key>-NICHE_VER` to app.js (it does not rewrite app.css). Bump the version after changing a rewrite: a
+  forgotten bump now shows for a day, where the next catalogue update used to hide it.
+  Why no-store: Cloudflare's own cache answers for these files on our domains (cf-cache-status HIT), and the zone's
+  Browser Cache TTL (4 hours) lifts a shorter max-age in the browser, so "5 minutes" was 4 hours there. An old
+  deployment that answers for a new address while a deploy spreads would leave its text under that address; the
+  Archive's and the niche sites' own caches keep no answer that says no-store either. Test: `node
+  scripts/test_app_files.mjs` (the middleware in Node with stand-ins: every rule, a catalogue update, a new script).
   The catalogue (`/catalog.js?v=<ETag>&p=0..2`, 548 KB) is still fetched again after each catalogue update.
   In the app: the boot call of `render()` under calm loading no longer ranks every find (`filtered0("held")`: it only
   asks whether anything matches, `_calmEnd()` ranks for the first real draw; "For you" ranks as before), and `pcCut()`

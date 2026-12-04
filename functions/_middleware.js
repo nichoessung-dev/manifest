@@ -270,9 +270,9 @@ const appTags = {
 // once. So every update made every visitor fetch both again (about 250 KB), 30 times a day. Now a page names each file
 // by a hash of the file's own text (appVers), and the address only changes when that text does. The file is kept for a
 // year when the hash asked for is the hash of the text sent: such a copy can never be the wrong one, whichever
-// deployment answers while a new one spreads (the 12 Nov worry behind "one day, not a year"). Any other address gets
-// 5 minutes, and a host that rewrites these files after this (Archive Finds, the niche sites, fb.*) keeps one day,
-// since its copy also depends on that rewrite: bump ARCH_VER or NICHE_VER after changing one, as before.
+// deployment answers while a new one spreads (the 12 Nov worry behind "one day, not a year"). A wrong hash is not
+// kept at all (ccOf in appFile), and a host that rewrites these files after this (Archive Finds, the niche sites,
+// fb.*) keeps one day, since its copy also depends on that rewrite: bump ARCH_VER or NICHE_VER after changing one.
 const appParts = (html, kind) => {
   const tag = kind === "css" ? "style" : "script", parts = [], re = new RegExp(`<${tag} data-split="${kind}"[^>]*>`, "g");
   for (let m; (m = re.exec(html)); ) { const end = html.indexOf(`</${tag}>`, re.lastIndex); if (end < 0) break; parts.push(html.slice(re.lastIndex, end)); re.lastIndex = end; }
@@ -316,7 +316,12 @@ async function appFile(ctx, url, kind) {
   if (!asset.ok) return new Response("/* unavailable */", { status: 502, headers: { ...type, "cache-control": "no-store" } });
   const ver = etagOf(asset), v = url.searchParams.get("v");
   const rewritten = isArchive(url) || !!nicheOf(url) || /^fb\./i.test(url.hostname);
-  const ccOf = h => v && v === h ? (rewritten ? "public, max-age=86400" : "public, max-age=31536000, immutable") : "public, max-age=300";
+  // A wrong hash is never kept (no-store). Cloudflare's own cache answers for these files on our domains (cf-cache-status
+  // HIT) and the zone turns a 5 minute rule into 4 hours in the browser. So when an old deployment answered for a new
+  // address while a deploy spread, its text stayed under that address: 5 minutes for every visitor of that data centre,
+  // 4 hours in their browsers. That healed with the next catalogue update while the address changed every 15 minutes;
+  // under an address that stays it would not. An address without a hash (no page has one) keeps 5 minutes.
+  const ccOf = h => !v ? "public, max-age=300" : v !== h ? "no-store" : rewritten ? "public, max-age=86400" : "public, max-age=31536000, immutable";
   const key = new Request(`https://ssr-cache.internal/app2/${ver}/${kind}`, { method: "GET" });   // app2: the copy carries its hash (x-app-v)
   const hit = await caches.default.match(key);
   if (hit && hit.headers.get("x-app-v")) { const r = new Response(hit.body, hit); r.headers.set("cache-control", ccOf(hit.headers.get("x-app-v"))); r.headers.delete("x-app-v"); return r; }

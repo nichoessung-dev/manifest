@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n30";
+export const NICHE_VER = "n31";   // n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -2024,7 +2024,8 @@ export async function nicheRewrite(ctx, res, url, site) {
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
-  if (key && !short) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
+  // (an answer that says no-store is not kept here either: /app.js or /app.css asked for by a wrong hash, 4 Dec 2026)
+  if (key && !short && !/no-store/i.test(out.headers.get("cache-control") || "")) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
   if (key && short) {
     const keep = new Response(body, out); keep.headers.set("x-niche-cc", out.headers.get("cache-control") || "no-cache"); keep.headers.set("cache-control", "public, max-age=" + SHORT_TTL);
     ctx.waitUntil(caches.default.put(key, keep).catch(() => {}));
