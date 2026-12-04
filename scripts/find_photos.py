@@ -103,7 +103,8 @@ must be true for it to pass. Answer JSON:
   the item photo S shows (the same model, details, stones, print). A listing often sells many colours or models: another
   one of those is false. Unsure is false.
 - one_product: exactly one product (a pair of shoes or a set sold together counts as one), not two or more items.
-- whole: the whole product is in the photo, not cropped, not a close-up of a detail.
+- whole: the whole product is in the photo, seen from the front (shoes from the side), not a back view, not cropped,
+  not a close-up of a detail or of the print alone.
 - no_person: no person, model, body part or mannequin.
 - no_text: no text, watermark, shop name, stamp, price, frame or border added to the photo (print on the product is fine).
 - clean_background: a plain white or light background with nothing else (no hanger, rack, floor, props, other objects).
@@ -153,8 +154,9 @@ its placement; a slightly different shade from the light is fine, another colour
 WEB_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
     "photo": {"type": "integer"}, "why": {"type": "string"}}, "required": ["photo", "why"]}
 
-CUT = """This is a product photo cut out of its background by a program and put on white. ok: true when the product is
-whole and clean (nothing of the product cut away, no leftover background, floor, hanger, hand or text around it, edges
+CUT = """The first photo is a product photo; the second is the same photo cut out of its background by a program and put
+on white. ok: true when the cut-out shows the WHOLE product of the first photo (nothing of it cut away: a white shirt
+whose print alone is left is false) and is clean (no leftover background, floor, hanger, hand or text around it, edges
 not ragged). Answer JSON."""
 CUT_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
 
@@ -274,11 +276,14 @@ def cut_and_store(i, im, cat):
     except Exception: out = None   # noqa: BLE001
     if out is not None:
         try:
-            if not ask(CHECK_MODEL, [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(out)}},
+            if not ask(CHECK_MODEL, [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(im)}},
+                                     {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(out)}},
                                      {"type": "text", "text": CUT}], CUT_SCHEMA, 200).get("ok"):
                 out = None
         except Exception: out = None   # noqa: BLE001
-    src = out if out is not None else im.convert("RGB")
+    if out is not None: src = out
+    else:   # a photo with see-through parts goes on white (convert("RGB") made them black: 4 Dec 2026, a sneaker and a bear)
+        src = Image.new("RGB", im.size, "white"); rgba = im.convert("RGBA"); src.paste(rgba, mask=rgba.split()[-1])
     if max(src.size) > 1600: src = src.copy(); src.thumbnail((1600, 1600), Image.LANCZOS)
     b = io.BytesIO(); src.save(b, "WEBP", quality=84, method=5); data = b.getvalue()
     sha = hashlib.sha1(data).hexdigest()
