@@ -162,12 +162,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (scripts/find_seen.sql, the owner runs it once) -> bake_stats.py (`find_seen_30`) -> data/stats.json p[id] =
   [all, 30d, 7d, favourites, Buy clicks 30d, times shown 30d] (the last two only when not 0) and totals `seen_days`. Until
   the SQL has run everything works without times shown. The Stats job runs every 3 hours (it rides on the Finds carousel
-  and goes on when the live stats are 3 hours old). Partner finds still come first; the Recommended finds row keeps
-  `swFresh`. Test: `node scripts/test_fair_rank.mjs`.
+  and goes on when the live stats are 3 hours old). Partner finds still come first; the Recommended finds row no longer has
+  `swFresh` places (4 Dec 2026). Test: `node scripts/test_fair_rank.mjs`.
   Before (owner chose "Show more of his finds", 1 Dec 2026, then "Brands that sell", 2 Dec 2026: an Onitsuka Tiger shoe
   with 1 view, a brand he never sold, held 4th place): every 4th place of the partner block went to his finds with under
-  10 views, a clean cut-out and a brand that sold (`swFresh`, `swFreshMix`); that rule now only fills 4 of the 16 in
-  Recommended finds. `SW_SELLS` (brand -> lift) is written by `python scripts/partner_sells.py sync` and by every new
+  10 views, a clean cut-out and a brand that sold (`swFresh`, `swFreshMix`); that rule filled 4 of the 16 in
+  Recommended finds until 4 Dec 2026. `SW_SELLS` (brand -> lift) is written by `python scripts/partner_sells.py sync` and by every new
   export run.
 - Oopbuy (owner, 1 Dec 2026): a coupon box under the subtitle of the default agent's hub (`promo` in the pages.js agent
   spec, placed by the middleware after p.hero-sub; Wishifinds strips it), and the best shopping agent guide recommends Oopbuy.
@@ -267,6 +267,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - "Recommended finds" (the first homepage row, data-row "store"): only the partner store's finds, led by those closest to what
   the visitor starred (owner, 30 Nov 2026: "highly influenced on what they have saved / stared", the title stays): `favPicks()`
   in index.html scores brand 3, item type 2, category 1 per starred find, plus 4 for a related find (also.json when loaded).
+  Best of the best and your saved finds (owner, 4 Dec 2026: "the recomended finds should be the best of the best and finds
+  you have saved", after two of his finds there had the wrong brand): the visitor's starred finds of his store open the row
+  (`FAV_OWN` 6, newest star first), related finds come only from the rows' strict bar (railOk), then his best; the looser
+  bar only fills a short row, and the 4 swFresh test places are gone from it (fairMix gives those finds their turns).
 - Favicon and app icons: the real logo (`logo-mark.png`, the script name in a ring), navy on a white disc.
 - "Your style" picker: photo tiles (two per row, three finds fanned); Streetwear's middle photo is the Air Jordan 4 Black.
 - Email: saved-find alerts only for partner finds (`ALERTS_PARTNER_ONLY` stays 1). Members who signed up while email
