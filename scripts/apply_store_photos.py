@@ -100,6 +100,13 @@ def white():
     return out
 
 
+def round_pins():
+    """Finds whose photo scripts/find_photos.py replaced (data/find_round_photos.json, status fixed): that photo stays the
+    main; a store photo of the find leads the angles instead (4 Dec 2026)."""
+    items = (load_json(os.path.join(ROOT, "data", "find_round_photos.json"), {}) or {}).get("items") or {}
+    return {str(i) for i, r in items.items() if r.get("status") == "fixed"}
+
+
 def bad_photos():
     """Finds hidden for a bad main photo (data/photo_hidden.json, scripts/photo_hide.py: worn by a person, a hand, a box,
     text, a collage ...; not the duplicates): their checked store photo may replace even a cleaned cut-out, and the find
@@ -108,9 +115,10 @@ def bad_photos():
     return {str(i) for i, v in why.items() if "duplicate" not in (v or [])}
 
 
-def plan(items, audit, owner, hidden, only, fixes=None, pol=None, bad=None):
-    """(img changes, gallery map, main set, why-not counter)."""
+def plan(items, audit, owner, hidden, only, fixes=None, pol=None, bad=None, pins=None):
+    """(img changes, gallery map, main set, why-not counter). pins: finds whose main photo the round's photo step chose."""
     fixes = fixes or {}
+    pins = round_pins() if pins is None else pins
     bad = bad if bad is not None else bad_photos()
     pol = pol or {}
     two = lambda u: pol.get(u[len(STORE):], u) if ok(u) else u   # the polished copy where there is one
@@ -154,6 +162,9 @@ def plan(items, audit, owner, hidden, only, fixes=None, pol=None, bad=None):
                 if old != nm:
                     why["rating fixes: angle promoted to main"] += 1
                 main = nm
+        if i in pins:   # the round's photo step chose this find's photo (scripts/find_photos.py): it stays the main
+            if main: extra.insert(0, main)
+            main = None; fx = None; why["kept the round's photo"] += 1
         if fx and fx.get("img"):   # back to the photo the find had before (a pass-2 main the re-rating found wrong)
             if p.get("img") != fx["img"]:
                 changes.append((i, "img", p.get("img"), fx["img"], "earlier main restored")); why["rating fixes: earlier main restored"] += 1

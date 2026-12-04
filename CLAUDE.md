@@ -120,7 +120,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   swapped finds with Sonnet, the others with Haiku and Sonnet for what Haiku flags. `apply` writes only confident brand,
   title and category fixes (rules in `apply_one`; his finds included, his own request), logs them in
   data/find_round_applied.json and in data/catalog_ai_review.json so no title job undoes them. Bad photos (his finds too,
-  owner: "replace them") get a better photo of the same product (see the photo step of the round).
+  owner: "replace them") get a clean photo of the same product: `scripts/find_photos.py` (Find photos workflow, started
+  after each round run, chains itself): the listing the Buy button opens and the find's own listing (Weidian, repsapi.pl
+  gallery, description photos), checked store photos, buyer QC photos, else Google Images (same product only); Sonnet
+  picks, a cheap look checks the cut-out; stored as products/pc2/<id>-f<n>-t1.webp (-p1 without a cut-out), logged in
+  data/find_round_photos.json (old photo kept for a revert). apply_store_photos.py keeps such a photo as the main
+  (`round_pins`). Links are never changed.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,

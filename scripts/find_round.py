@@ -3,8 +3,9 @@
 
 Owner, 4 Dec 2026: "make a round on the products and make sure its good photos, good title, rigth brand and rigth
 catogory", after two of his finds in Recommended finds had a completely wrong brand (a Hermes Bouncing sneaker filed as
-Essentials, a plain ribbed quarter zip filed as Hermes). This covers his finds and swapped finds too (his own request);
-their photos are only flagged here, never changed (the hard rule: a photo of his changes with his yes).
+Essentials, a plain ribbed quarter zip filed as Hermes). This covers his finds and swapped finds too (his own request).
+Bad photos are fixed by scripts/find_photos.py (his finds too, owner: "the hard rules only aplies to his links, replace
+them"); links are never changed.
 
   python scripts/find_round.py check [--scope partner|all] [--ids a,b] [--max-usd 20] [--max-minutes 80] [--workers 6]
                                      [--model claude-sonnet-5-5] [--triage-model claude-haiku-5-5]
@@ -19,7 +20,7 @@ on the same photo, brand, title and category is not asked again). A run stops at
 whole round has spent ROUND_CAP_USD (default 45).
 apply: only answers of --model, only confident ones (rules in apply_one): the brand, the title and the category in
 index.html (surgical, row by row), logged in data/find_round_applied.json (old and new, for a revert), and written to
-data/catalog_ai_review.json so a later title job never undoes them. Photos are never changed here: report lists them.
+data/catalog_ai_review.json so a later title job never undoes them. Photos: scripts/find_photos.py.
 Env: ANTHROPIC_API_KEY (check). No other key.
 """
 import argparse, base64, collections, concurrent.futures as cf, io, json, os, re, sys, threading, time, urllib.parse, urllib.request

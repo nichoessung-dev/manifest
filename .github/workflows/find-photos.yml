@@ -1,0 +1,98 @@
+name: Find photos
+# The round's photo step (owner, 4 Dec 2026: "make sure its good photos"; his finds too: "the hard rules only aplies to his
+# links, replace them"): scripts/find_photos.py gives every find whose photo the Find round flagged a clean photo of the
+# same product (the listing's own photos, checked store photos, buyer QC photos, else Google Images), cut out and stored
+# under a new name, then points the find at it. Links are never changed. Each run chains the next while finds are left.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Only these ids (comma separated; optional; looked at even when the round has not flagged them)'
+        default: ''
+      max_usd:
+        description: 'AI spend this run (USD)'
+        default: '8'
+      max_minutes:
+        description: 'Minutes of picking this run'
+        default: '60'
+      web:
+        description: 'Search Google Images when the listing has no clean photo (yes/no)'
+        type: choice
+        options: ['yes', 'no']
+        default: 'yes'
+      chain:
+        description: 'Start the next run while finds are left (yes/no)'
+        type: choice
+        options: ['yes', 'no']
+        default: 'yes'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: find-photos
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install anthropic pillow "rembg[cpu]>=2.0.59,<3" numpy
+      - name: Cache background-removal model
+        uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: u2net-isnet-general-use-v1
+      - name: Pick
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          SEARCH_PROVIDER: serper
+          IDS: ${{ inputs.ids }}
+          MAX_USD: ${{ inputs.max_usd }}
+          MAX_MIN: ${{ inputs.max_minutes }}
+          WEB: ${{ inputs.web }}
+        run: |
+          set -o pipefail
+          python -u scripts/find_photos.py pick ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" --workers 6 $([ "$WEB" = "no" ] && echo --no-web) | tee out-photos.log
+          python scripts/find_photos.py report | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the picks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/find_round_photos.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "data: find photos picks"
+          for n in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::the picks could not be saved"; exit 1
+      - name: Apply the new photos
+        run: |
+          for n in 1 2 3 4 5; do
+            git pull --rebase -q origin main
+            python scripts/find_photos.py apply | tee -a "$GITHUB_STEP_SUMMARY"
+            if git diff --quiet -- index.html; then echo "nothing to apply"; exit 0; fi
+            python scripts/gen_catalog.py
+            python scripts/sync_catalog.py --no-thumbs
+            git add index.html functions/_lib/catalog.js products.json sitemap.xml data/find_round_photos.json
+            git commit -q -m "fix: find photos, a clean photo of the same product for flagged finds"
+            if git push -q origin HEAD:main; then exit 0; fi
+            git reset -q --hard origin/main
+            sleep $((n * 9))
+          done
+          echo "::error::the photos could not be saved"; exit 1
+      - name: Next run
+        if: success() && inputs.chain == 'yes' && inputs.ids == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q "limit reached" out-photos.log; then
+            gh workflow run find-photos.yml --ref main -f max_usd="${{ inputs.max_usd }}" -f max_minutes="${{ inputs.max_minutes }}" -f web="${{ inputs.web }}" -f chain=yes
+          fi

@@ -1,0 +1,359 @@
+# -*- coding: utf-8 -*-
+"""The round's photo step: a find whose photo the round flagged gets a better photo of the same product (4 Dec 2026).
+
+Owner, 4 Dec 2026: "make a round on the products and make sure its good photos"; asked about his own finds' photos:
+"the hard rules only aplies to his links, replace them". So his finds and swapped finds are included; their LINKS (the
+listing the Buy button opens) are never touched here, only the photo.
+
+  python scripts/find_photos.py pick [--ids a,b] [--max-usd 15] [--max-minutes 60] [--workers 6] [--no-web]
+  python scripts/find_photos.py apply [--dry-run]
+  python scripts/find_photos.py report
+
+pick: every find of data/find_round.json whose answer says photo_ok false (his and swapped finds first, then by interest),
+not done before for the same photo. Candidates, until one is clean:
+  1. the photos of the listing the Buy button opens (his listing for a swapped find) and of the find's own listing:
+     Weidian's main photo and colour options, repsapi.pl Item Lookup's gallery (also 1688 and Taobao), the description
+     photos; the checked store photos of data/store_photos_audit.json;
+  2. its buyer QC photos (repsapi.pl, Pro links without a badge);
+  3. Google Images through serper.dev for its name (a photo only counts as the SAME product).
+One vision call (claude-sonnet-5-5) sees the site's photo and the candidates: is the site's photo really bad, and which
+candidate shows the same product, alone and clean. The chosen photo is cut out (archive_photos.py, checked by a cheap
+look: nothing missing, no background left) and stored as products/pc2/<id>-f<n>-t1.webp (else -f<n>-p1.webp, the photo
+itself); an object is never replaced, so each new photo has a new name. State in data/find_round_photos.json.
+apply: "img" of every find with a ready photo (status "ready" -> "fixed"), surgical row by row, on the latest catalogue;
+only when the find still shows the photo the round looked at. scripts/apply_store_photos.py keeps a fixed find's photo as
+its main (the store photos then lead the angles). Revert: the "old" of each record.
+Env: ANTHROPIC_API_KEY, SUPABASE_SERVICE_KEY, REPSAPI_KEY, SERPER_API_KEY (stage 3; SEARCH_PROVIDER=serper).
+"""
+import argparse, base64, collections, concurrent.futures as cf, io, json, os, re, sys, threading, time, urllib.parse, urllib.request
+from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_common import ROOT, CATS, load_catalog, fetch, img_url, load_json, save_json  # noqa: E402
+
+OUT = os.path.join(ROOT, "data", "find_round_photos.json")
+ROUND = os.path.join(ROOT, "data", "find_round.json")
+MODEL = os.environ.get("PHOTO_MODEL", "claude-sonnet-5-5")
+CHECK_MODEL = "claude-haiku-5-5"
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.0), "claude-opus-5-5": (4.00, 20.0)}
+MAX_CANDS = 18
+_claude, lock, spent = None, threading.Lock(), [0.0]
+
+CLEAN = ("ONE product alone and whole (a pair of shoes, a set sold together, one bag or one watch count as one), sharp, "
+         "nothing added on top of the photo (no text, price, shop stamp or watermark over it; a tiny mark in a far corner is "
+         "acceptable only when nothing is better), not a collage, grid or several different products, no person wearing it, "
+         "no hand, no box or packaging as the subject, NO blurred or painted-over patch hiding a logo (a real printed or "
+         "distressed design is fine). A plain light background is best.")
+
+PICK = """You fix the main photo of one find on a fashion finds website.
+The find: {title} (brand: {brand}; category: {cat}). The round said its photo has this problem: {problem}.
+Photo S is the photo the site shows now. The other photos are candidates, labelled with where they come from: the
+listing the Buy button opens, the find's own listing, checked store photos and buyer QC photos (taken at an agent's
+warehouse; a ruler, paper or the table around the item is fine, it gets cut away; a tag on a string or a hand is not).
+
+Return JSON:
+- now_ok: true only when photo S is in fact fine for a shop catalogue (the round was wrong): """ + CLEAN + """
+- photo: the number of the candidate that shows the SAME product as the find (same item, design, colour, logo and its
+  placement; the listing photos show what the shopper gets) and is: """ + CLEAN + """ Prefer the cleanest, most complete,
+  straight-on photo. -1 when none qualifies or none is clearly better than photo S.
+- same_product_as_s: true when photo S shows the same product as the listing photos (false when photo S shows another item).
+- q: 2 to 6 English words to find this exact product on Google Images (brand, model, item, colour).
+- why: at most 15 words.
+"""
+PICK_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
+    "now_ok": {"type": "boolean"}, "photo": {"type": "integer"}, "same_product_as_s": {"type": "boolean"},
+    "q": {"type": "string"}, "why": {"type": "string"}},
+    "required": ["now_ok", "photo", "same_product_as_s", "q", "why"]}
+
+WEB = """The listing photos show a product sold as {title}. The web photos come from a Google Images search for it.
+photo: the number of the web photo that shows the SAME product as the listing (the same design, shape, colour, logo and
+its placement; a slightly different shade from the light is fine, another colourway or another model is not) AND shows
+""" + CLEAN + """ -1 when no web photo is surely the same product.
+"""
+WEB_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
+    "photo": {"type": "integer"}, "why": {"type": "string"}}, "required": ["photo", "why"]}
+
+CUT = """This is a product photo cut out of its background by a program and put on white. ok: true when the product is
+whole and clean (nothing of the product cut away, no leftover background, floor, hanger, hand or text around it, edges
+not ragged). Answer JSON."""
+CUT_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def think_off(model):
+    if model.startswith("claude-haiku-5"): return {"thinking": {"type": "disabled"}}
+    if model.startswith("claude-sonnet-5-5"): return {"thinking": {"type": "between_tools"}}
+    return {}
+
+
+def jpg(im, side=512):
+    from PIL import Image
+    im = im.convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg.convert("RGB")
+    im.thumbnail((side, side), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, "JPEG", quality=85); return base64.standard_b64encode(b.getvalue()).decode()
+
+
+def ask(model, content, schema, max_tokens=700):
+    global _claude
+    import anthropic
+    with lock:
+        if _claude is None: _claude = anthropic.Anthropic(max_retries=4, timeout=120.0)
+    msg = _claude.messages.create(model=model, max_tokens=max_tokens,
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+        messages=[{"role": "user", "content": content}], **think_off(model))
+    if msg.stop_reason in ("refusal", "max_tokens"): raise ValueError(msg.stop_reason)
+    u = msg.usage; pi, po = PRICES.get(model, (2.0, 10.0))
+    with lock: spent[0] += ((u.input_tokens or 0) * pi + (u.output_tokens or 0) * po) / 1e6
+    return json.loads(next(b.text for b in msg.content if b.type == "text"))
+
+
+def blocks(photos, tag):
+    out = []
+    for k, (lab, im) in enumerate(photos):
+        out += [{"type": "text", "text": f"{tag} {k}: {lab}"},
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(im)}}]
+    return out
+
+
+def key(u):
+    return re.sub(r"[?#].*$", "", re.sub(r"^https?:", "", str(u or "")))
+
+
+def load(lab_urls, cap, seen=None):
+    import import_friend as IF
+    out, seen = [], seen if seen is not None else set()
+    for lab, u in lab_urls:
+        if len(out) >= cap: break
+        if not u or not isinstance(u, str) or key(u) in seen: continue
+        seen.add(key(u))
+        if u.startswith("//"): u = "https:" + u
+        try:
+            im = IF.get_img(u)
+            if min(im.size) < 300: continue
+            out.append((lab, im, u))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def listing_urls(storefront, item, label):
+    """[(label, photo link)] of one listing: Weidian's own photos, repsapi.pl's gallery, Weidian's description photos."""
+    import import_friend as IF
+    import repsapi_qc as R
+    urls = []
+    if storefront == "weidian":
+        res = IF.wd(item) or {}
+        urls.append((label + " main photo", res.get("itemMainPic")))
+        urls += [(label + " colour option " + str(v.get("attrValue") or ""), v["img"]) for at in (res.get("attrList") or [])
+                 for v in (at.get("attrValues") or []) if v.get("img")][:10]
+    if R.ready():
+        st, d = R.lookup(storefront, item)
+        if st == 200 and d:
+            if storefront != "weidian": urls.append((label + " main photo", d.get("main_image")))
+            urls += [(label + " gallery photo %d" % (n + 1), u) for n, u in enumerate(d.get("images") or []) if isinstance(u, str)][:12]
+    if storefront == "weidian":
+        import friend_rescue as FR
+        urls += [(label + " description photo %d" % (n + 1), u) for n, u in enumerate(FR.desc_photos(item)[:6])]
+    return urls
+
+
+def listings(p, sw):
+    """[(storefront, item, label)]: the listing the Buy button opens first, then the find's own listing."""
+    i = str(p["id"]); out = []
+    sp = sw.get(i)
+    if isinstance(sp, list) and len(sp) > 1 and sp[0] in ("weidian", "1688", "taobao"):
+        out.append((sp[0], str(sp[1]), "Buy listing"))
+    pl = p.get("platform")
+    if pl in ("weidian", "1688", "taobao"):
+        own = (pl, str(p.get("itemId") or i))
+        if own not in [(a, b) for a, b, _ in out]: out.append((own[0], own[1], "find's listing" if out else "Buy listing"))
+    return out
+
+
+def store_urls(i, audit):
+    r = audit.get(i) or {}
+    out = []
+    if isinstance(r.get("main"), str) and r["main"].startswith("http"): out.append(("checked store photo", r["main"]))
+    out += [("checked store photo (angle)", u) for u in (r.get("gallery") or [])[:3] if isinstance(u, str)]
+    return out
+
+
+def cut_and_store(i, im, cat):
+    """(public link, cut out?) of the chosen photo in Supabase storage under a name never used before."""
+    import hashlib
+    import argparse as _a
+    import archive_photos as AP
+    from PIL import Image
+    a = _a.Namespace(rembg_model="isnet-general-use", recut=False, max_parts=3, bg="none", fill=0.86, max_fill=0.86, shadow=0.16)
+    out = None
+    try: _, out = AP.cut(im.convert("RGBA"), a, cat, cat == "Shoes")
+    except Exception: out = None   # noqa: BLE001
+    if out is not None:
+        try:
+            if not ask(CHECK_MODEL, [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(out)}},
+                                     {"type": "text", "text": CUT}], CUT_SCHEMA, 200).get("ok"):
+                out = None
+        except Exception: out = None   # noqa: BLE001
+    src = out if out is not None else im.convert("RGB")
+    if max(src.size) > 1600: src = src.copy(); src.thumbnail((1600, 1600), Image.LANCZOS)
+    b = io.BytesIO(); src.save(b, "WEBP", quality=84, method=5); data = b.getvalue()
+    sha = hashlib.sha1(data).hexdigest()
+    for n in range(1, 9):
+        name = "products/pc2/%s-f%d-%s1.webp" % (i, n, "t" if out is not None else "p")
+        if AP.upload(name, data) == "uploaded" or AP.same_remote(name, sha): return AP.PUB + name, out is not None
+    raise RuntimeError("no free name for " + i)
+
+
+def fix_one(p, r, sw, audit, web):
+    i = str(p["id"]); a = r.get("a") or {}
+    try: cur = fetch(img_url(p))
+    except Exception: cur = None   # noqa: BLE001
+    from PIL import Image
+    if not cur: return {"status": "error", "note": "site photo did not load"}
+    S = Image.open(io.BytesIO(cur)); S.load()
+    seen = {key(img_url(p))}
+    L = []
+    for sf, item, lab in listings(p, sw):
+        L += load(listing_urls(sf, item, lab), MAX_CANDS - len(L), seen)
+    L += load(store_urls(i, audit), 4, seen)
+    import repsapi_qc as R
+    Q = []
+    if R.ready():
+        for sf, item, lab in listings(p, sw)[:1]:
+            st, _, qurls = R.photos(sf, item, limit=16)
+            Q = load([("buyer QC photo %d" % (n + 1), u) for n, u in enumerate(qurls if st == 200 else [])], 6, seen)
+    cands = (L + Q)[:MAX_CANDS + 6]
+    if not cands: return {"status": "kept", "note": "no other photo of the listing loaded"}
+    text = PICK.format(title=p.get("title") or "", brand=p.get("brand") or "(none)", cat=p.get("cat") or "",
+                       problem=a.get("photo_problem") or "not clean")
+    c = ask(MODEL, [{"type": "text", "text": "Photo S: the site's photo now"},
+             {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(S)}}] +
+            blocks([(lab, im) for lab, im, _ in cands], "Candidate") + [{"type": "text", "text": text}], PICK_SCHEMA)
+    rec = {"pick": c}
+    if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="the photo is fine: " + (c.get("why") or ""))
+    k = c.get("photo"); im, how, src = None, "", ""
+    if isinstance(k, int) and 0 <= k < len(cands):
+        im, src = cands[k][1], cands[k][2]; how = "qc" if k >= len(L) else ("store" if "store photo" in cands[k][0] else "listing")
+    if im is None and web:
+        import friend_rescue as FR
+        q = " ".join(str(c.get("q") or "").split()[:6]) or " ".join([p.get("brand") or "", p.get("title") or ""]).strip()
+        W = FR.web_photos(q)
+        ref = [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:4] or [(lab, x) for lab, x, _ in L][:4]
+        if W and ref:
+            w = ask(MODEL, blocks(ref, "Listing photo") + blocks([(lab, x) for lab, x, _ in W], "Web photo") +
+                    [{"type": "text", "text": WEB.format(title=json.dumps(p.get("title") or ""))}], WEB_SCHEMA)
+            rec["web"] = w
+            kk = w.get("photo")
+            if isinstance(kk, int) and 0 <= kk < len(W): im, how, src = W[kk][1], "web", W[kk][2]
+    if im is None: return dict(rec, status="kept", note="no better photo of the same product: " + (c.get("why") or ""))
+    new, cut = cut_and_store(i, im, p.get("cat") or "")
+    return dict(rec, status="ready", new=new, cut=cut, how=how, src=src[:300])
+
+
+def todo_list(a):
+    import find_round as FRD
+    rnd = (load_json(ROUND, {}) or {}).get("items") or {}
+    db = load_json(OUT, {}) or {}; items = db.setdefault("items", {})
+    sw = (load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}
+    want = set(x for x in a.ids.replace(" ", "").split(",") if x)
+    out = []
+    for p, part in FRD.shown():
+        i = str(p["id"]); r = rnd.get(i) or {}; x = r.get("a") or {}
+        if want and i not in want: continue
+        if not want and (not x or x.get("photo_ok") is not False or r.get("sig") != FRD.sig(p)): continue
+        d = items.get(i) or {}
+        if not want and d.get("img") == p.get("img") and d.get("status") in ("kept", "ready", "fixed", "gone"): continue
+        out.append((p, dict(r, partner=part)))
+    return out, db, items, sw
+
+
+def pick(a):
+    todo, db, items, sw = todo_list(a)
+    audit = (load_json(os.path.join(ROOT, "data", "store_photos_audit.json"), {}) or {}).get("items") or {}
+    db.setdefault("spent", 0.0)
+    print(f"photos to look at: {len(todo)} ({sum(1 for _, r in todo if r.get('partner'))} his or swapped)", flush=True)
+    t0, stop, n = time.time(), None, 0
+    with cf.ThreadPoolExecutor(max_workers=a.workers) as ex:
+        futs, it = {}, iter(todo)
+
+        def feed():
+            nonlocal stop
+            while len(futs) < a.workers * 2:
+                if spent[0] >= a.max_usd or time.time() - t0 > a.max_minutes * 60:
+                    stop = "budget or time limit reached"; return
+                try: p, r = next(it)
+                except StopIteration: return
+                futs[ex.submit(fix_one, p, r, sw, audit, not a.no_web)] = (p, r)
+        feed()
+        while futs:
+            f = next(cf.as_completed(list(futs)))
+            p, r = futs.pop(f); i = str(p["id"])
+            try: rec = f.result()
+            except Exception as e:  # noqa: BLE001
+                rec = {"status": "error", "note": str(e)[:200]}
+                if "credit balance" in str(e).lower(): stop = "out of credit"
+            rec.update(img=p.get("img"), at=now(), partner=bool(r.get("partner")),
+                       problem=(r.get("a") or {}).get("photo_problem") or "")
+            with lock: items[i] = rec
+            n += 1
+            print(f"  {i}: {rec['status']} {rec.get('how', '')} {rec.get('note', '')[:90]} (${spent[0]:.2f})", flush=True)
+            if n % 25 == 0:
+                with lock: save_json(OUT, dict(db, spent=round(db["spent"] + spent[0], 4)))
+            if stop == "out of credit": break
+            feed()
+    db["spent"] = round(db["spent"] + spent[0], 4); db["updated"] = now(); save_json(OUT, db)
+    c = collections.Counter(items[str(p["id"])]["status"] for p, _ in todo if str(p["id"]) in items)
+    print(f"looked at {n} of {len(todo)}: {dict(c)}; spent ${db['spent']:.2f} in all" + (f" ({stop})" if stop else ""))
+    if stop and n < len(todo) and stop != "out of credit": print("limit reached; the next run goes on")
+
+
+def apply(a):
+    import apply_catalog_ai as AC
+    db = load_json(OUT, {}) or {}; items = db.get("items") or {}
+    path = os.path.join(ROOT, "index.html"); html = open(path, encoding="utf-8").read()
+    tag = '<script type="application/json" id="pc-catalog">'
+    s = html.find(tag) + len(tag); e = html.find("</script>", s); raw = html[s:e]
+    byid = {str(p["id"]): p for p in json.loads(raw)}
+    cnt = collections.Counter()
+    for i, r in items.items():
+        if r.get("status") != "ready": continue
+        p = byid.get(i)
+        if not p: cnt["not in the catalogue"] += 1; continue
+        if p.get("img") != r.get("img"): r["status"] = "stale"; cnt["shows another photo now"] += 1; continue
+        span = AC.object_span(raw, i)
+        obj = raw[span[0]:span[1]] if span else None
+        new = AC.set_field(obj, "img", p.get("img"), r["new"]) if obj else None
+        if new is None: cnt["row not found"] += 1; continue
+        raw = raw[:span[0]] + new + raw[span[1]:]
+        r.update(status="fixed", old=p.get("img"), fixed=now()); cnt["fixed" + (" (his)" if r.get("partner") else "")] += 1
+    print("photos:", dict(cnt))
+    if a.dry_run or not any(k.startswith("fixed") for k in cnt): return
+    json.loads(raw)
+    open(path, "w", encoding="utf-8").write(html[:s] + raw + html[e:])
+    save_json(OUT, db)
+
+
+def report(a):
+    db = load_json(OUT, {}) or {}; items = db.get("items") or {}
+    c = collections.Counter((r.get("status"), r.get("how") or "", bool(r.get("partner"))) for r in items.values())
+    for (st, how, part), v in sorted(c.items(), key=lambda x: (str(x[0][0]), str(x[0][1]))):
+        print(f"{v:6d}  {st} {how} {'(his)' if part else ''}")
+    print(f"spent ${db.get('spent', 0):.2f}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["pick", "apply", "report"])
+    ap.add_argument("--ids", default=""); ap.add_argument("--max-usd", type=float, default=15)
+    ap.add_argument("--max-minutes", type=float, default=60); ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--no-web", action="store_true"); ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    {"pick": pick, "apply": apply, "report": report}[a.step](a)
+
+
+if __name__ == "__main__":
+    main()
