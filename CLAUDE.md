@@ -560,6 +560,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   the swap sheet rises (a bottom sheet on phones), tiles glide into place after a delete or a swap (`flip()`), more finds
   load on scroll, each tab keeps its scroll place. First tiles in about 1.1 s (was 2.7 to 3.8 s), first-screen photos about
   0.5 MB (was 5.8 MB).
+- Partner portal never stuck (owner, 4 Dec 2026: "This page always becomes stuck ... The seller is in China"): the page
+  calls the database only through `functions/api/partner-rpc.js` on our domain (supabase.co is slow or blocked in China;
+  supabase.co direct is only the fallback when our function itself does not answer). Reads get 3.5 s (6 s without a
+  saved copy), then the last good copy at the edge, else approved_swaps from data/link_swaps.json and an empty own list;
+  after a failure the database is skipped 45 s. Sign-in falls back to the device's last good answer or its saved code.
+  The catalogue loads as its 3 parts (`/catalog.js?p=0..2`, keep in step with CATALOG_PARTS), data files have time
+  limits and a second try, the Deleted list is not waited for, and a failed catalogue shows Try again. Test:
+  `node scripts/test_partner_rpc.mjs`; live: Playwright with `*.supabase.co` aborted. The same day Supabase itself was
+  down for everyone (PostgREST PGRST002, then time-outs).
 - Partner portal `/partner`: All finds hides repeats of the same item (`data/partner_hide.json`: same brand and category,
   CLIP photo similarity 0.97+; swapped and friend-store finds always stay, else the cheapest with a clean photo) and the
   site-wide photo duplicates (data/dupes.json); swapped finds sit at the bottom of its lists. "Your store" = his store's
