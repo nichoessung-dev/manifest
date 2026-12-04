@@ -41,14 +41,14 @@ for (const s of ['id="gate-email-form"', 'id="gate-email-input"', 'id="gate-emai
   assert.ok(html.includes(s), `index.html still has ${s}`);
 assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's words go in front of, once");
 // ... and a site's own patches, each on one line of the app. The general site: the count without a filter ("11,424
-// finds", 2), the tour that opens on the default agent with the site's confetti (2), the buttons beside a find's photo
-// (3). Bob Grisch's site, made from it: the count and the photo buttons.
+// finds", 2), the tour that opens on the default agent with the site's confetti (2). Bob Grisch's site, made from it: the
+// count. (The buttons beside a find's photo were three patches of both until 4 Dec 2026: the app has them itself now.)
 { const own = {};
   for (const host of ["oldmoney.localhost", "repsheet.localhost", "www.oldmoneysheet.com"]) { const st = nicheOf(new URL(`http://${host}/`)); own[st.key] = 0;
     for (const [from, to] of (st.patches ? st.patches() : [])) { own[st.key]++;
       assert.equal(html.split(from).length, 2, `index.html: the line ${host}'s patch changes, once: ${from}`);
       assert.ok(to && to !== from, "a patch changes its line"); } }
-  assert.deepEqual(own, { oldmoney: 0, repsheet: 7, bob: 5 }, "each site's own patches"); }
+  assert.deepEqual(own, { oldmoney: 0, repsheet: 4, bob: 2 }, "each site's own patches"); }
 // ... and the page of the browser extension on a site with `ext`: the zip it offers is in the repo, and the main site's
 // page still has the parts the site's own page takes the place of
 { const rep = nicheOf(new URL("http://repsheet.localhost/")), bob = nicheOf(new URL("http://www.oldmoneysheet.com/")), om = nicheOf(new URL("http://oldmoney.localhost/"));
@@ -242,4 +242,22 @@ assert.equal(nicheRedirect(om, "/kakobuy-spreadsheet/ralph-lauren"), null);
   assert.ok(at > 0 && rules.length > 200, "the tablet header rules are there");
   for (const [sel, o] of [[".pcs-hd", 1], [":is(.v9-nav,header.h nav)", 2], ["#auth-btn", 3], ["#set-btn", 4]])
     assert.ok(rules.includes("${R} " + sel + "{order:" + o + "!important"), "tablet header: " + sel + " is place " + o + " in the row"); }
+// The round buttons beside a find's photo (4 Dec 2026, the owner asked for them on Puro Classico too): the app has them
+// itself, each part once (the two buttons in the photo box, the line that shows them only with more than one photo, the
+// click that steps one photo on, their look); no site's patches put in a second pair; the general site and Bob Grisch's
+// keep them in the skin's look (`photoNav`), a site without it hides them, and so does Archive Finds.
+{ const BTN = (cls, label, icon) => `<button type="button" class="g-nav ${cls}" aria-label="${label}" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-${icon}"/></svg></button>`;
+  const box = BTN("g-prev", "Previous photo", "left") + BTN("g-next", "Next photo", "right") + '<button class="d-fav gallery-fav" data-fav="${p.id}"';
+  for (const part of [box, '    QCIMG.idx=active; { const _n=isqc?(QCIMG.arr||[]).length:LST.arr.length; gc.querySelectorAll(".g-nav").forEach(b=>{ b.hidden=!(_n>1); }); }',
+    'const nb=e.target.closest&&e.target.closest(".g-nav"); if(nb){ const d=nb.classList.contains("g-next")?1:-1, qc=mode.m==="qc", n=qc?(QCIMG.arr||[]).length:LST.arr.length; if(n>1){ gc.__dir=d>0?"next":"prev"; gal(((qc?QCIMG.idx:LST.idx)||0)+d); } return; }',
+    "\n#drawer .gmain .g-nav{position:absolute;", "\n#drawer .gmain .g-nav[hidden]{display:none!important}\n", 'id="i-chevron-left"', 'id="i-chevron-right"'])
+    assert.equal(html.split(part).length, 2, "index.html: the photo buttons, once: " + part.slice(0, 70));
+  const srcN = fs.readFileSync(new URL("../functions/_lib/niche.js", import.meta.url), "utf8"), srcA = fs.readFileSync(new URL("../functions/_lib/archive.js", import.meta.url), "utf8");
+  for (const host of ["oldmoney.localhost", "repsheet.localhost", "www.oldmoneysheet.com"]) { const st = nicheOf(new URL(`http://${host}/`)); let app = html;
+    for (const [from, to] of [...APP_PATCHES, ...(st.patches ? st.patches() : [])]) app = app.split(from).join(to);
+    assert.equal(app.split('class="g-nav g-prev"').length, 2, host + ": one button to the left"); assert.equal(app.split('class="g-nav g-next"').length, 2, host + ": one button to the right");
+    assert.equal(app.split("b.hidden=!(_n>1)").length, 2, host + ": shown once"); assert.equal(!!st.photoNav, st.key !== "oldmoney", host + ": photoNav"); }
+  assert.ok(srcN.includes('${site.photoNav ? "" : `') && srcN.includes("${FD} .gmain .g-nav{display:none!important}"), "a site without photoNav hides the buttons in its look");
+  assert.ok(srcN.includes("${R} #drawer .gmain .g-nav{position:absolute;") && srcN.includes("${R} #drawer .gmain .g-nav[hidden]{display:none!important}"), "the general site's skin has the buttons' look");
+  assert.ok(srcA.includes("html[data-site] #drawer .gmain .g-nav{display:none!important}"), "Archive Finds hides the buttons"); }
 console.log(`niche sites ok: ${n} style checks, ${P.filter(p => om.keep(p) && shown(p)).length} old money finds, ${P.filter(shown).length} on the general site`);

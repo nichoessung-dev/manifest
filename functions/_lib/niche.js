@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n33";   // n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n34";   // n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -160,6 +160,7 @@ const SITES = [{
   display: SANS,
   skin: site => REP_SKIN,
   patches: () => REP_PATCHES,
+  photoNav: true,   // the app's round buttons beside a find's photo show here, in the skin's look (.g-nav)
   ext: true,   // the browser extension has its page here (extPage below): it carries this site's name
   light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
 --line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
@@ -496,7 +497,9 @@ const LABEL = `font:500 10.5px/1.4 ${UI}!important;letter-spacing:.16em!importan
 const WORD = `height:auto!important;min-height:0!important;padding:6px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:450 13.5px/1.2 ${UI}!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)`;
 const findCss = site => `
 /* a find: the app's view */
-${FD} .pp-bar{border:0!important;background:var(--ground)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+${site.photoNav ? "" : `/* the app's round buttons beside the photo (4 Dec 2026) show only on a site with photoNav */
+${FD} .gmain .g-nav{display:none!important}
+`}${FD} .pp-bar{border:0!important;background:var(--ground)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 ${FD} .pp-bar::after{content:"${site.name}";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 22px/1 ${SERIF};letter-spacing:-.005em;color:var(--ink);white-space:nowrap;pointer-events:none}
 ${FD} .pp-search{visibility:hidden!important}
 ${FD} .p-back{height:auto!important;min-height:40px!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:450 13.5px/1 ${UI}!important}
@@ -1379,8 +1382,8 @@ ${R} #tut-pop .tw-foot.end [data-act="next"]:active{transform:scale(.975)!import
 @media (min-width:1240px){${R} ${G}{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:36px 18px!important}}
 @media (min-width:900px) and (max-width:1239.98px){${R} ${G}{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:36px 18px!important}}
 /* a find's photo: round buttons on its two sides step through the photos of the view, the listing's or the QC photos
-   ("make bottons on the side of the photos to scroll to the left and to the rigth"; GAL_PATCHES puts them in and
-   shows them when the view has more than one photo) */
+   ("make bottons on the side of the photos to scroll to the left and to the rigth"; the app has the buttons itself
+   since 4 Dec 2026 and shows them when the view has more than one photo; this is their look here) */
 ${R} #drawer .gmain .g-nav{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:40px;height:40px;margin:-20px 0 0;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#111113;box-shadow:0 1px 2px rgba(0,0,0,.1),0 8px 22px -8px rgba(0,0,0,.32);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .15s ease,box-shadow .15s ease}
 ${R} #drawer .gmain .g-nav[hidden]{display:none!important}
 ${R} #drawer .gmain .g-prev{left:12px}
@@ -1977,20 +1980,13 @@ export const TOUR_PATCHES = [
   ['const COLS=["#E9DCC6","#D8C3A5","#C8A27C","#B98B6E","#E7C9B5","#FFFFFF","#F4F1EA","#C9CCD1","#A9AEB5","#8F877C"];',
    'const COLS=["#0071E3","#4DA3FF","#9CCBFF","#D6E9FF","#0A66F0","#FFFFFF","#F4F1EA","#C9CCD1","#A9AEB5","#111113"];'],
 ];
-// ... and a find's photo has a round button on each side ("make bottons on the side of the photos to scroll to the left
-// and to the rigth"): they step through the photos of the view (the listing's, or the QC photos) like a swipe does, and
-// show only when the view has more than one photo. The look is in REP_SKIN (.g-nav).
-const NAV_BTN = (cls, label, icon) => `<button type="button" class="g-nav ${cls}" aria-label="${label}" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-${icon}"/></svg></button>`;
-export const GAL_PATCHES = [
-  ['<button class="d-fav gallery-fav" data-fav="${p.id}"', NAV_BTN("g-prev", "Previous photo", "left") + NAV_BTN("g-next", "Next photo", "right") + '<button class="d-fav gallery-fav" data-fav="${p.id}"'],
-  ["    QCIMG.idx=active;", '    QCIMG.idx=active; { const _n=isqc?(QCIMG.arr||[]).length:LST.arr.length; gc.querySelectorAll(".g-nav").forEach(b=>{ b.hidden=!(_n>1); }); }'],
-  ['gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;',
-   'gc.addEventListener("click",e=>{ const nb=e.target.closest&&e.target.closest(".g-nav"); if(nb){ const d=nb.classList.contains("g-next")?1:-1, qc=mode.m==="qc", n=qc?(QCIMG.arr||[]).length:LST.arr.length; if(n>1){ gc.__dir=d>0?"next":"prev"; gal(((qc?QCIMG.idx:LST.idx)||0)+d); } return; } const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;'],
-];
-export const REP_PATCHES = [...COUNT_PATCHES, ...TOUR_PATCHES, ...GAL_PATCHES];
-// Bob Grisch's site is made from the general site's entry: the count and the photo buttons, not the tour's two lines
-// (his site has one agent and no agent step, and its finish keeps the app's own confetti colours).
-export const BOB_PATCHES = [...COUNT_PATCHES, ...GAL_PATCHES];
+// (The buttons beside a find's photo were three patches here, GAL_PATCHES, until 4 Dec 2026: the app has them itself
+// since the owner asked for them on Puro Classico too. Their look on this site is still in REP_SKIN, .g-nav, and a
+// site without `photoNav` hides them: findCss.)
+export const REP_PATCHES = [...COUNT_PATCHES, ...TOUR_PATCHES];
+// Bob Grisch's site is made from the general site's entry: the count, not the tour's two lines (his site has one agent
+// and no agent step, and its finish keeps the app's own confetti colours).
+export const BOB_PATCHES = [...COUNT_PATCHES];
 // The app's own words on this site (the T table in index.html, every language): put in right before a known line of the app.
 export const T_ANCHOR = "/* 12 Nov 2026: the Recommended pill on partner-swapped finds */";
 const tPatch = (site, acct) => `;(function(){try{var o=${JSON.stringify({ ...site.words, footer_line: site.line, ...(acct ? site.acct : {}) })};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;

@@ -127,6 +127,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (has QC photos, ranking, indexing).
 - Photo viewer (owner, 2 Dec 2026): a full-size photo steps left and right through the view's photos (QC or listing) with
   round arrows, the arrow keys and a swipe, and a "3 / 12" count (`__pcLB(url, {list, idx, step})` in index.html).
+- Photo arrows (owner, 4 Dec 2026, picked "Arrows on Puro Classico"): in the app's find view a round white button on each
+  side of the photo steps through the photos of the view on show (listing or QC), like a swipe; hidden with one photo
+  (`.g-nav` in index.html: the photo box, `gal()`, the box's click). They were patches of Haul Helper (GAL_PATCHES); now
+  the app has them and a niche site shows them only with `photoNav` (Haul Helper and Bob, in the skin's look; Old Money
+  Sheet's findCss and archive.js hide them: not asked for there). Server /product pages have none.
 - Photo shadows (owner, 2 Dec 2026: shadows crossing the photo's border "looks really wierd"): the soft drop shadow only
   under cut-outs (`.pc-cut`), never along a photo with its own background, and cut-outs keep a margin for it in the
   Similar finds tiles, the product view's main photo and the server tiles (index.html, ds.css).
@@ -424,7 +429,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   (`scrollbar-gutter:stable` with hidden scrollbars): not a jump a visitor sees.
   Haul Helper's own parts since 4 Dec 2026 (owner, one batch of requests on the preview). All in niche.js. Bob
   Grisch's site, made from this entry, follows what is in the skin (five finds a row, the header search field, the
-  card's and the tour's look, in his ink) and takes the photo buttons and the count (`BOB_PATCHES`); it does not take
+  card's and the tour's look, the photo buttons, in his ink) and takes the count (`BOB_PATCHES`); it does not take
   the tour's Oopbuy patches, the category cards or the extension. Checked on a local build of his site that day.
   The sign-up card ("make this way smaller": the opt-in row is 10px; "make the signup steps look even nicer"): the
   site's mark over the name, filled fields with a blue ring, a blue progress bar, numbered icon tiles joined by a line
@@ -433,8 +438,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   make it autoselected oopbuy and make oopbuy highlited": his browser had an older pick; `TOUR_PATCHES`), and its end
   has a drawn check, blue confetti and a glowing "Show my finds" ("some kind of checkmark animation or something
   satisfying"). Five finds a row from 1240px, four from 900px ("more products per row"). Round buttons beside a
-  find's photo step through its photos ("make bottons on the side of the photos": `GAL_PATCHES`, `.g-nav`; the app's
-  find view only, a server /product page has none). The header has a search field from 1000px, as on Puro Classico
+  find's photo step through its photos ("make bottons on the side of the photos": the app's own since 4 Dec, `photoNav`,
+  the look is `.g-nav` in the skin; the app's find view only, a server /product page has none). The header has a search field from 1000px, as on Puro Classico
   ("make search here work the same"). The categories are soft cards with the app's category photos ("make these look
   better and more highlited and show more what they actually are": `REP_CATS`; Bob's keeps the words, `WORD_CATS`,
   since those photos show finds that are not his). The extension has its page here ("add a section for the google

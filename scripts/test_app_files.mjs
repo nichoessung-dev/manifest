@@ -115,6 +115,15 @@ for (const [u, rewrite] of [["https://repsheet.manifest-bq9.pages.dev/brands", (
   assert.ok(copies.length >= 1, u + ": the page is kept by the site's own cache");
   for (const [k, v] of copies) { assert.ok(!v.body.includes("wordmark.webp"), k); assert.ok(!v.headers.some(([h, x]) => h === "link" && /wordmark/.test(x)), k + ": the kept copy's header"); }
 }
+// The app's round buttons beside a find's photo (4 Dec 2026): Old Money Sheet's and Archive Finds' pages hide them, the
+// general site's page carries their look and no rule that hides them all.
+{ const HIDE = ".gmain .g-nav{display:none!important}";
+  const om = await through("https://oldmoney.manifest-bq9.pages.dev/tools", (c, res, url) => nicheRewrite(c, res, url, nicheOf(url)));
+  const rp = await through("https://repsheet.manifest-bq9.pages.dev/tools", (c, res, url) => nicheRewrite(c, res, url, nicheOf(url)));
+  const ar = await through("https://www.archive-finds.com/tools", archiveRewrite);
+  assert.ok(om.body.includes("#drawer " + HIDE), "Old Money Sheet hides the photo buttons");
+  assert.ok(ar.body.includes("html[data-site] #drawer " + HIDE), "Archive Finds hides the photo buttons");
+  assert.ok(!rp.body.includes(HIDE) && rp.body.includes('html[data-niche="repsheet"] body #drawer .gmain .g-nav{position:absolute;'), "the general site keeps them, in its look"); }
 let hd = new Headers({ link: "</img/wordmark.webp?v=1>; rel=preload; as=image" }); noWordmarkLink(hd); assert.equal(hd.get("link"), null, "a header with the logo alone goes");
 hd = new Headers({ link: FONT_LINK }); noWordmarkLink(hd); assert.equal(hd.get("link"), FONT_LINK, "a header without the logo stays as it is");
 assert.match(mw, /body = noWordmark\(body\)\.replace\(/, "fb.*: the lockup is another file"); assert.match(mw, /if \(\/html\/i\.test\(type\)\) noWordmarkLink\(out\.headers\)/);

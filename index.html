@@ -1553,6 +1553,18 @@ main{padding-block:20px 64px}
 @media (hover:hover){.dshare:hover,.dshare.ok{background:var(--surface-2)!important;color:var(--ink)!important}}
 .gmain,html .gmain{background:var(--well)!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
 .gallery-fav{background:rgba(255,255,255,.92)!important;color:#0A0A0A!important;border:0!important;box-shadow:var(--sh-sm)!important}
+/* (4 Dec 2026, owner: "Arrows on Puro Classico") round buttons beside a find's photo step through the photos of the view on
+   show (listing or QC), like a swipe and like the full-size viewer's arrows; hidden when the view has one photo. White in
+   light and dark, like the star. The niche sites' skins restyle or hide them (niche.js REP_SKIN, findCss; archive.js). */
+#drawer .gmain .g-nav{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:40px;height:40px;margin:-20px 0 0;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#0A0A0A;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 2px 8px -2px rgba(10,10,10,.18);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .15s ease,box-shadow .15s ease}
+#drawer .gmain .g-nav[hidden]{display:none!important}
+#drawer .gmain .g-prev{left:12px}
+#drawer .gmain .g-next{right:12px}
+#drawer .gmain .g-nav svg{width:20px;height:20px}
+#drawer .gmain .g-nav:active{transform:scale(.94)}
+@media (hover:hover){#drawer .gmain .g-nav:hover{background:#FFFFFF;transform:scale(1.05);box-shadow:0 0 0 1px rgba(10,10,10,.08),0 6px 16px -4px rgba(10,10,10,.26)}}
+@media (max-width:700px){#drawer .gmain .g-nav{width:36px;height:36px;margin-top:-18px}#drawer .gmain .g-prev{left:8px}#drawer .gmain .g-next{right:8px}}
+@media (prefers-reduced-motion:reduce){#drawer .gmain .g-nav{transition:none}#drawer .gmain .g-nav:active,#drawer .gmain .g-nav:hover{transform:none}}
 .gtab{height:36px;min-height:36px;padding:0 14px;border:1px solid var(--line-2)!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;font:500 13px/1 var(--f-body)!important}
 .gtab[aria-pressed="true"]{background:var(--fill)!important;color:var(--fill-ink)!important;border-color:var(--fill)!important}
 @media (pointer:coarse),(max-width:560px){.gtab{height:44px;min-height:44px}}
@@ -6070,7 +6082,7 @@ function _detailBuild(p){
     <div class="dbody">
       <div class="d-grid">
         <div class="d-media">
-          <div class="gmain${pcCut(p)?" pc-cut":""}"><canvas id="gmain" aria-hidden="true"${p.img?' style="display:none"':""}></canvas><button class="d-fav gallery-fav" data-fav="${p.id}" aria-pressed="${FAVES.has(p.id)}" aria-label="Save">${HEART}</button>${p.img?`<img class="pimg inst${loIn?" is-in":""}" src="${esc(lo)}" alt="${esc(altOf(p))}" decoding="sync"${lo!==p.img?' data-lo="1"':""}>`:""}</div>
+          <div class="gmain${pcCut(p)?" pc-cut":""}"><canvas id="gmain" aria-hidden="true"${p.img?' style="display:none"':""}></canvas><button type="button" class="g-nav g-prev" aria-label="Previous photo" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg></button><button type="button" class="g-nav g-next" aria-label="Next photo" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg></button><button class="d-fav gallery-fav" data-fav="${p.id}" aria-pressed="${FAVES.has(p.id)}" aria-label="Save">${HEART}</button>${p.img?`<img class="pimg inst${loIn?" is-in":""}" src="${esc(lo)}" alt="${esc(altOf(p))}" decoding="sync"${lo!==p.img?' data-lo="1"':""}>`:""}</div>
           <div class="gtabs">
             <button class="gtab" data-mode="listing" aria-pressed="${p.img?'true':'false'}">${t("listing")}</button>
             <button class="gtab" data-mode="qc" aria-pressed="${p.img?'false':'true'}">${t("qc_tab")}${qcN?" "+qcN:""}</button>
@@ -6302,7 +6314,7 @@ function openDetail(p,fromHash){
     const oldi=gc.querySelector("img.pimg"); gm.style.display="";
     const nq=gc.querySelector(".pc-noqc"); if(nq) nq.remove();
     if(isqc && QCIMG.arr && active>=QCIMG.arr.length) active=0;
-    QCIMG.idx=active;
+    QCIMG.idx=active; { const _n=isqc?(QCIMG.arr||[]).length:LST.arr.length; gc.querySelectorAll(".g-nav").forEach(b=>{ b.hidden=!(_n>1); }); }   /* the round buttons beside the photo: only with more than one photo to step through */
     if(!isqc){ if(active<0) active=LST.arr.length-1; if(active>=LST.arr.length) active=0; LST.idx=active; }
     const mainUrl=isqc?(QCIMG.arr&&QCIMG.arr[active]):(mode.m==="listing"?bigL(LST.arr[active]||p.img):null);
     gc.classList.toggle("pc-cut",!isqc&&!!mainUrl&&pcCut(p,LST.arr[active]||p.img));   /* dark mode tile of the photo on show */
@@ -6399,7 +6411,7 @@ function openDetail(p,fromHash){
       if(mode.m==="qc"&&QCIMG.arr&&QCIMG.arr.length>1){ gc.__dir=dx<0?"next":"prev"; gal((QCIMG.idx||0)+(dx<0?1:-1)); }
       else if(mode.m==="listing"&&LST.arr.length>1){ gc.__dir=dx<0?"next":"prev"; gal((LST.idx||0)+(dx<0?1:-1)); }
     },{passive:true});
-    gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;
+    gc.addEventListener("click",e=>{ const nb=e.target.closest&&e.target.closest(".g-nav"); if(nb){ const d=nb.classList.contains("g-next")?1:-1, qc=mode.m==="qc", n=qc?(QCIMG.arr||[]).length:LST.arr.length; if(n>1){ gc.__dir=d>0?"next":"prev"; gal(((qc?QCIMG.idx:LST.idx)||0)+d); } return; } const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;
       /* the full-size viewer gets the photos of this view (QC or listing) to step through, in step with this view */
       const isqc=mode.m==="qc", list=isqc?(QCIMG.arr||[]).slice():LST.arr.map(bigL), idx=isqc?(QCIMG.idx||0):(LST.idx||0);
       __pcLB(list[idx]||im.src,{list:list,idx:idx,step:i=>{ if(live()) gal(i); }}); });
