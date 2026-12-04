@@ -130,7 +130,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   watermark anywhere, plain light background, no hanger, person or hand: `TOP`); `--strict --rescued` (Find photos, strict
   and rescued = yes) looks at the listing's photos and Google Images together, and a find with none ranks last everywhere
   (status "low" -> "low" in data/photo_quality.json for the app's `PQ_LOW`/`lowLast()`, functions/_lib/photo_low.js for
-  the server's `score()`; out of the homepage rows, top picks and test places), his finds too.
+  the server's `score()`; out of the homepage rows, top picks, test places and the "New finds" rows), his finds too.
+  Every pick also passes a second look (`verify`, claude-opus-5-5, a checklist: same product, one product, whole, no
+  person, no text, clean background, no blur patch, sharp) before it goes live: of the first 12 picks 5 failed by eye.
+  Done 4 Dec 2026 for the 76: 26 already top quality, 7 new photos (5 from the web), 43 ranked last.
 - Photo marks (owner, 4 Dec 2026, shown the numbers and three picture sheets, chose "Update all", "Only move his up" and
   "Bring them back"): `scripts/photo_quality.py` makes "bad" in data/photo_quality.json (the app's `p.pq`) and
   functions/_lib/photo_quality.js (`PQ`) from the vision labels of 5 to 12 Nov (data/catalog_ai.json); the file's "low"
