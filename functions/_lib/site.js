@@ -4,6 +4,7 @@ import { ROWS, PREFIX, BUILT } from "./catalog.js";
 import * as COUNTS from "./counts.js";
 import * as SIG from "./signals.js";
 import { PQ } from "./photo_quality.js";
+import { PQ_LOW } from "./photo_low.js";
 import { SG_MAIN } from "./store_gallery.js";   // finds with a store main photo: the old photo-quality penalty no longer applies
 import { CUT_RX, cutPath, TILE_LIGHT_IDS, TILE_CUT_IDS } from "./photo_tiles.js";
 // Read through the namespace so a link_swaps.js written before SWAP_PRICE / SWAP_HIDE existed still loads.
@@ -140,7 +141,10 @@ export const statsLoaded = () => VIEWS_VER > 0;
 // sorted by score(): the homepage cards, hubs, product page rows, search index, AI chat (owner, 12 Nov 2026: "insane priority").
 // Archive finds (p.ar, the Archive import of scripts/import_archive.py: original 1688 / Taobao listings) get 5e14: right
 // after the partner finds, above every other find (owner, 26 Nov 2026: "i want the real links we get to rank high").
+// A find without a top quality photo (PQ_LOW, scripts/find_photos.py) comes last of all, his finds too (owner, 4 Dec 2026:
+// "find photos on the internett or rank them really low, only the top quality is accpepted").
 export const score = p => { const v = VIEWS[p.id] || [0, 0, 0, 0], q = SG_MAIN.has(p.id) ? 0 : PQ[p.id] || 0;
+  if (PQ_LOW.has(p.id)) return -1e15 + Math.min(v[1] + v[2], 99999);
   return (SWAPPED.has(p.id) ? 1e15 : p.ar ? 5e14 : 0) + Math.min(Math.floor((v[1] + v[2]) * (1 - 0.6 * q)), 99999) * 1e9 + Math.min(v[3], 999) * 1e6 + Math.min(v[0], 999) * 1e3 + p.best * 500 + Math.min(p.qc, 499); };
 // The same numbers for pages that print them (the "top picks" on brand hubs): [views all time, last 30 days, last 7 days, favourites].
 const NO_VIEWS = [0, 0, 0, 0];
@@ -221,7 +225,7 @@ export function idx() {
     if (l.length < 2 || l.some(baseIndexable)) continue;   // a name shared by 2+ listings, none of them indexable yet
     let best = null;
     for (const p of l) {
-      if (GONE.has(p.id) || !p.img || !brandSlug.has(p.brand) || (SG_MAIN.has(p.id) ? 0 : PQ[p.id] || 0) >= PICK_PQ_MAX) continue;
+      if (GONE.has(p.id) || !p.img || !brandSlug.has(p.brand) || PQ_LOW.has(p.id) || (SG_MAIN.has(p.id) ? 0 : PQ[p.id] || 0) >= PICK_PQ_MAX) continue;
       if (!best) { best = p; continue; }
       const dv = (VIEWS[p.id] || NO_VIEWS)[0] - (VIEWS[best.id] || NO_VIEWS)[0];
       if (dv > 0 || (dv === 0 && realPrice(p) < realPrice(best))) best = p;

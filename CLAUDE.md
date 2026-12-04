@@ -125,7 +125,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   gallery, description photos), checked store photos, buyer QC photos, else Google Images (same product only); Sonnet
   picks, a cheap look checks the cut-out; stored as products/pc2/<id>-f<n>-t1.webp (-p1 without a cut-out), logged in
   data/find_round_photos.json (old photo kept for a revert). apply_store_photos.py keeps such a photo as the main
-  (`round_pins`). Links are never changed.
+  (`round_pins`). Links are never changed. Only top quality (owner, 4 Dec 2026, about the 76 left-out finds: "find photos
+  on the internett or rank them really low, only the top quality is accpepted"): every pick must be a catalogue photo (no
+  watermark anywhere, plain light background, no hanger, person or hand: `TOP`); `--strict --rescued` (Find photos, strict
+  and rescued = yes) looks at the listing's photos and Google Images together, and a find with none ranks last everywhere
+  (status "low" -> "low" in data/photo_quality.json for the app's `PQ_LOW`/`lowLast()`, functions/_lib/photo_low.js for
+  the server's `score()`; out of the homepage rows, top picks and test places), his finds too.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,

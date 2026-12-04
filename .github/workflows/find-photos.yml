@@ -20,6 +20,16 @@ on:
         type: choice
         options: ['yes', 'no']
         default: 'yes'
+      strict:
+        description: 'Only top quality (listing and Google Images in one look; else the find ranks last) (yes/no)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
+      rescued:
+        description: 'The friend finds friend_rescue.py put on the site (yes/no)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
       chain:
         description: 'Start the next run while finds are left (yes/no)'
         type: choice
@@ -57,9 +67,11 @@ jobs:
           MAX_USD: ${{ inputs.max_usd }}
           MAX_MIN: ${{ inputs.max_minutes }}
           WEB: ${{ inputs.web }}
+          STRICT: ${{ inputs.strict }}
+          RESCUED: ${{ inputs.rescued }}
         run: |
           set -o pipefail
-          python -u scripts/find_photos.py pick ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" --workers 6 $([ "$WEB" = "no" ] && echo --no-web) | tee out-photos.log
+          python -u scripts/find_photos.py pick ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" --workers 6 $([ "$WEB" = "no" ] && echo --no-web) $([ "$STRICT" = "yes" ] && echo --strict) $([ "$RESCUED" = "yes" ] && echo --rescued) | tee out-photos.log
           python scripts/find_photos.py report | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save the picks
         run: |
@@ -78,10 +90,10 @@ jobs:
           for n in 1 2 3 4 5; do
             git pull --rebase -q origin main
             python scripts/find_photos.py apply | tee -a "$GITHUB_STEP_SUMMARY"
-            if git diff --quiet -- index.html; then echo "nothing to apply"; exit 0; fi
+            if git diff --quiet -- index.html data/photo_quality.json functions/_lib/photo_low.js data/find_round_photos.json; then echo "nothing to apply"; exit 0; fi
             python scripts/gen_catalog.py
             python scripts/sync_catalog.py --no-thumbs
-            git add index.html functions/_lib/catalog.js products.json sitemap.xml data/find_round_photos.json
+            git add index.html functions/_lib/catalog.js products.json sitemap.xml data/find_round_photos.json data/photo_quality.json functions/_lib/photo_low.js
             git commit -q -m "fix: find photos, a clean photo of the same product for flagged finds"
             if git push -q origin HEAD:main; then exit 0; fi
             git reset -q --hard origin/main

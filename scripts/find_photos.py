@@ -39,11 +39,31 @@ PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.0), "
 MAX_CANDS = 18
 _claude, lock, spent = None, threading.Lock(), [0.0]
 
+TOP = ("TOP QUALITY, catalogue grade: the product alone and whole, sharp, well lit, straight on, on a plain white or light "
+       "background (a clean studio or official product photo), high resolution; NO text, price, shop name, stamp or "
+       "watermark anywhere on the photo, no collage or grid, no person or mannequin, no hand, no hanger, no box or packaging, "
+       "no clutter around it, no blurred or painted-over patch, not a screenshot. A pair of shoes or a set sold together "
+       "counts as one product.")
+
 CLEAN = ("ONE product alone and whole (a pair of shoes, a set sold together, one bag or one watch count as one), sharp, "
-         "nothing added on top of the photo (no text, price, shop stamp or watermark over it; a tiny mark in a far corner is "
-         "acceptable only when nothing is better), not a collage, grid or several different products, no person wearing it, "
+         "nothing added on top of the photo (no text, price, shop stamp or watermark anywhere on it), not a collage, grid or several different products, no person wearing it, "
          "no hand, no box or packaging as the subject, NO blurred or painted-over patch hiding a logo (a real printed or "
          "distressed design is fine). A plain light background is best.")
+
+STRICT = """You choose the main photo of one find on a fashion finds website. The owner: "only the top quality is accepted".
+The find: {title} (brand: {brand}; category: {cat}).
+Photo S is the photo the site shows now. The listing photos show what the shopper gets (they are the reference for the
+product). The web photos come from a Google Images search for it.
+
+Return JSON:
+- now_ok: true only when photo S is """ + TOP + """
+- photo: the number of the candidate (listing or web) that shows the SAME product as the listing photos (same item, design,
+  shape, colour, logo and its placement; another colourway or another model is not the same) AND is """ + TOP + """
+  Prefer an official or studio photo on white. -1 when no candidate is surely the same product and top quality.
+- same_product_as_s: true when photo S shows the same product as the listing photos.
+- q: 2 to 6 English words to find this exact product on Google Images (brand, model, item, colour).
+- why: at most 15 words.
+"""
 
 PICK = """You fix the main photo of one find on a fashion finds website.
 The find: {title} (brand: {brand}; category: {cat}). The round said its photo has this problem: {problem}.
@@ -54,8 +74,8 @@ warehouse; a ruler, paper or the table around the item is fine, it gets cut away
 Return JSON:
 - now_ok: true only when photo S is in fact fine for a shop catalogue (the round was wrong): """ + CLEAN + """
 - photo: the number of the candidate that shows the SAME product as the find (same item, design, colour, logo and its
-  placement; the listing photos show what the shopper gets) and is: """ + CLEAN + """ Prefer the cleanest, most complete,
-  straight-on photo. -1 when none qualifies or none is clearly better than photo S.
+  placement; the listing photos show what the shopper gets) and is """ + TOP + """ -1 when none qualifies or none is
+  clearly better than photo S.
 - same_product_as_s: true when photo S shows the same product as the listing photos (false when photo S shows another item).
 - q: 2 to 6 English words to find this exact product on Google Images (brand, model, item, colour).
 - why: at most 15 words.
@@ -208,7 +228,33 @@ def cut_and_store(i, im, cat):
     raise RuntimeError("no free name for " + i)
 
 
-def fix_one(p, r, sw, audit, web):
+def web_query(p):
+    t, b = str(p.get("title") or ""), str(p.get("brand") or "")
+    return " ".join(((b + " " + t) if b and not t.lower().startswith(b.lower()) else t).split()[:7])
+
+
+def strict_one(p, S, L, sw):
+    """Only top quality (owner, 4 Dec 2026, about the left-out finds: "find photos on the internett or rank them really
+    low, only the top quality is accpepted"): the listing's photos and Google Images in one look."""
+    import friend_rescue as FR
+    W = load([(lab, u) for lab, _, u in FR.web_photos(web_query(p))], 10, {key(u) for _, _, u in L})
+    W = [(("web photo " + lab), im, u) for lab, im, u in W]
+    cands = L[:16] + W
+    text = STRICT.format(title=p.get("title") or "", brand=p.get("brand") or "(none)", cat=p.get("cat") or "")
+    c = ask(MODEL, [{"type": "text", "text": "Photo S: the site's photo now"},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(S)}}] +
+            blocks([(lab, im) for lab, im, _ in cands], "Candidate") + [{"type": "text", "text": text}], PICK_SCHEMA)
+    rec = {"pick": c, "strict": True, "web_found": len(W)}
+    if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="top quality already: " + (c.get("why") or ""))
+    k = c.get("photo")
+    if not (isinstance(k, int) and 0 <= k < len(cands)): return dict(rec, status="low", note="no top quality photo: " + (c.get("why") or ""))
+    lab, im, src = cands[k]
+    new, cut = cut_and_store(str(p["id"]), im, p.get("cat") or "")
+    return dict(rec, status="ready", new=new, cut=cut, how="web" if lab.startswith("web photo") else
+                ("store" if "store photo" in lab else "listing"), src=src[:300])
+
+
+def fix_one(p, r, sw, audit, web, strict=False):
     i = str(p["id"]); a = r.get("a") or {}
     try: cur = fetch(img_url(p))
     except Exception: cur = None   # noqa: BLE001
@@ -220,6 +266,7 @@ def fix_one(p, r, sw, audit, web):
     for sf, item, lab in listings(p, sw):
         L += load(listing_urls(sf, item, lab), MAX_CANDS - len(L), seen)
     L += load(store_urls(i, audit), 4, seen)
+    if strict: return strict_one(p, S, L, sw)
     import repsapi_qc as R
     Q = []
     if R.ready():
@@ -260,6 +307,9 @@ def todo_list(a):
     db = load_json(OUT, {}) or {}; items = db.setdefault("items", {})
     sw = (load_json(os.path.join(ROOT, "data", "link_swaps.json"), {}) or {}).get("swaps") or {}
     want = set(x for x in a.ids.replace(" ", "").split(",") if x)
+    if a.rescued:
+        st = (load_json(os.path.join(ROOT, "data", "friend_import.json"), {}) or {}).get("items") or {}
+        want |= {str(k) for k, v in st.items() if isinstance(v, dict) and v.get("rescue")}
     out = []
     for p, part in FRD.shown():
         i = str(p["id"]); r = rnd.get(i) or {}; x = r.get("a") or {}
@@ -267,6 +317,8 @@ def todo_list(a):
         if not want and (not x or x.get("photo_ok") is not False or r.get("sig") != FRD.sig(p)): continue
         d = items.get(i) or {}
         if not want and d.get("img") == p.get("img") and d.get("status") in ("kept", "ready", "fixed", "gone"): continue
+        if a.strict and d.get("strict") and (d.get("img") == p.get("img") or d.get("new") == p.get("img")) and \
+                d.get("status") in ("kept", "ready", "fixed", "low"): continue
         out.append((p, dict(r, partner=part)))
     return out, db, items, sw
 
@@ -287,7 +339,7 @@ def pick(a):
                     stop = "budget or time limit reached"; return
                 try: p, r = next(it)
                 except StopIteration: return
-                futs[ex.submit(fix_one, p, r, sw, audit, not a.no_web)] = (p, r)
+                futs[ex.submit(fix_one, p, r, sw, audit, not a.no_web, a.strict)] = (p, r)
         feed()
         while futs:
             f = next(cf.as_completed(list(futs)))
@@ -330,11 +382,30 @@ def apply(a):
         if new is None: cnt["row not found"] += 1; continue
         raw = raw[:span[0]] + new + raw[span[1]:]
         r.update(status="fixed", old=p.get("img"), fixed=now()); cnt["fixed" + (" (his)" if r.get("partner") else "")] += 1
+    low = sorted(i for i, r in items.items() if r.get("status") == "low" and i in byid and byid[i].get("img") == r.get("img"))
+    cnt["ranked last (no top quality photo)"] = len(low)
     print("photos:", dict(cnt))
-    if a.dry_run or not any(k.startswith("fixed") for k in cnt): return
-    json.loads(raw)
-    open(path, "w", encoding="utf-8").write(html[:s] + raw + html[e:])
+    if a.dry_run: return
+    write_low(low)
+    if any(k.startswith("fixed") for k in cnt):
+        json.loads(raw)
+        open(path, "w", encoding="utf-8").write(html[:s] + raw + html[e:])
     save_json(OUT, db)
+
+
+def write_low(low):
+    """Finds without a top quality photo rank last everywhere: "low" in data/photo_quality.json (the app) and
+    functions/_lib/photo_low.js (the server pages)."""
+    pq = os.path.join(ROOT, "data", "photo_quality.json")
+    d = load_json(pq, {}) or {}
+    if d.get("low") != low:
+        d["low"] = low
+        json.dump(d, open(pq, "w", encoding="utf-8"), separators=(",", ":"))
+    js = ("// GENERATED by scripts/find_photos.py: finds without a top quality photo, ranked last (owner, 4 Dec 2026: \"find\n"
+          "// photos on the internett or rank them really low, only the top quality is accpepted\").\n"
+          "export const PQ_LOW = new Set(" + json.dumps(low) + ");\n")
+    f = os.path.join(ROOT, "functions", "_lib", "photo_low.js")
+    if not os.path.isfile(f) or open(f, encoding="utf-8").read() != js: open(f, "w", encoding="utf-8").write(js)
 
 
 def report(a):
@@ -351,6 +422,9 @@ def main():
     ap.add_argument("--ids", default=""); ap.add_argument("--max-usd", type=float, default=15)
     ap.add_argument("--max-minutes", type=float, default=60); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--no-web", action="store_true"); ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="only top quality: listing and Google Images in one look; else "
+                    "the find is ranked last (status low)")
+    ap.add_argument("--rescued", action="store_true", help="the friend's finds friend_rescue.py put on the site")
     a = ap.parse_args()
     {"pick": pick, "apply": apply, "report": report}[a.step](a)
 
