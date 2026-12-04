@@ -59,7 +59,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 ## Owner decisions (do not change unless the owner asks)
 - HARD RULE (owner, 2 Dec 2026: "never touch my friends finds this is a hard rule"): his store's finds
   (data/friend_finds.json) and every swapped find are never moved, hidden, retitled or re-photographed by our checks and
-  passes; only his own actions on /partner change them. `scripts/apply_originals.py` refuses them in code. The 161
+  passes; only his own actions on /partner change them. `scripts/apply_originals.py` refuses them in code.
+  What it covers (owner, 4 Dec 2026, asked about bad photos of his finds: "the hard rules only aplies to his links,
+  replace them"): his LINKS (the listing a find opens) are never moved, hidden or swapped by our passes; their photos,
+  titles, brands and categories may be fixed by our checks like any find's. The 161
   swapped finds in data/originals.json were moved while they were ordinary finds and swapped by him later (checked commit by
   commit on 2 Dec 2026: none was his or swapped at the time of a move).
   One photo with the owner's yes (2 Dec 2026): the navy Loro Piana coat (4454131329, a swapped find) showed two coats; the
@@ -116,8 +119,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   shows with the photo it shows, its brand, title and category and the Weidian listing title the Buy button opens: his and
   swapped finds with Sonnet, the others with Haiku and Sonnet for what Haiku flags. `apply` writes only confident brand,
   title and category fixes (rules in `apply_one`; his finds included, his own request), logs them in
-  data/find_round_applied.json and in data/catalog_ai_review.json so no title job undoes them. Photos are only listed
-  (`report`); a photo of his still changes only with his yes.
+  data/find_round_applied.json and in data/catalog_ai_review.json so no title job undoes them. Bad photos (his finds too,
+  owner: "replace them") get a better photo of the same product (see the photo step of the round).
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,
