@@ -4492,8 +4492,16 @@ const SB_IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\//
    from functions/_lib/photo_tiles.js). Its photo box then gets .pc-cut. Same test as photo_tiles.js CUT_RX and cutPath(),
    which the server pages use: change both together. */
 var _pcLight=null,_pcCutX=null;
+/* asked for every find on each build of the home rows and of his mix (10,000 finds, five tests on the address each time:
+   a tenth of the start-up work on a phone, 4 Dec 2026): the answer for a find's own photo is kept with the address it
+   was worked out for, so a new photo is tested again */
 function pcCut(p,u){
   if(!p) return false;
+  if(u!==undefined) return pcCut0(p,u);
+  if(p._cutI===p.img&&p._cutV!==undefined) return p._cutV;
+  const v=pcCut0(p,u); p._cutI=p.img; p._cutV=v; return v;
+}
+function pcCut0(p,u){
   if(!_pcLight) _pcLight=new Set(String(window.PC_TILE_LIGHT||"").split(" ").filter(Boolean));
   if(_pcLight.has(String(p.id))) return false;
   if(!_pcCutX) _pcCutX=new Set(String(window.PC_TILE_CUT||"").split(" ").filter(Boolean));
@@ -5577,7 +5585,7 @@ function renderSubs(){ const row=document.getElementById("sub-row"); if(!row) re
     L.map(s=>`<button type="button" class="sub-chip" data-sub="${esc(s)}" aria-pressed="${SUBSEL.includes(s)}">${esc(SUB_OF[s][1])}<span class="sub-n">${(n[s]||0).toLocaleString(state.lang)}</span></button>`).join("");
   row.hidden=false;
 }
-function filtered0(noBrand){   /* noBrand: unsorted list matching every filter except brand (brand menu counts); r6: or "brand" / "color" / "price" to leave out that one filter; "sub": the subcategory chips' counts */
+function filtered0(noBrand){   /* noBrand: unsorted list matching every filter except brand (brand menu counts); r6: or "brand" / "color" / "price" to leave out that one filter; "sub": the subcategory chips' counts; "held" (render's boot call) leaves out none: every match, not ranked */
   normState();
   const _ex=noBrand===true?"brand":(typeof noBrand==="string"?noBrand:"");
   const _qm=state.q?qMatcher(state.q):null;
@@ -5788,7 +5796,10 @@ function render(boot){
   if(_calm&&boot!==true) _calmStop();   /* the visitor acted, or the data is in: draw now */
   const held=_calm;   /* the boot call while the data is on its way: the server's cards stay */
   try{ renderSubs(); }catch(e){}
-  let list=filtered();
+  /* the boot call under calm loading keeps the server's cards and only asks below whether anything matches, so the finds
+     are not ranked for it (4 Dec 2026: ranking 10,000 finds here was a third of the start-up task on a phone, and
+     _calmEnd() ranks them again for the first real draw). "For you" starts its data in the ranking, so it ranks as before. */
+  let list=held&&state.sort!=="foryou"?filtered0("held"):filtered();
   const grid=$("#grid"), empty=$("#empty"), sig=_gridSig();
   if(_bootSig===null) _bootSig=sig;
   if(held){

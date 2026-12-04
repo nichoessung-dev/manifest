@@ -448,7 +448,10 @@ Details are in `DESIGN.md` and `CLAUDE.md`. Here is why each one matters for a n
 ### Speed
 
 - Google reads only the first 2 MB of a file, so the catalogue goes out in 3 parts and the app code as `/app.js` and
-  `/app.css`, cached under `index.html`'s ETag.
+  `/app.css`. The catalogue is cached under `index.html`'s ETag. The two app files are named by a hash of their own text
+  (`appVers` in the middleware, 4 Dec 2026): a catalogue update changes `index.html` but not these files, so visitors
+  keep their copy (a year on the main site; one day on a host that rewrites them, where `ARCH_VER` or `NICHE_VER` in the
+  address changes it).
 - Hubs and product pages sit in the edge cache. The key holds the catalogue date (`BUILT`), `PRODUCT_TPL`, the swap
   version and the ETag, so a deploy never serves an old copy.
 - 400 px thumbnails through Cloudflare, the first photos eager and the rest lazy, photos mirrored into the site so

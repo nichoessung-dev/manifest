@@ -262,38 +262,74 @@ const withEarlyLink = res => { const r = new Response(res.body, res); r.headers.
 // stylesheet takes the first marked <style>'s place (the marked blocks sit next to each other in the head) and the script
 // stays a parser-blocking classic script where the inline one was.
 const appTags = {
-  css: ver => `<link rel="stylesheet" href="/app.css?v=${ver}">`,
-  js: ver => `<script src="/app.js?v=${ver}"></script>`,
+  css: v => `<link rel="stylesheet" href="/app.css?v=${v}">`,
+  js: v => `<script src="/app.js?v=${v}"></script>`,
 };
-function appSplit(rw, ver) {
+// Their own addresses (4 Dec 2026). Both files were named by index.html's ETag, like the catalogue. But index.html changes
+// with every catalogue update: 59 times in the two days before this, while the script changed 7 times and the styles
+// once. So every update made every visitor fetch both again (about 250 KB), 30 times a day. Now a page names each file
+// by a hash of the file's own text (appVers), and the address only changes when that text does. The file is kept for a
+// year when the hash asked for is the hash of the text sent: such a copy can never be the wrong one, whichever
+// deployment answers while a new one spreads (the 12 Nov worry behind "one day, not a year"). Any other address gets
+// 5 minutes, and a host that rewrites these files after this (Archive Finds, the niche sites, fb.*) keeps one day,
+// since its copy also depends on that rewrite: bump ARCH_VER or NICHE_VER after changing one, as before.
+const appParts = (html, kind) => {
+  const tag = kind === "css" ? "style" : "script", parts = [], re = new RegExp(`<${tag} data-split="${kind}"[^>]*>`, "g");
+  for (let m; (m = re.exec(html)); ) { const end = html.indexOf(`</${tag}>`, re.lastIndex); if (end < 0) break; parts.push(html.slice(re.lastIndex, end)); re.lastIndex = end; }
+  return parts.length ? parts.join("\n") : null;
+};
+const sha16 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+// { ver, js, css }: the two hashes of this deployment's index.html (ver, its ETag). Worked out once per data centre
+// and deployment, then read from the edge cache or this instance's memory. If that fails the pages name the files by
+// the ETag as before, which the files answer with the 5 minute rule.
+let _appVers = null;
+async function appVers(ctx, origin, ver) {
+  if (_appVers && _appVers.ver === ver) return _appVers;
+  const key = new Request(`https://ssr-cache.internal/appver/${ver}`, { method: "GET" });
+  try {
+    const hit = await caches.default.match(key), j = hit ? await hit.json() : null;
+    if (j && j.js && j.css) return (_appVers = { ver, js: String(j.js), css: String(j.css) });
+  } catch (e) {}
+  try {
+    const asset = await ctx.env.ASSETS.fetch(new Request(origin + "/", { method: "GET" }));
+    if (asset.ok && etagOf(asset) === ver) {
+      const html = await asset.text(), js = appParts(html, "js"), css = appParts(html, "css");
+      if (js !== null && css !== null) {
+        const v = { ver, js: await sha16(js), css: await sha16(css) };
+        ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify({ js: v.js, css: v.css }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=31536000" } })).catch(() => {}));
+        return (_appVers = v);
+      }
+    }
+  } catch (e) {}
+  return { ver, js: ver, css: ver };
+}
+function appSplit(rw, ver, av) {
   let first = true;
   return rw
-    .on("meta[charset]", { element(e) { e.after(catalogPreload(ver) + `<link rel="preload" href="/app.js?v=${ver}" as="script">`, { html: true }); } })   // see catalogPreload
-    .on('style[data-split="css"]', { element(e) { if (first) { first = false; e.replace(appTags.css(ver), { html: true }); } else e.remove(); } })
-    .on('script[data-split="js"]', { element(e) { e.replace(appTags.js(ver), { html: true }); } });
+    .on("meta[charset]", { element(e) { e.after(catalogPreload(ver) + `<link rel="preload" href="/app.js?v=${av.js}" as="script">`, { html: true }); } })   // see catalogPreload
+    .on('style[data-split="css"]', { element(e) { if (first) { first = false; e.replace(appTags.css(av.css), { html: true }); } else e.remove(); } })
+    .on('script[data-split="js"]', { element(e) { e.replace(appTags.js(av.js), { html: true }); } });
 }
 async function appFile(ctx, url, kind) {
   const type = { "content-type": kind === "css" ? "text/css; charset=utf-8" : "application/javascript; charset=utf-8" };
   const asset = await ctx.env.ASSETS.fetch(new Request(url.origin + "/", { method: "GET" }));
   if (!asset.ok) return new Response("/* unavailable */", { status: 502, headers: { ...type, "cache-control": "no-store" } });
-  const ver = etagOf(asset);
-  // 12 Nov 2026: one day, not a year: a copy picked up while a deploy is still spreading could otherwise stay in a browser for good
-  const cc = url.searchParams.get("v") === ver ? "public, max-age=86400" : "public, max-age=300";
-  const key = new Request(`https://ssr-cache.internal/app/${ver}/${kind}`, { method: "GET" });
+  const ver = etagOf(asset), v = url.searchParams.get("v");
+  const rewritten = isArchive(url) || !!nicheOf(url) || /^fb\./i.test(url.hostname);
+  const ccOf = h => v && v === h ? (rewritten ? "public, max-age=86400" : "public, max-age=31536000, immutable") : "public, max-age=300";
+  const key = new Request(`https://ssr-cache.internal/app2/${ver}/${kind}`, { method: "GET" });   // app2: the copy carries its hash (x-app-v)
   const hit = await caches.default.match(key);
-  if (hit) { const r = new Response(hit.body, hit); r.headers.set("cache-control", cc); return r; }
-  const html = await asset.text(), tag = kind === "css" ? "style" : "script", parts = [];
-  const re = new RegExp(`<${tag} data-split="${kind}"[^>]*>`, "g");
-  for (let m; (m = re.exec(html)); ) { const end = html.indexOf(`</${tag}>`, re.lastIndex); if (end < 0) break; parts.push(html.slice(re.lastIndex, end)); re.lastIndex = end; }
-  if (!parts.length) return new Response("/* not found */", { status: 404, headers: { ...type, "cache-control": "no-store" } });
-  const body = parts.join("\n");
-  ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { ...type, "cache-control": "public, max-age=31536000" } })).catch(() => {}));
-  return new Response(body, { headers: { ...type, "cache-control": cc } });
+  if (hit && hit.headers.get("x-app-v")) { const r = new Response(hit.body, hit); r.headers.set("cache-control", ccOf(hit.headers.get("x-app-v"))); r.headers.delete("x-app-v"); return r; }
+  const body = appParts(await asset.text(), kind);
+  if (body === null) return new Response("/* not found */", { status: 404, headers: { ...type, "cache-control": "no-store" } });
+  const h = await sha16(body);
+  ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { ...type, "cache-control": "public, max-age=31536000", "x-app-v": h } })).catch(() => {}));
+  return new Response(body, { headers: { ...type, "cache-control": ccOf(h) } });
 }
 // The homepage's "New finds" block (12 Nov 2026, SEO check) goes before the footer, with the hub styles (HX_CSS) it uses.
 // TILE_LIGHT_JS (every app page, here and in hubApp): the finds whose photo keeps the light tile in dark mode, for the app's
 // pcCut() (photo_tiles.js).
-const slimHtml = (res, ver, cards = "", fresh = "") => withEarlyLink(appSplit(new HTMLRewriter(), ver)
+const slimHtml = (res, ver, av, cards = "", fresh = "") => withEarlyLink(appSplit(new HTMLRewriter(), ver, av)
   .on("script#pc-catalog", { element(e) { e.replace(catalogTags(ver), { html: true }); } })
   .on("#grid", { element(e) { if (cards) e.setInnerContent(cards, { html: true }); } })
   .on("meta[charset]", { element(e) { e.after(TILE_LIGHT_JS + STYLE_JS + (fresh ? HX_CSS : ""), { html: true }); } })
@@ -591,7 +627,8 @@ async function route(ctx) {
       : newFindsHtml(newest(NEW_LINKS, null, await reportedIds(ctx.env, url.origin)), "New finds");
     // a niche site's home has its grid right under a short hero, like a hub: its first photos are the largest paint, so
     // they load first (off 0); the main site's home keeps them behind the rows above its grid (off 8)
-    const home = await liveHtml(slimHtml(out, etagOf(out), (await serverCards(ctx, url.origin, null, nsite ? 0 : 8)).cards, fresh));
+    const ver = etagOf(out);
+    const home = await liveHtml(slimHtml(out, ver, await appVers(ctx, url.origin, ver), (await serverCards(ctx, url.origin, null, nsite ? 0 : 8)).cards, fresh));
     return path === "/" ? keep(home) : home;   // homepage from the same edge cache as the hubs (~0.22 s -> ~0.11 s TTFB)
   }
   // /spreadsheet (owner, 24 Nov 2026): the spreadsheet alone, for the guides and hubs to send visitors to. The homepage
@@ -605,7 +642,8 @@ async function route(ctx) {
       await ensureStats(url.origin);
       const T = "The Easiest Spreadsheet to Use for China", TT = T + " | Puro Classico";
       const D = `Search ${FINDS_PLUS} Weidian, Taobao and 1688 finds with buyer QC photos and one-tap buy links for Oopbuy, KakoBuy, MyCNBox and every other agent. Free.`;
-      const app = await liveHtml(slimHtml(base, etagOf(base), (await serverCards(ctx, url.origin, null, 0)).cards, ""));
+      const ver = etagOf(base);
+      const app = await liveHtml(slimHtml(base, ver, await appVers(ctx, url.origin, ver), (await serverCards(ctx, url.origin, null, 0)).cards, ""));
       const brandNames = [...idx().byBrand].sort((a, b) => b[1].length - a[1].length).map(e => e[0]);
       const hero = spHero({ finds: FINDS_PLUS, qc: QC_PLUS, agents: AGENT_ORDER.length, built: BUILT, trend: trendItems(await topSearches(ctx, url.origin), brandNames) });
       let ldDone = false, cssDone = false;
@@ -688,7 +726,8 @@ async function hubApp(ctx, url, spec) {
   // Header (round 4): index.html marks Finds as the current section; a hub in another section (/brand/x -> Brands) gets
   // the mark moved here, before the first paint, so the active pill never jumps. Same map as the server pages (navKey).
   const navHref = { finds: "/", brands: "/brands", tools: "/tools", guides: "/guides", how: "/how-to-order" }[navKey(spec.path)] || "";
-  const out = appSplit(new HTMLRewriter(), etagOf(asset))
+  const ver = etagOf(asset), av = await appVers(ctx, url.origin, ver);
+  const out = appSplit(new HTMLRewriter(), ver, av)
     .on("nav.v9-nav a.v9-nl", { element(e) { if (e.getAttribute("href") === navHref) e.setAttribute("aria-current", "page"); else e.removeAttribute("aria-current"); } })
     .on("title", { element(e) { e.setInnerContent(title); } })
     .on('meta[name="description"]', content(spec.desc))
@@ -703,7 +742,7 @@ async function hubApp(ctx, url, spec) {
     .on('meta[name="twitter:image:alt"]', { element(e) { if (img) e.setAttribute("content", alt || spec.h); } })
     .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", canon); } })
     .on('script[type="application/ld+json"]', { element(e) { e.remove(); } })
-    .on("script#pc-catalog", { element(e) { e.replace(catalogTags(etagOf(asset)), { html: true }); } })
+    .on("script#pc-catalog", { element(e) { e.replace(catalogTags(ver), { html: true }); } })
     .on("#grid", { element(e) { if (cards) e.setInnerContent(cards, { html: true }); } })
     // 28 Nov 2026: the category and subcategory hubs' subcategory chips (hubParts subRow), shown from the first paint
     .on("div#sub-row", { element(e) { if (subRow) { e.removeAttribute("hidden"); e.setInnerContent(subRow, { html: true }); } } })

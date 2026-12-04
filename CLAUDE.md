@@ -506,6 +506,28 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   functions a visitor may call) and a monthly spend limit on the Anthropic key's workspace. Left as it is:
   signup_backup.py keeps trying while Supabase says healthy but refuses the sign-in (that is what an outage looks
   like), and the security headers (CSP, HSTS, no framing) were in place already.
+- Speed pass (4 Dec 2026, owner: "make everything go faster"; measured on a slow phone profile: 4x CPU, slow 4G).
+  /app.js and /app.css have their own addresses: they were named by index.html's ETag, which changes with every
+  catalogue update (59 times in two days, while the script changed 7 times and the styles once), so every visitor
+  fetched both again (about 250 KB) some 30 times a day. A page now names each by a hash of the file's own text
+  (`appVers`, `appParts`, `sha16` in the middleware). `appFile` answers a year, immutable, only when the hash asked
+  for is the hash of the text it sends; any other address 5 minutes; a host that rewrites the files after it (Archive
+  Finds, the niche sites, Bob's build, fb.*) one day. So on those hosts the address must change with the rewrite:
+  Archive Finds adds `&av=ARCH_VER` to its app.js, the preload and app.css (archive.js `page()`), a niche site
+  `&nv=<key>-NICHE_VER` to app.js (it does not rewrite app.css). Bump the version after changing a rewrite, as before.
+  The catalogue (`/catalog.js?v=<ETag>&p=0..2`, 548 KB) is still fetched again after each catalogue update.
+  In the app: the boot call of `render()` under calm loading no longer ranks every find (`filtered0("held")`: it only
+  asks whether anything matches, `_calmEnd()` ranks for the first real draw; "For you" ranks as before), and `pcCut()`
+  keeps its answer per find with the photo address it was worked out for (`_cutI`, `_cutV`; `pcCut0` is the test).
+  To measure: a CPU profile of the start (Playwright, CDP `Profiler`, `Emulation.setCPUThrottlingRate` 4) and, before
+  shipping a change to ranking or lists, the same pages before and after with `Math.random` seeded and `Date.now`
+  pinned (the grid order follows a 5 minute bucket and the day): the ranked ids, the grid, the home rows and `pcCut` of
+  every find must come out the same. Result on that profile, local, three runs each: the start blocks the page 3.7 s in
+  place of 4.7 s on the home page and 3.2 s in place of 3.9 s on Haul Helper (ranking 1.0 s in place of 1.5 s, the
+  cut-out test 0.14 s in place of 0.35 s). Left as it is: the finds are still ranked twice at the start (about 0.5 s
+  each), `spreadModels` and `pcSmartPop` cost about 0.4 s each, and the first request after each deploy takes 1.6 to
+  2.6 s (a new deployment every 15 minutes or so while the Swaps job commits). Cloudflare's visitor speed numbers
+  (RUM) cannot be read with the session's token.
 - Brand spellings (2 Dec 2026): the checked titles of swapped Priority finds write a brand the way the brand does ("AMI",
   "LOEWE", "ASICS", "adidas"), which made a second brand of it: 43 finds, 41 of them his, stood outside their brand's hub
   and filter. The 13 letter-case variants are in `BRAND_ALIAS`, which is the same map in four files (site.js, index.html

@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a85";   // a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a86";   // a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -778,7 +778,13 @@ function page(s, url, tt, acct = { on: false }) {
       // and the preload of it the same address (29 Nov 2026: the preload kept the plain one, so phones fetched the app twice,
       // 163 KB more, and the script that ran was not the preloaded one)
       .replace(/(<link rel="preload" href="\/app\.js\?v=[^"&]+)"/, `$1&a=${acct.google ? 2 : 1}&av=${ARCH_VER}"`);
+  } else {
+    // without his accounts the script is still his copy (his words, his agent): the same mark on it and on its preload
+    s = s.replace(/(<script src="\/app\.js\?v=[^"&]+)"/, `$1&av=${ARCH_VER}"`).replace(/(<link rel="preload" href="\/app\.js\?v=[^"&]+)"/, `$1&av=${ARCH_VER}"`);
   }
+  // his styles too (4 Dec 2026): the address of /app.css no longer changes with every catalogue update (appVers in the
+  // middleware), and his copy of it is recoloured here, so it has to change with ARCH_VER
+  s = s.replace(/(<link rel="stylesheet" href="\/app\.css\?v=[^"&]+)"/, `$1&av=${ARCH_VER}"`);
   s = s.replace(/<script src="\/chat\.js[^"]*"[^>]*><\/script>/g, "");
   s = s.replace(/<script id="pc-chat-boot">[\s\S]*?<\/script>/g, "");   // the desktop-only loader (30 Nov 2026)
   s = s.replace(/(<script src="\/track\.js\?v=\d+)"/g, `$1&av=${ARCH_VER}"`);   // his track.js (live check-ins) has its own address
