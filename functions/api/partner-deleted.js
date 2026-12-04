@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   if (op !== "list" && !KEY.test(key)) return json({ ok: false, why: "key" }, 400);
   const who = await fetch(SUPA + "/rest/v1/rpc/partner_whoami", {
     method: "POST", headers: { apikey: ANON, authorization: "Bearer " + ANON, "content-type": "application/json" },
-    body: JSON.stringify({ p_code: code }) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    body: JSON.stringify({ p_code: code }), signal: AbortSignal.timeout(10000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);   // a time limit: never hang (4 Dec 2026)
   if (!Array.isArray(who) || !who.length) return json({ ok: false, why: "code" }, 403);
   const H = { authorization: "Bearer " + env.SUPABASE_SERVICE_KEY, apikey: env.SUPABASE_SERVICE_KEY };
   try {
@@ -49,7 +49,7 @@ async function list(H) {
   const out = [];
   for (let off = 0; off < 100000; off += 1000) {
     const r = await fetch(`${SUPA}/storage/v1/object/list/${BUCKET}`, { method: "POST", headers: { ...H, "content-type": "application/json" },
-      body: JSON.stringify({ prefix: DIR + "/", limit: 1000, offset: off, sortBy: { column: "name", order: "asc" } }) });
+      body: JSON.stringify({ prefix: DIR + "/", limit: 1000, offset: off, sortBy: { column: "name", order: "asc" } }), signal: AbortSignal.timeout(12000) });
     const d = await r.json().catch(() => null);
     if (!r.ok || !Array.isArray(d)) { if (missing(r.status, d)) return []; throw new Error("list " + r.status); }   // no bucket yet: nothing deleted
     for (const o of d) if (o && o.id && KEY.test(o.name || "")) out.push({ key: o.name, at: o.updated_at || o.created_at || "" });

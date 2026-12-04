@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("manifest.theme")}catch(e){}if(t!=="light"&&t!=="dark"&&t!=="system")t="light";d.setAttribute("data-theme-pref",t);if(t!=="system")d.setAttribute("data-theme",t);d.classList.add("js");try{var k=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),m=document.querySelector('meta[name="theme-color"]');if(m)m.content=k?"#0A0A0A":"#FFFFFF"}catch(e){}})();</script>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* a returning partner (a saved code): the catalogue starts downloading at once (owner, 1 Dec 2026: "fast loading times") */try{if(localStorage.getItem("pc.partner.code")){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/catalog.js";document.head.appendChild(l)}}catch(e){}</script>
+<script>/* a returning partner (a saved code): the catalogue starts downloading at once (owner, 1 Dec 2026: "fast loading times") */try{if(localStorage.getItem("pc.partner.code")){[0,1,2].forEach(function(i){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/catalog.js?p="+i;document.head.appendChild(l)})}}catch(e){}</script>
 <style>
   /* v9 dashboard shell, shared by /stats and /admin (copies of the ds.css tokens: keep both pages in step with ds.css) */
   @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2")}
@@ -416,7 +416,7 @@ const SB="https://uptpghuduqjqmrxwatbm.supabase.co", KEY="sb_publishable_qFcO570
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let LANG="zh", LANG_SET=false; try{ const v=localStorage.getItem("pc.partner.lang"); LANG_SET=v==="en"||v==="zh"; LANG=v==="en"?"en":"zh"; }catch(e){}
-const Z={"The database is slow. Trying again...": "数据库响应较慢，正在重试…", "Connected again": "已重新连接", "Saved on this device. It is sent by itself when the database answers again.": "已保存在此设备上。数据库恢复后会自动提交。", "Saved swaps sent: ": "已提交保存的替换：", "Smallest difference first": "差价从小到大", "Biggest difference first": "差价从大到小", "Old link": "旧链接", "Same price": "价格相同", "Your store": "你的店铺", "Your item": "你的商品", "Back to": "返回", "Site": "网站", "Partner portal": "合作伙伴门户", "Log out": "退出", "Enter your partner code": "输入你的合作伙伴代码", "You got this code from Puro Classico.": "此代码由 Puro Classico 提供。", "Open": "进入", "Swap a link": "替换链接", "Find the product, paste the link to the same item in your shop, and send it. The Buy buttons for that find go to your item once it is approved.": "找到商品，粘贴你店铺里同款商品的链接并提交。审核通过后，该商品的购买按钮会跳转到你的商品。", "Search finds by name, brand or item ID": "按名称、品牌或商品ID搜索", "Your item link (Weidian, Taobao or 1688)": "你的商品链接（微店、淘宝或1688）", "Note (optional)": "备注（可选）", "For example: same batch, better stitching": "例如：同一批次，做工更好", "Send for approval": "提交审核", "Cancel": "取消", "Waiting for your OK": "等待你审核", "Approved swaps change the Buy buttons in the app at once, and on product pages within about 20 minutes.": "审核通过后，应用内的购买按钮立即更新，商品页面约20分钟内更新。", "Your swaps": "你的替换", "All swaps": "全部替换", "All finds": "全部商品", "Tap a find to swap its link.": "点击商品即可替换链接。", "Filter by name, brand or ID": "按名称、品牌或ID筛选", "All marketplaces": "全部平台", "Weidian": "微店", "Taobao": "淘宝", "All categories": "全部分类", "Min ¥": "最低 ¥", "Max ¥": "最高 ¥", "Most popular": "最热门", "Price: low to high": "价格从低到高", "Price: high to low": "价格从高到低", "Name A to Z": "名称 A到Z", "Show more": "显示更多", "Only the Buy buttons change: the find keeps its title, photo and price. Paste the link to the same product, or it may be turned down.": "只更换购买按钮：商品的标题、图片和价格保持不变。请粘贴同款商品的链接，否则可能会被拒绝。", "No swaps yet": "暂无替换", "No finds match that": "没有匹配的商品", "No finds match these filters": "没有符合筛选条件的商品", "Nothing waiting": "暂无待审核", "View": "查看", "Approve": "通过", "Turn down": "拒绝", "Withdraw": "撤回", "Undo": "撤销", "Waiting": "待审核", "Live": "已生效", "Turned down": "已拒绝", "Undone": "已撤销", "That doesn't look like a Weidian, Taobao or 1688 item link.": "这看起来不是微店、淘宝或1688的商品链接。", "That is the link the find already has.": "该商品已经是这个链接。", "Swap the Buy links on finds to your own shop's items.": "把商品的购买链接换成你自己店铺的商品。", "Owner view": "管理员视图", "Partner: ": "合作伙伴：", "That code doesn't work.": "代码无效。", "The partner portal isn't switched on yet (database setup missing).": "合作伙伴门户尚未开通。", "Couldn't send: ": "提交失败：", "Couldn't load swaps: ": "加载失败：", "Couldn't save: ": "保存失败：", "Couldn't withdraw: ": "撤回失败：", "Couldn't load the finds. Reload the page to try again.": "无法加载商品，请刷新页面重试。", "Now: ": "当前：", "Found: ": "识别到：", "item": "商品", "Search by name, brand or item ID": "按名称、品牌或商品ID搜索", "Swapped": "已替换", "Swap": "替换", "Change": "更换", "Nothing swapped yet": "还没有替换", "Close": "关闭", "Current link": "当前链接", "Swapped to": "已替换为", "Price": "价格", "Your item link": "你的商品链接", "Paste a Weidian, Taobao or 1688 link": "粘贴微店、淘宝或1688链接", "Undo swap": "撤销替换", "Couldn't swap: ": "替换失败：", "Swapped. The Buy buttons now go to your item.": "已替换，购买按钮现在跳转到你的商品。", "Couldn't undo: ": "撤销失败：", "Swap undone": "已撤销替换", "Sent. It goes live once it is approved.": "已提交，审核通过后生效。", "Owner": "管理员", "Partner": "合作伙伴", "You see every swap and can undo any of them.": "你可以看到所有替换，并可撤销任何一个。", "Marketplace": "平台", "Category": "分类", "Sort": "排序", "Minimum price in yuan": "最低价格（元）", "Maximum price in yuan": "最高价格（元）", "Partner code": "合作伙伴代码", "Newest": "最新", "Search": "搜索", "The partner database isn't answering right now. Try again in a few minutes.": "合作伙伴数据库暂时没有响应，请几分钟后再试。"};
+const Z={"The database is slow. Trying again...": "数据库响应较慢，正在重试…", "The database is slow. Showing the last saved list.": "数据库响应较慢，正在显示上次保存的列表。", "Still loading. The connection is slow.": "仍在加载，网络较慢。", "Couldn't load the finds.": "无法加载商品。", "Try again": "重试", "Connected again": "已重新连接", "Saved on this device. It is sent by itself when the database answers again.": "已保存在此设备上。数据库恢复后会自动提交。", "Saved swaps sent: ": "已提交保存的替换：", "Smallest difference first": "差价从小到大", "Biggest difference first": "差价从大到小", "Old link": "旧链接", "Same price": "价格相同", "Your store": "你的店铺", "Your item": "你的商品", "Back to": "返回", "Site": "网站", "Partner portal": "合作伙伴门户", "Log out": "退出", "Enter your partner code": "输入你的合作伙伴代码", "You got this code from Puro Classico.": "此代码由 Puro Classico 提供。", "Open": "进入", "Swap a link": "替换链接", "Find the product, paste the link to the same item in your shop, and send it. The Buy buttons for that find go to your item once it is approved.": "找到商品，粘贴你店铺里同款商品的链接并提交。审核通过后，该商品的购买按钮会跳转到你的商品。", "Search finds by name, brand or item ID": "按名称、品牌或商品ID搜索", "Your item link (Weidian, Taobao or 1688)": "你的商品链接（微店、淘宝或1688）", "Note (optional)": "备注（可选）", "For example: same batch, better stitching": "例如：同一批次，做工更好", "Send for approval": "提交审核", "Cancel": "取消", "Waiting for your OK": "等待你审核", "Approved swaps change the Buy buttons in the app at once, and on product pages within about 20 minutes.": "审核通过后，应用内的购买按钮立即更新，商品页面约20分钟内更新。", "Your swaps": "你的替换", "All swaps": "全部替换", "All finds": "全部商品", "Tap a find to swap its link.": "点击商品即可替换链接。", "Filter by name, brand or ID": "按名称、品牌或ID筛选", "All marketplaces": "全部平台", "Weidian": "微店", "Taobao": "淘宝", "All categories": "全部分类", "Min ¥": "最低 ¥", "Max ¥": "最高 ¥", "Most popular": "最热门", "Price: low to high": "价格从低到高", "Price: high to low": "价格从高到低", "Name A to Z": "名称 A到Z", "Show more": "显示更多", "Only the Buy buttons change: the find keeps its title, photo and price. Paste the link to the same product, or it may be turned down.": "只更换购买按钮：商品的标题、图片和价格保持不变。请粘贴同款商品的链接，否则可能会被拒绝。", "No swaps yet": "暂无替换", "No finds match that": "没有匹配的商品", "No finds match these filters": "没有符合筛选条件的商品", "Nothing waiting": "暂无待审核", "View": "查看", "Approve": "通过", "Turn down": "拒绝", "Withdraw": "撤回", "Undo": "撤销", "Waiting": "待审核", "Live": "已生效", "Turned down": "已拒绝", "Undone": "已撤销", "That doesn't look like a Weidian, Taobao or 1688 item link.": "这看起来不是微店、淘宝或1688的商品链接。", "That is the link the find already has.": "该商品已经是这个链接。", "Swap the Buy links on finds to your own shop's items.": "把商品的购买链接换成你自己店铺的商品。", "Owner view": "管理员视图", "Partner: ": "合作伙伴：", "That code doesn't work.": "代码无效。", "The partner portal isn't switched on yet (database setup missing).": "合作伙伴门户尚未开通。", "Couldn't send: ": "提交失败：", "Couldn't load swaps: ": "加载失败：", "Couldn't save: ": "保存失败：", "Couldn't withdraw: ": "撤回失败：", "Couldn't load the finds. Reload the page to try again.": "无法加载商品，请刷新页面重试。", "Now: ": "当前：", "Found: ": "识别到：", "item": "商品", "Search by name, brand or item ID": "按名称、品牌或商品ID搜索", "Swapped": "已替换", "Swap": "替换", "Change": "更换", "Nothing swapped yet": "还没有替换", "Close": "关闭", "Current link": "当前链接", "Swapped to": "已替换为", "Price": "价格", "Your item link": "你的商品链接", "Paste a Weidian, Taobao or 1688 link": "粘贴微店、淘宝或1688链接", "Undo swap": "撤销替换", "Couldn't swap: ": "替换失败：", "Swapped. The Buy buttons now go to your item.": "已替换，购买按钮现在跳转到你的商品。", "Couldn't undo: ": "撤销失败：", "Swap undone": "已撤销替换", "Sent. It goes live once it is approved.": "已提交，审核通过后生效。", "Owner": "管理员", "Partner": "合作伙伴", "You see every swap and can undo any of them.": "你可以看到所有替换，并可撤销任何一个。", "Marketplace": "平台", "Category": "分类", "Sort": "排序", "Minimum price in yuan": "最低价格（元）", "Maximum price in yuan": "最高价格（元）", "Partner code": "合作伙伴代码", "Newest": "最新", "Search": "搜索", "The partner database isn't answering right now. Try again in a few minutes.": "合作伙伴数据库暂时没有响应，请几分钟后再试。"};
 Object.assign(Z,{"Price on the site": "网站显示价格", "from your item": "来自你的商品", "Updates to your item's price within 15 minutes": "15 分钟内更新为你商品的价格", "Taobao and 1688 prices are not read automatically": "淘宝和 1688 的价格无法自动读取", "Recommended": "推荐"});
 /* 28 Nov 2026: the Priority tab (data/partner_priority.json) */
 Object.assign(Z,{"Priority":"优先","Priority 2":"优先 2","Not on the site yet":"尚未上架网站","Open on 1688":"在 1688 打开","Open on Taobao":"在淘宝打开","Find it on Taobao by photo":"用图片在淘宝搜索","Search by photo":"用图片搜索",
@@ -444,7 +444,9 @@ const sitePrice=(p,s)=>{ const pr=BAKED&&BAKED.price&&BAKED.price[p.id]; return 
 let DIFF={};   /* data/swap_diff.json (scripts/swap_diff.py, nightly): the old link's price of a swapped find */
 /* the data files, each fetched once and at once (owner, 1 Dec 2026: "fast loading times"); fresh=true reads one again */
 const PRE={};
-const pre=(u,fresh)=>{ if(fresh||!PRE[u]) PRE[u]=fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null); return PRE[u]; };
+/* each with a time limit and a second try (4 Dec 2026: on a slow line in China a file could hang and keep the page grey) */
+const pre1=(u,ms)=>tfetch(u,{cache:"no-cache"},ms).then(({r,t})=>r.ok?JSON.parse(t):null);
+const pre=(u,fresh)=>{ if(fresh||!PRE[u]) PRE[u]=pre1(u,45000).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>pre1(u,90000))).catch(()=>null); return PRE[u]; };
 let PRIO_OK=false, RESELL=new Set();   /* finds of reseller shops with no original found ("rs" in the Priority file): last in All finds (owner, 2 Dec 2026) */
 /* the database hands out 1,000 rows a call: the pages are asked together (as many as last time), then one by one if more */
 function pgGuess(k){ try{ return Math.min(8,Math.max(1,+(localStorage.getItem("pc.partner.pg."+k)||4))); }catch(e){ return 4; } }
@@ -477,13 +479,25 @@ async function rpc(fn,args,o){
       await new Promise(r=>setTimeout(r,waits[i]*1000)); }
   }
 }
+/* every call goes to our own domain first (functions/api/partner-rpc.js, 4 Dec 2026): from China supabase.co is slow or
+   blocked and the page stayed on its grey tiles; Cloudflare then asks the database and keeps the last good answer of each
+   read. The database's own address is only the fallback, for when our function itself cannot be reached. */
+let STALE=false;
+function tfetch(u,o,ms){ const ac=typeof AbortController==="function"?new AbortController():null, tm=ac?setTimeout(()=>ac.abort(),ms):0;
+  return fetch(u,Object.assign({},o,{signal:ac?ac.signal:undefined})).then(r=>r.text().then(t=>({r,t}))).finally(()=>clearTimeout(tm)); }
 async function rpc1(fn,args){
-  /* 15 s timeout: when the database does not answer (Supabase Disk IO budget used up, 23 Nov 2026) say so instead of hanging */
-  const ac=typeof AbortController==="function"?new AbortController():null, tm=ac?setTimeout(()=>ac.abort(),15000):0;
-  let r,t; try{ r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{}),signal:ac?ac.signal:undefined}); t=await r.text(); }
-  catch(e){ throw DOWN(); }
-  finally{ clearTimeout(tm); }
+  const q=fn.indexOf("?"), name=q<0?fn:fn.slice(0,q), qs=q<0?"":fn.slice(q);
+  let r,t,via="own";
+  try{ ({r,t}=await tfetch("/api/partner-rpc"+qs,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fn:name,args:args||{}})},30000)); }
+  catch(e){ r=null; }
+  if(!r||r.status===404||r.status===405||r.status>=500){
+    /* our function did not answer: the database directly, once */
+    via="db";
+    try{ ({r,t}=await tfetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})},12000)); }
+    catch(e){ throw DOWN(); }
+  }
   if(r.status>=500) throw DOWN();
+  if(via==="own"&&r.headers.get("x-pc-stale")==="1"&&!STALE){ STALE=true; toast(tr("The database is slow. Showing the last saved list.")); }
   let d=null; try{ d=t?JSON.parse(t):null; }catch(e){}
   if(!r.ok){ const m=(d&&(d.message||d.hint))||("error "+r.status);
     throw new Error(/wrong code/.test(m)?tr("That code doesn't work."):/could not find|does not exist|PGRST202/i.test(m+" "+(d&&d.code))?tr("The partner portal isn't switched on yet (database setup missing)."):m); }
@@ -545,10 +559,16 @@ function qtile(e){
 }
 let CATP=null;
 function loadCatalog(){ return CATP||(CATP=loadCatalog0()); }
+/* the catalogue in the server's 3 parts (functions/_middleware.js CATALOG_PARTS), each with a time limit and up to 3 tries,
+   then run in order; the whole file once more as the last way (4 Dec 2026: one 5 MB script with no time limit could hang) */
+async function catText(u){ for(let k=0;k<3;k++){ try{ const {r,t}=await tfetch(u,{},k?120000:60000); if(r.ok&&t.indexOf("PC_CATALOG")>=0) return t; }catch(e){} await new Promise(r=>setTimeout(r,2000*(k+1))); } throw new Error("catalogue"); }
+function runJs(t){ const s=document.createElement("script"); s.textContent=t; document.head.appendChild(s); s.remove(); }
 async function loadCatalog0(){
   if(CAT) return CAT;
   pre("/data/stats.json");   /* together with the catalogue */
-  await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="/catalog.js"; s.onload=res; s.onerror=()=>rej(new Error("catalogue")); document.head.appendChild(s); });
+  try{ const parts=await Promise.all([0,1,2].map(i=>catText("/catalog.js?p="+i))); window.PC_CATALOG=[]; parts.forEach(runJs); }
+  catch(e){ window.PC_CATALOG=null; runJs(await catText("/catalog.js")); }
+  if(!Array.isArray(window.PC_CATALOG)||!window.PC_CATALOG.length) throw new Error("catalogue");
   CAT=(window.PC_CATALOG||[]).map((p,n)=>({id:String(p.id),t:p.title,b:p.brand||"",pl:p.platform,i:String(p.itemId||p.id),img:p.img||"",price:+p.price||0,cat:p.cat||"",n}));
   CAT.forEach(p=>{ BYID[p.id]=p; p.k=(p.t+" "+p.b+" "+p.id+" "+p.i).toLowerCase(); p.pop=0; });
   try{ const st=await pre("/data/stats.json"); const S=st&&st.p||{}; CAT.forEach(p=>{ const v=S[p.id]; if(v) p.pop=(v[1]||0)+(v[2]||0)+0.05*(v[0]||0); }); }catch(e){}
@@ -588,11 +608,12 @@ function counts(){ if(!CAT) return; $("n-st").textContent=CAT.filter(mine).lengt
 /* Delete (owner, 30 Nov 2026): one list for the portal (functions/api/partner-deleted.js); a deleted find leaves All finds and
    Priority here only, the site keeps it. His own finds and swapped finds have no Delete. The Deleted tab: newest first. */
 async function dapi(op,key){
-  let r,d=null; try{ r=await fetch("/api/partner-deleted",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE,op,key})}); d=await r.json(); }
+  let r,d=null; try{ let t; ({r,t}=await tfetch("/api/partner-deleted",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:CODE,op,key})},op==="list"?30000:25000)); d=JSON.parse(t); }
   catch(e){ throw new Error(tr("The partner database isn't answering right now. Try again in a few minutes.")); }
   if(!r.ok||!d||!d.ok) throw new Error((d&&d.why)||("error "+r.status)); return d;
 }
-async function loadDeleted(){ try{ const d=await dapi("list"); DELETED=new Map(((d&&d.items)||[]).map(x=>[String(x.key),x.at||""])); }catch(e){ DELETED=new Map(); } }
+async function loadDeleted(){ try{ const d=await dapi("list"); const it=(d&&d.items)||[]; DELETED=new Map(it.map(x=>[String(x.key),x.at||""])); try{ localStorage.setItem("pc.partner.del",JSON.stringify(it)); }catch(e){} }
+  catch(e){ let it=[]; try{ it=JSON.parse(localStorage.getItem("pc.partner.del")||"[]")||[]; }catch(x){} DELETED=new Map(it.map(x=>[String(x.key),x.at||""])); } }
 const canDel=p=>!!p&&!mine(p)&&!LIVE[p.id];
 function delRows(){ const out=[]; for(const [k,at] of DELETED){ const p=BYID[k]||(QBY[k]&&qfind(QBY[k])); if(p&&canDel(p)) out.push({k,at,p}); } return out.sort((a,b)=>(b.at||"").localeCompare(a.at||"")); }
 function ago(at){ const t=Date.parse(at); if(!t) return ""; const s=Math.max(0,(Date.now()-t)/1000);
@@ -813,14 +834,24 @@ async function start(code){
   const catP=loadCatalog(), prioP=loadPriority(), swP=loadSwaps(), delP=loadDeleted();
   [catP,prioP,swP,delP].forEach(p=>p.catch(()=>{}));
   const back=m=>{ $("tool").hidden=true; $("tabs").hidden=true; $("who").textContent=""; if(m) err(m); $("signin").hidden=false; };
-  let me; try{ me=(await rpc("partner_whoami",{p_code:CODE}))||[]; }catch(e){ back(e.message); return; }
+  /* a code that worked on this device before opens at once when the database does not answer (4 Dec 2026) */
+  const mk="pc.partner.me."+CODE; let me;
+  try{ me=(await rpc("partner_whoami",{p_code:CODE}))||[]; if(me.length) try{ localStorage.setItem(mk,JSON.stringify(me)); }catch(x){} }
+  catch(e){ let m0=null; try{ m0=JSON.parse(localStorage.getItem(mk)||"null"); }catch(x){} if(e.down&&Array.isArray(m0)&&m0.length) me=m0; else { back(e.message); return; } }
   finally{ ob.disabled=false; ob.removeAttribute("aria-busy"); }
   if(!me.length){ try{ localStorage.removeItem("pc.partner.code"); }catch(e){} back(tr("That code doesn't work.")); return; }
   ME=me[0]; ROLE=ME.role;
   try{ localStorage.setItem("pc.partner.code",CODE); }catch(e){}
   $("signin").hidden=true; $("out").hidden=false; $("tool").hidden=false; $("tabs").hidden=false;
   $("who").innerHTML=`<span class="role">${esc(tr(ROLE==="owner"?"Owner":"Partner"))}</span><span>${esc(ROLE==="owner"?tr("You see every swap and can undo any of them."):ME.name)}</span>`;
-  try{ await Promise.all([catP,swP,delP]); }catch(e){ err(e.message||tr("Couldn't load the finds. Reload the page to try again.")); }
+  /* never stuck on grey tiles (4 Dec 2026): a note when it takes long, each part waited for on its own, and without the
+     catalogue a clear message with Try again in place of the tiles */
+  const slow=setTimeout(()=>toast(tr("Still loading. The connection is slow.")),15000);
+  const [ce,se]=await Promise.all([catP,swP,delP].map(p=>p.then(()=>null,e=>e||new Error("?"))));
+  clearTimeout(slow);
+  if(!CAT){ CATP=null; $("grid").innerHTML='<div class="empty" style="grid-column:1/-1;padding:48px 16px;text-align:center"><p style="margin:0 0 14px">'+esc(tr("Couldn't load the finds."))+'</p><button type="button" class="btn" id="retry">'+esc(tr("Try again"))+'</button></div>';
+    $("retry").onclick=()=>start(CODE); return; }
+  if(se) err((se&&se.message)||tr("Couldn't load the finds. Reload the page to try again."));
   counts();
   render(true,{anim:true});
   flushPending();
