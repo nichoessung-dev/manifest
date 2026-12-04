@@ -6340,43 +6340,80 @@
    }
   },
   "7777776805": {
-   "at": "2026-12-04T22:45:49Z",
-   "cut": false,
-   "fixed": "2026-12-04T22:41:58Z",
-   "how": "listing",
+   "at": "2026-12-04T22:47:52Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7777776805-e1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7777776805-f1-p1.webp",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7777776805-e1.webp",
+   "note": "no better photo of the same product: S shows two different rings in a collage; candidate 3 is a clean forever ring pair with no watermark.",
    "partner": true,
    "pick": {
     "backups": [
-     14,
+     1,
      15
     ],
     "now_ok": false,
-    "photo": 13,
-    "q": "Chrome Hearts Forever ring silver",
+    "photo": 3,
+    "q": "Chrome Hearts Forever ring silver black diamond",
     "same_product_as_s": true,
-    "why": "S is a collage of two rings; candidate 13 shows one ring cleanly on white."
+    "why": "S shows two different rings in a collage; candidate 3 is a clean forever ring pair with no watermark."
    },
    "problem": "several_products",
-   "src": "https://si.geilicdn.com/open1769158365-252808396-28d300000199338c0b860a8115c2_1000_1000.jpg",
-   "status": "undone",
+   "status": "kept",
    "verify": [
     {
      "clean_background": true,
-     "k": 13,
+     "k": 3,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": false,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Two stone-set forever rings; listing variants differ, multiple items shown."
+    },
+    {
+     "clean_background": true,
+     "k": 1,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
      "one_product": true,
+     "same_as_find": false,
      "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Same Chrome Hearts forever spacer ring, single, clean white background."
+     "why": "Forever spacer ring differs from photo S's stone-set or gold cross rings."
+    },
+    {
+     "clean_background": true,
+     "k": 15,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Matches photo S stone forever ring; not clearly in listing photos."
     }
    ],
-   "note": "undone by eye: the new photo was another ring of the listing"
+   "verify_web": {
+    "clean_background": true,
+    "no_blur_patch": true,
+    "no_person": true,
+    "no_text": true,
+    "one_product": true,
+    "same_as_find": false,
+    "same_product": false,
+    "sharp": false,
+    "whole": true,
+    "why": "Plain cross band ring differs from photo S rings; tiny in frame."
+   },
+   "web": {
+    "photo": 3,
+    "why": "Web photo 3 shows the single Forever spacer ring alone on a plain white background, matching listing photo 1's forever ring (blackletter FOREVER lettering, crosses on the band, CHROME HEARTS text and 2003 .925 on the inside). It is sharp, with no text overlay, hands, packaging or collage."
+   }
   },
   "7777804309": {
    "at": "2026-12-04T22:27:49Z",
@@ -6449,82 +6486,37 @@
    }
   },
   "7778429806": {
-   "at": "2026-12-04T22:45:49Z",
-   "cut": true,
-   "fixed": "2026-12-04T22:41:59Z",
-   "how": "web",
+   "at": "2026-12-04T22:47:44Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7778429806-e1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7778429806-f1-t1.webp",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7778429806-e1.webp",
+   "note": "no better photo of the same product: S shows a person wearing it; no candidate is a clean purple product-alone photo.",
    "partner": true,
    "pick": {
-    "backups": [
-     1,
-     3
-    ],
+    "backups": [],
     "now_ok": false,
-    "photo": 2,
-    "q": "Ami de Coeur black sweater red heart",
-    "same_product_as_s": false,
-    "why": "S shows a person wearing a purple sweater; candidate 2 is a clean studio shot, though in black rather than purple."
+    "photo": -1,
+    "q": "Ami Paris de Coeur purple sweater",
+    "same_product_as_s": true,
+    "why": "S shows a person wearing it; no candidate is a clean purple product-alone photo."
    },
    "problem": "person_wearing",
-   "src": "https://www.amiparis.com/cdn/shop/files/UKS838.018_23075612-3790-4fcc-9a19-71b9bdb6f2c7.jpg?v=1795810571&width=800",
-   "status": "undone",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 2,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Same black sweater, but 'ami' logo text and black border added."
-    },
-    {
-     "clean_background": true,
-     "k": 1,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Same white sweater, but 'ami CUNINKON' text and black border added."
-    },
-    {
-     "clean_background": true,
-     "k": 3,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Navy with white logo not among listing colours; has ami text and border."
-    }
-   ],
+   "status": "kept",
+   "verify": [],
    "verify_web": {
     "clean_background": true,
     "no_blur_patch": true,
-    "no_person": true,
+    "no_person": false,
     "no_text": true,
-    "one_product": true,
-    "same_product": true,
+    "one_product": false,
+    "same_as_find": false,
+    "same_product": false,
     "sharp": true,
     "whole": true,
-    "why": "Black Ami heart logo sweater, clean beige background, matches listing."
+    "why": "Different lilac sweater with small tonal logo, worn by model."
    },
    "web": {
-    "photo": 1,
-    "why": "Web photo 1 shows the same Ami de Coeur crewneck knit with the red heart-A logo on the chest, black colourway matching listing photo 2, as a single whole product on a plain light background with no person, text or watermark."
-   },
-   "note": "undone by eye: the new photo was black, the find is the purple sweater"
+    "photo": 7,
+    "why": "Web photo 7 shows the same purple crewneck sweater with the heart-and-A logo on the chest, displayed alone and whole on a plain light background, with no person, text, or watermark. Photo 5 is a hoodie, photo 4 is a different mohair-look sweater, and the others show models wearing it or lilac variants."
+   }
   },
   "7778430710": {
    "at": "2026-12-04T22:21:43Z",
@@ -6787,41 +6779,20 @@
    "status": "kept"
   },
   "7796721761": {
-   "at": "2026-12-04T22:17:36Z",
-   "cut": true,
-   "fixed": "2026-12-04T22:41:59Z",
-   "how": "listing",
-   "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7796721761-e1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7796721761-f1-t1.webp",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7796721761-e1.webp",
+   "at": "2026-12-04T22:47:32Z",
+   "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7796721761-f1-t1.webp",
+   "note": "the photo is fine: Photo S is a clean, whole grey pants shot on white, matching the grey set; fine as is.",
    "partner": true,
    "pick": {
-    "backups": [
-     5
-    ],
-    "now_ok": false,
-    "photo": 2,
-    "q": "Mertra tracksuit pants grey logo",
-    "same_product_as_s": false,
-    "why": "S is navy pants; listing is grey set. Candidate 2 is clean grey pants on white."
+    "backups": [],
+    "now_ok": true,
+    "photo": -1,
+    "q": "Mertra tracksuit grey sweatpants",
+    "same_product_as_s": true,
+    "why": "Photo S is a clean, whole grey pants shot on white, matching the grey set; fine as is."
    },
    "problem": "wrong_product",
-   "src": "https://si.geilicdn.com/open1836032619-252808396-793f000001a22c9992800a22d249_1280_1280.jpg",
-   "status": "fixed",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 2,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Identical to grey sweatpants option, clean white background, whole item."
-    }
-   ]
+   "status": "kept"
   },
   "7797644353": {
    "at": "2026-12-04T22:34:47Z",
@@ -11875,6 +11846,6 @@
    }
   }
  },
- "spent": 12.3678,
- "updated": "2026-12-04T22:41:54Z"
+ "spent": 12.5001,
+ "updated": "2026-12-04T22:47:52Z"
 }
