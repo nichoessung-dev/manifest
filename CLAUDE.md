@@ -66,6 +66,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   owner asked for one ("make it show 1 instead of 2") and said yes when asked about the rule. Its photo is
   `img/p2/4454131329-v2.webp`, logged in data/seller_photos_applied.json. A changed photo needs a new file name
   (`/img/` is kept 30 days) with a hyphen, never a dot (CUT_RX takes no dot). Any other photo of his: ask first.
+  Cut-outs with the owner's yes (4 Dec 2026, "Yes, all 182"): his finds on a light tile in dark mode (a Chrome Hearts ring,
+  7720203508, a swapped find) may get a clean cut-out of the same photo, each checked by eye; one that looks worse stays.
 - His 4 Dec 2026 item export (owner: "replace the links we on the spreadsheet with his corresponding link", "keep the qc
   photos, keep the link for comparising of price", "remember what links are resller", "all of the links should have a
   match"): 2,299 new listings in data/friend_finds.json, also listed as `match_only`. Each is a copy of a find on the site:
