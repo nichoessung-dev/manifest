@@ -305,27 +305,36 @@
    "web_found": 10
   },
   "7920879499": {
-   "at": "2026-12-04T21:34:34Z",
-   "cut": false,
-   "fixed": "2026-12-04T21:37:34Z",
-   "how": "listing",
+   "at": "2026-12-04T21:41:20Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920879499-p1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920879499-f1-p1.webp",
-   "note": "undone after a look by eye: two cardigans in one photo, another colour (4 Dec 2026)",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920879499-p1.webp",
+   "note": "no top quality photo: S has Chinese text and watermark in a collage; candidate 3 is a clean studio photo but shows a camel cardigan. (the pick failed the second look)",
    "partner": true,
    "pick": {
+    "backups": [],
     "now_ok": false,
     "photo": 3,
-    "q": "Comme des Garcons PLAY heart cardigan black red heart",
+    "q": "Comme des Garcons PLAY black heart cardigan",
     "same_product_as_s": false,
-    "why": "S is a collage with Chinese text and watermark; candidate 3 is clean but a khaki colourway, not black."
+    "why": "S has Chinese text and watermark in a collage; candidate 3 is a clean studio photo but shows a camel cardigan."
    },
    "problem": "",
-   "src": "https://si.geilicdn.com/open1836032619-252808396-44ef000001a23fe4f6ff0aa08239_1920_1920.jpg",
-   "status": "undone",
+   "status": "low",
    "strict": true,
-   "web_found": 10
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 3,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Two cardigans shown; camel with red heart differs from listing options."
+    }
+   ],
+   "web_found": 9
   },
   "7920886055": {
    "at": "2026-12-04T21:34:33Z",
@@ -440,26 +449,22 @@
    "web_found": 10
   },
   "7920926489": {
-   "at": "2026-12-04T21:34:54Z",
-   "cut": false,
-   "fixed": "2026-12-04T21:37:34Z",
-   "how": "web",
+   "at": "2026-12-04T21:41:08Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920926489-p1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920926489-f1-p1.webp",
-   "note": "undone after a look by eye: a model wears it (4 Dec 2026)",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920926489-p1.webp",
+   "note": "no top quality photo: S shows a model; the only product-only shots (19, 24) are a different shirt than the listing.",
    "partner": true,
    "pick": {
+    "backups": [],
     "now_ok": false,
-    "photo": 23,
-    "q": "navy linen long sleeve shirt men flat lay white background",
+    "photo": -1,
+    "q": "navy linen long sleeve shirt men white background",
     "same_product_as_s": true,
-    "why": "S shows a model; candidate 23 is a flat shirt on white, but its collar and details differ from S."
+    "why": "S shows a model; the only product-only shots (19, 24) are a different shirt than the listing."
    },
    "problem": "",
-   "src": "http://www.percivalclo.com/cdn/shop/files/PERCIVAL_MENSWEAR_5_9350b55d-f303-472a-8c3d-2d1efb8d85f3.jpg?v=1768318155&width=2000",
-   "status": "undone",
+   "status": "low",
    "strict": true,
+   "verify": [],
    "web_found": 10
   },
   "7920930479": {
@@ -531,26 +536,22 @@
    "web_found": 10
   },
   "7920950007": {
-   "at": "2026-12-04T21:35:20Z",
-   "cut": false,
-   "fixed": "2026-12-04T21:37:34Z",
-   "how": "web",
+   "at": "2026-12-04T21:41:13Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920950007-p1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920950007-f1-p1.webp",
-   "note": "undone after a look by eye: another product (a small pouch) (4 Dec 2026)",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7920950007-p1.webp",
+   "note": "no top quality photo: S has box, clutter; web candidates differ (crumpled Lays-style, keychain) from the listing's design.",
    "partner": true,
    "pick": {
+    "backups": [],
     "now_ok": false,
-    "photo": 11,
-    "q": "Balenciaga Cheese Onion potato chips bag yellow",
+    "photo": -1,
+    "q": "Balenciaga Cheese Onion potato chips pouch yellow",
     "same_product_as_s": true,
-    "why": "S has box and clutter; 11 is official white-background studio photo of the same yellow bag."
+    "why": "S has box, clutter; web candidates differ (crumpled Lays-style, keychain) from the listing's design."
    },
    "problem": "",
-   "src": "https://balenciaga.dam.kering.com/asset/9070a413-f528-4639-87e9-516f459c9703/eCom/8277712ABP07415_F.jpg?v=4",
-   "status": "undone",
+   "status": "low",
    "strict": true,
+   "verify": [],
    "web_found": 10
   },
   "7920955941": {
@@ -911,26 +912,35 @@
    "web_found": 10
   },
   "7923898432": {
-   "at": "2026-12-04T21:36:21Z",
-   "cut": false,
-   "fixed": "2026-12-04T21:37:34Z",
-   "how": "listing",
+   "at": "2026-12-04T21:41:14Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923898432-p1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923898432-f1-p1.webp",
-   "note": "undone after a look by eye: frame and watermark left (4 Dec 2026)",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923898432-p1.webp",
+   "note": "no top quality photo: S has Chinese watermark and brand text; candidate 2 is same but also watermarked; none clean enough. (the pick failed the second look)",
    "partner": true,
    "pick": {
+    "backups": [],
     "now_ok": false,
     "photo": 2,
-    "q": "AMI Paris de Coeur sweater white red",
+    "q": "AMI Paris Heart Logo sweater white red",
     "same_product_as_s": true,
-    "why": "S has Chinese watermark text and shop name; candidate 2 is identical but also watermarked, so no clean."
+    "why": "S has Chinese watermark and brand text; candidate 2 is same but also watermarked; none clean enough."
    },
    "problem": "",
-   "src": "https://si.geilicdn.com/open1836032619-252808396-653f000001a23f0a753c0aa08239_1024_1024.jpg",
-   "status": "undone",
+   "status": "low",
    "strict": true,
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 2,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": false,
+     "one_product": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same white red-heart sweater, but has watermark, logo text, border."
+    }
+   ],
    "web_found": 10
   },
   "7923899942": {
@@ -985,26 +995,22 @@
    "web_found": 10
   },
   "7923916356": {
-   "at": "2026-12-04T21:36:41Z",
-   "cut": true,
-   "fixed": "2026-12-04T21:37:34Z",
-   "how": "web",
+   "at": "2026-12-04T21:41:06Z",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923916356-t1.webp",
-   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923916356-f1-t1.webp",
-   "note": "undone after a look by eye: not surely the same product (4 Dec 2026)",
-   "old": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7923916356-t1.webp",
+   "note": "no top quality photo: S shows white thong, different product; no candidate is clean product-only studio shot",
    "partner": true,
    "pick": {
+    "backups": [],
     "now_ok": false,
-    "photo": 11,
-    "q": "HUAJUELANG leopard boxer briefs brown",
+    "photo": -1,
+    "q": "HUAJUELANG leopard boxer briefs men",
     "same_product_as_s": false,
-    "why": "S is a white thong, different product; candidate 11 shows leopard boxer alone on white, clean."
+    "why": "S shows white thong, different product; no candidate is clean product-only studio shot"
    },
    "problem": "",
-   "src": "https://i5.walmartimages.com/seo/VgaVtl-Leopard-Print-Plus-Size-Mens-Boxers-Mens-Underwear-Soft-Low-Waist-Homewear-Boxer-Briefs-Underpants-Brown-XXL_23887ec7-1ddb-4cab-a360-80f3a1a3f972.37335bcfbd87a928f58caee70a69069a.jpeg",
-   "status": "undone",
+   "status": "low",
    "strict": true,
+   "verify": [],
    "web_found": 10
   },
   "7923917772": {
@@ -1324,6 +1330,6 @@
    "web_found": 10
   }
  },
- "spent": 1.3777,
- "updated": "2026-12-04T21:37:31Z"
+ "spent": 1.4937,
+ "updated": "2026-12-04T21:41:20Z"
 }
