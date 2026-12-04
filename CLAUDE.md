@@ -384,8 +384,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Its fixes to shared parts are in `REP_SKIN`, scoped to `html[data-niche="repsheet"]`, so the other sites' pages stay
   byte for byte the same (3 Dec 2026). The header is one row of 72px on every page and width (the app's row was 56px
   from 720px, a server page's 72px): the name, then search, Menu and the globe on the right up to 999px, the menu's
-  words from 1000px, and the Menu list opens from its right edge. From 561px the filters are one row of words (the
-  phone's Filters button and its deck stayed above them up to 760px), with the count from 720px; the row then sticks
+  words from 1000px, and the Menu list opens from its right edge. "Sign in" has its own place in that row (`#auth-btn`
+  order 3, 4 Dec 2026): under 720px the app's `.mast-tools` is display:contents, so without one it stood glued to the
+  name from 561 to 719px (accounts came after the header was made; check a header change with accounts on).
+  From 561px the filters are one row of words (the phone's Filters button and its deck stayed above them up to
+  760px), with the count from 720px; the row then sticks
   at the top of the screen (`.subdeck{top:0}`, it hung 64px down under where the deck was). The categories are one
   row under 1100px: in the middle when they fit, sliding to the screen's edges when not (Spanish needs 886px). The photo
   viewer is a dark sheet over a blurred page and a cut-out sits on a light tile; server cards are the app's tile;

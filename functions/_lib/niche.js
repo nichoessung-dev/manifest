@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n32";   // n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n33";   // n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -1243,6 +1243,9 @@ ${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28
   ${R} #tools-btn{margin:0!important}
   ${R} .tools-menu{left:auto!important;right:0!important;transform-origin:top right!important}
   ${R} :is(.mast-tools,header.h .hr){order:4!important;flex:none!important;margin-left:0!important;padding:0!important;gap:0!important}
+  /* (4 Dec 2026) under 720px the app's .mast-tools is display:contents, so "Sign in" is an item of the row itself:
+     without an order of its own it stood glued to the name, on the left, from 561 to 719px */
+  ${R} #auth-btn{order:3!important}
   ${R} #set-btn{order:4!important;flex:none!important;margin:0 -10px 0 2px!important}
 }
 /* one header height on every page and width: the app's row was 56px from 720px up and a server page's 72px, so the

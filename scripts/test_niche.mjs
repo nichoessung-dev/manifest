@@ -235,4 +235,11 @@ assert.equal(nicheRedirect(om, "/brand/ralph-lauren"), null);
 assert.equal(nicheRedirect(om, "/brand/ralph-lauren/2"), "/brand/ralph-lauren");
 assert.equal(nicheRedirect(om, "/old-money"), "/");
 assert.equal(nicheRedirect(om, "/kakobuy-spreadsheet/ralph-lauren"), null);
+// Haul Helper's tablet header (4 Dec 2026): under 720px the app's .mast-tools is display:contents, so every part of it is an
+// item of the row itself and needs its place there. "Sign in" had none and stood glued to the name from 561 to 719px.
+{ const srcN = fs.readFileSync(new URL("../functions/_lib/niche.js", import.meta.url), "utf8");
+  const at = srcN.indexOf("@media (min-width:560.02px) and (max-width:999.98px){"), rules = srcN.slice(at, srcN.indexOf("\n}\n", at));
+  assert.ok(at > 0 && rules.length > 200, "the tablet header rules are there");
+  for (const [sel, o] of [[".pcs-hd", 1], [":is(.v9-nav,header.h nav)", 2], ["#auth-btn", 3], ["#set-btn", 4]])
+    assert.ok(rules.includes("${R} " + sel + "{order:" + o + "!important"), "tablet header: " + sel + " is place " + o + " in the row"); }
 console.log(`niche sites ok: ${n} style checks, ${P.filter(p => om.keep(p) && shown(p)).length} old money finds, ${P.filter(shown).length} on the general site`);
