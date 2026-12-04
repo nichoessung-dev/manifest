@@ -60,6 +60,7 @@ Return JSON:
 - photo: the number of the candidate (listing or web) that shows the SAME product as the listing photos (same item, design,
   shape, colour, logo and its placement; another colourway or another model is not the same) AND is """ + TOP + """
   Prefer an official or studio photo on white. -1 when no candidate is surely the same product and top quality.
+- backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
 - same_product_as_s: true when photo S shows the same product as the listing photos.
 - q: 2 to 6 English words to find this exact product on Google Images (brand, model, item, colour).
 - why: at most 15 words.
@@ -76,14 +77,60 @@ Return JSON:
 - photo: the number of the candidate that shows the SAME product as the find (same item, design, colour, logo and its
   placement; the listing photos show what the shopper gets) and is """ + TOP + """ -1 when none qualifies or none is
   clearly better than photo S.
+- backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
 - same_product_as_s: true when photo S shows the same product as the listing photos (false when photo S shows another item).
 - q: 2 to 6 English words to find this exact product on Google Images (brand, model, item, colour).
 - why: at most 15 words.
 """
 PICK_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
-    "now_ok": {"type": "boolean"}, "photo": {"type": "integer"}, "same_product_as_s": {"type": "boolean"},
-    "q": {"type": "string"}, "why": {"type": "string"}},
-    "required": ["now_ok", "photo", "same_product_as_s", "q", "why"]}
+    "now_ok": {"type": "boolean"}, "photo": {"type": "integer"}, "backups": {"type": "array", "items": {"type": "integer"}},
+    "same_product_as_s": {"type": "boolean"}, "q": {"type": "string"}, "why": {"type": "string"}},
+    "required": ["now_ok", "photo", "backups", "same_product_as_s", "q", "why"]}
+
+# A second look at every picked photo before it goes live (4 Dec 2026: of 12 first picks 5 were not good enough by eye: a
+# model wearing it, a small pouch for a bag, two cardigans in one photo, a frame and watermark left, an unsure match).
+VERIFY_MODEL = os.environ.get("PHOTO_VERIFY_MODEL", "claude-opus-5-5")
+VERIFY = """The first photos show a product a shopper buys (photos of the seller's listing). The LAST photo is a candidate
+for its main photo on a shop website, where only top quality is accepted. Check the LAST photo strictly; every answer
+must be true for it to pass. Answer JSON:
+- same_product: it is surely the same product as the listing photos: the same kind of item, design, shape, colour,
+  print, logo and its placement (another colourway, size of bag, model or a similar item is false; unsure is false).
+- one_product: exactly one product (a pair of shoes or a set sold together counts as one), not two or more items.
+- whole: the whole product is in the photo, not cropped, not a close-up of a detail.
+- no_person: no person, model, body part or mannequin.
+- no_text: no text, watermark, shop name, stamp, price, frame or border added to the photo (print on the product is fine).
+- clean_background: a plain white or light background with nothing else (no hanger, rack, floor, props, other objects).
+- no_blur_patch: no blurred, pixelated or painted-over patch.
+- sharp: sharp, well lit, not tiny.
+- why: at most 12 words."""
+VERIFY_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
+    **{k: {"type": "boolean"} for k in ("same_product", "one_product", "whole", "no_person", "no_text", "clean_background",
+                                         "no_blur_patch", "sharp")}, "why": {"type": "string"}},
+    "required": ["same_product", "one_product", "whole", "no_person", "no_text", "clean_background", "no_blur_patch",
+                 "sharp", "why"]}
+
+
+def verify(ref, im):
+    """(passed, answer) of the second look: ref = [(label, PIL image)] of the listing, im the picked photo."""
+    try:
+        v = ask(VERIFY_MODEL, blocks(ref[:3], "Listing photo") + [{"type": "text", "text": "LAST photo (the candidate):"},
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(im)}},
+                {"type": "text", "text": VERIFY}], VERIFY_SCHEMA, 3000)
+    except Exception as e:  # noqa: BLE001
+        return False, {"error": str(e)[:120]}
+    return all(v.get(k) is True for k in VERIFY_SCHEMA["required"] if k != "why"), v
+
+
+def first_passing(c, cands, ref):
+    """The first of the pick and its backups that passes the second look: (index or None, [answers])."""
+    order = [c.get("photo")] + list(c.get("backups") or [])
+    seen, looks = set(), []
+    for k in order[:3]:
+        if not (isinstance(k, int) and 0 <= k < len(cands)) or k in seen: continue
+        seen.add(k)
+        ok, v = verify(ref, cands[k][1]); looks.append(dict(v, k=k))
+        if ok: return k, looks
+    return None, looks
 
 WEB = """The listing photos show a product sold as {title}. The web photos come from a Google Images search for it.
 photo: the number of the web photo that shows the SAME product as the listing (the same design, shape, colour, logo and
@@ -246,8 +293,11 @@ def strict_one(p, S, L, sw):
             blocks([(lab, im) for lab, im, _ in cands], "Candidate") + [{"type": "text", "text": text}], PICK_SCHEMA)
     rec = {"pick": c, "strict": True, "web_found": len(W)}
     if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="top quality already: " + (c.get("why") or ""))
-    k = c.get("photo")
-    if not (isinstance(k, int) and 0 <= k < len(cands)): return dict(rec, status="low", note="no top quality photo: " + (c.get("why") or ""))
+    ref = [(lab, im) for lab, im, _ in L if "Buy listing" in lab][:3] or [(lab, im) for lab, im, _ in L][:3]
+    k, looks = first_passing(c, cands, ref)
+    rec["verify"] = looks
+    if k is None: return dict(rec, status="low", note="no top quality photo: " + (c.get("why") or "") +
+                              (" (the pick failed the second look)" if looks else ""))
     lab, im, src = cands[k]
     new, cut = cut_and_store(str(p["id"]), im, p.get("cat") or "")
     return dict(rec, status="ready", new=new, cut=cut, how="web" if lab.startswith("web photo") else
@@ -282,8 +332,10 @@ def fix_one(p, r, sw, audit, web, strict=False):
             blocks([(lab, im) for lab, im, _ in cands], "Candidate") + [{"type": "text", "text": text}], PICK_SCHEMA)
     rec = {"pick": c}
     if c.get("now_ok") and c.get("same_product_as_s", True): return dict(rec, status="kept", note="the photo is fine: " + (c.get("why") or ""))
-    k = c.get("photo"); im, how, src = None, "", ""
-    if isinstance(k, int) and 0 <= k < len(cands):
+    ref = [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3]
+    im, how, src = None, "", ""
+    k, looks = first_passing(c, cands, ref); rec["verify"] = looks
+    if k is not None:
         im, src = cands[k][1], cands[k][2]; how = "qc" if k >= len(L) else ("store" if "store photo" in cands[k][0] else "listing")
     if im is None and web:
         import friend_rescue as FR
@@ -295,7 +347,9 @@ def fix_one(p, r, sw, audit, web, strict=False):
                     [{"type": "text", "text": WEB.format(title=json.dumps(p.get("title") or ""))}], WEB_SCHEMA)
             rec["web"] = w
             kk = w.get("photo")
-            if isinstance(kk, int) and 0 <= kk < len(W): im, how, src = W[kk][1], "web", W[kk][2]
+            if isinstance(kk, int) and 0 <= kk < len(W):
+                ok, v = verify(ref, W[kk][1]); rec["verify_web"] = v
+                if ok: im, how, src = W[kk][1], "web", W[kk][2]
     if im is None: return dict(rec, status="kept", note="no better photo of the same product: " + (c.get("why") or ""))
     new, cut = cut_and_store(i, im, p.get("cat") or "")
     return dict(rec, status="ready", new=new, cut=cut, how=how, src=src[:300])
