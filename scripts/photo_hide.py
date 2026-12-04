@@ -5,8 +5,11 @@ A find is hidden when the vision labels (data/catalog_ai.json "items", written b
 one of the problems below, which a cut-out can't fix:
   worn_by_person, hand_in_photo, packaging_or_box, collage_or_grid, text_or_watermark, blurry_or_low_res
 (or the older flags has_text_or_watermark / is_collage).
-A find comes back by itself as soon as it shows a different photo than the one that was labelled: a seller photo
-(img/p2/, scripts/seller_photos.py + apply_seller_photos.py, switched in automatically), or any other new main photo.
+A find comes back by itself as soon as it shows another picture than the one that was labelled: a seller photo
+(img/p2/, scripts/seller_photos.py + apply_seller_photos.py, switched in automatically) or a checked store photo as its
+main (SG_MAIN in functions/_lib/store_gallery.js, scripts/apply_store_photos.py; catalog_common.new_picture). Until
+4 Dec 2026 only img/p2/ was known here, so the finds whose store photo was made their main to bring them back (owner,
+1 Dec 2026: "make every single item have extremly good photos") stayed hidden: 961 that day.
 The owner can always put a find back with "keep" in data/report_overrides.json.
 
 Writes data/photo_hidden.json {"updated", "rule", "hidden": [ids], "why": {id: [issues]}}. bake_reports.py merges it
@@ -24,7 +27,7 @@ import argparse, json, os, re, sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_common import ROOT, load_catalog  # noqa: E402
+from catalog_common import ROOT, load_catalog, new_picture, store_mains  # noqa: E402
 
 OUT = os.path.join(ROOT, "data", "photo_hidden.json")
 AI = os.path.join(ROOT, "data", "catalog_ai.json")
@@ -38,15 +41,15 @@ def load(path, default):
         return default
 
 
-def decide(items, labels):
-    """Pure: items = catalogue finds, labels = catalog_ai.json "items". Returns {id: [issues]} for the finds to hide."""
+def decide(items, labels, mains=()):
+    """Pure: items = catalogue finds, labels = catalog_ai.json "items", mains = the finds with a store main photo
+    (catalog_common.store_mains). Returns {id: [issues]} for the finds to hide."""
     why = {}
     for p in items:
         pid = str(p.get("id"))
         lab = labels.get(pid)
         if not isinstance(lab, dict): continue
-        img = p.get("img") or ""
-        if "/img/p2/" in img: continue                        # a seller photo replaced the labelled one
+        if new_picture(p, mains): continue                    # a seller photo or a store photo replaced the labelled one
         issues = [i for i in (lab.get("photo_issues") or []) if i in BAD]
         if lab.get("has_text_or_watermark") and "text_or_watermark" not in issues: issues.append("text_or_watermark")
         if lab.get("is_collage") and "collage_or_grid" not in issues: issues.append("collage_or_grid")
@@ -94,7 +97,10 @@ def main():
     labels = (load(AI, {}) or {}).get("items") or {}
     if not labels:
         print("no labels, nothing written"); return 0
-    why = decide(items, labels)
+    mains = store_mains()
+    if mains is None:   # without it every find with a store main photo would be hidden again
+        print("::warning::functions/_lib/store_gallery.js could not be read: data/photo_hidden.json stays as it is"); return 0
+    why = decide(items, labels, mains)
     lh = load(os.path.join(ROOT, "data", "link_health.json"), {}) or {}
     ov = load(os.path.join(ROOT, "data", "report_overrides.json"), {}) or {}
     rp = load(os.path.join(ROOT, "data", "reported.json"), {}) or {}

@@ -21,7 +21,8 @@ COLOURS = ["black", "white", "grey", "gray", "navy", "blue", "light blue", "dark
 def load_catalog(path=None):
     """(html, items, start, end): items is the parsed list, html[start:end] is the raw JSON text."""
     path = path or os.path.join(ROOT, "index.html")
-    html = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
     i = html.find(TAG)
     if i < 0:
         raise SystemExit("pc-catalog block not found in " + path)
@@ -62,6 +63,30 @@ def fetch(url, timeout=30, tries=3):
             last = e
         time.sleep(1.5 * (k + 1))
     raise last
+
+
+def store_mains(root=None):
+    """The finds whose main photo is a store photo, or a cut-out of one: SG_MAIN in functions/_lib/store_gallery.js
+    (scripts/apply_store_photos.py). None when the list cannot be read."""
+    try:
+        with open(os.path.join(root or ROOT, "functions", "_lib", "store_gallery.js"), encoding="utf-8") as f:
+            return set(map(str, json.loads(re.search(r"SG_MAIN = new Set\((\[.*?\])\)", f.read(), re.S).group(1))))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+# a photo scripts/find_photos.py put in (the round's photo step, 4 Dec 2026): products/pc2/<id>-f<n>-t1.webp or -p1.webp
+ROUND_PHOTO = re.compile(r"/products/pc2/\w+-f\d+-[tp]1[.]")
+
+
+def new_picture(p, mains):
+    """True when a find shows another picture than the one the vision labels saw (data/catalog_ai.json "items", all
+    from 5 to 12 Nov 2026): a seller photo or a hand re-cut (img/p2/, the first on 12 Nov 2026 after the last label), a
+    store photo as its main (mains = store_mains(), the first on 21 Nov 2026) or a photo from the round (ROUND_PHOTO).
+    An edge cleaned copy (-e1) and a new cut-out (-t1, img/white/, img/cut/) of the labelled picture are still that
+    picture. Finds labelled again later need the photo address in the label."""
+    img = p.get("img") or ""
+    return "/img/p2/" in img or bool(ROUND_PHOTO.search(img)) or str(p.get("id")) in mains
 
 
 def load_json(path, default):

@@ -131,6 +131,22 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   and rescued = yes) looks at the listing's photos and Google Images together, and a find with none ranks last everywhere
   (status "low" -> "low" in data/photo_quality.json for the app's `PQ_LOW`/`lowLast()`, functions/_lib/photo_low.js for
   the server's `score()`; out of the homepage rows, top picks and test places), his finds too.
+- Photo marks (owner, 4 Dec 2026, shown the numbers and three picture sheets, chose "Update all", "Only move his up" and
+  "Bring them back"): `scripts/photo_quality.py` makes "bad" in data/photo_quality.json (the app's `p.pq`) and
+  functions/_lib/photo_quality.js (`PQ`) from the vision labels of 5 to 12 Nov (data/catalog_ai.json); the file's "low"
+  (above) is kept as it is. A mark ranks a find lower (x (1 - 0.6 x mark)); 0.3 or more keeps it out of the homepage rows,
+  the brand "best" tables and the test places. A label is about the picture the find showed then, so the photo it shows
+  now decides: another picture (img/p2/, a store photo as its main: SG_MAIN, a photo from the round: -f<n>-;
+  `new_picture()` in catalog_common.py) has no mark; the same picture cut out again (img/white/, img/cut/, pc2/<id>-t1)
+  loses busy_background, cut_out_damage and item_cropped; an edge cleaned copy (-e1) keeps every problem (all three
+  checked by eye on picture sheets). His finds only move up from these old labels: never a new mark, never a higher one
+  (the round above is what checks his photos now). The files had not been made since 9 Nov: 4,616 marks became 4,161
+  (1,032 lifted, 190 of them his; 12 lower; 577 new from the 12 Nov labels; 135 finds of his got no new mark). The
+  Reports workflow runs the script before photo_hide.py since then; it writes only when a mark changed and never when an
+  input cannot be read. photo_hide.py takes a store main photo and a round photo for a new picture too (it knew img/p2/
+  only), so the finds whose checked store photo was made their main on 1 and 2 Dec to bring them back are shown again:
+  803 that day, none his (62 others then hide as the dearer copy of the same item). Test:
+  `python3 scripts/test_photo_quality.py`. If finds are labelled again, the label must store the photo address it saw.
 - Keep the current homepage layout. Under the rows, the tools are one slim strip of links.
 - Sign-up checkbox and affiliate or partner wording: unchanged.
 - Welcome tour: the agent step shows the default agent (Oopbuy) full width, thick border, "Recommended" and its coupons, preselected,
