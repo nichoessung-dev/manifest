@@ -1,0 +1,96 @@
+name: Find round
+# The round (owner, 4 Dec 2026: "make a round on the products and make sure its good photos, good title, rigth brand
+# and rigth catogory"): scripts/find_round.py checks every find the site shows (his and swapped finds first, with Sonnet;
+# the others with Haiku and Sonnet for what Haiku flags), then applies the confident brand, title and category fixes.
+# Photos are only listed (report). Each run chains the next while finds are left, up to ROUND_CAP_USD in all.
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'partner (his and swapped finds) or all'
+        type: choice
+        options: [all, partner]
+        default: all
+      ids:
+        description: 'Only these ids (comma separated; optional)'
+        default: ''
+      max_usd:
+        description: 'AI spend this run (USD)'
+        default: '12'
+      max_minutes:
+        description: 'Minutes of checking this run'
+        default: '70'
+      apply:
+        description: 'Write the confident fixes into the site (yes/no)'
+        type: choice
+        options: ['yes', 'no']
+        default: 'yes'
+      chain:
+        description: 'Start the next run while finds are left (yes/no)'
+        type: choice
+        options: ['yes', 'no']
+        default: 'yes'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: find-round
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install anthropic pillow
+      - name: Check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCOPE: ${{ inputs.scope }}
+          IDS: ${{ inputs.ids }}
+          MAX_USD: ${{ inputs.max_usd }}
+          MAX_MIN: ${{ inputs.max_minutes }}
+        run: |
+          set -o pipefail
+          python -u scripts/find_round.py check --scope "$SCOPE" ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" | tee out-round.log
+          python scripts/find_round.py report | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the answers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/find_round.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "data: find round answers"
+          for n in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::the answers could not be saved"; exit 1
+      - name: Apply the confident fixes
+        if: inputs.apply == 'yes'
+        run: |
+          # on the latest main each time, so a catalogue change of another job is never undone
+          for n in 1 2 3 4 5; do
+            git pull --rebase -q origin main
+            python scripts/find_round.py apply | tee -a "$GITHUB_STEP_SUMMARY"
+            if git diff --quiet -- index.html; then echo "nothing to apply"; exit 0; fi
+            python scripts/gen_catalog.py
+            python scripts/sync_catalog.py --no-thumbs
+            git add index.html functions/_lib/catalog.js products.json sitemap.xml data/find_round_applied.json data/catalog_ai_review.json
+            git commit -q -m "fix: find round, confident brand, title and category fixes"
+            if git push -q origin HEAD:main; then exit 0; fi
+            git reset -q --hard origin/main
+            sleep $((n * 9))
+          done
+          echo "::error::the fixes could not be saved"; exit 1
+      - name: Next run
+        if: success() && inputs.chain == 'yes' && inputs.ids == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q "limit reached" out-round.log; then
+            gh workflow run find-round.yml --ref main -f scope="${{ inputs.scope }}" -f max_usd="${{ inputs.max_usd }}" -f max_minutes="${{ inputs.max_minutes }}" -f apply="${{ inputs.apply }}" -f chain=yes
+          fi
