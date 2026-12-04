@@ -20,6 +20,11 @@ on:
       redo:
         description: 'Ids already added, done again (optional)'
         default: ''
+      rescue:
+        description: 'yes: put the left-out listings (no clean photo) on with the best photo found (scripts/friend_rescue.py)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 permissions:
   contents: write
   actions: write
@@ -43,7 +48,19 @@ jobs:
         with:
           path: ~/.u2net
           key: u2net-isnet-general-use-v1
+      - name: Left-out listings (scripts/friend_rescue.py, owner 4 Dec 2026)
+        if: inputs.rescue == 'yes'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REPSAPI_KEY: ${{ secrets.REPSAPI_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          SEARCH_PROVIDER: serper
+        run: |
+          set -o pipefail
+          python -u scripts/friend_rescue.py --max-usd "${{ inputs.max_usd || '10' }}" --max-minutes "${{ inputs.max_minutes || '50' }}" | tee out-import.log
       - name: Import
+        if: inputs.rescue != 'yes'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}   # the add_new listings' photos (products/pc2)
@@ -67,8 +84,13 @@ jobs:
           done
           echo "::error::the import could not be saved"; exit 1
       # the import stopped at its time or budget limit with listings ready: go on right away (the matcher also starts it)
+      - name: Self swaps for the rescued listings (scripts/friend_swaps.py)
+        if: inputs.rescue == 'yes'
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -u scripts/friend_swaps.py
       - name: Next run
-        if: success() && inputs.redo == ''
+        if: success() && inputs.redo == '' && inputs.rescue != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
