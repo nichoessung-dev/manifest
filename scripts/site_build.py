@@ -21,7 +21,10 @@ ORDER_SRV = 'export const AGENT_ORDER = ["oopbuy", "mycnbox", "kakobuy", "litbuy
 
 # key -> its agent, the agent's code of ours that becomes the creator's, and the offer on its Buy button
 SITES = {
-    "bob": {"agent": "litbuy", "ours": "N3GYNRNL7", "code": "BOB", "offer": "40% off shipping"},
+    # `reg`: the agent's sign-up link of ours and the creator's own (owner, 4 Dec 2026: "use this
+    # https://m.litbuy.com/pages/register/index?inviteCode=BOB")
+    "bob": {"agent": "litbuy", "ours": "N3GYNRNL7", "code": "BOB", "offer": "40% off shipping",
+            "reg": ("https://litbuy.com/register?inviteCode=", "https://m.litbuy.com/pages/register/index?inviteCode=")},
 }
 
 
@@ -69,11 +72,19 @@ def build(key, out):
     ids = [r["id"] for r in rows]
     if len(set(ids)) != len(ids): sys.exit("a find is in the list twice")
 
+    # buy1.js holds the sign-up links, and the domain's cache keeps a script 30 days by its address: the copy of the
+    # site that had the domain before (our code) answered there for two days (4 Dec 2026). The build asks for its own.
+    def own_js(s, name):
+        t = re.sub(r"/buy1\.js\?v=(\d+)", lambda m: "/buy1.js?v=%s&s=%s-%s" % (m.group(1), key, S["code"].lower()), s)
+        if t == s: sys.exit(name + ": the buy1.js address was not found")
+        return t
+
     def app(s):
         i = s.find(TAG); j = s.find("</script>", i)
         if i < 0 or j < 0: sys.exit("the catalogue was not found in index.html")
         s = s[:i + len(TAG)] + json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + s[j:]
         s = swap(s, S["ours"], S["code"], "index.html code", 0)
+        s = swap(s, S["reg"][0] + S["code"], S["reg"][1] + S["code"], "index.html sign-up link"); s = own_js(s, "index.html")
         s = swap(s, ORDER_APP, 'const AGENT_ORDER = ["%s","oopbuy","mycnbox","kakobuy",' % ag, "index.html AGENT_ORDER")
         s = swap(s, 'const LOCK_AGENT = PCP && PCP.agent && AGENTS[PCP.agent] ? PCP.agent : null;', 'const LOCK_AGENT = "%s";' % ag, "index.html LOCK_AGENT")
         s = swap(s, 'DEFAULT_OFFER = "¥3,500";', 'DEFAULT_OFFER = "%s";' % S["offer"].replace(" shipping", ""), "index.html DEFAULT_OFFER")
@@ -82,18 +93,20 @@ def build(key, out):
 
     def srv(s):
         s = swap(s, S["ours"], S["code"], "site.js code", 0)
+        s = swap(s, S["reg"][0] + S["code"], S["reg"][1] + S["code"], "site.js sign-up link"); s = own_js(s, "site.js")
         s = swap(s, ORDER_SRV, 'export const AGENT_ORDER = ["%s", "oopbuy", "mycnbox", "kakobuy",' % ag, "site.js AGENT_ORDER")
         s = swap(s, 'export const DEFAULT_OFFER = "Up to ¥3,500 coupons";', 'export const DEFAULT_OFFER = "%s";' % S["offer"], "site.js DEFAULT_OFFER")
         return s
     edit(os.path.join(out, "functions", "_lib", "site.js"), srv)
-    for rel in ("buy1.js", "functions/_lib/pages.js"):
+    for rel in ("buy1.js", "functions/_lib/pages.js", "functions/_lib/content.js"):
         edit(os.path.join(out, rel), lambda s, rel=rel: swap(s, S["ours"], S["code"], rel + " code", 0))
+    edit(os.path.join(out, "buy1.js"), lambda s: swap(s, S["reg"][0] + S["code"], S["reg"][1] + S["code"], "buy1.js sign-up link"))
     edit(os.path.join(out, "functions", "_lib", "site_build.js"),
          lambda s: swap(s, 'export const SITE_BUILD = "";', 'export const SITE_BUILD = "%s";' % key, "site_build.js"))
     # nothing of ours may be left where a visitor's link is made
-    for rel in ("index.html", "buy1.js", "functions/_lib/site.js", "functions/_lib/pages.js", "chat.js", "pcs.js"):
+    for rel in ("index.html", "buy1.js", "functions/_lib/site.js", "functions/_lib/pages.js", "functions/_lib/content.js", "chat.js", "pcs.js"):
         p = os.path.join(out, rel)
-        if os.path.exists(p) and S["ours"] in open(p, encoding="utf8").read(): sys.exit("our code is still in " + rel)
+        if os.path.exists(p) and (S["ours"] in open(p, encoding="utf8").read() or S["reg"][0] + S["code"] in open(p, encoding="utf8").read()): sys.exit("our code is still in " + rel)
     # the catalogue files made again from the site's finds (as the Catalog sync workflow does on main)
     sh(sys.executable, "scripts/gen_catalog.py", cwd=out)
     sh(sys.executable, "scripts/sync_catalog.py", "--no-thumbs", cwd=out)

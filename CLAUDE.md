@@ -537,7 +537,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   worktree of HEAD, puts his finds in place of the catalogue, Litbuy first and locked (`LOCK_AGENT`), our Litbuy code
   swapped for BOB, `SITE_BUILD = "bob"` in functions/_lib/site_build.js (always "" on main, never edit it by hand),
   makes catalog.js, products.json and the sitemap again and force-pushes the branch `bob` (Cloudflare deploys it at
-  bob.manifest-bq9.pages.dev). Every line it patches must match exactly or it stops. On that build every host is the
+  bob.manifest-bq9.pages.dev). Every line it patches must match exactly or it stops. His sign-up link is
+  https://m.litbuy.com/pages/register/index?inviteCode=BOB (owner, 4 Dec 2026; `reg` in site_build.py), and the build
+  asks for `/buy1.js?v=N&s=bob-bob`: the domain's cache keeps a script 30 days by its address, so the buy1.js of the
+  site that had the domain before (our Litbuy code) answered there for two days. A file with links that a build
+  changes needs its own address. On that build every host is the
   site. On main, a niche host entry with `build` (niche_hosts.js) makes the middleware hand page requests to the build
   with `x-site-host` (`siteProxy`, `siteCtx`); /api/, /e/, /go/, /r/, /c/ and /unsubscribe stay on main, where the keys
   are. The build is a preview deployment, and Cloudflare marks every answer of one `x-robots-tag: noindex`: handed on,
