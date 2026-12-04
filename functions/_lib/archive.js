@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a87";   // a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a88";   // a88: the main site's header logo is no longer preloaded on his pages, in the page or the Link header (4 Dec 2026); a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -887,6 +887,19 @@ export async function archCachedPage(ctx, url) {
   r.headers.set("cache-control", hit.headers.get("x-arch-cc") || "no-cache"); r.headers.delete("x-arch-cc"); r.headers.set("x-arch-done", "1");
   return r;
 }
+// Puro Classico's header logo (/img/wordmark.webp, a mask image) is preloaded by every page: a tag in the head and the
+// Link header, which Cloudflare also sends ahead as Early Hints (EARLY_LINK in the middleware). A site with its own name
+// in the header never shows it, so there it was 7 KB fetched first thing, at high priority, for nothing (Chrome: "was
+// preloaded using link preload but not used"): his site, the niche sites, Bob's build and fb.* (4 Dec 2026). The font
+// stays: every site sets its text in Inter.
+const WORDMARK_TAG = /<link rel="preload" href="\/img\/wordmark\.webp[^"]*"[^>]*>\n?/g;
+export const noWordmark = body => body.replace(WORDMARK_TAG, "");
+export function noWordmarkLink(headers) {
+  const link = headers.get("link");
+  if (!link || !/wordmark\.webp/.test(link)) return;
+  const rest = link.split(/,\s*(?=<)/).filter(x => !/wordmark\.webp/.test(x)).join(", ");
+  if (rest) headers.set("link", rest); else headers.delete("link");
+}
 export async function archiveRewrite(ctx, res, url) {
   if (res.headers.get("x-arch-done")) { const r = new Response(res.body, res); r.headers.delete("x-arch-done"); return r; }   // kept, already his
   const type = res.headers.get("content-type") || "";
@@ -911,7 +924,7 @@ export async function archiveRewrite(ctx, res, url) {
   if (QC_OWN_BADGE && qcP && /products(\/|%2F)qc(\/|%2F)/i.test(body)) { const q = await qcP; body = qcSwap(body, q.set, q.dir); }
   if (/css/i.test(type)) body = body.replace(CSS_HEX, m => CSS_MAP[m.toUpperCase()]);   // the greys and blacks of the dark theme in his greens
   if (/css|html/i.test(type)) body = square(body);   // his look: square corners, not pills (his styles go in after this)
-  if (html) body = page(body, url, tt, acct);
+  if (html) body = noWordmark(page(body, url, tt, acct));
   else if (url.pathname === "/track.js") body = trackPatch(body);
   else if (url.pathname === "/app.js") {
     const a = url.searchParams.get("a");   // set by page() when his accounts are on (2: with Google)
@@ -922,6 +935,7 @@ export async function archiveRewrite(ctx, res, url) {
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
+  if (html) noWordmarkLink(out.headers);
   // (an answer that says no-store is not kept here either: /app.js or /app.css asked for by a wrong hash, 4 Dec 2026)
   if (key && !short && !/no-store/i.test(out.headers.get("cache-control") || "")) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
   if (key && short) {   // the edge keeps it SHORT_TTL; the visitor gets the page's own cache rule back on a hit

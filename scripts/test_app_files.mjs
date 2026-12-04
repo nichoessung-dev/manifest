@@ -2,7 +2,8 @@
 // Run: node scripts/test_app_files.mjs
 // The middleware names each file by a hash of the file's own text. The rules: a year only when the hash asked for is the
 // hash of the text sent, one day on a host that rewrites the file after that, never kept for a wrong hash (also not by
-// the Archive's and the niche sites' own caches), 5 minutes without a hash.
+// the Archive's and the niche sites' own caches), 5 minutes without a hash. And the main site's header logo is preloaded
+// on the main site only.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
@@ -89,5 +90,33 @@ assert.match(mw, /e\.replace\(appTags\.js\(av\.js\)/, "the script's address is t
 assert.match(mw, /href="\/app\.js\?v=\$\{av\.js\}" as="script"/, "the preload has the script's own address");
 assert.equal((mw.match(/await appVers\(ctx, url\.origin, ver\)/g) || []).length, 3, "home, /spreadsheet and the hubs ask for the hashes");
 assert.equal((ar.match(/&av=\$\{ARCH_VER\}"/g) || []).length >= 4, true, "his app.js, its preload and his app.css carry ARCH_VER");
+
+// ---- the main site's header logo is preloaded on the main site only (4 Dec 2026): the other sites never show it, so
+//      their pages lose the tag and their Link header keeps the font alone (the copies their own caches keep too)
+const { nicheRewrite, nicheOf } = await import("../functions/_lib/niche.js");
+const { archiveRewrite, noWordmarkLink } = await import("../functions/_lib/archive.js");
+const TAG = (fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").slice(0, 30000).match(/<link rel="preload" href="\/img\/wordmark\.webp[^>]*>/) || [])[0];
+assert.ok(TAG, "index.html preloads the logo: the main site shows it");
+assert.ok(src("_lib/site.js").includes(TAG), "the server pages preload it with the same tag");
+const EARLY = (mw.match(/const EARLY_LINK = '([^']+)'/) || [])[1] || "";
+assert.ok(/inter-latin\.woff2/.test(EARLY) && /wordmark\.webp/.test(EARLY), "the Link header names the font and the logo");
+const FONT_TAG = '<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>', FONT_LINK = '</fonts/inter-latin.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin';
+const small = () => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Puro Classico</title>\n${FONT_TAG}\n${TAG}\n</head><body><main><h1>x</h1></main></body></html>`,
+  { headers: { "content-type": "text/html; charset=utf-8", link: EARLY, "cache-control": "public, max-age=0, must-revalidate" } });
+const through = async (u, rewrite) => { const waits = [], url = new URL(u);
+  const res = await rewrite({ request: new Request(u), env: {}, waitUntil: p => waits.push(p) }, small(), url); await Promise.all(waits);
+  return { status: res.status, link: res.headers.get("link"), body: await res.text() }; };
+for (const [u, rewrite] of [["https://repsheet.manifest-bq9.pages.dev/brands", (c, res, url) => nicheRewrite(c, res, url, nicheOf(url))],
+  ["https://oldmoney.manifest-bq9.pages.dev/brands", (c, res, url) => nicheRewrite(c, res, url, nicheOf(url))], ["https://www.archive-finds.com/brands", archiveRewrite]]) {
+  r = await through(u, rewrite);
+  assert.equal(r.status, 200); assert.ok(!r.body.includes("wordmark.webp"), u + ": no logo preload in the page");
+  assert.ok(r.body.includes(FONT_TAG), u + ": the font's preload stays"); assert.equal(r.link, FONT_LINK, u + ": the Link header keeps the font alone");
+  const copies = [...kept].filter(([k]) => k.includes(new URL(u).host + "/brands"));
+  assert.ok(copies.length >= 1, u + ": the page is kept by the site's own cache");
+  for (const [k, v] of copies) { assert.ok(!v.body.includes("wordmark.webp"), k); assert.ok(!v.headers.some(([h, x]) => h === "link" && /wordmark/.test(x)), k + ": the kept copy's header"); }
+}
+let hd = new Headers({ link: "</img/wordmark.webp?v=1>; rel=preload; as=image" }); noWordmarkLink(hd); assert.equal(hd.get("link"), null, "a header with the logo alone goes");
+hd = new Headers({ link: FONT_LINK }); noWordmarkLink(hd); assert.equal(hd.get("link"), FONT_LINK, "a header without the logo stays as it is");
+assert.match(mw, /body = noWordmark\(body\)\.replace\(/, "fb.*: the lockup is another file"); assert.match(mw, /if \(\/html\/i\.test\(type\)\) noWordmarkLink\(out\.headers\)/);
 
 console.log("app files: all passed");

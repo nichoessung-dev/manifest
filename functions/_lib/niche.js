@@ -14,9 +14,9 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts and address
 import { SITE_BUILD } from "./site_build.js";
-import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
+import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n31";   // n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n32";   // n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -2011,7 +2011,7 @@ export async function nicheRewrite(ctx, res, url, site) {
   else if (url.pathname === "/data/dashboard.json") body = dashboard(raw, site);
   else {
     body = swap(raw, url.origin, url.host, site, c);
-    if (html) body = page(body, url, site, c, acct);
+    if (html) body = noWordmark(page(body, url, site, c, acct));   // the main site's logo is never shown here: not preloaded either (4 Dec 2026)
     else if (url.pathname === "/app.js" || url.pathname === "/pcs.js") {
       for (const [from, to] of APP_PATCHES) body = body.split(from).join(to);
       if (url.pathname === "/app.js" && site.patches) for (const [from, to] of site.patches()) body = body.split(from).join(to);
@@ -2024,6 +2024,7 @@ export async function nicheRewrite(ctx, res, url, site) {
   }
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
+  if (html) noWordmarkLink(out.headers);
   // (an answer that says no-store is not kept here either: /app.js or /app.css asked for by a wrong hash, 4 Dec 2026)
   if (key && !short && !/no-store/i.test(out.headers.get("cache-control") || "")) ctx.waitUntil(caches.default.put(key, out.clone()).catch(() => {}));
   if (key && short) {

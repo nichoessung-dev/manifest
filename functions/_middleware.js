@@ -9,7 +9,7 @@ import { spHero, trendItems, SP_CSS, SP_JS } from "./_lib/sp_hero.js";
 import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
-import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE } from "./_lib/archive.js";
+import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE, noWordmark, noWordmarkLink } from "./_lib/archive.js";
 import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest, nicheAccounts } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
 import { SITE_BUILD } from "./_lib/site_build.js";   // a site with its own build (3 Dec 2026)
 import { NICHE_HOSTS } from "./_lib/niche_hosts.js";
@@ -85,9 +85,10 @@ async function fbRewrite(res) {
   const type = res.headers.get("content-type") || "";
   if (res.status !== 200 || !/html|javascript/i.test(type)) return res;
   let body = (await res.text()).replace(FB_RE, fbSwap);
-  if (/html/i.test(type)) body = body.replace(/<\/head>|<a class="brand"/, m => FB_LOGO_CSS + m);   // index.html leaves out </head>: then just before the logo
+  if (/html/i.test(type)) body = noWordmark(body).replace(/<\/head>|<a class="brand"/, m => FB_LOGO_CSS + m);   // index.html leaves out </head>: then just before the logo; the lockup is another file, so the main logo's preload goes
   const out = new Response(body, res);
   for (const h of ["content-length", "content-encoding", "etag"]) out.headers.delete(h);
+  if (/html/i.test(type)) noWordmarkLink(out.headers);
   return out;
 }
 // 15 Nov 2026 (Search Console check): pages that once had Google traffic must not end in a 404 when the catalogue moves.

@@ -553,6 +553,12 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   each), `spreadModels` and `pcSmartPop` cost about 0.4 s each, and the first request after each deploy takes 1.6 to
   2.6 s (a new deployment every 15 minutes or so while the Swaps job commits). Cloudflare's visitor speed numbers
   (RUM) cannot be read with the session's token.
+  The main site's header logo (/img/wordmark.webp) is preloaded at high priority by every page (a tag in the head and
+  the Link header, which Cloudflare also sends ahead as Early Hints). The other sites never draw it, so there it was
+  7 KB fetched first thing for nothing (Chrome: "preloaded but not used"): `noWordmark` and `noWordmarkLink` in
+  archive.js take the tag and the header's part out on the niche sites, Bob's build, Archive Finds and fb.*; the font
+  stays (every site sets its text in Inter). Cloudflare keeps the Early Hints of an address for a while, so the old hint
+  fades by itself. test_app_files.mjs runs both rewrites on a small page.
 - Brand spellings (2 Dec 2026): the checked titles of swapped Priority finds write a brand the way the brand does ("AMI",
   "LOEWE", "ASICS", "adidas"), which made a second brand of it: 43 finds, 41 of them his, stood outside their brand's hub
   and filter. The 13 letter-case variants are in `BRAND_ALIAS`, which is the same map in four files (site.js, index.html
