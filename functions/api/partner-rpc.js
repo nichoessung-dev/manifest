@@ -89,9 +89,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!r || r.status >= 500) await markDown();
     return r;
   })();
-  // with a saved copy, the database gets 3.5 s; after that the copy is sent and the answer still refreshes it
+  // the database gets 3.5 s with a saved copy (6 s without); after that the copy or the fallback is sent, and the answer
+  // still refreshes the copy in the background
   const old = await oldP;
-  let r = old ? await Promise.race([live, new Promise(res => setTimeout(() => res("slow"), 3500))]) : await live;
+  let r = await Promise.race([live, new Promise(res => setTimeout(() => res("slow"), old ? 3500 : 6000))]);
   if (r === "slow") { later(live.catch(() => {})); r = null; }
   if (r && r.status < 500) return json(r.body || "null", r.status);
   if (old) return json(await old.text(), 200, { "x-pc-stale": "1" });
