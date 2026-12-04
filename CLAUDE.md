@@ -382,6 +382,28 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   left from 561 to 719px, no menu words and no Menu from 1000 to 1099px) and the 56px against 72px header: the same
   fixes when the owner asks. Headless Chromium measures app pages 15px narrower than server pages
   (`scrollbar-gutter:stable` with hidden scrollbars): not a jump a visitor sees.
+  Haul Helper's own parts since 4 Dec 2026 (owner, one batch of requests on the preview). All in niche.js. Bob
+  Grisch's site, made from this entry, follows what is in the skin (five finds a row, the header search field, the
+  card's and the tour's look, in his ink) and takes the photo buttons and the count (`BOB_PATCHES`); it does not take
+  the tour's Oopbuy patches, the category cards or the extension. Checked on a local build of his site that day.
+  The sign-up card ("make this way smaller": the opt-in row is 10px; "make the signup steps look even nicer"): the
+  site's mark over the name, filled fields with a blue ring, a blue progress bar, numbered icon tiles joined by a line
+  on "How ordering works", a segmented fit control, the agents' own logos, the offer as a soft blue card, the choices
+  as one grouped card. The tour always opens on Oopbuy with a blue frame and a check ("why does it auto selected this,
+  make it autoselected oopbuy and make oopbuy highlited": his browser had an older pick; `TOUR_PATCHES`), and its end
+  has a drawn check, blue confetti and a glowing "Show my finds" ("some kind of checkmark animation or something
+  satisfying"). Five finds a row from 1240px, four from 900px ("more products per row"). Round buttons beside a
+  find's photo step through its photos ("make bottons on the side of the photos": `GAL_PATCHES`, `.g-nav`; the app's
+  find view only, a server /product page has none). The header has a search field from 1000px, as on Puro Classico
+  ("make search here work the same"). The categories are soft cards with the app's category photos ("make these look
+  better and more highlited and show more what they actually are": `REP_CATS`; Bob's keeps the words, `WORD_CATS`,
+  since those photos show finds that are not his). The extension has its page here ("add a section for the google
+  extension itself on the site"): `ext: true`, `extPage` (/extension in the site's look, its own canonical and
+  sitemap line, the zip served here; the privacy policy stays on the main site, since it names the address the
+  extension asks), a word in both menus, a line over the home page's title (not on phones, where it cannot be
+  installed), a line in the about block, the footer and the home page's questions. `EXT` holds the version and the
+  zip: keep it in step with extension.html (the test checks), and put the Chrome Web Store address in `EXT.store`
+  when the listing is live. A site's own patches of the app are `patches` in SITES (the test counts them per site).
   The phone header is one row (2 Dec 2026): at 360px the globe wrapped under the name, in Norwegian from 375px, in French
   from 390px, and on a first visit the header jumped when the serif arrived (layout shift 0.35). The name keeps its width
   whatever font shows it, the search takes the free room, and "Sign in" (or a member's name) becomes a figure when its

@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n29";
+export const NICHE_VER = "n30";
 export const MAIN = "https://www.puroclassico.com";
 
 // ---------------------------------------------------------------- styles
@@ -144,6 +144,7 @@ const SITES = [{
     ["How do I order a find?", "Open a find and tap Buy. It opens on your shopping agent (Oopbuy, KakoBuy, MyCNBox and more) with the item ready. The agent buys it from the seller, photographs it at its warehouse and ships it to you."],
     ["What are QC photos?", "Real photos of an item taken at the agent's warehouse before it ships. They show what buyers got, so you can check the stitching, the colour and the logo before you order."],
     ["Is Haul Helper free?", "Yes. You pay your agent for the item and shipping only. Links to agents are affiliate links: we may earn a commission if you order, at no extra cost to you."],
+    ["Is there a browser extension?", "Yes. Haul Helper for Chrome and Edge shows buyer QC photos and a one-click agent link on Taobao, Weidian, 1688 and Tmall item pages. It is free and needs no account."],
   ],
   hint: "Try Moncler or Jordan 4",
   // the sign-up card and sign-in sheet (owner, 3 Dec 2026: "make it have a full email system"): its own list and sender,
@@ -158,7 +159,8 @@ const SITES = [{
   icons: { fav: "/img/niche/haulhelper-favicon.png", apple: "/img/niche/haulhelper-180.png", i192: "/img/niche/haulhelper-192.png", i512: "/img/niche/haulhelper-512.png", og: "/img/niche/haulhelper-og.png" },
   display: SANS,
   skin: site => REP_SKIN,
-  patches: () => COUNT_PATCHES,
+  patches: () => REP_PATCHES,
+  ext: true,   // the browser extension has its page here (extPage below): it carries this site's name
   light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
 --line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
 --fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#0077ED;--accent:#0071E3;--brand-red:#0071E3;--brand-red-hover:#0077ED;
@@ -184,7 +186,7 @@ const SITES = [{
 // site has none of these finds). `agent`: one agent, every Buy opens it (the build sets the app's LOCK_AGENT and his
 // code). The general site's look in white and ink, without its mark and blue. No `acct`: no sign-in, stars or tour.
 { const rep = SITES.find(s => s.key === "repsheet"), BOB = 'data-niche="bob"';
-  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy",
+  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy", ext: false, patches: () => BOB_PATCHES,
     // his sign-up card (the offer as his link in bio names it, read 3 Dec 2026) and his own list
     acct: { ...rep.acct, gate_h: "Get 40% off shipping", gate_sub: "Sign up free. We email you Bob's Litbuy code for 40% off shipping and new-user coupons, and his best new finds every week." },
     joined: "You're in. Your Litbuy code is on its way to your inbox.",
@@ -207,8 +209,8 @@ const SITES = [{
     hint: "Try Stussy or Jordan 4",
     words: { v9_all_p: "Every find from Bob's sheet." },
     icons: { fav: "/img/niche/bob-favicon.png", apple: "/img/niche/bob-180.png", i192: "/img/niche/bob-192.png", i512: "/img/niche/bob-512.png", og: "/img/niche/bob-og.png" },
-    skin: () => REP_SKIN.split('data-niche="repsheet"').join(BOB) +
-      `\nhtml[${BOB}] a.brand::before,html[${BOB}] header.h .w>a:first-child::before{content:none!important;display:none!important}\n` +
+    skin: () => REP_SKIN.replace(REP_CATS, WORD_CATS).split('data-niche="repsheet"').join(BOB) +
+      `\nhtml[${BOB}] a.brand::before,html[${BOB}] header.h .w>a:first-child::before,html[${BOB}] body #gate .gate-card .gate-logo-img::before{content:none!important;display:none!important}\n` +
       /* one agent: the Buy button has no menu of other agents */
       `html[${BOB}] body :is(.buy-split .buy-more,.buy-split .bs-more,.buy-dd .buy-dd-btn,.bb-more){display:none!important}\n`,
     light: rep.light.replace("--fill:#0071E3;--fill-ink:#FFFFFF;--fill-hover:#0077ED;--accent:#0071E3;--brand-red:#0071E3;--brand-red-hover:#0077ED", "--fill:#111113;--fill-ink:#FFFFFF;--fill-hover:#2C2C31;--accent:#111113;--brand-red:#111113;--brand-red-hover:#2C2C31"),
@@ -344,6 +346,10 @@ ${N} #afx-code::placeholder{color:var(--line-2)!important;opacity:1}
 // are Puro Classico's: here the first page is the app, which holds only the site's finds.
 export function nicheRedirect(site, path) {
   let m;
+  // the extension's page and its zip are this site's own on a site with `ext`; its privacy policy stays one page, on the
+  // main site (it names the address the extension really asks, which the name swap would change)
+  if (site.ext && /^\/extension(\.html|\/haul-helper-v[\d.]+\.zip)?\/?$/.test(path)) return null;
+  if (site.ext && /^\/extension\/privacy(\.html)?\/?$/.test(path)) return MAIN + "/extension/privacy";
   if (/^\/(partner|admin|stats|reddit|links|extension|archive-stats|lab|feed)(\/|\.html|$)/.test(path)) return "/";
   if (/^\/about\/?$/.test(path)) return MAIN + "/about";   // who runs the sites: one page, on the main site
   // a site with one agent (`agent`): the other agents' spreadsheets are not its pages
@@ -1097,6 +1103,43 @@ ${N} footer .seo-disc a{display:inline!important;color:inherit!important;text-de
 // chosen one, rounded photo tiles, round buttons. White and near black, and one blue for the main action (`--fill`).
 // --rs-r: what the shared look's square corners become on this site (faced() below swaps them for this variable).
 const R = `html[data-niche="repsheet"] body`, RH = `html[data-niche="repsheet"]`;
+// the site's mark (the extension's: extensions/haul-helper/tools/icons.js): in the header and on the sign-up card
+const HH_MARK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234AA3FF'/%3E%3Cstop offset='1' stop-color='%230A66F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14.5' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='4.6'%3E%3Cpath d='M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25'/%3E%3Cpath d='M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25'/%3E%3Cpath d='M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39'/%3E%3Cpath d='M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39'/%3E%3Cpath d='M24.5 32.5l5.2 5.2L40 26.8' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E")`;
+// The category row has two looks. The general site's: soft cards with the app's category photos. Bob Grisch's site keeps
+// the row of words (WORD_CATS): those photos show finds that are not in his sheet (his site has only his products).
+const REP_CATS = `/* the categories: soft cards with a picture of what is inside (owner, 4 Dec 2026, on the row of grey words: "make
+   these look better and more highlited and show more what they actually are"). The app's own category photos
+   (/img/cat/), which the shared look hides. The chosen one has the site's colour around it. */
+${R} .v9-cats{padding:28px 0 12px!important}
+${R} .v9-cat-row{gap:10px!important;justify-content:center!important}
+${R} .v9-cat{flex:1 1 0!important;min-width:100px!important;max-width:164px;flex-direction:column!important;align-items:center!important;gap:9px!important;padding:14px 6px 13px!important;border-radius:20px!important;background:var(--surface-2)!important;box-shadow:inset 0 0 0 0 var(--fill);transition:background-color .2s ease,box-shadow .2s ease}
+${R} .v9-cat .v9-cat-ic{display:grid!important;place-items:center;width:60px!important;height:60px!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;transform:none!important;overflow:visible!important}
+${R} .v9-cat-ph img{width:100%!important;height:100%!important;object-fit:contain;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s ease!important}
+${R} .v9-cat-l{font:600 13.5px/1.2 ${SANS}!important;letter-spacing:-.008em!important;text-transform:none!important;opacity:1!important;color:var(--ink)!important;text-decoration:none!important;transition:color .2s ease}
+@media (hover:hover){${R} .v9-cat:hover{background:color-mix(in srgb,var(--ink) 8%,var(--ground))!important}${R} .v9-cat:hover .v9-cat-ph img{transform:translateY(-3px) scale(1.07)}}
+${R} .v9-cat-ph img[src*="/img/cat/headwear."]{width:84%!important;height:84%!important}
+${R} .v9-cat-ph img[src*="/img/cat/outerwear."]{width:92%!important;height:92%!important}
+${R} .v9-cat:active .v9-cat-ph img{transform:scale(.95)}
+${R} .v9-cat.is-on{background:color-mix(in srgb,var(--fill) 9%,var(--ground))!important;box-shadow:inset 0 0 0 2px var(--fill)}
+${R} .v9-cat.is-on .v9-cat-l{color:var(--accent)!important}
+${R} .v9-cat:focus-visible{outline:2px solid var(--fill)!important;outline-offset:2px}
+${RH}[data-theme="dark"] body .v9-cat:not(.is-on){background:#27272A!important}
+@media (prefers-color-scheme:dark){${RH}:not([data-theme="light"]) body .v9-cat:not(.is-on){background:#27272A!important}}
+@media (hover:hover){${RH}[data-theme="dark"] body .v9-cat:not(.is-on):hover{background:#333337!important}}
+@media (max-width:640px){${R} .v9-cats{padding:20px 0 8px!important}${R} .v9-cat-row{gap:8px!important}${R} .v9-cat{flex:0 0 84px!important;min-width:84px!important;padding:12px 4px 11px!important;border-radius:18px!important;gap:7px!important}${R} .v9-cat .v9-cat-ic{width:46px!important;height:46px!important}${R} .v9-cat-l{font-size:12.5px!important}}
+@media (prefers-reduced-motion:reduce){${R} .v9-cat-ph img{transition:none!important;transform:none!important}}
+`;
+const WORD_CATS = `/* the categories: words, a soft pill under the one you point at, ink under the chosen one */
+${R} .v9-cats{padding:22px 0 2px!important}
+${R} .v9-cat-row{gap:4px!important}
+${R} .v9-cat{padding:10px 16px!important;border-radius:999px!important;transition:background .15s ease}
+${R} .v9-cat-l{font:500 14.5px/1 ${SANS}!important;letter-spacing:-.005em!important;text-transform:none!important;opacity:.74}
+@media (hover:hover){${R} .v9-cat:hover{background:var(--surface-2)!important}${R} .v9-cat:hover .v9-cat-l{opacity:1}}
+${R} .v9-cat.is-on{background:var(--fill)!important}
+${R} .v9-cat.is-on .v9-cat-l{color:var(--fill-ink)!important;opacity:1;text-decoration:none!important}
+@media (max-width:640px){${R} .v9-cat-row{gap:2px!important}}
+@media (min-width:640.02px) and (max-width:819.98px){${R} .v9-cat{padding-inline:13px!important}}
+`;
 const REP_SKIN = `
 /* ---- Rep Spreadsheet: its own shapes ---- */
 ${RH}{--rs-r:12px;--rs-b:14px;--rs-c:24px}
@@ -1129,7 +1172,7 @@ html[data-niche="repsheet"][data-sp] body .hero h1.spx-h1{font-weight:680!import
 /* header: the mark and the name on the left, bold. The mark is the extension's (extensions/haul-helper/tools/icons.js) */
 ${RH} a.brand::after,${RH} header.h .w>a:first-child::after{font:700 19px/1 ${SANS};letter-spacing:-.035em}
 ${RH} a.brand,${RH} header.h .w>a:first-child{display:inline-flex!important;align-items:center!important;gap:9px!important}
-${RH} a.brand::before,${RH} header.h .w>a:first-child::before{content:"";flex:none;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234AA3FF'/%3E%3Cstop offset='1' stop-color='%230A66F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14.5' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='4.6'%3E%3Cpath d='M15 25v-5.5a4.5 4.5 0 0 1 4.5-4.5H25'/%3E%3Cpath d='M39 15h5.5a4.5 4.5 0 0 1 4.5 4.5V25'/%3E%3Cpath d='M49 39v5.5a4.5 4.5 0 0 1-4.5 4.5H39'/%3E%3Cpath d='M25 49h-5.5a4.5 4.5 0 0 1-4.5-4.5V39'/%3E%3Cpath d='M24.5 32.5l5.2 5.2L40 26.8' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+${RH} a.brand::before,${RH} header.h .w>a:first-child::before{content:"";flex:none;width:26px;height:26px;background:${HH_MARK} center/contain no-repeat}
 @media (max-width:999px){${RH} a.brand,${RH} header.h .w>a:first-child{gap:8px!important}${RH} a.brand::before,${RH} header.h .w>a:first-child::before{width:24px;height:24px}}
 @media (min-width:1000px){
   ${R} .mast-row>a.brand,${R} header.h .w>a:first-child{position:static!important;transform:none!important;margin:0 40px 0 0!important}
@@ -1150,16 +1193,18 @@ ${R} :is(.v9-hero-search,.spx-form) input:not(:placeholder-shown)~:is(.v9-s-go,.
 ${R} .pcs-ov .pcs-fld{height:48px!important;padding:0 18px!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--surface-2)!important}
 ${R} .pcs-ov .pcs-fld:focus-within{border-color:var(--line-2)!important}
 ${R} .pcs-ov .pcs-fld>svg{display:block!important;flex:none;width:18px;height:18px;margin-right:10px;color:var(--muted)}
-/* the categories: words, a soft pill under the one you point at, ink under the chosen one */
-${R} .v9-cats{padding:22px 0 2px!important}
-${R} .v9-cat-row{gap:4px!important}
-${R} .v9-cat{padding:10px 16px!important;border-radius:999px!important;transition:background .15s ease}
-${R} .v9-cat-l{font:500 14.5px/1 ${SANS}!important;letter-spacing:-.005em!important;text-transform:none!important;opacity:.74}
-@media (hover:hover){${R} .v9-cat:hover{background:var(--surface-2)!important}${R} .v9-cat:hover .v9-cat-l{opacity:1}}
-${R} .v9-cat.is-on{background:var(--fill)!important}
-${R} .v9-cat.is-on .v9-cat-l{color:var(--fill-ink)!important;opacity:1;text-decoration:none!important}
-@media (max-width:640px){${R} .v9-cat-row{gap:2px!important;padding:0 10px!important}}
-/* the finds: rounded tiles, the name and the price */
+/* the extension's line over the home page's title (EXT_CHIP): not on phones, where it cannot be installed */
+${R} .xt-chip{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 auto 24px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--surface-2);color:var(--ink)!important;font:500 13px/1 ${SANS};text-decoration:none!important;transition:background-color .2s ease}
+${R} .xt-chip i{flex:none;width:22px;height:22px;background:${HH_MARK} center/contain no-repeat}
+${R} .xt-chip b{font-weight:600}
+${R} .xt-chip em{font-style:normal;color:var(--muted)}
+${R} .xt-chip svg{flex:none;color:var(--muted);transition:transform .2s ease}
+@media (hover:hover){${R} .xt-chip:hover{background:color-mix(in srgb,var(--ink) 8%,var(--ground))}${R} .xt-chip:hover svg{transform:translateX(2px)}}
+@media (max-width:640px){${R} .xt-chip{display:none}}
+@media (min-width:640.02px){html:not(.hub)[data-niche="repsheet"] body .hero .v9-hero-in:has(.xt-chip){padding-top:clamp(28px,5vh,72px)!important}}
+${R} #seo .seo-ext{margin-top:10px!important}
+${R} #seo .seo-ext a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+${REP_CATS}/* the finds: rounded tiles, the name and the price */
 ${R} ${G}{gap:40px 20px!important}
 ${R} ${G}>.card .thumb{border-radius:20px!important}
 ${R} ${G}>.card .body{padding:13px 4px 0!important;gap:4px 10px!important}
@@ -1205,6 +1250,7 @@ ${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28
 @media (min-width:560.02px){${R} .mast-row{height:72px!important;min-height:72px!important;padding-block:0!important}}
 @media (min-width:1000px) and (max-width:1099.98px){
   ${R} .v9-nav>.v9-nl:not([href="/guides"]),${R} header.h nav>a:not([href="/guides"]){display:flex!important}
+  ${R} :is(.v9-nl,header.h nav>a){margin-right:19px!important}   /* four words since "Extension" (4 Dec 2026): in French the globe stood 11px outside at 1000px */
 }
 /* tablets, the parts under the header. One filter control: the words in a row from 561px (the phone's Filters button
    and its deck stayed above them up to 760px), and the count with them from 720px, where it fits. Without the deck the row sticks to the top of the screen when
@@ -1217,13 +1263,13 @@ ${R} main .g>.c .cbuy{display:inline-flex!important;align-items:center;height:28
 @media (min-width:560.02px) and (max-width:719.98px){${R} .filters-row .count{display:none!important}${R} .filters-row{column-gap:18px!important}}
 ${R} .filters-row{scroll-padding-inline:22px}
 @media (max-width:1099.98px){
-  ${R} .v9-cat-row{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none;margin-inline:-24px!important;padding:0 22px!important;scroll-padding-inline:22px}
+  ${R} .v9-cat-row{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none;margin-inline:-24px!important;padding:2px 22px!important;scroll-padding-inline:22px}
   ${R} .v9-cat-row::-webkit-scrollbar{display:none}
   ${R} .v9-cat-row>:first-child{margin-left:auto!important}
   ${R} .v9-cat-row>:last-child{margin-right:auto!important}
 }
 @media (max-width:560px){${R} .v9-cat-row{margin-inline:-16px!important}}
-@media (min-width:640.02px) and (max-width:819.98px){${R} .v9-cat{padding-inline:13px!important}}
+@media (min-width:1100px){${R} .v9-cat-row{margin-inline:-2px!important}}
 /* how to order: the offer is a soft card and its Copy a pill (both kept the square ink frame: their corners are set
    without !important, which faced() does not turn) */
 ${R} .nh .nh-offer{padding:28px 28px 24px!important;border:0!important;border-radius:24px!important;background:var(--surface-2)!important}
@@ -1243,7 +1289,193 @@ ${R} main :is(.faq>details,aside.sx,nav.toc,aside.ga-how,section.ga-end,.tk-flow
 ${R} main aside.sx .sx-r{display:block!important;margin:20px 0 0!important}
 ${R} main aside.sx .sx-f{display:none!important}
 ${R} main aside.sx .sx-b{display:inline-flex!important;align-items:center;height:46px;padding:0 24px!important;border:0!important;border-radius:999px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:600 14.5px/1 ${SANS}!important;text-decoration:none!important;transition:background .15s ease}
-@media (hover:hover){${R} main aside.sx .sx-b:hover{background:var(--fill-hover)!important}}`;
+@media (hover:hover){${R} main aside.sx .sx-b:hover{background:var(--fill-hover)!important}}
+/* ---- owner, 4 Dec 2026 ---- */
+/* the card's opt-in line is small print ("make this way smaller"): 10px beside a 10px box (13px and 15px: the line was
+   as wide as the button over it). It keeps 24px of height to tap. One more name than the shared card's rules, which
+   come later in the page. */
+${R} #gate label.gate-optin{min-height:24px;margin-top:6px!important;gap:5px!important;font-size:10px!important;line-height:1.2!important}
+${R} #gate label.gate-optin input{width:10px!important;height:10px!important}
+${R} #gate #gate-guest{margin-top:2px!important}
+/* the tour's agent step ("make it autoselected oopbuy and make oopbuy highlited"): the chosen agent wears the site's
+   colour, a 2px frame, a light tint and a check; the recommended one keeps a tinted frame and its label as a filled
+   pill also when another agent is chosen. (The tour always starts on the default agent: TOUR_PATCHES.) */
+${R} #tut-pop .tw-t{transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .12s ease!important}
+${R} #tut-pop .tw-t.on{border-color:var(--fill)!important;box-shadow:inset 0 0 0 1px var(--fill)!important;background:color-mix(in srgb,var(--fill) 8%,transparent)!important}
+@media (hover:hover){${R} #tut-pop .tw-t:not(.on):hover{border-color:color-mix(in srgb,var(--fill) 45%,var(--line-2))!important;background:var(--surface-2)!important}}
+${R} #tut-pop .tw-t.on::after{display:block!important;top:7px!important;right:7px!important;width:16px!important;height:16px!important;margin:0!important;background:var(--fill)!important;animation:hh-pop .3s cubic-bezier(.2,.9,.3,1.35) both}
+${R} #tut-pop .tw-t.on::before{display:block!important;top:7px!important;right:7px!important;width:16px!important;height:16px!important;margin:0!important;background:var(--fill-ink)!important;-webkit-mask-size:10px 10px!important;mask-size:10px 10px!important;animation:hh-pop .3s cubic-bezier(.2,.9,.3,1.35) both}
+${R} #tut-pop #tw-ag .tw-t.tw-feat{padding:26px 62px 22px 20px!important;border-color:color-mix(in srgb,var(--fill) 36%,var(--line-2))!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat.on{border-color:var(--fill)!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat .tw-badge{top:-11px!important;left:16px!important;padding:0 10px!important;border-radius:999px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:600 11.5px/22px ${SANS}!important;letter-spacing:0!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat.on::after{top:50%!important;right:18px!important;width:26px!important;height:26px!important;margin-top:-13px!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat.on::before{top:50%!important;right:18px!important;width:26px!important;height:26px!important;margin-top:-13px!important;background:var(--fill-ink)!important;-webkit-mask-size:14px 14px!important;mask-size:14px 14px!important}
+@keyframes hh-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+/* the finish ("some kind of checkmark animation or something satisfying when you finish the signup process"): the
+   app's check is back, in the site's colour: it pops in, draws itself and a ring runs out from it, with one soft burst
+   of confetti (TOUR_PATCHES gives it the site's colours); then the title, each row and each find rise in, one after
+   another, and the button last. */
+${R} #tut-pop .tw-ok{display:block!important;width:56px!important;height:56px!important;margin:4px 0 16px}
+${R} #tut-pop .tw-ok circle{fill:var(--fill)}
+${R} #tut-pop .tw-ok path{stroke:var(--fill-ink)}
+${R} #tut-pop .tw-ok::after{border-color:var(--fill)}
+${R} #tut-pop .tw-confetti{display:block!important}
+${R} #tut-pop .tw-end-hd{align-items:center!important;text-align:center!important}
+${R} #tut-pop .tw-end-hd h2{margin:0 0 8px!important}
+${R} #tut-pop .tw-end.play .tw-end-hd h2{animation-delay:.24s}
+${R} #tut-pop .tw-end.play .tw-end-hd .tw-lead{animation-delay:.3s}
+${R} #tut-pop .tw-end.play .tw-sum{animation-delay:.36s}
+${R} #tut-pop .tw-end.play .tw-sum li{animation:tw-up .42s ease-out both;animation-delay:calc(.4s + var(--hh-i,0)*.07s)}
+${R} #tut-pop .tw-sum li:nth-child(2){--hh-i:1}
+${R} #tut-pop .tw-sum li:nth-child(3){--hh-i:2}
+${R} #tut-pop .tw-sum li:nth-child(4){--hh-i:3}
+${R} #tut-pop .tw-end.play .tw-pick{animation-delay:.6s}
+${R} #tut-pop .tw-end.play .tw-pf{animation:hh-rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.66s + var(--hh-i,0)*.06s)}
+${R} #tut-pop .tw-pf:nth-child(2){--hh-i:1}
+${R} #tut-pop .tw-pf:nth-child(3){--hh-i:2}
+${R} #tut-pop .tw-pf:nth-child(4){--hh-i:3}
+${R} #tut-pop .tw-pf:nth-child(5){--hh-i:4}
+${R} #tut-pop .tw-pf img{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){${R} #tut-pop .tw-pf:hover img{transform:scale(1.04)}}
+@keyframes hh-rise{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+/* "Show my finds" ("make some kind of animation on this button"): the button is there from the start; once the page
+   has landed it swells once, then a soft light runs across it every few seconds and its arrow leans forward with it.
+   It lifts under the pointer and gives when pressed. (No fill mode on the swell: a finished animation that kept its
+   last frame would hold the button's transform against the pointer rules.) */
+${R} #tut-pop .tw-foot.end [data-act="next"]{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 10px 26px -12px color-mix(in srgb,var(--fill) 70%,transparent)!important;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background-color .15s ease!important;animation:hh-btn .6s cubic-bezier(.3,.7,.3,1) 1.05s}
+${R} #tut-pop .tw-foot.end [data-act="next"]::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.34) 50%,transparent 68%);transform:translateX(-120%);animation:hh-sheen 3.6s cubic-bezier(.4,0,.2,1) 1.2s infinite;pointer-events:none}
+${R} #tut-pop .tw-foot.end [data-act="next"] svg{animation:hh-nudge 3.6s cubic-bezier(.4,0,.2,1) 1.2s infinite}
+${R} #tut-pop .tw-foot.end [data-act="next"]:active{transform:scale(.975)!important}
+@media (hover:hover){
+  ${R} #tut-pop .tw-foot.end [data-act="next"]:hover{transform:translateY(-1px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--fill) 85%,transparent)!important}
+  ${R} #tut-pop .tw-foot.end [data-act="next"]:hover svg{animation:none;transform:translateX(5px)}
+}
+@keyframes hh-btn{0%,100%{transform:none}45%{transform:scale(1.03)}}
+@keyframes hh-sheen{0%{transform:translateX(-120%)}36%,100%{transform:translateX(120%)}}
+@keyframes hh-nudge{0%,8%{transform:none}22%{transform:translateX(5px)}36%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  ${R} #tut-pop .tw-t.on::before,${R} #tut-pop .tw-t.on::after,${R} #tut-pop .tw-end.play :is(.tw-sum li,.tw-pf),${R} #tut-pop .tw-foot.end [data-act="next"],${R} #tut-pop .tw-foot.end [data-act="next"] svg{animation:none!important;opacity:1}
+  ${R} #tut-pop .tw-foot.end [data-act="next"]::after{display:none}
+}
+/* the header's search is a field, as on Puro Classico ("make search here work the same as it does on puroclassico"):
+   you type in the header and the results open under it. It was the word "Search", which opened a box in the middle of
+   the page. From 1000px, where the header shows its words; under that the icon opens the search sheet as before. The
+   results hang from the field's right edge (the field stands on the right, the app's box starts at its left edge). */
+@media (min-width:1000px){
+  ${R} .pcs-hd{position:relative!important;display:block!important;flex:0 1 280px!important;width:auto!important;min-width:170px!important;margin:0 0 0 auto!important}
+  ${R} .pcs-hf{display:flex!important;align-items:center!important;gap:9px!important;box-sizing:border-box!important;width:100%!important;height:40px!important;min-width:0!important;padding:0 9px 0 15px!important;border:1px solid transparent!important;border-radius:999px!important;background:var(--surface-2)!important;color:var(--muted)!important;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+  ${R} .pcs-hf:focus-within{background:var(--surface)!important;border-color:var(--line-2)!important;box-shadow:0 6px 24px rgba(0,0,0,.08)!important}
+  ${R} .pcs-hf>svg{display:block!important;flex:none;width:17px!important;height:17px!important}
+  ${R} .pcs-hi{font:400 14.5px/1 ${SANS}!important;letter-spacing:-.005em}
+  ${R} .pcs-hb{display:none!important}
+  ${R} .pcs-hd .pcs-kbd{border-radius:7px!important;border-color:var(--line-2)!important;background:var(--ground);font:500 11px/18px ${SANS}!important}
+  ${R} .pcs-hd .pcs-panel{left:auto!important;right:0!important;width:min(560px,100vw - 44px)!important;padding:8px!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 24px 60px -24px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.05)!important}
+}
+/* five finds a row on a desktop ("i think we maybe show should more products per row"): the sheet and the same sheet
+   under an open find. Four from 900px (it was three up to 1100px), three from 701px, two on a phone. */
+@media (min-width:1240px){${R} ${G}{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:36px 18px!important}}
+@media (min-width:900px) and (max-width:1239.98px){${R} ${G}{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:36px 18px!important}}
+/* a find's photo: round buttons on its two sides step through the photos of the view, the listing's or the QC photos
+   ("make bottons on the side of the photos to scroll to the left and to the rigth"; GAL_PATCHES puts them in and
+   shows them when the view has more than one photo) */
+${R} #drawer .gmain .g-nav{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:40px;height:40px;margin:-20px 0 0;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#111113;box-shadow:0 1px 2px rgba(0,0,0,.1),0 8px 22px -8px rgba(0,0,0,.32);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .15s ease,box-shadow .15s ease}
+${R} #drawer .gmain .g-nav[hidden]{display:none!important}
+${R} #drawer .gmain .g-prev{left:12px}
+${R} #drawer .gmain .g-next{right:12px}
+${R} #drawer .gmain .g-nav svg{width:20px;height:20px}
+${R} #drawer .gmain .g-nav:active{transform:scale(.92)}
+${R} #drawer .gmain .g-nav:focus-visible{outline:2px solid var(--fill);outline-offset:2px}
+@media (hover:hover){${R} #drawer .gmain .g-nav:hover{background:#FFFFFF;transform:scale(1.06);box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 26px -8px rgba(0,0,0,.4)}}
+@media (max-width:700px){${R} #drawer .gmain .g-nav{width:36px;height:36px;margin-top:-18px}${R} #drawer .gmain .g-prev{left:8px}${R} #drawer .gmain .g-next{right:8px}}
+/* ---- the sign-up card and every step of the tour, nicer (owner, 4 Dec 2026: "make the signup steps look even nicer") ----
+   The card: the site's mark over the name, the email as a filled field with a soft ring. The tour: a slim progress bar
+   beside the close button, word buttons with a soft pill under the pointer, "How ordering works" as four icon tiles on
+   a line, the size fields filled and the fit as a segmented control, the agents with their logos, the offer as a soft
+   card in the site's colour, the summary as one grouped card. The card's rules carry one class or id more than the
+   shared ones, which come later in the page (acctCss). */
+${R} #gate .gate-card .gate-logo{margin:0 0 18px!important}
+${R} #gate .gate-card .gate-logo-img{display:inline-flex!important;flex-direction:column;align-items:center;gap:12px}
+${R} #gate .gate-card .gate-logo-img::before{content:"";width:52px;height:52px;background:${HH_MARK} center/contain no-repeat;filter:drop-shadow(0 10px 14px rgba(10,102,240,.26))}
+${R} #gate .gate-card #gate-email-input,${R} #auth-modal .sheet #auth-email{height:52px!important;padding:0 16px!important;border:1px solid transparent!important;border-radius:14px!important;background:var(--surface-2)!important;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+${R} #gate .gate-card #gate-email-input:focus,${R} #auth-modal .sheet #auth-email:focus{background:var(--surface)!important;border-color:var(--fill)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--fill) 16%,transparent)!important}
+${R} #gate .gate-card #gate-email-send,${R} #auth-modal .sheet #auth-send{height:52px!important}
+${R} :is(#gate,#auth-modal) #afx-code{height:60px!important;border:1px solid transparent!important;border-radius:16px!important;background:var(--surface-2)!important;font:600 28px/1 ${SANS}!important;letter-spacing:.3em!important;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+${R} :is(#gate,#auth-modal) #afx-code:focus{background:var(--surface)!important;border-color:var(--fill)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--fill) 16%,transparent)!important}
+/* the tour's frame */
+${R} #tut-pop .tw-prog{height:4px!important;margin:24px 62px 0 32px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+${R} #tut-pop .tw-prog i{border-radius:999px!important;background:var(--fill)!important;transition:width .5s cubic-bezier(.3,.7,.2,1)!important}
+${R} #tut-pop .tw-x{top:4px!important;right:8px!important;border-radius:999px!important}
+${R} #tut-pop .tw-body{padding-top:22px!important}
+${R} #tut-pop .tw-step h2{margin-right:0!important}
+${R} #tut-pop .tw-step h2:focus,${R} #tut-pop .tw-step h2:focus-visible{outline:0!important;box-shadow:none!important}
+${R} #tut-pop :is(.tw-btn.tw-ghost,.tw-text,.tw-unit,.tw-chg,.tw-toggle){min-height:44px!important;padding-inline:14px!important;border-radius:999px!important;font-weight:500!important;text-decoration:none!important;transition:color .15s ease,background-color .15s ease}
+@media (hover:hover){${R} #tut-pop :is(.tw-btn.tw-ghost,.tw-text,.tw-unit,.tw-chg,.tw-toggle):hover{background:var(--surface-2)!important}}
+${R} #tut-pop .tw-foot :is(.tw-text:first-child,.tw-btn.tw-ghost){margin-left:-14px!important}
+${R} #tut-pop #tw-ag .tw-toggle{margin-top:14px!important;padding-inline:18px!important;background:var(--surface-2)!important;color:var(--ink)!important}
+@media (hover:hover){${R} #tut-pop #tw-ag .tw-toggle:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)!important}}
+@media (max-width:560px){${R} #tut-pop .tw-prog{margin-left:20px;margin-right:58px}${R} #tut-pop .tw-body{padding-top:20px!important}${R} #tut-pop .tw-seg button{padding:0 12px!important}${R} #tut-pop .tw-unit{padding-inline:8px!important}}
+${R} #tut-pop .tw-unit{white-space:nowrap}
+${R} #tut-pop .tw-res .tx{text-align:left}
+/* how ordering works: an icon tile with its number, the tiles joined by a line; the rows come in one after another */
+${R} #tut-pop .tw-how{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:4px 0 0!important;border-top:0!important}
+${R} #tut-pop .tw-how li{position:relative;grid-template-columns:46px minmax(0,1fr)!important;column-gap:16px!important;align-items:start!important;padding:9px 0!important;border-bottom:0!important;font:600 15.5px/1.35 ${SANS}!important;animation:hh-rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--hh-i,0)*.07s)}
+${R} #tut-pop .tw-how li:nth-child(2){--hh-i:1}
+${R} #tut-pop .tw-how li:nth-child(3){--hh-i:2}
+${R} #tut-pop .tw-how li:nth-child(4){--hh-i:3}
+${R} #tut-pop .tw-how li:not(:last-child)::after{content:"";position:absolute;left:22.5px;top:61px;bottom:-13px;width:1px;background:var(--line-2)}
+${R} #tut-pop .tw-how .ic-t{position:relative;display:grid!important;grid-row:1/span 2;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--fill) 10%,transparent);color:var(--accent)}
+${R} #tut-pop .tw-how .ic-t svg{display:block!important;width:22px;height:22px}
+${R} #tut-pop .tw-how .tw-num{position:absolute!important;top:-5px;left:-5px;grid-row:auto!important;box-sizing:border-box;min-width:19px!important;height:19px!important;padding:0 5px!important;border-radius:999px!important;background:var(--fill)!important;color:var(--fill-ink)!important;box-shadow:0 0 0 2.5px var(--ground)!important;font:600 11px/19px ${SANS}!important;text-align:center!important}
+${R} #tut-pop .tw-how li small{margin-top:3px!important;font:400 14px/1.45 ${SANS}!important}
+/* your size: filled fields, the fit as a segmented control, the suggestion on a soft card */
+${R} #tut-pop .tw-hw{gap:12px!important}
+${R} #tut-pop .tw-fld{gap:8px!important;font:500 13px/1 ${SANS}!important;letter-spacing:0!important;text-transform:none!important}
+${R} #tut-pop .tw-inb{height:52px!important;padding:0 16px!important;border:1px solid transparent!important;border-radius:14px!important;background:var(--surface-2)!important;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+${R} #tut-pop .tw-inb:focus-within{background:var(--surface)!important;border-color:var(--fill)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--fill) 16%,transparent)}
+${R} #tut-pop .tw-inb input{font:600 17px/1 ${SANS}!important}
+${R} #tut-pop .tw-seg{gap:2px!important;padding:3px!important;border-radius:999px!important;background:var(--surface-2)!important}
+${R} #tut-pop .tw-seg button{min-height:36px!important;padding:0 16px!important;border-radius:999px!important;color:var(--muted)!important;font-weight:500!important;text-decoration:none!important;transition:color .15s ease,background-color .15s ease,box-shadow .15s ease}
+${R} #tut-pop .tw-seg button[aria-pressed="true"]{background:var(--hh-seg,#FFFFFF)!important;color:var(--ink)!important;font-weight:600!important;text-decoration:none!important;box-shadow:0 1px 2px rgba(0,0,0,.1),0 3px 10px -3px rgba(0,0,0,.16)}
+${RH}[data-theme="dark"] body #tut-pop{--hh-seg:#3A3A3E}
+@media (prefers-color-scheme:dark){${RH}:not([data-theme="light"]) body #tut-pop{--hh-seg:#3A3A3E}}
+${R} #tut-pop .tw-res{margin:14px 0 22px!important;padding:12px 14px!important;border:0!important;border-radius:16px!important;background:var(--surface-2)!important;transition:background-color .2s ease}
+${R} #tut-pop .tw-res:not(.empty){background:color-mix(in srgb,var(--fill) 9%,transparent)!important}
+${R} #tut-pop .tw-res .sz{border-radius:12px!important;font:700 18px/1 ${SANS}!important}
+${R} #tut-pop .tw-ch{border-color:transparent!important;background:var(--surface-2)!important}
+@media (hover:hover){${R} #tut-pop .tw-ch:not([aria-pressed="true"]):hover{border-color:transparent!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important}}
+/* pick your agent: the agents' own logos */
+${R} #tut-pop #tw-ag img{display:block!important;box-shadow:none!important}
+${R} #tut-pop #tw-ag .tw-t:not(.tw-feat){min-height:96px!important;padding:14px 8px 12px!important;gap:10px!important}
+${R} #tut-pop #tw-ag .tw-t:not(.tw-feat) img{width:38px!important;height:38px!important;border-radius:11px!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat{padding:20px 62px 18px 18px!important;gap:16px!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat img{width:52px!important;height:52px!important;border-radius:14px!important}
+${R} #tut-pop #tw-ag .tw-t.tw-feat .tw-ft b{font:650 21px/1.1 ${SANS}!important;letter-spacing:-.02em!important}
+@media (max-width:560px){
+  ${R} #tut-pop #tw-ag .tw-t:not(.tw-feat){min-height:84px!important;padding:12px 8px 10px!important;gap:8px!important}
+  ${R} #tut-pop #tw-ag .tw-t:not(.tw-feat) img{width:34px!important;height:34px!important;border-radius:10px!important}
+  ${R} #tut-pop #tw-ag .tw-t.tw-feat{padding:18px 54px 16px 16px!important;gap:14px!important}
+  ${R} #tut-pop #tw-ag .tw-t.tw-feat img{width:46px!important;height:46px!important}
+}
+/* the agent account: the offer on a soft card in the site's colour */
+${R} #tut-pop .tw-tix{margin:0 0 12px!important;padding:16px 20px 14px!important;border:0!important;border-radius:20px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--fill) 10%,var(--ground)),color-mix(in srgb,var(--fill) 5%,var(--ground)))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fill) 18%,transparent)!important}
+${R} #tut-pop .tw-tix-logo{display:grid!important;width:34px!important;height:34px!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(0,0,0,.14)!important}
+${R} #tut-pop .tw-tix-name{font:650 17px/1 ${SANS}!important;letter-spacing:-.01em!important}
+${R} #tut-pop .tw-tix-tag{padding:6px 11px!important;border-radius:999px!important;background:var(--fill)!important;color:var(--fill-ink)!important;font:600 11.5px/1 ${SANS}!important;letter-spacing:0!important;text-transform:none!important}
+${R} #tut-pop .tw-tix-amt{margin-top:12px!important;font:700 52px/1 ${SANS}!important;letter-spacing:-.045em!important}
+${R} #tut-pop .tw-tix-sub{margin-top:6px!important}
+${R} #tut-pop .tw-tix-cut{margin:14px 0 12px!important}
+${R} #tut-pop .tw-su-go{margin-bottom:12px!important}
+${R} #tut-pop .tw-su-steps{gap:7px!important}
+${R} #tut-pop .tw-tix-cut{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fill) 36%,transparent) 0 6px,transparent 6px 11px)!important}
+${R} #tut-pop .tw-tix-copy{border:0!important;background:var(--ground)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--fill) 24%,transparent),0 1px 2px rgba(0,0,0,.06)!important}
+${R} #tut-pop .tw-su-steps li::before{width:22px!important;height:22px!important;border-radius:999px!important;background:color-mix(in srgb,var(--fill) 12%,transparent)!important;color:var(--accent)!important;font:600 12px/1 ${SANS}!important;place-items:center!important}
+${R} #tut-pop .tw-su-steps li.done::before{background:var(--fill)!important;color:var(--fill-ink)!important}
+/* all set: the choices as one grouped card */
+${R} #tut-pop .tw-sum{margin:0 0 16px!important;padding:0 6px 0 16px!important;border:0!important;border-radius:16px!important;background:var(--surface-2)!important}
+${R} #tut-pop .tw-sum li{min-height:40px!important;padding:2px 0!important}
+${R} #tut-pop .tw-sum li:last-child{border-bottom:0!important}
+@media (hover:hover){${R} #tut-pop .tw-sum .tw-chg:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}}
+@media (prefers-reduced-motion:reduce){${R} #tut-pop .tw-prog i{transition:none!important}${R} #tut-pop .tw-how li{animation:none!important;opacity:1}}`;
 // A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
 // place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
 const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],
@@ -1325,9 +1557,142 @@ function howTo(s, site) {
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")   // the main site's video and its steps
     .replace(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4(?:(?!<\/script>)[\s\S])*<\/script>/g, "");   // ... and its player
 }
+// The browser extension's own page on a site with `ext` (owner, 4 Dec 2026: "add a section for the google extension
+// itself on the site"). The extension carries this site's name, so the page is this site's own: its own canonical and a
+// line in its sitemap. The main site's /extension stays as it is; the words here follow it (extension.html). EXT: keep
+// the version and the zip in step with extension.html; `store` is the Chrome Web Store address once the listing is
+// live, and then the first button opens the store and the zip steps become the second way.
+export const EXT = { ver: "1.4", zip: "/extension/haul-helper-v1.4.zip", kb: 55, store: "" };
+const XT = "html[data-niche] body main.xt";
+const EXT_CSS = `<style id="xt-css">
+${XT}{max-width:1180px;margin:0 auto;padding:52px 24px 104px}
+${XT} .xt-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+${XT} .xt-k{display:inline-flex;align-items:center;height:28px;margin:0 0 18px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--fill) 10%,transparent);color:var(--accent);font:600 12.5px/1 ${SANS}}
+${XT} h1{margin:0 0 18px!important;font:600 clamp(38px,4.5vw,58px)/1.04 ${SANS}!important;letter-spacing:-.038em!important;color:var(--ink)}
+${XT} .xt-lead{max-width:44ch;margin:0;font:400 17px/1.55 ${SANS};color:var(--muted)}
+${XT} .xt-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin:30px 0 0}
+${XT} .xt-cta .btn{min-height:50px!important;padding:0 26px!important;font-size:15px!important}
+${XT} .xt-more{padding:10px 0;font:500 15px/1 ${SANS};color:var(--ink);text-decoration:none}
+@media (hover:hover){${XT} .xt-more:hover{color:var(--accent)}}
+${XT} .xt-fine{margin:16px 0 0;font:400 13px/1.5 ${SANS};color:var(--muted)}
+${XT} .xt-shot{margin:0;aspect-ratio:16/10;border-radius:24px;overflow:hidden;background:var(--surface-2);box-shadow:0 0 0 1px var(--line),0 40px 70px -40px rgba(0,0,0,.28)}
+${XT} .xt-shot img,${XT} .xt-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:0}
+${XT} .xt-sec{margin-top:104px;scroll-margin-top:96px}
+${XT} h2{margin:0 0 10px!important;padding:0!important;border:0!important;font:600 clamp(28px,3vw,38px)/1.1 ${SANS}!important;letter-spacing:-.032em!important;color:var(--ink)}
+${XT} .xt-sub{max-width:58ch;margin:0 0 32px;font:400 16px/1.6 ${SANS};color:var(--muted)}
+${XT} .xt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+${XT} .xt-card{margin:0;border-radius:24px;overflow:hidden;background:var(--surface-2)}
+${XT} .xt-pic{aspect-ratio:16/10;overflow:hidden;background:var(--surface-2)}
+${XT} .xt-card figcaption{padding:22px 24px 26px}
+${XT} .xt-card b{display:block;font:600 17px/1.3 ${SANS};letter-spacing:-.012em;color:var(--ink)}
+${XT} .xt-card span{display:block;margin-top:6px;font:400 14.5px/1.55 ${SANS};color:var(--muted)}
+${XT} .xt-two{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:64px;align-items:start}
+${XT} .xt-steps{list-style:none;margin:0;padding:0;counter-reset:xt}
+${XT} .xt-steps li{counter-increment:xt;display:grid;grid-template-columns:44px minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--line)}
+${XT} .xt-steps li:first-child{padding-top:4px}
+${XT} .xt-steps li:last-child{border-bottom:0}
+${XT} .xt-steps li::before{content:counter(xt);grid-row:1/span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:color-mix(in srgb,var(--fill) 10%,transparent);color:var(--accent);font:600 13.5px/1 ${SANS}}
+${XT} .xt-steps b{font:600 16px/1.35 ${SANS};letter-spacing:-.01em;color:var(--ink)}
+${XT} .xt-steps span{grid-column:2;margin-top:4px;font:400 14.5px/1.55 ${SANS};color:var(--muted)}
+${XT} .xt-steps code{padding:2px 6px;border-radius:6px;background:var(--surface-2);font:500 13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
+${XT} .xt-get{position:sticky;top:96px;padding:28px;border-radius:24px;background:var(--surface-2)}
+${XT} .xt-mark{display:block;width:48px;height:48px;margin:0 0 16px;background:${HH_MARK} center/contain no-repeat;filter:drop-shadow(0 10px 14px rgba(10,102,240,.24))}
+${XT} .xt-get b{display:block;font:600 21px/1.2 ${SANS};letter-spacing:-.02em;color:var(--ink)}
+${XT} .xt-get p{margin:6px 0 0;font:400 14.5px/1.5 ${SANS};color:var(--muted)}
+${XT} .xt-get .btn{width:100%;box-sizing:border-box;margin:20px 0 0;min-height:50px!important;font-size:15px!important}
+${XT} .xt-get .xt-file{margin:10px 0 0;font-size:12.5px;text-align:center}
+${XT} .xt-get .xt-note{margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line-2);font-size:12.5px;line-height:1.55}
+${XT} .xt-faq{max-width:760px}
+${XT} .xt-faq h2{margin-bottom:14px!important}
+${XT} .xt-faq details{border-bottom:1px solid var(--line)}
+${XT} .xt-faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;font:500 16px/1.4 ${SANS};color:var(--ink);cursor:pointer;list-style:none}
+${XT} .xt-faq summary::-webkit-details-marker{display:none}
+${XT} .xt-faq summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:1.75px solid var(--muted);border-bottom:1.75px solid var(--muted);transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
+${XT} .xt-faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+${XT} .xt-faq details p{max-width:64ch;margin:0 0 18px;font:400 15px/1.6 ${SANS};color:var(--muted)}
+${XT} .xt-faq details p a,${XT} .xt-disc a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+${XT} .xt-disc{max-width:76ch;margin:56px 0 0;font:400 13px/1.6 ${SANS};color:var(--muted)}
+${XT} .xt-next{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:28px 0 0}
+${XT} .xt-next a:not(.btn){padding:10px 0;font:500 14.5px/1 ${SANS};color:var(--ink);text-decoration:none}
+@media (hover:hover){${XT} .xt-next a:not(.btn):hover{color:var(--accent)}}
+@media (max-width:900px){
+  ${XT}{padding-top:32px}
+  ${XT} .xt-hero{grid-template-columns:minmax(0,1fr);gap:36px}
+  ${XT} .xt-two{grid-template-columns:minmax(0,1fr);gap:28px}
+  ${XT} .xt-get{position:static;order:-1}
+  ${XT} .xt-sec{margin-top:76px}
+}
+@media (max-width:640px){
+  ${XT}{padding:24px 16px 72px}
+  ${XT} .xt-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  ${XT} .xt-shot,${XT} .xt-card,${XT} .xt-get{border-radius:20px}
+  ${XT} .xt-get{padding:24px 22px}
+  ${XT} .xt-card figcaption{padding:18px 20px 22px}
+  ${XT} .xt-cta{justify-content:center}
+  ${XT} .xt-cta .btn{flex:1 1 100%}
+  ${XT} .xt-sec{margin-top:60px}
+}
+</style>`;
+function extMain(site) {
+  const N = esc(site.name), shot = (f, alt, hi) => `<img src="/img/extension/${f}-3.webp" width="1200" height="750" alt="${alt}"${hi ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+  const cards = [
+    ["agents", `The ${N} agent menu on an item page, with the list of shopping agents.`, "Open it on your agent in one click", "The button opens the item on Oopbuy. The arrow next to it lists all 17 agents."],
+    ["link-converter", `The ${N} popup over an item page: the item link, an Open button, QC photos and the other agents.`, "Paste any link", "The toolbar popup turns marketplace links, agent links, share text and item IDs into a link for every agent."],
+    ["currency", "An agent's product page with the price in a second currency next to the CNY price.", "Prices in your currency, fewer pop-ups", "Your currency shows next to CNY prices. Sign-up and promo pop-ups on agent sites are closed for you, with a switch per site."],
+    ["settings", `The ${N} settings: the agent, the currency and four feature switches.`, "Set it once", "Pick your agent and currency, and switch each feature on or off. Settings sync with your browser."]];
+  const steps = [
+    ["Download the zip", "Unzip it. You get a folder with manifest.json inside."],
+    ["Open the extensions page", "Type <code>chrome://extensions</code> in the address bar. In Edge: <code>edge://extensions</code>."],
+    ["Turn on Developer mode", "The switch is at the top right in Chrome, and on the left in Edge."],
+    ["Click Load unpacked", `Choose the unzipped folder. Keep the folder: the browser loads ${N} from it.`],
+    ["Pin it", `Click the puzzle piece in the toolbar, then the pin next to ${N}.`]];
+  const faq = [
+    ["Is the extension free?", "Yes. No account, no ads and nothing to pay. It works in Chrome and Edge."],
+    ["Which agents does it work with?", "17 shopping agents: Oopbuy, MyCNBox, KakoBuy, Litbuy, Boonbuy, Hipobuy, Joyagoo, USFans, GTBuy, LoveGoBuy, iTaoBuy, CSSBuy, Hubbuy, BBDBuy, Sugargoo, Superbuy and Fishgoo. Oopbuy is the default. Pick another one in the settings, or open the item on any agent from the menu."],
+    ["Where do the QC photos come from?", "From buyers. An agent photographs every item at its warehouse before it ships, and the extension shows the photos stored for the item you are looking at. When there are none yet, the panel says so."],
+    ["Does it change links or track me?", `No. It never rewrites links on the pages you visit and never redirects you. Invite codes are only in the links you click. There is no analytics and no browsing history: it only looks up QC photos by marketplace and item ID, and loads one exchange-rates file a day. Read the <a href="${MAIN}/extension/privacy">privacy policy</a>.`],
+    ["What does the pop-up closer close?", "Sign-up and promo pop-ups on agent sites. It never touches login, checkout, payment or security check pages, and you can switch it off for each site."],
+    ["How do I update or remove it?", "A copy loaded from the zip does not update itself. Remove it on the extensions page and add the store version once it is out. Removing it deletes its settings."]];
+  const get = EXT.store ? `<a class="btn primary" href="${esc(EXT.store)}" target="_blank" rel="noopener">Add to Chrome</a>` : `<a class="btn primary" href="#install">Get the extension</a>`;
+  return `<main class="xt" id="main"><section class="xt-hero"><div><p class="xt-k">Free for Chrome and Edge</p><h1>The ${N.replace(/ /g, "&nbsp;")} extension</h1>` +
+    `<p class="xt-lead">Buyer QC photos and one-click agent links on Taobao, Weidian, 1688 and Tmall item pages, with prices in your currency. No account.</p>` +
+    `<p class="xt-cta">${get}<a class="xt-more" href="#what">See what it does</a></p><p class="xt-fine">Version ${EXT.ver}, for Chrome and Edge on a computer. Works with 17 shopping agents.</p></div>` +
+    `<figure class="xt-shot">${shot("qc-photos", `An item page with the ${N} panel in the corner: four buyer QC photos and an Open in Oopbuy button.`, 1)}</figure></section>` +
+    `<section class="xt-sec" id="what" aria-labelledby="xt-what"><h2 id="xt-what">What it does</h2>` +
+    `<p class="xt-sub">Open an item on Taobao, Weidian, 1688 or Tmall and the buyer QC photos show in the corner. Click one to see it large.</p>` +
+    `<div class="xt-grid">${cards.map(([f, alt, t, d]) => `<figure class="xt-card"><div class="xt-pic">${shot(f, alt)}</div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join("")}</div></section>` +
+    `<section class="xt-sec" id="install" aria-labelledby="xt-install"><h2 id="xt-install">Add it in a minute</h2>` +
+    `<p class="xt-sub">Until ${N} is in the Chrome Web Store, you add it by hand from a zip. The same steps work in Edge.</p>` +
+    `<div class="xt-two"><ol class="xt-steps">${steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>` +
+    `<aside class="xt-get" aria-label="Download"><span class="xt-mark" aria-hidden="true"></span><b>${N} ${EXT.ver}</b><p>Free. No account, no ads.</p>` +
+    `<a class="btn primary" href="${EXT.zip}" download>Download ${N}</a><p class="xt-file">${esc(EXT.zip.split("/").pop())}, ${EXT.kb} KB</p>` +
+    `<p class="xt-note">A copy loaded from the zip does not update itself. When ${N} is in the store, remove this copy and add it from the store.</p></aside></div></section>` +
+    `<section class="xt-sec xt-faq" aria-labelledby="xt-faq"><h2 id="xt-faq">Questions</h2>${faq.map(([q, t]) => `<details><summary>${q}</summary><p>${t}</p></details>`).join("")}</section>` +
+    `<p class="xt-disc">Agent links in the extension include our invite codes. We may earn a commission at no cost to you. A code is only used when you click a ${N} button or link. ${N} is independent and not affiliated with Taobao, Tmall, Weidian, 1688 or any shopping agent.</p>` +
+    `<p class="xt-next"><a class="btn primary" href="/spreadsheet">Browse all finds</a><a href="/how-to-order">How to order</a><a href="${MAIN}/extension/privacy">Privacy policy</a></p></main>`;
+}
+const EXT_TITLE = site => `${site.name} extension for Chrome: QC photos on item pages`;
+const EXT_DESC = site => `${site.name} is a free Chrome and Edge extension: buyer QC photos and one-click agent links on Taobao, Weidian, 1688 and Tmall item pages, with prices in your currency.`;
+function extPage(s, site) {
+  const title = EXT_TITLE(site), desc = EXT_DESC(site), o = site.origin;
+  const app = ld({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, applicationCategory: "BrowserApplication", operatingSystem: "Chrome, Edge", softwareVersion: EXT.ver + ".0",
+    url: o + "/extension", image: o + "/img/extension/og-3.jpg", description: "See buyer QC photos and open Taobao, Weidian, 1688 and Tmall items on your shopping agent in one click. Prices in your currency.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", "@id": MAIN + "/#org", name: "Puro Classico", url: MAIN + "/" } });
+  return s.replace(/<main[\s\S]*?<\/main>/, () => extMain(site))
+    .replace(/<style>\s*\/\* \/extension[\s\S]*?<\/style>/, () => EXT_CSS)   // the main site's layout of the page, for ours
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (m, x, y) => x + esc(title) + y)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (m, x, y) => x + o + "/extension" + y)
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => app);
+}
+// The extension on the home page of a site with `ext`: one quiet line over the title.
+const EXT_CHIP = site => `<a class="xt-chip" href="/extension"><i aria-hidden="true"></i><span><b>${esc(site.name)} for Chrome</b><em> QC photos on any item page</em></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a>`;
 function aboutHtml(site, c) {
   const brands = nicheBrands(site).slice(0, 18), cats = [["Tops", "/category/tops"], ["Jackets", "/category/jackets"], ["Shoes", "/category/sneakers"], ["Pants", "/category/pants"], ["Shorts", "/category/shorts"], ["Bags", "/category/bags"], ["Accessories", "/category/accessories"], ["Hats", "/category/hats"]];
-  return `<section id="seo" aria-label="About ${esc(site.name)}"><div class="wrap seo-in">${site.about(c)}` +
+  const ext = site.ext ? `<p class="seo-p1 seo-ext">The <a href="/extension">${esc(site.name)} extension</a> for Chrome and Edge shows the same QC photos on Taobao, Weidian, 1688 and Tmall item pages, with a button that opens the item on your agent.</p>` : "";
+  return `<section id="seo" aria-label="About ${esc(site.name)}"><div class="wrap seo-in">${site.about(c)}${ext}` +
     `<p class="seo-lbl">Brands</p><div class="seo-chips">${brands.map(([b, s]) => `<a href="/brand/${s}">${esc(b)}</a>`).join("")}</div>` +
     `<p class="seo-lbl">Categories</p><div class="seo-chips">${cats.map(([t, u]) => `<a href="${u}">${t}</a>`).join("")}</div>` +
     `<div class="seo-qs">${site.faq.map(([q, a]) => `<details class="seo-q"><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join("")}</div>` +
@@ -1343,7 +1708,7 @@ function footLinks(site) {
     col("Brands", brands.map(([b, s]) => [b, "/brand/" + s]).concat([["All brands", "/brands"]])),
     col("Spreadsheets", [[site.sheet || "Old money spreadsheet", "/"], ["Oopbuy spreadsheet", "/oopbuy-spreadsheet"], ["KakoBuy spreadsheet", "/kakobuy-spreadsheet"], ["MyCNBox spreadsheet", "/mycnbox-spreadsheet"], ["Litbuy spreadsheet", "/litbuy-spreadsheet"], ["Weidian spreadsheet", "/weidian-spreadsheet"], ["Taobao spreadsheet", "/taobao-spreadsheet"], ["1688 spreadsheet", "/1688-spreadsheet"]]),
     col("Guides", [["How to order", "/how-to-order"], ["How to read QC photos", "/guides/how-to-qc"], ["Sizing guide", "/guides/sizing"], ["Best shopping agent", "/guides/best-shopping-agent"], ["Oopbuy coupon code", "/guides/oopbuy-coupon-code"], ["All guides", "/guides"]]),
-    col("Tools", [["Link Converter", "/tools/link-converter"], ["QC Finder", "/tools/qc-checker"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]]),
+    col("Tools", (site.ext ? [["Browser extension", "/extension"]] : []).concat([["Link Converter", "/tools/link-converter"], ["QC Finder", "/tools/qc-checker"], ["Shipping Calculator", "/tools/shipping-calculator"], ["Size Estimator", "/tools/size-estimator"], ["Parcel Tracker", "/tools/parcel-tracker"]])),
   ];
 }
 // (a creator's own site, `own`: the same notice without our name)
@@ -1490,6 +1855,13 @@ function page(s, url, site, c, acct = { on: false }) {
   s = s.replace(/(\b(?:src|href)="\/(?:app|pcs|track)\.js\?v=[^"&]+)"/g, `$1&nv=${site.key}-${NICHE_VER}"`);
   if (url.pathname.startsWith("/product/")) s = s.replace('<details class="dcard dmore">', '<details class="dcard dmore" open>');   // the Details rows show without a click
   if (/^\/how-to-order\/?$/.test(url.pathname)) s = howTo(s, site);
+  const extHere = !!site.ext && /^\/extension(\.html)?\/?$/.test(url.pathname);
+  if (extHere) s = extPage(s, site);
+  // ... and a word for it in both headers' menus (the row of words, and the Menu list of small screens)
+  if (site.ext) { const cur = extHere ? ' aria-current="page"' : "";
+    s = s.replace(/(<a class="(v9-mob|nl-mob)" href="\/how-to-order"[^>]*>[^<]*<\/a>)/g, (m, x, k) => `${x}<a class="${k}" href="/extension"${cur}>Extension</a>`)
+      .replace(/(<a class="v9-nl" href="\/how-to-order"[^>]*>[^<]*<\/a>)(\s*<span class="nl-pill")/, (m, x, y) => `${x}<a class="v9-nl" href="/extension">Extension</a>${y}`)
+      .replace(/(<a href="\/how-to-order"[^>]*>[^<]*<\/a>)(<span class="nl-pill")/, (m, x, y) => `${x}<a href="/extension"${cur}>Extension</a>${y}`); }
   if (!site.all && s.includes('class="tk-qcs"')) s = ownExamples(s, site);
   if (!site.all && url.pathname.startsWith("/tools/")) s = ownQcList(s, site);
   if (!site.all && url.pathname.startsWith("/guides/")) {
@@ -1530,13 +1902,14 @@ function page(s, url, site, c, acct = { on: false }) {
       .replace(/(<meta property="og:url" content=")[^"]*"/i, `$1${site.origin}/"`)
       .replace(/(<link rel="canonical" href=")[^"]*"/i, `$1${site.origin}/"`);
     s = s.replace(/(<h1 class="hero-h v9-hero-h"[^>]*>)[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/,
-      (m, h) => `${h.replace(/ data-i18n="[^"]*"/, "")}${esc(site.h1)}</h1><p class="hero-sub v9-hero-sub">${esc(site.sub(c))}</p>`);
+      (m, h) => `${site.ext ? EXT_CHIP(site) : ""}${h.replace(/ data-i18n="[^"]*"/, "")}${esc(site.h1)}</h1><p class="hero-sub v9-hero-sub">${esc(site.sub(c))}</p>`);
     s = s.replace(/<section id="seo" aria-label="[^"]*">[\s\S]*?<\/section>/, () => aboutHtml(site, c));
     s = s.replace(/<script type="application\/ld\+json">\s*\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>/, () => homeLd(site, c));
   } else {
     // every other page belongs to www.puroclassico.com in Google's eyes (the same finds and copy)
     // (a site with finds of its own, `own`: the page is its own)
-    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${site.own ? site.origin : MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
+    // (... and so is the page of the extension that carries this site's name)
+    s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${site.own || extHere ? site.origin : MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
   // the app's footer: the bar's line, the "All pages" lists and the small print
   // (a site with one agent: without the links to pages it does not have, and without a list left empty)
@@ -1593,6 +1966,28 @@ export const COUNT_PATCHES = [
   ['_s=t("count").replace("{n}",_n).replace("{t}",_t);', '_k=list.length===ALL.length?t("count").replace(/\\S+ \\{t\\} /,"").replace(/Funden$/,"Funde"):t("count"), _s=_k.replace("{n}",_n).replace("{t}",_t);'],
   ['const _p=t("count").split("{n}");', 'const _p=_k.split("{n}");'],
 ];
+// The general site's tour (owner, 4 Dec 2026). "why does it auto selected this, make it autoselected oopbuy": the app's
+// tour opens on an agent the browser picked earlier (pc.agent.picked); here it always opens on the default agent, and
+// the Buy buttons follow it as for a new visitor. The finish's confetti is in the site's colours (the app's are sand).
+export const TOUR_PATCHES = [
+  ['let _picked=false; try{ _picked=localStorage.getItem("pc.agent.picked")==="1"; }catch(e){}', "let _picked=false;"],
+  ['const COLS=["#E9DCC6","#D8C3A5","#C8A27C","#B98B6E","#E7C9B5","#FFFFFF","#F4F1EA","#C9CCD1","#A9AEB5","#8F877C"];',
+   'const COLS=["#0071E3","#4DA3FF","#9CCBFF","#D6E9FF","#0A66F0","#FFFFFF","#F4F1EA","#C9CCD1","#A9AEB5","#111113"];'],
+];
+// ... and a find's photo has a round button on each side ("make bottons on the side of the photos to scroll to the left
+// and to the rigth"): they step through the photos of the view (the listing's, or the QC photos) like a swipe does, and
+// show only when the view has more than one photo. The look is in REP_SKIN (.g-nav).
+const NAV_BTN = (cls, label, icon) => `<button type="button" class="g-nav ${cls}" aria-label="${label}" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-chevron-${icon}"/></svg></button>`;
+export const GAL_PATCHES = [
+  ['<button class="d-fav gallery-fav" data-fav="${p.id}"', NAV_BTN("g-prev", "Previous photo", "left") + NAV_BTN("g-next", "Next photo", "right") + '<button class="d-fav gallery-fav" data-fav="${p.id}"'],
+  ["    QCIMG.idx=active;", '    QCIMG.idx=active; { const _n=isqc?(QCIMG.arr||[]).length:LST.arr.length; gc.querySelectorAll(".g-nav").forEach(b=>{ b.hidden=!(_n>1); }); }'],
+  ['gc.addEventListener("click",e=>{ const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;',
+   'gc.addEventListener("click",e=>{ const nb=e.target.closest&&e.target.closest(".g-nav"); if(nb){ const d=nb.classList.contains("g-next")?1:-1, qc=mode.m==="qc", n=qc?(QCIMG.arr||[]).length:LST.arr.length; if(n>1){ gc.__dir=d>0?"next":"prev"; gal(((qc?QCIMG.idx:LST.idx)||0)+d); } return; } const im=e.target.closest&&e.target.closest("img.pimg"); if(!(im&&im.src)) return;'],
+];
+export const REP_PATCHES = [...COUNT_PATCHES, ...TOUR_PATCHES, ...GAL_PATCHES];
+// Bob Grisch's site is made from the general site's entry: the count and the photo buttons, not the tour's two lines
+// (his site has one agent and no agent step, and its finish keeps the app's own confetti colours).
+export const BOB_PATCHES = [...COUNT_PATCHES, ...GAL_PATCHES];
 // The app's own words on this site (the T table in index.html, every language): put in right before a known line of the app.
 export const T_ANCHOR = "/* 12 Nov 2026: the Recommended pill on partner-swapped finds */";
 const tPatch = (site, acct) => `;(function(){try{var o=${JSON.stringify({ ...site.words, footer_line: site.line, ...(acct ? site.acct : {}) })};for(var l in T)Object.assign(T[l],o)}catch(e){}})();\n`;
@@ -1652,7 +2047,7 @@ function dashboard(raw, site) {
 
 // ---------------------------------------------------------------- small files
 export const nicheRobots = site => `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}/sitemap.xml\n`;
-export const nicheSitemap = site => new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.origin}/</loc></url>\n</urlset>\n`,
+export const nicheSitemap = site => new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.origin}/</loc></url>\n${site.ext ? `<url><loc>${site.origin}/extension</loc></url>\n` : ""}</urlset>\n`,
   { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 export const nicheManifest = site => JSON.stringify({ name: site.name, short_name: site.name, start_url: "/", display: "standalone", background_color: site.theme.light, theme_color: site.theme.light,
   icons: [{ src: site.icons.i192, sizes: "192x192", type: "image/png" }, { src: site.icons.i512, sizes: "512x512", type: "image/png" }] });
