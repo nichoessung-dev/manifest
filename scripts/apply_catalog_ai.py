@@ -559,7 +559,7 @@ def main():
                         continue
                     p = idx.get(i)
                     if not p: why["not in the catalogue"] += 1; continue
-                    if r.get("src") in ("rl", "fr"):
+                    if r.get("src") in ("rl", "fr") and i not in up:   # since 4 Dec 2026 these go to storage too (the site holds 20,000 files)
                         rel = "img/%s/%s-e1.webp" % (r["src"], i)
                         fp = os.path.join(ROOT, rel)
                         if not os.path.isfile(fp): why["site file not in the repo yet"] += 1; continue

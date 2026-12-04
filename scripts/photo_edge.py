@@ -3,7 +3,8 @@
 tiles sit on #262626, where the old cut-outs show a light rim the light well hid).
 
 For every visible find (not hidden: data/reported.json "hidden", data/report_overrides.json "hide") whose main photo is
-a transparent cut-out of products/pc (the site's own copy img/m/pc, the same bytes), /img/rl or /img/fr:
+a transparent cut-out of products/pc (the site's own copy img/m/pc, the same bytes), products/store (4 Dec 2026), /img/rl or
+/img/fr:
   1. the ring of backdrop colour just inside the outline: how deep it runs is measured per photo (the share of each 1 px
      ring that is a light mix of the item colour behind it and a white / light grey backdrop); those pixels take the
      colour of the item just behind the ring. A light part of the item wider than the ring (a white tape, a metal rim),
@@ -40,6 +41,7 @@ STATE = os.path.join(ROOT, "data", "photo_edge")
 FIX = os.path.join(ROOT, "data", "photo_edge_fix.json")
 OUT = os.path.join(ROOT, "img", "edge")
 PC = re.compile(r"^https://uptpghuduqjqmrxwatbm\.supabase\.co/storage/v1/object/public/products/pc/([0-9]{1,15})\.webp(?:\?v=([A-Za-z0-9_-]{1,20}))?$")
+STORE = re.compile(r"^https://uptpghuduqjqmrxwatbm\.supabase\.co/storage/v1/object/public/products/store/([0-9]{1,15})-[a-z]?[0-9]{1,3}\.webp(?:\?v=[A-Za-z0-9_-]{1,20})?$")
 LOCAL = re.compile(r"^/img/(rl|fr)/([0-9]{1,15})\.webp(?:\?v=[A-Za-z0-9_-]{1,20})?$")
 TOL, TEX, MARGIN, W = 22, 32, 45.0, 250.0
 DARK = (38, 38, 38)
@@ -67,6 +69,9 @@ def targets():
         if m:
             f = os.path.join("img", "m", "pc", m.group(1) + (".v" + m.group(2) if m.group(2) else "") + ".webp")
             out.append({"id": i, "src": "pc", "live": u, "path": f, "cat": p.get("cat")}); continue
+        m = STORE.match(u)
+        if m and m.group(1) == i:   # a store photo cut out by the store pipeline (4 Dec 2026: 968 finds on a light tile)
+            out.append({"id": i, "src": "store", "live": u, "path": "", "cat": p.get("cat")}); continue
         m = LOCAL.match(u)
         if m and m.group(2) == i:
             out.append({"id": i, "src": m.group(1), "live": u, "path": f"img/{m.group(1)}/{i}.webp", "cat": p.get("cat")})
@@ -74,10 +79,10 @@ def targets():
 
 
 def load_source(t):
-    f = os.path.join(ROOT, t["path"])
-    if os.path.isfile(f):
+    f = os.path.join(ROOT, t["path"]) if t["path"] else ""
+    if f and os.path.isfile(f):
         im = Image.open(f); im.load(); return im, "file"
-    if t["src"] != "pc": return None, "missing"
+    if t["src"] not in ("pc", "store"): return None, "missing"
     import store_photos_polish as sp   # the stored photo itself (no site copy): Supabase, a few tries
     data = sp.fetch(t["live"].split("?")[0], timeout=60, tries=3)
     if not data: return None, "fetch failed"
