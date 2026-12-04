@@ -385,7 +385,9 @@ def todo_list(a):
         if want and i not in want: continue
         if not want and (not x or x.get("photo_ok") is not False or r.get("sig") != FRD.sig(p)): continue
         d = items.get(i) or {}
-        if not want and d.get("img") == p.get("img") and d.get("status") in ("kept", "ready", "fixed", "gone"): continue
+        # "low" too: a find ranked last is not looked at again while it shows the same photo (else every chained run
+        # paid for the same finds again and the chain never ended)
+        if not want and d.get("img") == p.get("img") and d.get("status") in ("kept", "ready", "fixed", "gone", "low"): continue
         if a.strict and d.get("strict") and (d.get("img") == p.get("img") or d.get("new") == p.get("img")) and \
                 d.get("status") in ("kept", "ready", "fixed", "low"): continue
         out.append((p, dict(r, partner=part)))
