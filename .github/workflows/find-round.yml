@@ -49,13 +49,14 @@ jobs:
       - name: Check
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ROUND_CAP_USD: '60'   # the whole round, every run together
           SCOPE: ${{ inputs.scope }}
           IDS: ${{ inputs.ids }}
           MAX_USD: ${{ inputs.max_usd }}
           MAX_MIN: ${{ inputs.max_minutes }}
         run: |
           set -o pipefail
-          python -u scripts/find_round.py check --scope "$SCOPE" ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" | tee out-round.log
+          python -u scripts/find_round.py check --scope "$SCOPE" ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" --workers 8 | tee out-round.log
           python scripts/find_round.py report | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save the answers
         run: |
@@ -71,7 +72,14 @@ jobs:
           echo "::error::the answers could not be saved"; exit 1
       - name: Apply the confident fixes
         if: inputs.apply == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # an import that is writing the catalogue goes first (both change index.html's one catalogue line)
+          for n in $(seq 1 40); do
+            busy=$(gh run list --workflow import-friend.yml --status in_progress --json databaseId --jq length 2>/dev/null || echo 0)
+            [ "${busy:-0}" = "0" ] && break; echo "waiting for the import"; sleep 30
+          done
           # on the latest main each time, so a catalogue change of another job is never undone
           for n in 1 2 3 4 5; do
             git pull --rebase -q origin main
