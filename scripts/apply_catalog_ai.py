@@ -567,8 +567,8 @@ def main():
                         new = "/" + rel
                     else:
                         if i not in up: why["not uploaded yet"] += 1; continue
-                        if up[i].get("object") != "products/pc2/%s-e1.webp" % i: why["upload log does not match"] += 1; continue
-                        new = SUPA_PUBLIC + i + "-e1.webp"
+                        if up[i].get("object") != r.get("object") or up[i].get("sha1") != r.get("sha1"): why["upload log does not match"] += 1; continue
+                        new = SUPA_PUBLIC + r["object"].rsplit("/", 1)[1]   # <id>-e1.webp, or <id>-r2-e1.webp for a newer photo
                     if p.get("img") == new: why["already shown"] += 1; continue
                     if p.get("img") != r.get("live"): why["the find shows another photo now"] += 1; continue
                     changes.append((i, "img", p.get("img"), new, "cleaned edge (%s, rim %s)" % (r.get("src"), r.get("rim_w"))))

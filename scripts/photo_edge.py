@@ -78,6 +78,15 @@ def targets():
     return out
 
 
+def edge_object(i, up):
+    """The storage name of a find's cleaned cut-out: products/pc2/<id>-e1.webp, and a new name (-r2-e1, -r3-e1 ...) when one
+    was stored before for an older photo of the find (uploads never replace an object; 4 Dec 2026: 19 such finds)."""
+    old = (up.get(i) or {}).get("object") or ""
+    if not old: return f"products/pc2/{i}-e1.webp"
+    m = re.search(r"-r([0-9]{1,3})-e1\.webp$", old)
+    return f"products/pc2/{i}-r{int(m.group(1)) + 1 if m else 2}-e1.webp"
+
+
 def load_source(t):
     f = os.path.join(ROOT, t["path"]) if t["path"] else ""
     if f and os.path.isfile(f):
@@ -272,6 +281,7 @@ def main(argv=None):
     os.makedirs(OUT, exist_ok=True); os.makedirs(STATE, exist_ok=True)
     sf = state_file(k, n); st = load_json(sf, {}) or {}; items = st.get("items") or {}
     frames = set(map(str, ((load_json(FIX, {}) or {}).get("frames") or {})))
+    up = (load_json(os.path.join(ROOT, "data", "photo_edge_uploaded.json"), {}) or {}).get("items") or {}
     t0 = time.time(); done = bad = 0
     print(f"shard {k}/{n}: {len(mine)} photos", flush=True)
     for t in mine:
@@ -301,7 +311,7 @@ def main(argv=None):
                     f = os.path.join(OUT, t["id"] + ".webp")
                     fx.save(f, "WEBP", quality=92, method=5)
                     data = open(f, "rb").read()
-                    rec.update(ok=True, file=f"img/edge/{t['id']}.webp", object=f"products/pc2/{t['id']}-e1.webp",
+                    rec.update(ok=True, file=f"img/edge/{t['id']}.webp", object=edge_object(t["id"], up),
                                kb=len(data) // 1024, sha1=hashlib.sha1(data).hexdigest())
         except Exception as e:  # noqa: BLE001
             rec["why"] = "error: %s" % str(e)[:200]

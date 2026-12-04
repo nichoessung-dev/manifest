@@ -27,7 +27,7 @@ SETS = {"cut": {"state": "photo_cut", "log": "photo_cut_uploaded.json", "artifac
                "obj": re.compile(r"^products/(pc2/[0-9]{1,15}|store2/[0-9]{1,15}-[a-z]{0,2}[0-9]{1,3})-t1\.webp$"),
                "file": re.compile(r"img/cut/(g/)?[0-9A-Za-z_-]{1,40}\.webp"), "size": (1600, 1600)},
         "edge": {"state": "photo_edge", "log": "photo_edge_uploaded.json", "artifact": "photo-edge-*",
-                 "obj": re.compile(r"^products/pc2/[0-9]{1,15}-e1\.webp$"),
+                 "obj": re.compile(r"^products/pc2/[0-9]{1,15}(?:-r[0-9]{1,3})?-e1\.webp$"),
                  "file": re.compile(r"img/edge/[0-9]{1,15}\.webp"), "size": None}}
 SET = SETS["cut"]
 LOG = os.path.join(ROOT, "data", SET["log"])
@@ -41,7 +41,8 @@ def records():
             if r.get("site"): continue   # edge set: an /img/rl or /img/fr find gets a site file next to the old one, not an object
             if r.get("ok") and r.get("review") != "rejected" and r.get("sha1") and r.get("run") and ID.match(str(r.get("id"))):
                 r = dict(r); r.setdefault("object", f"products/pc2/{r['id']}-t1.webp")
-                if SET["obj"].match(r["object"]) and SET["file"].fullmatch(r.get("file", "")): out[k] = r
+                if SET["obj"].match(r["object"]) and SET["file"].fullmatch(r.get("file", "")) \
+                        and (k not in out or str(r.get("at") or "") >= str(out[k].get("at") or "")): out[k] = r   # the newest record of a find
     return out
 
 
@@ -105,7 +106,7 @@ def main():
     only = set(a.ids.replace(" ", "").split(",")) - {""}
     log = load_json(LOG, {"items": {}}); log.setdefault("items", {})
     srcs = {x for x in a.src.replace(" ", "").split(",") if x}
-    todo = {k: r for k, r in records().items() if k not in log["items"] and (not only or r["id"] in only)
+    todo = {k: r for k, r in records().items() if (log["items"].get(k) or {}).get("sha1") != r["sha1"] and (not only or r["id"] in only)
             and (not srcs or r.get("src") in srcs)
             and (a.group == "all" or (a.group == "gallery") == (r.get("group") == "g"))}
     ids = sorted(todo)[:a.limit] if a.limit else sorted(todo)
