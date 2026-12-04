@@ -311,3 +311,16 @@ have that we lack is links from elsewhere (the link drafts for the owner are a s
 - IndexNow: every sitemap URL was sent on 22 Nov 2026 (workflow run "IndexNow", mode all) and the 86 agent pages that now
   point at their brand page were sent separately.
 - The sign-up card: decided 23 Nov 2026 (owner), it waits for the second page view (see above).
+
+## 4 Dec 2026: QC guide and QC checker stop competing; agent titles name QC photos
+
+- What: /guides/how-to-qc opens with a QC finder box (a link or a product, sent to /tools/qc-checker?u=). The QC checker is
+  titled "QC Checker: Free QC Photo Finder for Weidian, Taobao, 1688" (was "QC Photos: Free QC Finder for Weidian, Taobao
+  and 1688"). Agent spreadsheets are titled "<Agent> Spreadsheet 2026: N Finds and QC Photos" (was "N Finds | Puro Classico").
+- Why: Search Console, 28 Sep to 2 Dec 2026: the guide had 11,840 impressions at 0.29% clicks, mostly "qc photos", "qc
+  checker", "qc check" (about 9,000 a quarter), while the tool had 5 impressions: both titles began "QC Photos", so Google
+  showed the guide to people who want the tool. Now the tool's title leads with "QC Checker" and the guide hands them the
+  finder at once. The KakoBuy spreadsheet (41,749 impressions, position 7.7, 5.8%) already had the date, FAQ, finds on top
+  and sitewide links; the title is the one on-page lever left (the brand name added nothing: 7% of clicks are brand searches).
+- Undo: functions/_lib/pages.js: the `path === "/guides/how-to-qc"` branch of heroCta, TOOL_SEO["qc-checker"].title and the
+  agent hub `title:` line (comments there give the old text).
