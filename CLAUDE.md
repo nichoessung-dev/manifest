@@ -601,6 +601,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Its Plunk project is in another Plunk account (5 Dec 2026), so its three Plunk workflows send its own secret:
   `REPSHEET_HOOK_SECRET` in Cloudflare Pages (email-hook.js takes a niche site's own `<KEY>_HOOK_SECRET` on its host, the
   shared EMAIL_HOOK_SECRET everywhere).
+- Haul Helper's tutorial video (owner, 5 Dec 2026: "use this tutorial video for thehaulhelper"): media/hh-tutorial.mp4
+  (25 s, 1080x1920, made from his 2K file) and media/hh-tutorial-poster.jpg; `video` on its entry in niche.js (Bob's
+  entry sets `video: null`, it is made from this one). The tour's first step shows it as a phone shaped card beside the
+  four steps (over them on phones: `tourVideo`, `VID_LINE`, the APP_PATCHES loop), and /how-to-order has it beside the
+  title with a VideoObject for Google (`howToMain`, `videoLd`). A new video needs a new file name (/media/ is kept 7 days).
 - Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain"): `ADS` in
   niche.js puts the Google tag (AW-18453883052) in the head of every page of thehaulhelper.com only (not its preview, Bob's
   or any other site) and the middleware widens that host's CSP for Google's hosts (`adsCsp`). A sign-up conversion fires

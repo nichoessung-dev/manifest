@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n43";   // n43: the main site's share image is /og-2.png now; Haul Helper and Bob swap it for their own as before (5 Dec 2026); n42: Bob Grisch SEO: Litbuy with code BOB in every description, FAQ and structured data, his own publisher, share image and offer, no claims from Puro Classico's link check (5 Dec 2026); n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n44";   // n44: Haul Helper's own tutorial video in the tour and on /how-to-order (5 Dec 2026); n43: the main site's share image is /og-2.png now; Haul Helper and Bob swap it for their own as before (5 Dec 2026); n42: Bob Grisch SEO: Litbuy with code BOB in every description, FAQ and structured data, his own publisher, share image and offer, no claims from Puro Classico's link check (5 Dec 2026); n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -185,6 +185,11 @@ const SITES = [{
   skin: site => REP_SKIN,
   patches: () => REP_PATCHES,
   photoNav: true,   // the app's round buttons beside a find's photo show here, in the skin's look (.g-nav)
+  // its own tutorial video (owner, 5 Dec 2026: "use this tutorial video for thehaulhelper"): a 25 second phone video of
+  // this site, Oopbuy and the five steps. In the tour's first step (tourVideo) and on /how-to-order (howToMain).
+  video: { src: "/media/hh-tutorial.mp4", poster: "/media/hh-tutorial-poster.jpg", secs: 25, w: 1080, h: 1920,
+    name: "How to buy from China in 30 seconds", up: "2026-12-05",
+    desc: "Pick a find on Haul Helper, tap Buy, pay on Oopbuy, check the QC photos and ship it home: the whole order in 25 seconds." },
   ext: true,   // the browser extension has its page here (extPage below): it carries this site's name
   light: `--ground:#FFFFFF;--surface:#FFFFFF;--surface-2:#F5F5F7;--muted-bg:#F5F5F7;--ink:#111113;--ink-2:#2C2C31;--muted:#6B6B70;--faint:#6B6B70;
 --line:#E8E8ED;--line-2:#D7D7DC;--input:#D7D7DC;--ring:#8E8E93;--input-line:#8E8E93;
@@ -211,7 +216,7 @@ const SITES = [{
 // site has none of these finds). `agent`: one agent, every Buy opens it (the build sets the app's LOCK_AGENT and his
 // code). The general site's look in white and ink, without its mark and blue. No `acct`: no sign-in, stars or tour.
 { const rep = SITES.find(s => s.key === "repsheet"), BOB = 'data-niche="bob"';
-  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy", ext: false, patches: () => BOB_PATCHES,
+  SITES.push({ ...rep, ...NICHE_HOSTS.find(h => h.key === "bob"), key: "bob", name: "Bob Grisch", own: true, agent: "litbuy", ext: false, video: null, patches: () => BOB_PATCHES,
     // his sign-up card (the offer as his link in bio names it, read 3 Dec 2026) and his own list
     acct: { ...rep.acct, gate_h: "Get 40% off shipping", gate_sub: "Sign up free. We email you Bob's Litbuy code for 40% off shipping and new-user coupons, and his best new finds every week." },
     joined: "You're in. Your Litbuy code is on its way to your inbox.",
@@ -343,6 +348,11 @@ export async function nicheAccounts(env, url, site, fwd) {
 // The app's script with accounts on (/app.js?...&a=1): Wishifinds' patches (the member and saves tables, the code
 // sign-in in place of Supabase's Puro Classico email, no Google redirect) on this site's tables.
 const TOUR_VIDEO = '<div class="tw-vwrap"><button type="button" class="tw-vcard" data-act="video" aria-label="Play the video, 0:56"><img src="${vid.poster}" alt="" loading="lazy" decoding="async"><span class="tw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><span class="tw-vmeta" aria-hidden="true"><span>Watch how it works</span><span class="tw-vdur">0:56</span></span></button></div>';
+// A site with its own `video` gets it back in the tour's first step, as a phone shaped card (tw-vport), and the app's
+// player plays it (VID_LINE: the app picks Puro Classico's portrait or landscape file).
+export const VID_LINE = 'const vid=phone?{src:"/media/tutorial-portrait.mp4",poster:"/media/tutorial-poster-portrait.jpg"}:{src:"/media/tutorial-landscape.mp4?v=2",poster:"/media/tutorial-poster.jpg?v=2"};';
+const mmss = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+const tourVideo = v => TOUR_VIDEO.split("0:56").join(mmss(v.secs)).replace('class="tw-vwrap"', 'class="tw-vwrap tw-vport"');
 function appAcct(body, site) {
   return appAccounts(body, false).split("archive_saves").join(site.key + "_saves").split("archive_members").join(site.key + "_members");
 }
@@ -1327,6 +1337,23 @@ ${R} .nh .nh-code{border-top:1px solid var(--line-2)!important}
 ${R} .nh .nh-code button{border:0!important;border-radius:999px!important;background:var(--ground)!important;transition:background .15s ease,color .15s ease}
 @media (hover:hover){${R} .nh .nh-code button:hover{background:var(--fill)!important;color:var(--fill-ink)!important}}
 @media (max-width:560px){${R} .nh .nh-offer{padding:24px 22px 22px!important;border-radius:20px!important}}
+/* /how-to-order with the site's own video (5 Dec 2026): the title on the left, the video as a phone shaped card on the right */
+${R} .nh .nh-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center}
+${R} .nh .nh-vid{position:relative;width:clamp(240px,24vw,300px);aspect-ratio:9/16;margin:0;overflow:hidden;border-radius:28px;background:#E4E5E9;box-shadow:0 0 0 1px var(--line),0 40px 80px -40px rgba(10,16,30,.5)}
+${R} .nh .nh-vid :is(.nh-play,video){position:absolute;inset:0;width:100%;height:100%}
+${R} .nh .nh-vid video{object-fit:cover;background:#E4E5E9}
+${R} .nh .nh-play{display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${R} .nh .nh-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+${R} .nh .nh-play::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.5))}
+${R} .nh .nh-pi{position:absolute;left:50%;top:50%;z-index:1;display:grid;place-items:center;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:999px;background:var(--fill);color:#fff;box-shadow:0 14px 32px -8px rgba(0,113,227,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+${R} .nh .nh-pi svg{width:26px;height:26px;margin-left:3px}
+${R} .nh .nh-vm{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;display:flex;justify-content:space-between;gap:12px;color:#fff;font:600 14px/1.2 ${SANS};text-align:left}
+${R} .nh .nh-vm b{font-weight:500;opacity:.85;font-feature-settings:"tnum" 1}
+@media (hover:hover){${R} .nh .nh-play:hover img{transform:scale(1.03)}${R} .nh .nh-play:hover .nh-pi{transform:scale(1.06)}}
+${R} .nh .nh-play:active .nh-pi{transform:scale(.96)}
+${R} .nh .nh-play:focus-visible{outline:2px solid var(--fill);outline-offset:-2px;border-radius:28px}
+@media (max-width:760px){${R} .nh .nh-hero{grid-template-columns:minmax(0,1fr);gap:28px}${R} .nh .nh-vid{width:min(64vw,280px);justify-self:center}}
+@media (prefers-reduced-motion:reduce){${R} .nh :is(.nh-play img,.nh-pi){transition:none}}
 /* tool pages. A step's number stands before its words: it sat on the corner of the icon tile, and with the tile gone
    on the words themselves ("Pas(1) any link"). On phones the title starts at the page's left edge: it stood 52px in,
    beside the place of the hidden icon. */
@@ -1525,7 +1552,21 @@ ${R} #tut-pop .tw-sum{margin:0 0 16px!important;padding:0 6px 0 16px!important;b
 ${R} #tut-pop .tw-sum li{min-height:40px!important;padding:2px 0!important}
 ${R} #tut-pop .tw-sum li:last-child{border-bottom:0!important}
 @media (hover:hover){${R} #tut-pop .tw-sum .tw-chg:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}}
-@media (prefers-reduced-motion:reduce){${R} #tut-pop .tw-prog i{transition:none!important}${R} #tut-pop .tw-how li{animation:none!important;opacity:1}}`;
+@media (prefers-reduced-motion:reduce){${R} #tut-pop .tw-prog i{transition:none!important}${R} #tut-pop .tw-how li{animation:none!important;opacity:1}}
+/* its own video in the first step (5 Dec 2026): a phone shaped card beside the four steps, over them on phones */
+${R} #tut-pop .tw-step[data-s="0"]:has(.tw-vport){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-items:start}
+${R} #tut-pop .tw-step[data-s="0"]:has(.tw-vport)>:not(.tw-vport,.tw-how){grid-column:1/-1}
+${R} #tut-pop .tw-vport{aspect-ratio:9/16!important;width:calc(min(46dvh,372px) * 9 / 16)!important;max-height:none!important;margin:6px 0 0!important;border-radius:22px!important;background:#E4E5E9!important;box-shadow:0 0 0 1px var(--line),0 22px 44px -26px rgba(10,16,30,.5)}
+${R} #tut-pop .tw-vport :is(.tw-vcard,video){background:#E4E5E9!important}
+${R} #tut-pop .tw-vport video{object-fit:cover!important}
+${R} #tut-pop .tw-vport .tw-vcard::after{background:linear-gradient(180deg,rgba(0,0,0,0) 58%,rgba(0,0,0,.55))}
+${R} #tut-pop .tw-vport .tw-play{width:58px;height:58px;margin:-29px 0 0 -29px;background:var(--fill);color:#fff;box-shadow:0 10px 26px -6px rgba(0,113,227,.55)}
+${R} #tut-pop .tw-vport .tw-play svg{width:22px;height:22px;margin-left:3px}
+${R} #tut-pop .tw-vport .tw-vmeta{left:14px;right:14px;bottom:12px;font-size:13px}
+${R} #tut-pop .tw-step[data-s="0"]:has(.tw-vport) .tw-how{margin-top:6px!important}
+@media (max-width:560px){${R} #tut-pop .tw-step[data-s="0"]:has(.tw-vport){display:block}
+  ${R} #tut-pop .tw-vport{width:calc(min(36dvh,330px) * 9 / 16)!important;margin:4px auto 18px!important}
+  ${R} #tut-pop .tw-vport .tw-vmeta{justify-content:flex-end}${R} #tut-pop .tw-vport .tw-vmeta>span:first-child{display:none}}`;
 // A site with a look of its own on the same parts (the general site): its font in place of the serif, its corners in
 // place of the square ones (--rs-r), and its own shapes after the shared rules (the same selectors, later in the sheet).
 const CORNERS = [["0", "var(--rs-r,0px)"], ["2px", "var(--rs-b,2px)"], ["4px", "var(--rs-c,4px)"], ["2px 0 0 2px", "var(--rs-b,2px) 0 0 var(--rs-b,2px)"], ["0 2px 2px 0", "0 var(--rs-b,2px) var(--rs-b,2px) 0"],
@@ -1587,8 +1628,15 @@ function howToMain(site) {
     // (a site with one agent has no arrow to other agents)
     site.agent ? ["Which agent do the links open?", `${A}. Every Buy button here opens the find on ${A}${site.code ? ` with code ${esc(site.code)} in the link` : ""}, so there is nothing to copy.`]
       : ["Can I use another agent?", "Yes. Every find opens on the other agents too: use the arrow next to the Buy button. The steps are the same."]];
-  return `<main class="wrap nh" id="main"><p class="nh-k">How to order</p><h1>Your first order in five steps</h1>` +
-    `<p class="nh-lead">An agent buys the find for you in China, sends you photos to check, then ships it home. The first time takes about ten minutes.</p>` +
+  const v = site.video, head = `<p class="nh-k">How to order</p><h1>Your first order in five steps</h1>` +
+    `<p class="nh-lead">An agent buys the find for you in China, sends you photos to check, then ships it home. The first time takes about ten minutes.</p>`;
+  return `<main class="wrap nh" id="main">` + (v ? `<div class="nh-hero"><div class="nh-intro">${head}</div>` +
+    `<figure class="nh-vid"><button type="button" class="nh-play" data-src="${esc(v.src)}" aria-label="Play the video: ${esc(v.name)}, ${mmss(v.secs)}">` +
+    `<img src="${esc(v.poster)}" alt="" width="720" height="1280" decoding="async" fetchpriority="high"><span class="nh-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>` +
+    `<span class="nh-vm" aria-hidden="true">Watch how it works<b>${mmss(v.secs)}</b></span></button></figure></div>` +
+    `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".nh-play");if(!b)return;var f=b.parentNode,m=document.createElement("video");` +
+    `m.setAttribute("playsinline","");m.controls=true;m.preload="auto";m.poster=b.querySelector("img").src;m.src=b.getAttribute("data-src");f.replaceChild(m,b);try{m.focus({preventScroll:true});var r=m.play();r&&r.catch&&r.catch(function(){})}catch(x){}})</script>`
+      : head) +
     `<div class="nh-grid"><div class="nh-steps" role="list">${steps.map(([t, d]) => `<div class="nh-step" role="listitem"><b>${t}</b><span>${d}</span></div>`).join("")}</div>` +
     `<aside class="nh-offer" aria-label="${A} new-user offer"><p class="nh-k">New-user offer</p><b class="nh-ag">${A}</b>` +
     (site.offer ? `<p class="nh-amt">${esc(site.offer[0])}</p><p class="nh-sub">${esc(site.offer[1])}</p>`
@@ -1611,7 +1659,16 @@ function howTo(s, site) {
     .replace(/(<meta property="og:description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
     .replace(/<meta property="og:type" content="video\.other">/, '<meta property="og:type" content="website">')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")   // the main site's video and its steps
-    .replace(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4(?:(?!<\/script>)[\s\S])*<\/script>/g, "");   // ... and its player
+    .replace(/<script>(?:(?!<\/script>)[\s\S])*tutorial-landscape\.mp4(?:(?!<\/script>)[\s\S])*<\/script>/g, "")   // ... and its player
+    .replace("</head>", () => site.video ? videoLd(site) + "</head>" : "</head>");
+}
+// The site's own video for Google (a VideoObject on /how-to-order, the page that plays it).
+function videoLd(site) {
+  const v = site.video, o = site.origin;
+  return ld({ "@context": "https://schema.org", "@type": "VideoObject", name: v.name,
+    description: v.desc, thumbnailUrl: [o + v.poster], uploadDate: v.up + "T12:00:00+01:00", duration: "PT" + v.secs + "S",
+    contentUrl: o + v.src, embedUrl: o + "/how-to-order", width: v.w, height: v.h,
+    publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: o + site.icons.i512 } } });
 }
 // The browser extension's own page on a site with `ext` (owner, 4 Dec 2026: "add a section for the google extension
 // itself on the site"). The extension carries this site's name, so the page is this site's own: its own canonical and a
@@ -2209,7 +2266,8 @@ export async function nicheRewrite(ctx, res, url, site) {
     body = swap(raw, url.origin, url.host, site, c);
     if (html) body = noWordmark(page(body, url, site, c, acct));   // the main site's logo is never shown here: not preloaded either (4 Dec 2026)
     else if (url.pathname === "/app.js" || url.pathname === "/pcs.js") {
-      for (const [from, to] of APP_PATCHES) body = body.split(from).join(to);
+      for (const [from, to] of APP_PATCHES) body = body.split(from).join(from === TOUR_VIDEO && site.video ? tourVideo(site.video) : to);
+      if (site.video) body = body.split(VID_LINE).join(`const vid={src:${JSON.stringify(site.video.src)},poster:${JSON.stringify(site.video.poster)}};`);
       if (url.pathname === "/app.js" && site.patches) for (const [from, to] of site.patches()) body = body.split(from).join(to);
       if (url.pathname === "/app.js") {
         const a = url.searchParams.get("a") === "1";   // set by page() when the site's accounts are on

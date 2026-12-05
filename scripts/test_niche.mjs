@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, nicheSitemap, APP_PATCHES, T_ANCHOR, hubName, mineOf, nicheParts, EXT, MAIN } from "../functions/_lib/niche.js";
+import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, nicheCounts, nicheSpec, nicheRobots, nicheManifest, nicheSitemap, APP_PATCHES, VID_LINE, T_ANCHOR, hubName, mineOf, nicheParts, EXT, MAIN } from "../functions/_lib/niche.js";
 import { P, shown, FINDS_PLUS, QC_PLUS, swapCounts } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
@@ -35,6 +35,11 @@ assert.ok(html.includes(tour[0]), "index.html: the welcome tour's skip rule");
 assert.equal(html.split(video[0]).length, 2, "index.html: the tour's video card, once");
 assert.equal(html.split(how[0]).length, 2, "index.html: the tour's four steps, once");
 assert.equal((how[1].match(/<small>/g) || []).length, 4, "each step has its sentence");
+// ... and the line that picks the tour's video file, which a site with its own `video` swaps (Haul Helper, 5 Dec 2026)
+assert.equal(html.split(VID_LINE).length, 2, "index.html: the tour's video file, once");
+{ const hh = nicheOf(new URL("http://repsheet.localhost/")), bob = nicheOf(new URL("http://www.oldmoneysheet.com/"));
+  assert.ok(hh.video && fs.existsSync(new URL(".." + hh.video.src, import.meta.url)) && fs.existsSync(new URL(".." + hh.video.poster, import.meta.url)), "Haul Helper's video and poster are in the repo");
+  assert.ok(!bob.video, "Bob's site has no video of Haul Helper"); }
 // ... and the account parts: the card's words, the tour's parts the site restyles, the calls Wishifinds' patches move
 for (const k of ["gate_h", "gate_sub", "send_link", "gate_optin", "cont_guest", "magic_title", "magic_sub"]) assert.ok(html.includes(`data-i18n="${k}"`), `index.html: the ${k} line of the sign-up card`);
 for (const s of ['id="gate-email-form"', 'id="gate-email-input"', 'id="gate-email-send"', 'id="gate-optin"', 'id="gate-guest"', 'class="gate-logo-img"', 'id="auth-btn"', 'id="acct-menu"',
