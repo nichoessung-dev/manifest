@@ -4,7 +4,8 @@ it counts every photo in every size once per calendar month (15,000+ finds in up
 The site now asks for these files instead, so Cloudflare resizes nothing.
 
   img/r/<w>/<key>.webp   w = 400 or 720 px wide (never enlarged; transparency kept); larger views use the original
-  photos                 every find's photo, then the store photos under it (store-gallery.json), up to CAP files
+  photos                 every find's photo, then the store photos under it (store-gallery.json), then the photos of
+                         a site with its own build (data/sites/*.json, 5 Dec 2026), up to CAP files
   key                    /img/<rest>.webp                                    -> <rest>
                          a Supabase product photo .../public/products/<sub>.webp[?v=n] -> s/<sub>[.v<n>]
 Same rule as rsKey() in index.html and functions/_lib/site.js, and rsOrigin() in functions/_middleware.js (which sends a
@@ -71,6 +72,19 @@ def key_of(img):
         m = re.fullmatch(r"((?:pc|pc2|store|store2)/[\w./-]+?)\.webp(?:\?v=([\w-]{1,20}))?", img[len(SB):])
         if m: return "s/" + m.group(1) + (".v" + m.group(2) if m.group(2) else "")
     return ""
+
+
+def site_imgs():
+    """The photos of the sites with their own build (data/sites/<key>.json, Bob Grisch's since 3 Dec 2026), after every
+    find's and store photo of ours: his pages asked /img/r for them and got the 66 to 92 KB originals through /api/img
+    (largest photo 4.3 s on a slow phone, SEO check of 5 Dec 2026). There was room: about 15,100 of 19,500 per site."""
+    out = []
+    d = os.path.join(ROOT, "data", "sites")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not re.fullmatch(r"[a-z0-9]+\.json", f): continue
+        try: out += [p.get("img") or "" for p in json.load(open(os.path.join(d, f))).get("items") or []]
+        except Exception: pass
+    return out
 
 
 def gallery_imgs(items):
@@ -140,7 +154,7 @@ def main():
     done = log.setdefault("items", {})
     jobs, seen, kept, per, moved = [], set(), set(), [0, 0], 0
     # the same order and cap in every shard, so the shards together keep exactly the first CAP photos of each site
-    for img in [p.get("img") or "" for p in items] + gallery_imgs(items):
+    for img in [p.get("img") or "" for p in items] + gallery_imgs(items) + site_imgs():
         key = key_of(img)
         if not key or key in kept: continue
         hf = half(key)
