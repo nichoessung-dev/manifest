@@ -402,6 +402,7 @@ Photo S is the photo the site shows now. The candidates are labelled with where 
 the listing's main photo (one item a program cut out of a photo that showed several), the photos of the listing the Buy
 button opens (what the shopper gets) and of the find's own listing, checked store photos, buyer QC photos, and web
 photos (Google Lens matches of photo S and of the listing's main photo, and a Google Images search: shops, brand sites).
+A piece of photo S that is one whole item, sharp and clean is the best choice: it is the find's own photo.
 The chosen photo is then cut out of its background by a program and put on white: a grey or coloured studio background,
 a floor, a table or a hanger's hook go away; a person, a hand, a mannequin, a box or tag in front of the item, text or a
 watermark ON the item, a blurred patch and a second item touching it stay.
@@ -411,6 +412,8 @@ Return JSON:
   its placement; the colour the title names, else the colour photo S shows; a listing often sells several colours or
   models: pick the find's own) and that, once cut out, is """ + TOP + """ -1 when none.
 - backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
+- ref: up to 3 numbers of the LISTING photos (Buy listing or find's listing) that show the find's own item in its own
+  colour as the listing sells it ([] when none does); the second look compares the chosen photo with these.
 - box_photo and box: when a candidate shows several items and ONE whole item of the find's own colour can be cut out
   with a rectangle that holds no part of another item, that candidate's number and the rectangle as [left, top, right,
   bottom] in fractions of the photo's width and height (0 to 1); else -1 and [].
@@ -418,8 +421,9 @@ Return JSON:
 """
 RESCUE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
     "photo": {"type": "integer"}, "backups": {"type": "array", "items": {"type": "integer"}},
+    "ref": {"type": "array", "items": {"type": "integer"}},
     "box_photo": {"type": "integer"}, "box": {"type": "array", "items": {"type": "number"}}, "why": {"type": "string"}},
-    "required": ["photo", "backups", "box_photo", "box", "why"]}
+    "required": ["photo", "backups", "ref", "box_photo", "box", "why"]}
 
 
 def pieces(im, min_share=0.3, max_parts=4):
@@ -453,6 +457,25 @@ def pieces(im, min_share=0.3, max_parts=4):
         pad = int(0.04 * max(x1 - x0, y1 - y0))
         out.append(pc.crop((max(0, x0 - pad), max(0, y0 - pad), min(rgba.width, x1 + pad), min(rgba.height, y1 + pad))))
     return ("split" if len(keep) > 1 else "main"), out
+
+
+def numbered(photos, tag):
+    """blocks() with each candidate's number drawn in its top left corner: with 40 photos in one call the picker mixed
+    them up (5 Dec 2026: it called a photo of a model wearing sweatpants "an official photo on white")."""
+    from PIL import Image, ImageDraw, ImageFont
+    out = []
+    for k, (lab, im) in enumerate(photos):
+        x = im.convert("RGBA"); bg = Image.new("RGBA", x.size, (255, 255, 255, 255)); bg.alpha_composite(x); x = bg.convert("RGB")
+        x.thumbnail((512, 512), Image.LANCZOS)
+        d = ImageDraw.Draw(x); sz = max(22, x.width // 9)
+        try: f = ImageFont.load_default(size=sz)
+        except Exception: f = ImageFont.load_default()   # noqa: BLE001
+        t = str(k); w = d.textlength(t, font=f)
+        d.rectangle((0, 0, w + sz * 0.6, sz * 1.35), fill=(230, 0, 90)); d.text((sz * 0.3, sz * 0.1), t, fill="white", font=f)
+        b = io.BytesIO(); x.save(b, "JPEG", quality=85)
+        out += [{"type": "text", "text": f"{tag} {k} (the number in its corner): {lab}"},
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(b.getvalue()).decode()}}]
+    return out
 
 
 def lens_photos(u, label, cap, seen):
@@ -509,14 +532,18 @@ def rescue_one(p, r, sw, audit, prev):
     text = RESCUE.format(title=p.get("title") or "", brand=p.get("brand") or "(none)", cat=p.get("cat") or "")
     c = ask(MODEL, [{"type": "text", "text": "Photo S: the site's photo now"},
                     {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(S)}}] +
-            blocks([(lab, x) for lab, x, _ in cands], "Candidate") + [{"type": "text", "text": text}], RESCUE_SCHEMA, 1200)
+            numbered([(lab, x) for lab, x, _ in cands], "Candidate") + [{"type": "text", "text": text}], RESCUE_SCHEMA, 1200)
     rec["pick"] = c
     tries, box, bk = [], c.get("box") or [], c.get("box_photo")
     if isinstance(bk, int) and 0 <= bk < len(cands) and len(box) == 4 and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1:
         tries.append((bk, box))
     for k in [c.get("photo")] + list(c.get("backups") or []):
         if isinstance(k, int) and 0 <= k < len(cands) and (k, None) not in tries: tries.append((k, None))
-    ref = [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3] or [("site photo", S)]
+    # the listing photos of the find's own item and colour (a listing often sells several: 5 Dec 2026, an olive beanie
+    # failed "same product" against the listing's first photos, other beanies of the same listing)
+    ref = [(cands[k][0], cands[k][1]) for k in (c.get("ref") or []) if isinstance(k, int) and 0 <= k < len(cands)
+           and "listing" in cands[k][0] and not cands[k][0].startswith(("piece", "web"))][:3]
+    ref = ref or [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3] or [("site photo", S)]
     looks = []
     for k, bx in tries[:3]:
         lab, im, src = cands[k]
@@ -524,7 +551,7 @@ def rescue_one(p, r, sw, audit, prev):
             w, h = im.size; pad = 0.02
             im = im.crop((int(max(0, bx[0] - pad) * w), int(max(0, bx[1] - pad) * h), int(min(1, bx[2] + pad) * w), int(min(1, bx[3] + pad) * h)))
         final, cut = make_final(im, p.get("cat") or "")
-        ok, v = verify(ref, final, (p.get("title"), S)); looks.append(dict(v, k=k, box=bool(bx)))
+        ok, v = verify(ref, final, (p.get("title"), S)); looks.append(dict(v, k=k, **({"box": bx} if bx else {})))
         if ok:
             how = ("piece" if lab.startswith("piece") else "lens" if "Google Lens" in lab else "web" if lab.startswith("web photo")
                    else "qc" if lab.startswith("buyer QC") else "store" if "store photo" in lab else "listing")
