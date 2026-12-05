@@ -601,7 +601,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   niche.js puts the Google tag (AW-18453883052) in the head of every page of thehaulhelper.com only (not its preview, Bob's
   or any other site) and the middleware widens that host's CSP for Google's hosts (`adsCsp`). A sign-up conversion fires
   when a new member row is made (acctJs `onNew`: the upsert returns a row only when it added one) once `ADS.signup` holds
-  the conversion label from Google Ads; bump NICHE_VER with it.
+  the conversion label from Google Ads; bump NICHE_VER with it. No consent banner (owner, 5 Dec 2026, told that ad cookies
+  need consent under Norwegian and EU rules and that Google counts fewer EU conversions without a consent signal: "Leave
+  it as is").
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
