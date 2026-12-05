@@ -35,6 +35,11 @@ on:
         type: choice
         options: ['no', 'yes']
         default: 'no'
+      edge:
+        description: 'Only clean the edges of the round cut-outs already live (no AI call) (yes/no)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
       chain:
         description: 'Start the next run while finds are left (yes/no)'
         type: choice
@@ -75,8 +80,10 @@ jobs:
           STRICT: ${{ inputs.strict }}
           RESCUED: ${{ inputs.rescued }}
           RESCUE: ${{ inputs.rescue }}
+          EDGE: ${{ inputs.edge }}
         run: |
           set -o pipefail
+          if [ "$EDGE" = "yes" ]; then python -u scripts/find_photos.py edge ${IDS:+--ids "$IDS"} | tee out-photos.log; exit 0; fi
           python -u scripts/find_photos.py pick ${IDS:+--ids "$IDS"} --max-usd "$MAX_USD" --max-minutes "$MAX_MIN" --workers 6 $([ "$WEB" = "no" ] && echo --no-web) $([ "$STRICT" = "yes" ] && echo --strict) $([ "$RESCUED" = "yes" ] && echo --rescued) $([ "$RESCUE" = "yes" ] && echo --rescue) | tee out-photos.log
           python scripts/find_photos.py report | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save the picks

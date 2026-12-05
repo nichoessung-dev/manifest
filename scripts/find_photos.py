@@ -8,6 +8,7 @@ listing the Buy button opens) are never touched here, only the photo.
   python scripts/find_photos.py pick [--ids a,b] [--max-usd 15] [--max-minutes 60] [--workers 6] [--no-web]
   python scripts/find_photos.py apply [--dry-run]
   python scripts/find_photos.py report
+  python scripts/find_photos.py edge [--ids a,b] [--dry-run]   (clean_edge() on the round's live cut-outs, no AI call)
 
 pick: every find of data/find_round.json whose answer says photo_ok false (his and swapped finds first, then by interest),
 not done before for the same photo. Candidates, until one is clean:
@@ -286,10 +287,105 @@ def make_final(im, cat):
                                      {"type": "text", "text": CUT}], CUT_SCHEMA, 200).get("ok"):
                 out = None
         except Exception: out = None   # noqa: BLE001
-    if out is not None: return out, True
+    if out is not None and not hazy(out): return clean_edge(out)[0], True
     # a photo with see-through parts goes on white (convert("RGB") made them black: 4 Dec 2026, a sneaker and a bear)
     src = Image.new("RGB", im.size, "white"); rgba = im.convert("RGBA"); src.paste(rgba, mask=rgba.split()[-1])
     return src, False
+
+
+GLOW, HAZE = 0.15, 0.03
+
+
+def hazy(out):
+    """True when light parts inside the item are only half opaque (photo_edge.dark_measures haze; 5 Dec 2026: a Jordan 1
+    whose white leather turned murky grey on #262626, 0.055 where every other round cut-out was 0.015 or less): such a
+    photo is stored on white, as no edge treatment fixes it."""
+    import photo_edge as PE
+    try: return PE.dark_measures(out)[0] >= HAZE
+    except Exception: return False   # noqa: BLE001
+
+
+def glow(im):
+    """Share of faint light pixels in the ring 3 to 12 px (at 1000 px) outside the solid item: a soft shadow of the
+    source photo that the cut-out kept, a light band around the item on the dark tile."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    im = im.convert("RGBA"); k = 1000 / max(im.size)
+    if abs(k - 1) > 0.01: im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    x = np.asarray(im, np.float32); a = x[..., 3] / 255
+    L = x[..., 0] * 0.299 + x[..., 1] * 0.587 + x[..., 2] * 0.114
+    solid = a >= 0.9
+    if solid.sum() < 500: return None
+    ds = ndimage.distance_transform_edt(~solid)
+    ring = (ds > 3) & (ds <= 12)
+    return round(float(((a > 0.12) & (L > 120))[ring].mean()), 4)
+
+
+def clean_edge(out):
+    """(cut-out, info) for the dark tiles (5 Dec 2026: 89 of the first 136 round cut-outs showed a light rim on #262626,
+    two a faint light band all around): photo_edge.py's edge_fix (colours only; alpha, size and the item's inside kept),
+    then, only where a faint light band is left outside the item (glow), alpha falls to 0 within 2 px of the item."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    import photo_edge as PE
+    info = {}
+    try:
+        fx, info = PE.edge_fix(out)
+        if fx is not None: out = fx
+    except Exception as e:  # noqa: BLE001
+        info = {"error": str(e)[:80]}
+    g = glow(out)
+    if g is not None and g >= GLOW:
+        x = np.asarray(out.convert("RGBA"), np.float32); a = x[..., 3] / 255; s = max(out.size) / 1000
+        solid = ndimage.binary_closing(a >= 0.5, iterations=2) | (a >= 0.5)
+        ds = ndimage.distance_transform_edt(~solid)
+        x[..., 3] = np.minimum(a, np.where(solid, 1, np.clip(1 - (ds - 0.5) / (2 * s + 0.5), 0, 1))) * 255
+        out = Image.fromarray(x.round().astype(np.uint8), "RGBA"); info["choke"] = g
+    return out, info
+
+
+def edge(a):
+    """The round's cut-outs already live get clean_edge(): a new photo only where the light rim (photo_edge.halo) or the
+    light band (glow) clearly goes down; the record goes back to "ready" so apply points the find at it, keeps "old" (the
+    photo before the round) and notes in "edge" what was measured. No AI call."""
+    import import_friend as IF
+    import photo_edge as PE
+    _, cat, _, _ = load_catalog()
+    img = {str(p["id"]): p.get("img") for p in cat}
+    db = load_json(OUT, {}) or {}; items = db.get("items") or {}
+    want = set(x for x in a.ids.replace(" ", "").split(",") if x)
+    todo = [i for i, r in items.items() if r.get("status") == "fixed" and r.get("cut") and "edge" not in r and
+            str(r.get("new") or "").endswith("-t1.webp") and img.get(i) == r.get("new") and (not want or i in want)]
+    print(f"cut-outs to clean: {len(todo)}", flush=True)
+
+    def one(i):
+        r = items[i]
+        try:
+            im = IF.get_img(r["new"]).convert("RGBA")
+            if hazy(im):   # see-through light parts: the photo on white (a light tile in dark mode)
+                from PIL import Image
+                w = Image.new("RGB", im.size, "white"); w.paste(im, mask=im.split()[-1])
+                return i, {"white": "see-through parts", "at": now()}, None if a.dry_run else store(i, w, False)
+            h0, g0 = PE.halo(im), glow(im)
+            fx, _ = clean_edge(im)
+            h1, g1 = PE.halo(fx), glow(fx)
+            e = {"halo": [h0, h1], "glow": [g0, g1], "at": now()}
+            if (h0 or 0) - (h1 or 0) < 0.03 and not ((g0 or 0) >= GLOW and (g1 or 0) <= (g0 or 0) / 2):
+                e["kept"] = "no clear gain"; return i, e, None
+            return i, e, None if a.dry_run else store(i, fx, True)
+        except Exception as ex:  # noqa: BLE001
+            return i, {"error": str(ex)[:120], "at": now()}, None
+    n = collections.Counter()
+    with cf.ThreadPoolExecutor(max_workers=a.workers) as ex:
+        for i, e, new in ex.map(one, todo):
+            n["error" if "error" in e else "kept" if "kept" in e else "on white" if "white" in e else "cleaned"] += 1
+            if a.dry_run: print(" ", i, e); continue
+            r = items[i]; r["edge"] = e
+            if new: e["from"] = r["new"]; r.update(status="ready", img=r["new"], new=new, cut="white" not in e)
+    print("edges:", dict(n))
+    if not a.dry_run: save_json(OUT, db)
 
 
 def store(i, src, cut):
@@ -652,7 +748,8 @@ def apply(a):
         new = AC.set_field(obj, "img", p.get("img"), r["new"]) if obj else None
         if new is None: cnt["row not found"] += 1; continue
         raw = raw[:span[0]] + new + raw[span[1]:]
-        r.update(status="fixed", old=p.get("img"), fixed=now()); cnt["fixed" + (" (his)" if r.get("partner") else "")] += 1
+        # "old" stays the photo before the round when edge() cleaned a round photo (the revert goes all the way back)
+        r.update(status="fixed", old=r.get("old") or p.get("img"), fixed=now()); cnt["fixed" + (" (his)" if r.get("partner") else "")] += 1
     low = sorted(i for i, r in items.items() if r.get("status") == "low" and i in byid and byid[i].get("img") == r.get("img"))
     cnt["ranked last (no top quality photo)"] = len(low)
     print("photos:", dict(cnt))
@@ -689,7 +786,7 @@ def report(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["pick", "apply", "report"])
+    ap.add_argument("step", choices=["pick", "apply", "report", "edge"])
     ap.add_argument("--ids", default=""); ap.add_argument("--max-usd", type=float, default=15)
     ap.add_argument("--max-minutes", type=float, default=60); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--no-web", action="store_true"); ap.add_argument("--dry-run", action="store_true")
@@ -699,7 +796,7 @@ def main():
     ap.add_argument("--rescue", action="store_true", help="finds ranked last (status low): pieces of a photo of several "
                     "items, Google Lens, more listing photos, judged as stored (see RESCUE)")
     a = ap.parse_args()
-    {"pick": pick, "apply": apply, "report": report}[a.step](a)
+    {"pick": pick, "apply": apply, "report": report, "edge": edge}[a.step](a)
 
 
 if __name__ == "__main__":
