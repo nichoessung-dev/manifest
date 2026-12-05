@@ -623,7 +623,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   need consent under Norwegian and EU rules and that Google counts fewer EU conversions without a consent signal: "Leave
   it as is").
 - SEO round (5 Dec 2026, owner chose a weekly round, Search Console data, trimming weak pages and a playbook):
-  docs/SEO.md is the playbook (the sites and their canonicals, the data, the weekly round, the rules). scripts/gsc.py
+  docs/SEO.md is the playbook (the sites and their canonicals, the data, the weekly round, the rules). The round is the
+  scheduled task "Weekly SEO round" (trig_017VrMJ6C6VTWiuPy48mFa3g, Mondays 11:23 Oslo time, a fresh session each time). scripts/gsc.py
   (Search Console workflow, gsc.yml, Mondays) writes data/seo_gsc.json once the owner has added the GSC_KEY secret
   (docs/SEO.md section 5). /sitemap-pages.xml lists page 1 of every list only (pages 2+ left it: 542 of 1,016
   addresses, 10 Google Buy clicks in 60 days).
