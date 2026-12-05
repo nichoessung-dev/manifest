@@ -15,13 +15,15 @@
 // Soft bounces (mailbox full, out of office) and deliveries are only recorded.
 // The recipient's address is used for the suppression list and to find the member; the event row keeps only its mailbox
 // group (meta.mbox: gmail, outlook, yahoo, icloud or other), so /stats can show delivery and complaints per mailbox provider.
-// Env (Cloudflare Pages): EMAIL_HOOK_SECRET, SUPABASE_SERVICE_KEY. Tables: scripts/email_v2.sql.
+// Env (Cloudflare Pages): EMAIL_HOOK_SECRET (or a niche site's own <KEY>_HOOK_SECRET on its host), SUPABASE_SERVICE_KEY.
+// Tables: scripts/email_v2.sql.
 //
 // BODY to paste into each workflow's Webhook step (one type per workflow; values are Plunk variables):
 //   email.bounce    {"type":"email.bounce","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","bounceType":"{{event.bounceType}}","bounceSubType":"{{event.bounceSubType}}","suppressed":"{{event.suppressedByProvider}}","diagnosticCode":"{{event.diagnosticCode}}","at":"{{event.bouncedAt}}"}
 //   email.complaint {"type":"email.complaint","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","feedbackType":"{{event.complaintFeedbackType}}","suppressed":"{{event.suppressedByProvider}}","at":"{{event.complainedAt}}"}
 //   email.delivery  {"type":"email.delivery","email":"{{email}}","emailId":"{{event.emailId}}","messageId":"{{event.messageId}}","at":"{{event.deliveredAt}}"}
 import { sb, mailbox, dbFor, PURO_DB } from "../_lib/email.js";
+import { NICHE_HOSTS, nicheVar } from "../_lib/niche_hosts.js";
 // Archive Finds (29 Nov 2026): his Plunk project's workflows POST to https://www.archive-finds.com/api/email-hook (same
 // secret); dbFor() sends those events to his tables (archive_email_sends, archive_email_events, archive_members). The
 // suppression list is shared: an address that bounced on one site gets no email from the other either.
@@ -149,7 +151,11 @@ export async function onRequest(context) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405, { allow: "POST" });
   if (!env.EMAIL_HOOK_SECRET || !env.SUPABASE_SERVICE_KEY) return json({ error: "not configured" }, 503);
   const url = new URL(request.url);
-  if (!(await secretOk(givenSecret(request, url), env.EMAIL_HOOK_SECRET))) return json({ error: "unauthorized" }, 401);
+  // A niche site whose Plunk project sits in another Plunk account may have a secret of its own (5 Dec 2026, Haul Helper:
+  // REPSHEET_HOOK_SECRET, the owner's other account could not be opened to copy the shared one); the shared one works too.
+  const site = NICHE_HOSTS.find(s => s.mail && s.host.test(url.hostname));
+  const given = givenSecret(request, url), own = site ? nicheVar(env, site, "HOOK_SECRET") : "";
+  if (!(await secretOk(given, env.EMAIL_HOOK_SECRET)) && !(own && await secretOk(given, own))) return json({ error: "unauthorized" }, 401);
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return json({ error: "too large" }, 413);
   let text = "";
   try { text = await request.text(); } catch (e) {}

@@ -594,6 +594,9 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Haul Helper's list (3 Dec 2026): `mail` in niche_hosts.js, `acct`, `joined` and `nudge` in niche.js, the `repsheet`
   entry of SITES in niche_mailer.py (every find: `style: None`; Inter headings, round corners and the blue button
   through `head_weight`, `radius`, `btn_radius`, `btn`; the weekly email on Saturdays) and its job in niche-email.yml.
+  Its Plunk project is in another Plunk account (5 Dec 2026), so its three Plunk workflows send its own secret:
+  `REPSHEET_HOOK_SECRET` in Cloudflare Pages (email-hook.js takes a niche site's own `<KEY>_HOOK_SECRET` on its host, the
+  shared EMAIL_HOOK_SECRET everywhere).
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
