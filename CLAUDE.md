@@ -727,6 +727,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   repsapi.pl gave a price for 1 in 4 1688 listings and no Taobao one (swap-diff log, 4 Dec 2026), too few to trust.
   Until 5 Dec 2026 the writer found only catalogue objects that start with "id", so the checked prices of 431 finds of
   the later imports (his store's among them) were never written; `object_span` now finds any key order (test_price_rule.py).
+  A product page is kept per price (site.js `CNY_KEY` in the key of functions/product/[id].js), so a fixed price shows at
+  once; before, the page kept the old price until the next catalogue day.
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
