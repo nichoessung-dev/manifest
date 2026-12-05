@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n39";   // n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n40";   // n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -34,6 +34,13 @@ const ADS_SRC = {
   "connect-src": "https://www.googletagmanager.com https://*.googletagmanager.com https://www.googleadservices.com https://*.doubleclick.net https://www.google.com https://*.google.com https://google.com https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com",
   "frame-src": "https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com",
 };
+// the privacy page on the Google Ads host: what the tag does, who gets it and how to turn it off (Google's personalized
+// advertising policy asks for these points)
+const ADS_PRIV = `<p id="ads"><b>Google Ads.</b> This site (thehaulhelper.com) uses the Google Ads tag from Google. It sets cookies (such as _gcl_au) so we can see which of our Google ads led to a visit or a sign-up, and so our ads can be shown again to people who visited this site. Google and other third-party vendors use cookies to show ads based on your past visits to this site and other sites. When you make an account, the tag tells Google that a sign-up happened; it does not send your email address or your account. You can turn off personalized ads in <a href="https://adssettings.google.com" rel="noopener">Google's Ads Settings</a>, opt out of other vendors' cookies at <a href="https://optout.aboutads.info" rel="noopener">optout.aboutads.info</a>, or block cookies in your browser. How Google uses this data: <a href="https://business.safety.google/privacy/" rel="noopener">Google's business data responsibility</a>.</p>`;
+const adsPrivacy = s => s
+  .replace(/<p>We do not currently use advertising or third-party tracking cookies\.[^<]*<\/p>/, ADS_PRIV)
+  .replace(/(and Google or Discord if you choose their sign-in\.)/, "Google (the Google Ads tag, see above), $1")
+  .replace(/Last updated: [^<]+/, "Last updated: 5 December 2026");
 export const adsCsp = csp => csp.split(";").map(d => { const k = d.trim().split(/\s+/)[0]; return ADS_SRC[k] ? d.replace(/\s*$/, " " + ADS_SRC[k]) : d; }).join(";");
 
 // ---------------------------------------------------------------- styles
@@ -1903,6 +1910,8 @@ function page(s, url, site, c, acct = { on: false }) {
   if (/^\/tools\/?$/.test(url.pathname)) s = s.replace(/<h1>Free Rep Tools<\/h1>/, "<h1>Tools</h1>");
   // the privacy page names this site's own emails and the box on its sign-up card
   if (/^\/privacy\/?$/.test(url.pathname) && site.acct) s = s.split('"Email me new drops &amp; deals"').join(`"${esc(site.acct.gate_optin)}"`).split("weekly picks, saved-find alerts").join("the weekly edit, saved-find alerts");
+  // the host with the Google Ads tag says so (5 Dec 2026: the page said "no advertising cookies" while the tag ran)
+  if (/^\/privacy\/?$/.test(url.pathname) && ads) s = adsPrivacy(s);
   if (acct.on) {
     // the app with this site's account calls (the script and its preload under the same address), the card's words in the
     // HTML itself so Puro Classico's never flash, and the code form at the end of the page
