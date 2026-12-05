@@ -1235,39 +1235,35 @@
    ]
   },
   "2946239685": {
-   "at": "2026-12-04T23:27:47Z",
+   "at": "2026-12-05T00:54:46Z",
+   "before": {
+    "at": "2026-12-04T23:27:47Z",
+    "note": "no top quality photo: no better photo of the same product: S has busy cutout background; candidate 1 is clean studio side shot of same shoe."
+   },
+   "found": {
+    "listing": 3,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/2946239685-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has busy cutout background; candidate 1 is clean studio side shot of same shoe.",
+   "note": "no top quality photo: rescue: Find is a pink Palace sneaker; no candidate shows pink; all are cream Puma Palace/Rhude.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 1,
-    "q": "Puma Palace Guard Palace Pink sneakers",
-    "same_product_as_s": true,
-    "why": "S has busy cutout background; candidate 1 is clean studio side shot of same shoe."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     1
+    ],
+    "why": "Find is a pink Palace sneaker; no candidate shows pink; all are cream Puma Palace/Rhude."
    },
    "problem": "busy_background",
+   "rescue": "2026-12-05T00:54:43Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 1,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Candidate looks grey/white, not the pink suede shown in S"
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows a cream/beige suede-and-leather Puma Palace Guard sneaker. None of the web photos match this colourway: they show white/teal/pink, teal/purple, white/blue/red, and an all-white gum-sole model, plus an unrelated black/pink sneaker. No clear same-product match."
-   }
+   "verify": []
   },
   "4099352090": {
    "at": "2026-12-05T00:16:02Z",
@@ -1564,39 +1560,36 @@
    "status": "kept"
   },
   "4559728118": {
-   "at": "2026-12-04T23:29:25Z",
+   "at": "2026-12-05T00:55:59Z",
+   "before": {
+    "at": "2026-12-04T23:29:25Z",
+    "note": "no top quality photo: no better photo of the same product: S has hang tag and tight crop; candidate 0 is clean whole shirt, plain white background."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/4559728118-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has hang tag and tight crop; candidate 0 is clean whole shirt, plain white background.",
+   "note": "no top quality photo: rescue: Only photo S and listing photos show the Point print tee; web matches are different products or have no print.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Bottega Veneta Point black t-shirt",
-    "same_product_as_s": true,
-    "why": "S has hang tag and tight crop; candidate 0 is clean whole shirt, plain white background."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     1,
+     5
+    ],
+    "why": "Only photo S and listing photos show the Point print tee; web matches are different products or have no print."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:55:54Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 0,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": false,
-     "whole": true,
-     "why": "Same black BV Point tee, but product small in frame."
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a black tee with a large 'BOTTEGA VENETA POINT' white text print. None of the web photos show this design; they all show Bottega Veneta tees with leather or fabric pockets, a different product."
-   }
+   "verify": []
   },
   "5016109275": {
    "at": "2026-12-04T22:57:18Z",
@@ -1652,98 +1645,66 @@
    "status": "kept"
   },
   "5939951619": {
-   "at": "2026-12-04T23:29:22Z",
+   "at": "2026-12-05T00:55:59Z",
+   "before": {
+    "at": "2026-12-04T23:29:22Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a hanging 'THE WACP' tag text; candidate 0 is clean whole vest, tag small."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/5939951619-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a hanging 'THE WACP' tag text; candidate 0 is clean whole vest, tag small.",
+   "note": "no top quality photo: rescue: Tan Yeezy gilet: only 7 and 8 match colour; 7 on hanger with bg, 8 tan but washed-out; none clean enough.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Yeezy tan puffer gilet vest",
-    "same_product_as_s": true,
-    "why": "S shows a hanging 'THE WACP' tag text; candidate 0 is clean whole vest, tag small."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     1
+    ],
+    "why": "Tan Yeezy gilet: only 7 and 8 match colour; 7 on hanger with bg, 8 tan but washed-out; none clean enough."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:55:55Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 0,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": false,
-     "whole": true,
-     "why": "Same tan vest, but small and soft, low resolution."
-    }
-   ],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": true,
-    "same_product": true,
-    "sharp": true,
-    "whole": true,
-    "why": "Same tan vest, but dark brown background fails clean background."
-   },
-   "web": {
-    "photo": 4,
-    "why": "Web photo 4 shows the same cropped tan puffer vest with an open V-neckline, cream piping and horizontal channels. It is a single product shown alone and whole on a plain background, with no person, text or watermark."
-   }
+   "verify": []
   },
   "5940831980": {
-   "at": "2026-12-04T23:27:50Z",
+   "at": "2026-12-05T00:55:14Z",
+   "before": {
+    "at": "2026-12-04T23:27:50Z",
+    "note": "no top quality photo: no better photo of the same product: S has THE WACP tag overlay; candidate 0 shows the same vest, but its tag is smaller and the item is small in frame."
+   },
+   "found": {
+    "listing": 7,
+    "pieces": 0,
+    "qc": 0,
+    "web": 12
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/5940831980-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has THE WACP tag overlay; candidate 0 shows the same vest, but its tag is smaller and the item is small in frame.",
+   "note": "no top quality photo: rescue: Candidates show tag, mismatched colours or text; Streetgarm 13 is taupe, listing 0 has tag.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Yeezy Gilet brown puffer vest",
-    "same_product_as_s": true,
-    "why": "S has THE WACP tag overlay; candidate 0 shows the same vest, but its tag is smaller and the item is small in frame."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     1
+    ],
+    "why": "Candidates show tag, mismatched colours or text; Streetgarm 13 is taupe, listing 0 has tag."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:55:11Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 0,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": false,
-     "whole": true,
-     "why": "Same brown gilet, but small in frame and low resolution."
-    }
-   ],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Candidate is a lighter taupe-brown, lacking black trim; different from listing."
-   },
-   "web": {
-    "photo": 2,
-    "why": "Web photo 2 (pokiey.com) shows the same Yeezy-style cropped puffer gilet in brown with the same V-neck open front, horizontal baffles and black trim, shown alone on a plain white background with no text, watermark or person. Web photo 0 is a different colour (taupe/khaki) and the others are different models."
-   }
+   "verify": []
   },
   "610091368671": {
    "at": "2026-12-04T22:56:07Z",
@@ -1811,37 +1772,34 @@
    "status": "kept"
   },
   "6255980240": {
-   "at": "2026-12-04T23:29:20Z",
+   "at": "2026-12-05T00:56:23Z",
+   "before": {
+    "at": "2026-12-04T23:29:20Z",
+    "note": "no top quality photo: no better photo of the same product: Both photos have a partial watermark on the sleeve; the candidate is no cleaner than S."
+   },
+   "found": {
+    "listing": 1,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/6255980240-t1.webp",
-   "note": "no top quality photo: no better photo of the same product: Both photos have a partial watermark on the sleeve; the candidate is no cleaner than S.",
+   "note": "no top quality photo: rescue: Find is pink tweed jacket; candidates are striped cardigans, none clean, matching, watermark-free; Balmain pink tweed unmatched.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Balmain pink white tweed striped jacket gold buttons",
-    "same_product_as_s": true,
-    "why": "Both photos have a partial watermark on the sleeve; the candidate is no cleaner than S."
+    "ref": [
+     0
+    ],
+    "why": "Find is pink tweed jacket; candidates are striped cardigans, none clean, matching, watermark-free; Balmain pink tweed unmatched."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:56:19Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": false,
-    "no_text": true,
-    "one_product": false,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Different multicolour tweed, cropped close-up with hand and skirt."
-   },
-   "web": {
-    "photo": 8,
-    "why": "Web photo 8 (net-a-porter) shows the cropped pink tweed Balmain jacket with fringed trim, laid flat and alone, with no person, no watermark and no overlaid text. It matches the title's pink tweed jacket; the listing photo is a different striped jacket but the title names a pink tweed Balmain jacket, and this is the clearest standalone product shot of it."
-   }
+   "verify": []
   },
   "6411281628": {
    "at": "2026-12-04T22:57:06Z",
@@ -2185,25 +2143,36 @@
    ]
   },
   "7227991369": {
-   "at": "2026-12-04T23:25:55Z",
+   "at": "2026-12-05T00:53:14Z",
+   "before": {
+    "at": "2026-12-04T23:25:55Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a hanger; candidates have hangers/clutter; 10-11 are a different polo."
+   },
+   "found": {
+    "listing": 12,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7227991369-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a hanger; candidates have hangers/clutter; 10-11 are a different polo.",
+   "note": "no top quality photo: rescue: Find is a white knit V-neck polo; only listing photos match, none catalogue grade, web photos are other brands.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Saint Laurent white knit polo shirt open collar",
-    "same_product_as_s": true,
-    "why": "S shows a hanger; candidates have hangers/clutter; 10-11 are a different polo."
+    "ref": [
+     0,
+     2,
+     4
+    ],
+    "why": "Find is a white knit V-neck polo; only listing photos match, none catalogue grade, web photos are other brands."
    },
    "problem": "busy_background",
+   "rescue": "2026-12-05T00:53:08Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a white knit polo with an open V-neck, ribbed texture and plain collar. No web photo matches: photos 3, 4, 6 and 9 are different piqué polos (button placket or logo), photo 7 is a different knit polo shown on a person or in another style, and the others are other designs."
-   }
+   "verify": []
   },
   "7229569327": {
    "at": "2026-12-04T23:15:28Z",
@@ -2335,46 +2304,67 @@
    "status": "kept"
   },
   "7287000149": {
-   "at": "2026-12-04T23:29:36Z",
+   "at": "2026-12-05T00:56:38Z",
+   "before": {
+    "at": "2026-12-04T23:29:36Z",
+    "note": "no top quality photo: no better photo of the same product: S has hanger and lacks clean background; candidates all show hanger, set, tags or cluttered QC backdrops."
+   },
+   "found": {
+    "listing": 8,
+    "pieces": 3,
+    "qc": 4,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7287000149-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has hanger and lacks clean background; candidates all show hanger, set, tags or cluttered QC backdrops.",
+   "note": "no top quality photo: rescue: No clean catalogue-grade photo; web photos show models or tags, listing photos have grey backgrounds or hanger.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Lacoste Le Club varsity windbreaker cream green",
-    "same_product_as_s": true,
-    "why": "S has hanger and lacks clean background; candidates all show hanger, set, tags or cluttered QC backdrops."
+    "ref": [
+     3,
+     4
+    ],
+    "why": "No clean catalogue-grade photo; web photos show models or tags, listing photos have grey backgrounds or hanger."
    },
    "problem": "hand",
+   "rescue": "2026-12-05T00:56:32Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a cream jacket with dark green sleeves, a tennis-grid print and a 'Le Club Lacoste' patch. None of the web photos match this design. Photos 0 and 7 are similar cream and green varsity jackets but have a diamond L patch, snap buttons and striped hem, and both are on a model or cropped."
-   }
+   "verify": []
   },
   "7338995851": {
-   "at": "2026-12-04T23:28:15Z",
+   "at": "2026-12-05T00:55:10Z",
+   "before": {
+    "at": "2026-12-04T23:28:15Z",
+    "note": "no top quality photo: no better photo of the same product: S has several products and cutout artifacts; candidates show hanger, shoes and clutter, none catalogue grade."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 2,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7338995851-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has several products and cutout artifacts; candidates show hanger, shoes and clutter, none catalogue grade.",
+   "note": "no top quality photo: rescue: No clean catalogue-grade photo of the grey LV sweatpants; all candidates have clutter, tags, hangers or are other items.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Louis Vuitton grey embossed monogram sweatpants",
-    "same_product_as_s": true,
-    "why": "S has several products and cutout artifacts; candidates show hanger, shoes and clutter, none catalogue grade."
+    "ref": [
+     1,
+     2,
+     3
+    ],
+    "why": "No clean catalogue-grade photo of the grey LV sweatpants; all candidates have clutter, tags, hangers or are other items."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:55:06Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows plain heather-grey sweatpants with a small embossed LV logo near the hip. None of the web photos clearly match: photo 8 is grey but has a large black graffiti-style Louis Vuitton print on the leg (different design); photos 1, 6 and 7 are dark grey/black monogram-embossed joggers; photos 3 and 6 are cargo styles; photo 5 is a light grey pair with scattered embossed monogram symbols and a drawstring, not the same as the plain listing pants."
-   }
+   "verify": []
   },
   "7367062411": {
    "at": "2026-12-05T00:23:03Z",
@@ -3005,46 +2995,129 @@
    ]
   },
   "7554183700": {
-   "at": "2026-12-04T23:29:41Z",
+   "at": "2026-12-05T00:56:28Z",
+   "before": {
+    "at": "2026-12-04T23:29:41Z",
+    "note": "no top quality photo: no better photo of the same product: S and all candidates show blurred logo patch; candidates 3 and 4 worn by person."
+   },
+   "cut": true,
+   "found": {
+    "listing": 5,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7554183700-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S and all candidates show blurred logo patch; candidates 3 and 4 worn by person.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7554183700-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Jordan crossbody bag black monogram jumpman",
-    "same_product_as_s": true,
-    "why": "S and all candidates show blurred logo patch; candidates 3 and 4 worn by person."
+    "backups": [
+     13,
+     5
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 7,
+    "ref": [
+     0,
+     1,
+     2
+    ],
+    "why": "Nike official studio photo, clean grey background, whole bag, no text; same black embossed 23 design"
    },
    "problem": "logo_blurred",
-   "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "No web photo is surely the same product: the listing bag is a black embossed-checkerboard rectangular crossbody with a metal Jumpman and a front zip pocket. Web photos 1, 2 and 3 show a similar-looking embossed black bag but with a gold logo and a different construction (flap or textile finish), photo 0 shows it worn on a model, and the rest are other models or styles (duffel, JORDAN lettering, Nike Air fanny pack)."
-   }
+   "rescue": "2026-12-05T00:56:19Z",
+   "src": "https://static.nike.com/a/images/t_web_pdp_936_v2/f_auto,u_126ab356-44d8-4a06-89b4-fcdcc8df0245,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/bf9c1eb1-07c0-4db3-84d9-b70b14fab71f/MONOGRAM+CAMERA+BAG.png",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 7,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same black 23-embossed Jordan crossbody bag, clean front view."
+    }
+   ]
   },
   "7557387659": {
-   "at": "2026-12-04T23:28:17Z",
+   "at": "2026-12-05T00:56:16Z",
+   "before": {
+    "at": "2026-12-04T23:28:17Z",
+    "note": "no top quality photo: no better photo of the same product: S has a blurred logo; candidate 0 has a watermark logo, 1 is text, 2 is a different plain tee."
+   },
+   "found": {
+    "listing": 3,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7557387659-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has a blurred logo; candidate 0 has a watermark logo, 1 is text, 2 is a different plain tee.",
+   "note": "no top quality photo: rescue: Amazon.ae photo: clean black NB tee, whole, sharp, plain white background, no text or person. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "New Balance black running t-shirt small logo",
-    "same_product_as_s": true,
-    "why": "S has a blurred logo; candidate 0 has a watermark logo, 1 is text, 2 is a different plain tee."
+    "backups": [
+     13,
+     6
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 4,
+    "ref": [
+     0
+    ],
+    "why": "Amazon.ae photo: clean black NB tee, whole, sharp, plain white background, no text or person."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:55:58Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows a black tee with a textured/perforated pattern and a small white NB logo on the chest. Web photo 0 is a plain cotton tee without the textured fabric. Photo 3 has a similar perforated texture but shows a different (greyish) tee. Photo 2 is worn by a person. Photos 1, 4, 5, 8 and 9 are worn by people, and photos 6 and 7 are different or cropped. No photo surely matches the same product alone and whole."
-   }
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 4,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different shirt: smooth fabric, different logo placement and fit, not textured mesh."
+    },
+    {
+     "clean_background": true,
+     "k": 13,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different shirt: smaller logo, no textured mesh pattern, different design."
+    },
+    {
+     "clean_background": true,
+     "k": 6,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different shirt: smaller logo, printed neck tape, different fabric texture."
+    }
+   ]
   },
   "7564149981": {
    "at": "2026-12-04T23:29:48Z",
@@ -3230,37 +3303,36 @@
    ]
   },
   "7571704665": {
-   "at": "2026-12-04T23:27:10Z",
+   "at": "2026-12-05T00:53:15Z",
+   "before": {
+    "at": "2026-12-04T23:27:10Z",
+    "note": "no top quality photo: no better photo of the same product: S shows two shirts; candidates are other designs or hanger/gallery shots, none matches cleanly"
+   },
+   "found": {
+    "listing": 22,
+    "pieces": 0,
+    "qc": 4,
+    "web": 20
+   },
    "img": "/img/rl/7571704665.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows two shirts; candidates are other designs or hanger/gallery shots, none matches cleanly",
+   "note": "no top quality photo: rescue: Find is blue-numeric Margiela logo tee; no clean candidate shows that print alone, text-free and catalogue grade.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Maison Margiela numeric logo blurred t-shirt blue",
-    "same_product_as_s": false,
-    "why": "S shows two shirts; candidates are other designs or hanger/gallery shots, none matches cleanly"
+    "ref": [
+     0,
+     5,
+     6
+    ],
+    "why": "Find is blue-numeric Margiela logo tee; no clean candidate shows that print alone, text-free and catalogue grade."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:53:13Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": false,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Different print design than listing; shown on mannequin."
-   },
-   "web": {
-    "photo": 4,
-    "why": "Web photo 4 shows the same Maison Margiela numeric logo tee (blurred/pixelated numbers 0-23, Maison Margiela PARIS, small black icon) as a single flat-lay white shirt, sharp, no person or collage. The only addition is a small handle label in the corner, which is minor but present; photos 0, 1 and 9 have blurred patches, photo 2 is on a model, and others show different designs."
-   }
+   "verify": []
   },
   "7571841466": {
    "at": "2026-12-04T22:53:04Z",
@@ -3555,68 +3627,35 @@
    }
   },
   "7601648670": {
-   "at": "2026-12-04T23:30:09Z",
+   "at": "2026-12-05T00:56:40Z",
+   "before": {
+    "at": "2026-12-04T23:30:09Z",
+    "note": "no top quality photo: no better photo of the same product: S has a blurred logo patch; candidate 0 is the same cream shorts, clean, sharp, plain background."
+   },
+   "found": {
+    "listing": 12,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7601648670-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has a blurred logo patch; candidate 0 is the same cream shorts, clean, sharp, plain background.",
+   "note": "no top quality photo: rescue: Listing photos have pixelated logo patches; web matches are different products or have watermarks.",
    "partner": false,
    "pick": {
-    "backups": [
-     5,
-     6
+    "backups": [],
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     5
     ],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Celine cream sweat shorts logo",
-    "same_product_as_s": true,
-    "why": "S has a blurred logo patch; candidate 0 is the same cream shorts, clean, sharp, plain background."
+    "why": "Listing photos have pixelated logo patches; web matches are different products or have watermarks."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:56:37Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 0,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Same cream shorts, but logo is pixelated over."
-    },
-    {
-     "clean_background": true,
-     "k": 5,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Logo print has a pixelated blur patch."
-    },
-    {
-     "clean_background": true,
-     "k": 6,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Black shorts with different logo, not cream Celine; pixelated patch."
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "No web photo shows the same product as the listing. The listing's cream shorts have a vertical blurred-out logo print on the leg, which cannot be matched. The web photos are either different colourways, different designs (grey 'CELINE PARIS' mini shorts, white/black logo shorts, camouflage, blue-striped white) or show people wearing them. The white 'CELINE' shorts in photo 9 are a different colour and design than the listing's cream pair."
-   }
+   "verify": []
   },
   "7607681737": {
    "at": "2026-12-05T00:15:42Z",
@@ -3774,37 +3813,46 @@
    "status": "kept"
   },
   "761485877899": {
-   "at": "2026-12-04T23:30:05Z",
+   "at": "2026-12-05T00:56:46Z",
+   "before": {
+    "at": "2026-12-04T23:30:05Z",
+    "note": "no top quality photo: no better photo of the same product: S shows front and back (two views); candidate 0 is a different T-logo design; QC photos show other items."
+   },
+   "found": {
+    "listing": 1,
+    "pieces": 0,
+    "qc": 4,
+    "web": 14
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/761485877899-t1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows front and back (two views); candidate 0 is a different T-logo design; QC photos show other items.",
+   "note": "no top quality photo: rescue: Candidate 0 is a clean front-only studio shot of the same black tee with T logo, no text. (the picks failed the second look)",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Trapstar T logo black yellow t-shirt",
-    "same_product_as_s": false,
-    "why": "S shows front and back (two views); candidate 0 is a different T-logo design; QC photos show other items."
+    "box": [],
+    "box_photo": -1,
+    "photo": 0,
+    "ref": [],
+    "why": "Candidate 0 is a clean front-only studio shot of the same black tee with T logo, no text."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:56:38Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Different design: arched Trapstar text instead of T logo badge."
-   },
-   "web": {
-    "photo": 7,
-    "why": "Web photo 7 (strtsply.com) shows the identical black tee with the grey/yellow/white 'T' logo in a rounded rectangle, alone on a plain light background, with no overlays or watermarks."
-   }
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 0,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Logo colours differ: grey/yellow/white versus white/grey/yellow layout."
+    }
+   ]
   },
   "7617489173": {
    "at": "2026-12-04T22:55:54Z",
@@ -4053,37 +4101,34 @@
    "status": "kept"
   },
   "7641058528": {
-   "at": "2026-12-04T23:27:01Z",
+   "at": "2026-12-05T00:54:19Z",
+   "before": {
+    "at": "2026-12-04T23:27:01Z",
+    "note": "no top quality photo: no better photo of the same product: S shows two products side by side; candidates are wrong item, color or QC clutter."
+   },
+   "found": {
+    "listing": 2,
+    "pieces": 3,
+    "qc": 4,
+    "web": 20
+   },
    "img": "/img/rl/7641058528-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows two products side by side; candidates are wrong item, color or QC clutter.",
+   "note": "no top quality photo: rescue: Set needs jacket and jeans together; no clean whole-set catalogue photo among candidates.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Denim Tears cotton wreath denim jacket jeans set",
-    "same_product_as_s": true,
-    "why": "S shows two products side by side; candidates are wrong item, color or QC clutter."
+    "ref": [
+     1
+    ],
+    "why": "Set needs jacket and jeans together; no clean whole-set catalogue photo among candidates."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:54:13Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Light-wash jacket differs from listing's medium wash; set includes jeans."
-   },
-   "web": {
-    "photo": 0,
-    "why": "The listing shows the back of a light/medium blue denim trucker jacket with white wreath prints and a tan leather patch. Web photo 0 is the same blue denim wreath jacket (front view), shown alone on a plain white background with no text, watermark, person or other overlay."
-   }
+   "verify": []
   },
   "7641407004": {
    "at": "2026-12-05T00:34:10Z",
@@ -9052,80 +9097,35 @@
    "verify": []
   },
   "7713796574": {
-   "at": "2026-12-04T23:30:28Z",
+   "at": "2026-12-05T00:56:52Z",
+   "before": {
+    "at": "2026-12-04T23:30:28Z",
+    "note": "no top quality photo: no better photo of the same product: S has blurred patch hiding logo; candidate 4 is same black shoe, clean, no blur"
+   },
+   "found": {
+    "listing": 15,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "/img/rl/7713796574-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has blurred patch hiding logo; candidate 4 is same black shoe, clean, no blur",
+   "note": "no top quality photo: rescue: Only black Solution Speed FF 3 matches; candidates 0,4,19,26 are listing shots; no clean store photo.",
    "partner": false,
    "pick": {
-    "backups": [
-     1,
-     3
+    "backups": [],
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0,
+     4
     ],
-    "now_ok": false,
-    "photo": 4,
-    "q": "Asics Solution Speed FF 3 black tennis shoe",
-    "same_product_as_s": true,
-    "why": "S has blurred patch hiding logo; candidate 4 is same black shoe, clean, no blur"
+    "why": "Only black Solution Speed FF 3 matches; candidates 0,4,19,26 are listing shots; no clean store photo."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:56:48Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": false,
-     "k": 4,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Pixelated logo patch, corner text, studio floor/wall background."
-    },
-    {
-     "clean_background": false,
-     "k": 1,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "White colourway, not black find; text, pixelated logo, floor."
-    },
-    {
-     "clean_background": false,
-     "k": 3,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": false,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Blue/white colourway differs from black; pixelated logo, text code, studio floor."
-    }
-   ],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Different colourway: black/red/blue vs black/white in listing."
-   },
-   "web": {
-    "photo": 5,
-    "why": "Web photo 5 shows the all-black Solution Speed FF 3 with the iridescent blue-purple stripe, matching the listing main photo's black colourway (the listing's logo is only blurred, the web image shows it clean). Shot is a single shoe on a plain white background, no text, no person, no watermark."
-   }
+   "verify": []
   },
   "7717213479": {
    "at": "2026-12-05T00:27:03Z",
@@ -9478,37 +9478,78 @@
    ]
   },
   "7717229147": {
-   "at": "2026-12-04T23:26:30Z",
+   "at": "2026-12-05T00:53:59Z",
+   "before": {
+    "at": "2026-12-04T23:26:30Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S and all candidates show the jersey on a black mannequin; none is clean product-only."
+   },
+   "found": {
+    "listing": 11,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7717229147-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S and all candidates show the jersey on a black mannequin; none is clean product-only.",
+   "note": "no top quality photo: rescue: Photo 13 is a clean, sharp, white-background Raptors #15 jersey, no watermark or clutter. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Toronto Raptors white Vince Carter 15 jersey Nike",
-    "same_product_as_s": true,
-    "why": "Photo S and all candidates show the jersey on a black mannequin; none is clean product-only."
+    "backups": [
+     17,
+     16
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 13,
+    "ref": [
+     0,
+     1
+    ],
+    "why": "Photo 13 is a clean, sharp, white-background Raptors #15 jersey, no watermark or clutter."
    },
    "problem": "busy_background",
+   "rescue": "2026-12-05T00:53:44Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Mitchell & Ness red-trim version differs from Nike purple-trim listing jersey"
-   },
-   "web": {
-    "photo": 3,
-    "why": "Web photo 3 (bludshop-style Mitchell & Ness white Raptors Carter #15 jersey) matches the listing: same white jersey with red raptor, grey Raptors script and #15, shown alone on a plain white background with no overlays or person."
-   }
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 13,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different raptor graphic: dribbling ball pose, different stripe pattern."
+    },
+    {
+     "clean_background": true,
+     "k": 17,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Mitchell & Ness version, red dino, NBA logo; listing is Nike orange."
+    },
+    {
+     "clean_background": true,
+     "k": 16,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Mitchell & Ness version, red raptor and trim, differs from Nike listing."
+    }
+   ]
   },
   "7717235201": {
    "at": "2026-12-04T23:30:16Z",
@@ -9862,46 +9903,68 @@
    "status": "kept"
   },
   "7717288583": {
-   "at": "2026-12-04T23:28:32Z",
+   "at": "2026-12-05T00:55:25Z",
+   "before": {
+    "at": "2026-12-04T23:28:32Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S has blurred logo patch; all candidates show the same blurred logo or are not clean."
+   },
+   "found": {
+    "listing": 8,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7717288583-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S has blurred logo patch; all candidates show the same blurred logo or are not clean.",
+   "note": "no top quality photo: rescue: No candidate meets top quality: all show watermarks, blurred logo patches, or clutter.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Stussy camo crossbody bag",
-    "same_product_as_s": true,
-    "why": "Photo S has blurred logo patch; all candidates show the same blurred logo or are not clean."
+    "ref": [
+     0,
+     3,
+     5
+    ],
+    "why": "No candidate meets top quality: all show watermarks, blurred logo patches, or clutter."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:55:21Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "No web photo is a clean match: photo 1 is a different camo Stussy bag (Rasta stripes, different shape); photo 0 is the right camo product but a different colour shade/pattern and has a model-adjacent lifestyle styling on a grey surface; photo 2 is a digital camo waist bag; photos 3, 7 show people; photos 4, 5, 8 are a different rip-stop camo tote/bag; photos 6 and 9 are different digital/camo models. None shows the exact same woodland camo crossbody bag with the same zip and mesh layout alone on a plain background."
-   }
+   "verify": []
   },
   "7717290497": {
-   "at": "2026-12-04T23:26:42Z",
+   "at": "2026-12-05T00:53:47Z",
+   "before": {
+    "at": "2026-12-04T23:26:42Z",
+    "note": "no top quality photo: no better photo of the same product: S is only a tag; listing shoes are on shelves with hang tags; store photos show a different model."
+   },
+   "found": {
+    "listing": 14,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7717290497-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S is only a tag; listing shoes are on shelves with hang tags; store photos show a different model.",
+   "note": "no top quality photo: rescue: Find is white Loro Piana runner; clean candidates 22,26 are catalogue-like but 22/26 show a different model variant, none verified.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Loro Piana sneakers white",
-    "same_product_as_s": true,
-    "why": "S is only a tag; listing shoes are on shelves with hang tags; store photos show a different model."
+    "ref": [
+     0,
+     8,
+     10
+    ],
+    "why": "Find is white Loro Piana runner; clean candidates 22,26 are catalogue-like but 22/26 show a different model variant, none verified."
    },
    "problem": "wrong_product",
+   "rescue": "2026-12-05T00:53:42Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows a white mesh/knit sneaker with a chunky cream sole and a thin brown stripe and brown heel tab. Web photo 1 is a white knit runner with a red stripe sole, which is a different design. Photo 5 is a flat leather court-style sneaker with a gum sole, another model. Photo 4 is a sneaker with black laces and suede panels, not matching. Photos 0, 2, 6 and 7 show people wearing the shoes or are different models. Photos 3, 8 and 9 are different low-profile or slip-on models. No web photo surely shows the same product alone."
-   }
+   "verify": []
   },
   "7717292503": {
    "at": "2026-12-04T22:53:26Z",
@@ -10280,23 +10343,51 @@
    ]
   },
   "7719019646": {
-   "at": "2026-12-04T23:25:56Z",
+   "at": "2026-12-05T00:53:19Z",
+   "before": {
+    "at": "2026-12-04T23:25:56Z",
+    "note": "no top quality photo: no better photo of the same product: S shows two pairs on hangers; candidate 1 shows one pair alone, flat, plain background."
+   },
+   "cut": true,
+   "found": {
+    "listing": 5,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue listing box",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7719019646-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows two pairs on hangers; candidate 1 shows one pair alone, flat, plain background.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7719019646-f1-t1.webp",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 1,
-    "q": "Prada black nylon jogger pants triangle logo",
-    "same_product_as_s": true,
-    "why": "S shows two pairs on hangers; candidate 1 shows one pair alone, flat, plain background."
+    "box": [
+     0.15,
+     0.03,
+     0.78,
+     0.95
+    ],
+    "box_photo": 1,
+    "photo": -1,
+    "ref": [
+     1,
+     0
+    ],
+    "why": "No clean catalogue-grade photo; best is cropping single pair from listing colour photo on sofa."
    },
    "problem": "several_products",
-   "status": "low",
+   "rescue": "2026-12-05T00:53:09Z",
+   "src": "https://si.geilicdn.com/pcitem1874236696-71080000019375fabed00a2303ee_1080_1080.jpg",
+   "status": "ready",
    "verify": [
     {
-     "clean_background": false,
+     "box": [
+      0.15,
+      0.03,
+      0.78,
+      0.95
+     ],
+     "clean_background": true,
      "k": 1,
      "no_blur_patch": true,
      "no_person": true,
@@ -10306,13 +10397,9 @@
      "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Same black pants, but lying on grey sofa with pillow"
+     "why": "Same black Prada joggers, single pair, clean white background."
     }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a black jogger with elastic cuffs, a drawstring, a triangle logo patch on the front and a red stripe on the leg. None of the web photos match: photo 0 has a zipper cuff and a back pocket logo, photos 1 and 2 are worn by models with different pocket details, photo 3 is a straight-leg pant, and the others are different cuts and designs."
-   }
+   ]
   },
   "7720199484": {
    "at": "2026-12-04T22:18:41Z",
@@ -10812,25 +10899,82 @@
    ]
   },
   "7720262666": {
-   "at": "2026-12-04T23:27:07Z",
+   "at": "2026-12-05T00:54:26Z",
+   "before": {
+    "at": "2026-12-04T23:27:07Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a closed box as subject; candidate 0 is also just an empty box."
+   },
+   "cut": true,
+   "found": {
+    "listing": 2,
+    "pieces": 2,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7720262666-0.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a closed box as subject; candidate 0 is also just an empty box.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7720262666-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Burberry watch gift box",
-    "same_product_as_s": true,
-    "why": "S shows a closed box as subject; candidate 0 is also just an empty box."
+    "backups": [
+     7,
+     5
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 4,
+    "ref": [
+     2,
+     0,
+     1
+    ],
+    "why": "Clean studio shot of closed Burberry box, white background, no text or watermark, same design."
    },
    "problem": "box_or_packaging",
-   "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows a cream/ivory Burberry watch box with a cream suede interior and a pillow. Web photo 5 shows a similar cream closed box but with a different logo treatment and no matching open interior, so it is not clearly the same product. Other candidates are brown/dark boxes, kraft/tan boxes, or full sets with extra items (cards, booklets, watches), which do not match or show multiple items."
-   }
+   "rescue": "2026-12-05T00:54:10Z",
+   "src": "https://i.ebayimg.com/images/g/k2YAAOSw6PRgHbwt/s-l400.jpg",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 4,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Box has dark grey print, not gold embossed logo; set includes bag."
+    },
+    {
+     "clean_background": true,
+     "k": 7,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different box: darker kraft colour, white-printed logo versus gold embossed."
+    },
+    {
+     "clean_background": true,
+     "k": 5,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same Burberry khaki watch box, clean white background, sharp."
+    }
+   ]
   },
   "7720266610": {
    "at": "2026-12-04T23:00:01Z",
@@ -10941,21 +11085,61 @@
    ]
   },
   "7720292406": {
-   "at": "2026-12-04T23:27:22Z",
+   "at": "2026-12-05T00:54:31Z",
+   "before": {
+    "at": "2026-12-04T23:27:22Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a hanger and a different design; candidate 0 is a clean cream jacket."
+   },
+   "found": {
+    "listing": 1,
+    "pieces": 0,
+    "qc": 4,
+    "web": 14
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7720292406-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a hanger and a different design; candidate 0 is a clean cream jacket.",
+   "note": "no top quality photo: rescue: Official Moncler studio shot, white-background, whole jacket, cream/white colour; no text or person. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Moncler white hooded down puffer jacket",
-    "same_product_as_s": false,
-    "why": "S shows a hanger and a different design; candidate 0 is a clean cream jacket."
+    "backups": [
+     14,
+     0
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 12,
+    "ref": [],
+    "why": "Official Moncler studio shot, white-background, whole jacket, cream/white colour; no text or person."
    },
    "problem": "hand",
+   "rescue": "2026-12-05T00:54:17Z",
    "status": "low",
    "verify": [
+    {
+     "clean_background": true,
+     "k": 12,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different model: no tricolor collar stripe, different pockets, pure white."
+    },
+    {
+     "clean_background": true,
+     "k": 14,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different model: glossy Maya, no tricolor collar, no sleeve pocket flap."
+    },
     {
      "clean_background": true,
      "k": 0,
@@ -10964,16 +11148,12 @@
      "no_text": true,
      "one_product": true,
      "same_as_find": false,
-     "same_product": true,
+     "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Different model than photo S: no flag stripe, snaps, glossy finish."
+     "why": "Different model: glossy Maya-style, no tricolor collar, different pockets."
     }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "Listing is a cream Moncler jacket. The only web photos showing a cream jacket alone are photo 9 (a different button-front design with a hood and no front zip, unlike the listing's zip-front jacket) and photo 7 (a belted fur-hood model). Photo 3 is the same shape but white, not cream, so no photo is surely the same product."
-   }
+   ]
   },
   "7720302224": {
    "at": "2026-12-05T00:39:51Z",
@@ -11606,25 +11786,64 @@
    ]
   },
   "7734486322": {
-   "at": "2026-12-04T23:27:58Z",
+   "at": "2026-12-05T00:55:26Z",
+   "before": {
+    "at": "2026-12-04T23:27:58Z",
+    "note": "no top quality photo: no better photo of the same product: S has blurred patches over logos; candidates are cluttered or text-overlaid, checked photos show another model."
+   },
+   "found": {
+    "listing": 12,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7734486322-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has blurred patches over logos; candidates are cluttered or text-overlaid, checked photos show another model.",
+   "note": "no top quality photo: rescue: Official North Face product photo of white/cream suede-mesh sneaker, clean background, matches find colour. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "The North Face suede mesh sneakers cream grey",
-    "same_product_as_s": true,
-    "why": "S has blurred patches over logos; candidates are cluttered or text-overlaid, checked photos show another model."
+    "backups": [
+     13
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 22,
+    "ref": [
+     1,
+     0
+    ],
+    "why": "Official North Face product photo of white/cream suede-mesh sneaker, clean background, matches find colour."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:55:14Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows a white/cream mesh sneaker with a suede toe cap and chunky sole. None of the web photos show this product: they are suede or Cordura leather models in grey or brown, a different chunky trail shoe, or an old TNF shoe. No web photo is surely the same product."
-   }
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 22,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Candidate is suede, not mesh; different upper and logo details."
+    },
+    {
+     "clean_background": true,
+     "k": 13,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Different model: canvas upper, Cordura tag, not mesh with suede."
+    }
+   ]
   },
   "7735162160": {
    "at": "2026-12-05T00:43:41Z",
@@ -11916,54 +12135,34 @@
    ]
   },
   "7742941989": {
-   "at": "2026-12-04T23:28:46Z",
+   "at": "2026-12-05T00:57:56Z",
+   "before": {
+    "at": "2026-12-04T23:28:46Z",
+    "note": "no top quality photo: no better photo of the same product: S is black not navy; candidate 2 is navy but photo 1 is the black variant... "
+   },
+   "found": {
+    "listing": 9,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7742941989-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S is black not navy; candidate 2 is navy but photo 1 is the black variant... ",
+   "note": "no top quality photo: rescue: Navy colour: only listing photo 2 matches; it has a grey background and logo text. No clean official photo.",
    "partner": false,
    "pick": {
-    "backups": [
-     0
+    "backups": [],
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     2
     ],
-    "now_ok": false,
-    "photo": 1,
-    "q": "Calvin Klein swim shorts navy CALVIN",
-    "same_product_as_s": true,
-    "why": "S is black not navy; candidate 2 is navy but photo 1 is the black variant... "
+    "why": "Navy colour: only listing photo 2 matches; it has a grey background and logo text. No clean official photo."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:57:51Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 1,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Candidate is black colourway; title names navy."
-    },
-    {
-     "clean_background": true,
-     "k": 0,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Candidate shows the black colourway; the title names navy."
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows black swim shorts with a large vertical white CALVIN print down the leg (navy option has the same design). Web photos show different designs: horizontal CALVIN KLEIN text, side tape logos, CK monograms, or CK patches. The closest (photo 8) has a vertical CALVIN KLEIN print but a different layout and is worn by a model, so no web photo is surely the same product shown alone."
-   }
+   "verify": []
   },
   "7746864804": {
    "at": "2026-12-05T00:38:01Z",
@@ -12128,134 +12327,115 @@
    "status": "kept"
   },
   "7762931359": {
-   "at": "2026-12-04T23:26:29Z",
+   "at": "2026-12-05T00:53:49Z",
+   "before": {
+    "at": "2026-12-04T23:26:29Z",
+    "note": "no top quality photo: no better photo of the same product: S has a blurred logo patch and a different design; candidate 2 grey is clean but shows a different logo."
+   },
+   "found": {
+    "listing": 17,
+    "pieces": 3,
+    "qc": 4,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7762931359-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has a blurred logo patch and a different design; candidate 2 grey is clean but shows a different logo.",
+   "note": "no top quality photo: rescue: Find is grey Moncler shorts; candidates are staged table photos with tags/logos, no clean catalogue image.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 2,
-    "q": "Moncler grey shorts drawstring logo",
-    "same_product_as_s": false,
-    "why": "S has a blurred logo patch and a different design; candidate 2 grey is clean but shows a different logo."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     5,
+     15
+    ],
+    "why": "Find is grey Moncler shorts; candidates are staged table photos with tags/logos, no clean catalogue image."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:53:43Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": false,
-     "k": 2,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": true,
-     "sharp": true,
-     "whole": true,
-     "why": "Different print than photo S; glass table background; blurred logo patch."
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing shows grey shorts with a vertical MONCLER letter logo down the leg (photo 2) or a small round badge. None of the web photos match: web 0 has MON text at the hem, web 1 has an arched MONCLER SINCE logo, webs 2/3/6 have a white badge patch, web 4 has a small logo at the lower right on a rug, web 7 has side stripes, web 8 are dark swim shorts, and web 5 shows a person wearing them."
-   }
+   "verify": []
   },
   "7767976248": {
-   "at": "2026-12-04T23:28:37Z",
+   "at": "2026-12-05T00:55:38Z",
+   "before": {
+    "at": "2026-12-04T23:28:37Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S has a watermark-free clean shot but candidates show other products; none matches the black flame sweatpants."
+   },
+   "found": {
+    "listing": 1,
+    "pieces": 1,
+    "qc": 4,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7767976248-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S has a watermark-free clean shot but candidates show other products; none matches the black flame sweatpants.",
+   "note": "no top quality photo: rescue: Photo S is Hellstar 08 sweatpants, not Flame; no candidate shows the black Flame sweatpants cleanly.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Hellstar Flame Sweatpants Black washed 08",
-    "same_product_as_s": false,
-    "why": "Photo S has a watermark-free clean shot but candidates show other products; none matches the black flame sweatpants."
+    "ref": [],
+    "why": "Photo S is Hellstar 08 sweatpants, not Flame; no candidate shows the black Flame sweatpants cleanly."
    },
    "problem": "text_or_watermark",
+   "rescue": "2026-12-05T00:55:34Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": false,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Grey different design, two pairs on hangers, not black flame pants"
-   },
-   "web": {
-    "photo": 8,
-    "why": "Web photo 8 shows the black Hellstar sweatpants with red/white flame designs and drawstring, matching the product and presented alone on a plain background with no overlays or people. Other black flame options either differ in design or are less clean."
-   }
+   "verify": []
   },
   "7767990081": {
-   "at": "2026-12-04T23:27:38Z",
+   "at": "2026-12-05T00:54:32Z",
+   "before": {
+    "at": "2026-12-04T23:27:38Z",
+    "note": "no top quality photo: no better photo of the same product: S shows three different colours together; candidate 0 shows the same trio cleanly, but 1 is similar"
+   },
+   "cut": true,
+   "found": {
+    "listing": 14,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7767990081-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows three different colours together; candidate 0 shows the same trio cleanly, but 1 is similar",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7767990081-f1-t1.webp",
    "partner": false,
    "pick": {
     "backups": [
-     1
+     18,
+     17
     ],
-    "now_ok": false,
-    "photo": 0,
-    "q": "Amiri core logo hoodie navy white black",
-    "same_product_as_s": true,
-    "why": "S shows three different colours together; candidate 0 shows the same trio cleanly, but 1 is similar"
+    "box": [],
+    "box_photo": -1,
+    "photo": 22,
+    "ref": [
+     0,
+     3,
+     4
+    ],
+    "why": "Black AMIRI core logo hoodie, clean front studio shot on white, no watermark; matches photo S design."
    },
    "problem": "several_products",
-   "status": "low",
+   "rescue": "2026-12-05T00:54:23Z",
+   "src": "https://www.stadiumgoods.com/cdn/shop/files/2htig7z1w5tp77qawit5ny2tjcyb.png?crop=center&height=1024&v=1752629514&width=1024",
+   "status": "ready",
    "verify": [
     {
-     "clean_background": false,
-     "k": 0,
+     "clean_background": true,
+     "k": 22,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
-     "one_product": false,
+     "one_product": true,
      "same_as_find": true,
      "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Three hoodies shown on hangers; multiple items, hangers visible."
-    },
-    {
-     "clean_background": false,
-     "k": 1,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": false,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Different distressed grey hoodie, front and back views, hangers."
+     "why": "Black Amiri core logo hoodie, front view, clean white background."
     }
-   ],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Black hoodie with blue logo; listing shows white logo prints."
-   },
-   "web": {
-    "photo": 6,
-    "why": "The listing's first photo shows the AMIRI core logo hoodie in navy, white and black, with the logo in black or white. Web photo 6 shows a black hoodie with a bright blue AMIRI core logo, which is a different colourway of that same model, and web photo 6 has a plain white background but the logo is blue rather than the listing's black or white, so it is only an approximate match. Web photo 5 is worn by a person, photo 4 is a different back-print model, and photo 1 is a messy hanging shot. Photo 7 (black hoodie with white AMIRI serif logo) is a different font style from the listing. Photo 6 is the cleanest standalone shot of the same core logo design on a plain light background, with no overlays."
-   }
+   ]
   },
   "776854130179": {
    "at": "2026-12-04T23:30:24Z",
@@ -12266,39 +12446,60 @@
    "status": "kept"
   },
   "7769520239": {
-   "at": "2026-12-04T23:27:33Z",
+   "at": "2026-12-05T00:54:35Z",
+   "before": {
+    "at": "2026-12-04T23:27:33Z",
+    "note": "no top quality photo: no better photo of the same product: S shows four polos on hangers; candidate 4 is a clean single navy half-zip polo."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 2,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7769520239-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows four polos on hangers; candidate 4 is a clean single navy half-zip polo.",
+   "note": "no top quality photo: rescue: Navy find: web photos are navy only in 8 (shows tag patch, not matching); cut navy from main photo. (the picks failed the second look)",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 4,
-    "q": "On half-zip polo shirt navy",
-    "same_product_as_s": false,
-    "why": "S shows four polos on hangers; candidate 4 is a clean single navy half-zip polo."
+    "box": [
+     0.1,
+     0.27,
+     0.76,
+     0.97
+    ],
+    "box_photo": 2,
+    "photo": -1,
+    "ref": [
+     2,
+     1
+    ],
+    "why": "Navy find: web photos are navy only in 8 (shows tag patch, not matching); cut navy from main photo."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:54:26Z",
    "status": "low",
    "verify": [
     {
-     "clean_background": true,
-     "k": 4,
+     "box": [
+      0.1,
+      0.27,
+      0.76,
+      0.97
+     ],
+     "clean_background": false,
+     "k": 2,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
-     "one_product": true,
+     "one_product": false,
      "same_as_find": false,
      "same_product": false,
      "sharp": true,
-     "whole": true,
-     "why": "Candidate lacks On logo chest embroidery; different polo, black not navy."
+     "whole": false,
+     "why": "Multiple shirts, white one featured, cropped, hangers on grey background."
     }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a short-sleeve half-zip polo with a small On logo on the chest in navy. None of the web photos show an On-branded polo with that logo. They are generic polos or sweaters from other retailers, and most are worn by models or are long-sleeve or have different details."
-   }
+   ]
   },
   "7773573005": {
    "at": "2026-12-04T22:57:36Z",
@@ -12438,25 +12639,36 @@
    }
   },
   "7773695329": {
-   "at": "2026-12-04T23:28:42Z",
+   "at": "2026-12-05T00:55:39Z",
+   "before": {
+    "at": "2026-12-04T23:28:42Z",
+    "note": "no top quality photo: no better photo of the same product: S has blurred logo patch; all candidates blurred, cluttered table background, or other colours."
+   },
+   "found": {
+    "listing": 13,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7773695329-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has blurred logo patch; all candidates blurred, cluttered table background, or other colours.",
+   "note": "no top quality photo: rescue: Hellstar cream flared pants: candidates have blur patches, watermarks or are clutter; none catalogue-grade.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Hellstar cream flared sweatpants",
-    "same_product_as_s": true,
-    "why": "S has blurred logo patch; all candidates blurred, cluttered table background, or other colours."
+    "ref": [
+     0,
+     16,
+     21
+    ],
+    "why": "Hellstar cream flared pants: candidates have blur patches, watermarks or are clutter; none catalogue-grade."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:55:34Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is cream Hellstar sweatpants. The web photos of the Hellstar flared sweatpants (0, 1, 5, 6, 8) are grey, not cream. The cream/off-white ones (2, 3, 7) have a different flame design or a Reebok collaboration, so they are not the same model. Photo 9 is white with a different logo. No web photo surely matches the listed cream product."
-   }
+   "verify": []
   },
   "7773742553": {
    "at": "2026-12-05T00:35:25Z",
@@ -12683,70 +12895,126 @@
    ]
   },
   "7775441419": {
-   "at": "2026-12-04T23:26:20Z",
+   "at": "2026-12-05T00:54:58Z",
+   "before": {
+    "at": "2026-12-04T23:26:20Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a hang tag on the product; candidates are collages, text, wrong colour, or off-colour."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7775441419-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a hang tag on the product; candidates are collages, text, wrong colour, or off-colour.",
+   "note": "no top quality photo: rescue: Candidate 11: clean beige On shorts, white background, no text, whole and sharp, matches colour. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "On Running Shorts beige",
-    "same_product_as_s": true,
-    "why": "S shows a hang tag on the product; candidates are collages, text, wrong colour, or off-colour."
+    "backups": [
+     5,
+     13
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 11,
+    "ref": [
+     0,
+     4
+    ],
+    "why": "Candidate 11: clean beige On shorts, white background, no text, whole and sharp, matches colour."
    },
    "problem": "box_or_packaging",
+   "rescue": "2026-12-05T00:54:44Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": false,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Different seersucker shorts on model, cropped close-up, not listing item"
-   },
-   "web": {
-    "photo": 5,
-    "why": "The listing sells On Running shorts in beige (alongside other colours) with the 'On' logo on the lower left leg. Web photo 5 shows a single beige pair with the same 'On' logo placement, drawstring and short cut, laid flat on a plain white background with no person, text or watermark."
-   }
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 11,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "No drawstring; logo is light, not black; different design."
+    },
+    {
+     "clean_background": true,
+     "k": 5,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Candidate lacks drawstring, has grey logo, paler cream colour; different model."
+    },
+    {
+     "clean_background": true,
+     "k": 13,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Official On shorts lack drawstring, side vents; different model from listing."
+    }
+   ]
   },
   "7775442753": {
-   "at": "2026-12-04T23:30:47Z",
+   "at": "2026-12-05T00:56:57Z",
+   "before": {
+    "at": "2026-12-04T23:30:47Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S is a clean single product on white; the candidates show other designs or colours."
+   },
+   "cut": true,
+   "found": {
+    "listing": 5,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7775442753-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S is a clean single product on white; the candidates show other designs or colours.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7775442753-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": true,
-    "photo": -1,
-    "q": "Hellstar 08 graphic shorts black",
-    "same_product_as_s": false,
-    "why": "Photo S is a clean single product on white; the candidates show other designs or colours."
+    "backups": [
+     6,
+     9
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 10,
+    "ref": [],
+    "why": "Candidate 10 matches 08 black shorts, whole, sharp, straight on, no watermark, plain floor background."
    },
    "problem": "text_or_watermark",
-   "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": true,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "08 shorts not shown in listing photos; wooden floor background."
-   },
-   "web": {
-    "photo": 0,
-    "why": "Web photo 0 shows the exact black Hellstar shorts with the star/hand graphic and large '08' print, with a hang tag, laid flat on a plain floor with no overlays or text; it matches the listed product alone and whole."
-   }
+   "rescue": "2026-12-05T00:56:48Z",
+   "src": "https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/40193e2012114b099a1572920959ec0e~tplv-fhlh96nyum-resize-jpeg:800:800.jpeg?dr=12186&t=555f072d&ps=933b5bde&shp=c940a200&shcp=9b759fb9&idc=useast5&from=3376456192",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 10,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same black Hellstar 08 shorts, front view, clean white background."
+    }
+   ]
   },
   "7775452519": {
    "at": "2026-12-05T00:44:27Z",
@@ -12791,25 +13059,32 @@
    ]
   },
   "7775457705": {
-   "at": "2026-12-04T23:28:54Z",
+   "at": "2026-12-05T00:55:57Z",
+   "before": {
+    "at": "2026-12-04T23:28:54Z",
+    "note": "no top quality photo: no better photo of the same product: S has a toy bear behind shoe; candidates are cluttered scenes or a different chunky model."
+   },
+   "found": {
+    "listing": 13,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7775457705-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has a toy bear behind shoe; candidates are cluttered scenes or a different chunky model.",
+   "note": "no top quality photo: rescue: Find is blue chunky Chanel sneakers; no candidate shows that model cleanly; low-profile sneakers differ.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Chanel suede low top sneakers light blue white",
-    "same_product_as_s": false,
-    "why": "S has a toy bear behind shoe; candidates are cluttered scenes or a different chunky model."
+    "ref": [],
+    "why": "Find is blue chunky Chanel sneakers; no candidate shows that model cleanly; low-profile sneakers differ."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:55:52Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing product is a low-profile light blue/white suede sneaker with a tonal CC logo patch and white sole with black stripe. Web photo 4 (cream suede low-top) is a different colourway and shape with a stitched logo; the others are chunky runners, a different lace-up black-toe model, or collages. None surely matches the same product."
-   }
+   "verify": []
   },
   "7775489891": {
    "at": "2026-12-04T23:28:48Z",
@@ -12988,25 +13263,35 @@
    "verify": []
   },
   "7776236359": {
-   "at": "2026-12-04T23:30:50Z",
+   "at": "2026-12-05T00:57:06Z",
+   "before": {
+    "at": "2026-12-04T23:30:50Z",
+    "note": "no top quality photo: no better photo of the same product: S is blurry with hanger; candidates are on hangers in cluttered scenes, none catalogue grade."
+   },
+   "found": {
+    "listing": 7,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7776236359-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S is blurry with hanger; candidates are on hangers in cluttered scenes, none catalogue grade.",
+   "note": "no top quality photo: rescue: No candidate is a clean top-quality photo of this Chanel cream embellished tank; listing photos are blurry, web matches are other products.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Chanel embellished knit tank top cream CC",
-    "same_product_as_s": true,
-    "why": "S is blurry with hanger; candidates are on hangers in cluttered scenes, none catalogue grade."
+    "ref": [
+     1,
+     7
+    ],
+    "why": "No candidate is a clean top-quality photo of this Chanel cream embellished tank; listing photos are blurry, web matches are other products."
    },
    "problem": "blurry_or_small",
+   "rescue": "2026-12-05T00:57:00Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a cream sleeveless knit top with scattered small studs/crystals and a hanging tag. Web photo 4 is a white V-neck tank with pearls and a black CC logo, which differs in neckline and logo. Web photo 0 is a lace top and photo 1 is a beaded camisole, both different products. No web photo clearly matches the same product."
-   }
+   "verify": []
   },
   "7776284549": {
    "at": "2026-12-04T22:53:05Z",
@@ -13174,26 +13459,44 @@
    "status": "kept"
   },
   "7776679348": {
-   "at": "2026-12-04T23:29:03Z",
+   "at": "2026-12-05T00:56:16Z",
+   "before": {
+    "at": "2026-12-04T23:29:03Z",
+    "note": "no top quality photo: no better photo of the same product: S shows a bracelet on a red box; candidate 10 is a clean white-background shot of the same bracelet."
+   },
+   "cut": false,
+   "found": {
+    "listing": 11,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7776679348-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows a bracelet on a red box; candidate 10 is a clean white-background shot of the same bracelet.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7776679348-f1-p1.webp",
    "partner": false,
    "pick": {
     "backups": [
-     9
+     22,
+     21
     ],
-    "now_ok": false,
-    "photo": 10,
-    "q": "Cartier Love bracelet white gold diamond pave black ceramic",
-    "same_product_as_s": true,
-    "why": "S shows a bracelet on a red box; candidate 10 is a clean white-background shot of the same bracelet."
+    "box": [],
+    "box_photo": -1,
+    "photo": 14,
+    "ref": [
+     1,
+     0
+    ],
+    "why": "Official Cartier Love pave diamond silver bracelet, clean white studio shot, no text or watermark."
    },
    "problem": "box_or_packaging",
-   "status": "low",
+   "rescue": "2026-12-05T00:55:58Z",
+   "src": "https://www.cartier.com/dam/rcq/car/B5/I2/Di/M6/TO/ej/gg/gQ/Sy/Up/SQ/B5I2DiM6TOejgggQSyUpSQ.jpeg.transform.carprodcard.jpeg",
+   "status": "ready",
    "verify": [
     {
      "clean_background": true,
-     "k": 10,
+     "k": 14,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -13202,38 +13505,22 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Candidate is wide model with black ceramic screws; listing is narrow."
+     "why": "Candidate appears classic width; listing sells narrow pave model"
     },
     {
      "clean_background": true,
-     "k": 9,
+     "k": 22,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
      "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
+     "same_as_find": true,
+     "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Candidate is wide version with black screws; listing is narrow pave."
+     "why": "Same thin pavé Love bracelet, white gold, clean official shot."
     }
-   ],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": false,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Model wearing plain Love bracelet without diamond pave; worn on wrist."
-   },
-   "web": {
-    "photo": 3,
-    "why": "Web photo 3 shows the Cartier Love pave diamond bracelet in white gold/silver with the screw motifs and pave band, matching the listing's silver narrow pave bangle. It is shown alone on a plain light background, with no person, hand, text or watermark."
-   }
+   ]
   },
   "7777773121": {
    "at": "2026-12-04T23:31:06Z",
@@ -13556,25 +13843,36 @@
    "verify": []
   },
   "7778370210": {
-   "at": "2026-12-04T23:28:19Z",
+   "at": "2026-12-05T00:55:12Z",
+   "before": {
+    "at": "2026-12-04T23:28:19Z",
+    "note": "no top quality photo: no better photo of the same product: S has a hanger and a fade overlay; no candidate is clean, so none beats S."
+   },
+   "found": {
+    "listing": 14,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7778370210-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has a hanger and a fade overlay; no candidate is clean, so none beats S.",
+   "note": "no top quality photo: rescue: Product shots carry watermarks, hangers or mirror clutter; web matches show models or other brands.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Prada white racerback tank top triangle logo",
-    "same_product_as_s": true,
-    "why": "S has a hanger and a fade overlay; no candidate is clean, so none beats S."
+    "ref": [
+     1,
+     16,
+     19
+    ],
+    "why": "Product shots carry watermarks, hangers or mirror clutter; web matches show models or other brands."
    },
    "problem": "hand",
+   "rescue": "2026-12-05T00:55:07Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a white scoop-neck ribbed tank with a black triangle logo. Web photos 0, 1, 2 show a person wearing it, 3 and 9 are worn or on a hanger with different framing, 4 and 5 are a different style (lace trim, collage with a person), 6 is a different cropped product, 7 is a cropped top, and 8 is a striped version. No web photo clearly shows the same product alone and whole with a plain background."
-   }
+   "verify": []
   },
   "7778406150": {
    "at": "2026-12-04T22:55:50Z",
@@ -13593,37 +13891,56 @@
    "status": "kept"
   },
   "7778420206": {
-   "at": "2026-12-04T23:31:23Z",
+   "at": "2026-12-05T00:57:14Z",
+   "before": {
+    "at": "2026-12-04T23:31:23Z",
+    "note": "no top quality photo: no better photo of the same product: S shows two watches; candidates are hand-held in store, only checked photo is official but black dial"
+   },
+   "cut": true,
+   "found": {
+    "listing": 11,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc/7778420206.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows two watches; candidates are hand-held in store, only checked photo is official but black dial",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7778420206-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Chanel Premiere chain watch silver diamond bezel",
-    "same_product_as_s": true,
-    "why": "S shows two watches; candidates are hand-held in store, only checked photo is official but black dial"
+    "backups": [
+     18,
+     15
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 12,
+    "ref": [
+     0,
+     1,
+     2
+    ],
+    "why": "Photo S shows a silver Chanel Premiere with black dial; #12 is clean, sharp, no watermark, white background."
    },
    "problem": "several_products",
-   "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": true,
-    "same_product": true,
-    "sharp": false,
-    "whole": true,
-    "why": "Correct silver black-dial watch, but product is tiny in frame."
-   },
-   "web": {
-    "photo": 6,
-    "why": "Web photo 6 shows the Chanel Premiere watch with a steel chain bracelet, black rectangular octagonal dial and diamond-set bezel, matching the silver listing watch with the black dial. It is one watch alone on a plain background with no hand, person, text or watermark."
-   }
+   "rescue": "2026-12-05T00:57:04Z",
+   "src": "https://product-images.therealreal.com/CHA1512313_1_enlarged.jpg",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 12,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Chanel Première chain watch, black dial diamond bezel, clean white shot."
+    }
+   ]
   },
   "7778424800": {
    "at": "2026-12-04T22:57:49Z",
@@ -13831,39 +14148,34 @@
    ]
   },
   "7779234114": {
-   "at": "2026-12-04T23:31:35Z",
+   "at": "2026-12-05T00:57:34Z",
+   "before": {
+    "at": "2026-12-04T23:31:35Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S is a black sweater with blurred logo; candidate 16 is a clean grey Prada sweater on white."
+   },
+   "found": {
+    "listing": 17,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7779234114-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S is a black sweater with blurred logo; candidate 16 is a clean grey Prada sweater on white.",
+   "note": "no top quality photo: rescue: Find is a dark grey sweater with bear/dog intarsia; no candidate is a clean matching top-quality photo.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
-    "photo": 16,
-    "q": "Prada crew neck wool sweater grey",
-    "same_product_as_s": false,
-    "why": "Photo S is a black sweater with blurred logo; candidate 16 is a clean grey Prada sweater on white."
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     0
+    ],
+    "why": "Find is a dark grey sweater with bear/dog intarsia; no candidate is a clean matching top-quality photo."
    },
    "problem": "logo_blurred",
+   "rescue": "2026-12-05T00:57:29Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 16,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Plain grey Prada sweater; listing shows black fuzzy sweater with graphic."
-    }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a Gucci-style knit sweater (script logo intarsia in black, gray and blue star pattern versions), whereas all web photos show plain or Prada-logo sweaters. None matches the listing's design, so no web photo is surely the same product."
-   }
+   "verify": []
   },
   "7779236058": {
    "at": "2026-12-05T00:44:35Z",
@@ -14730,25 +15042,52 @@
    ]
   },
   "7796688165": {
-   "at": "2026-12-04T23:26:22Z",
+   "at": "2026-12-05T00:53:19Z",
+   "before": {
+    "at": "2026-12-04T23:26:22Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S shows a Rolex box; listing photos show sweatpants; checked store photo is also a box."
+   },
+   "cut": false,
+   "found": {
+    "listing": 16,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7796688165-0.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S shows a Rolex box; listing photos show sweatpants; checked store photo is also a box.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7796688165-f1-p1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Rolex watch product studio white background",
-    "same_product_as_s": false,
-    "why": "Photo S shows a Rolex box; listing photos show sweatpants; checked store photo is also a box."
+    "backups": [
+     15,
+     20
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 18,
+    "ref": [],
+    "why": "Clean front-facing Rolex box on plain white background, sharp, no text overlay, same design as S."
    },
    "problem": "box_or_packaging",
-   "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing photos show grey/black sweatpants and zip hoodies with a small embroidered logo, while every web photo shows a Rolex watch. None of them depicts the same product as the listing photos, so no web photo can be matched."
-   }
+   "rescue": "2026-12-05T00:53:11Z",
+   "src": "https://img.chrono24.com/images/uhren/41301646-alka71bewngb128btjauez56-ExtraLarge.jpg",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 18,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same green Rolex box, front view, plain light background."
+    }
+   ]
   },
   "7796692209": {
    "at": "2026-12-04T22:58:28Z",
@@ -14986,25 +15325,61 @@
    }
   },
   "7797612745": {
-   "at": "2026-12-04T23:26:43Z",
+   "at": "2026-12-05T00:54:01Z",
+   "before": {
+    "at": "2026-12-04T23:26:43Z",
+    "note": "no top quality photo: no better photo of the same product: Photo S is a black skirt, not a bag; all candidates show skirts and text."
+   },
+   "found": {
+    "listing": 7,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
    "img": "/img/rl/7797612745-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: Photo S is a black skirt, not a bag; all candidates show skirts and text.",
+   "note": "no top quality photo: rescue: Only Goyard Saint Léger candidates are 22 and 23; 22 is clean standalone, 23 has mannequin (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Goyard Saint Léger bag",
-    "same_product_as_s": false,
-    "why": "Photo S is a black skirt, not a bag; all candidates show skirts and text."
+    "backups": [
+     22
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 23,
+    "ref": [],
+    "why": "Only Goyard Saint Léger candidates are 22 and 23; 22 is clean standalone, 23 has mannequin"
    },
    "problem": "wrong_product",
+   "rescue": "2026-12-05T00:53:47Z",
    "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is a white tennis skirt (M&Y Skillor, Lululemon-style), while every web photo shows a Goyard Saint Leger bag, so none of them shows the same product."
-   }
+   "verify": [
+    {
+     "clean_background": false,
+     "k": 23,
+     "no_blur_patch": true,
+     "no_person": false,
+     "no_text": false,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Goyard backpack on mannequin, listing is white tennis skirt."
+    },
+    {
+     "clean_background": true,
+     "k": 22,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Candidate is a Goyard bag; listing sells a tennis skirt."
+    }
+   ]
   },
   "7797644353": {
    "at": "2026-12-05T00:39:45Z",
@@ -15389,54 +15764,54 @@
    }
   },
   "7799695754": {
-   "at": "2026-12-04T23:31:51Z",
+   "at": "2026-12-05T00:57:20Z",
+   "before": {
+    "at": "2026-12-04T23:31:51Z",
+    "note": "no top quality photo: no better photo of the same product: S has '911' text overlay; candidate 8 is clean, same white 911 set, no text."
+   },
+   "cut": true,
+   "found": {
+    "listing": 10,
+    "pieces": 2,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7799695754-0.webp",
-   "note": "no top quality photo: no better photo of the same product: S has '911' text overlay; candidate 8 is clean, same white 911 set, no text.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7799695754-f1-t1.webp",
    "partner": false,
    "pick": {
     "backups": [
-     9
+     14,
+     0
     ],
-    "now_ok": false,
-    "photo": 8,
-    "q": "Lego Icons 10295 Porsche 911 white",
-    "same_product_as_s": true,
-    "why": "S has '911' text overlay; candidate 8 is clean, same white 911 set, no text."
+    "box": [],
+    "box_photo": -1,
+    "photo": 15,
+    "ref": [
+     7
+    ],
+    "why": "Official Porsche white-background shot of the Lego 911, clean, no text, whole item, sharp."
    },
    "problem": "text_or_watermark",
-   "status": "low",
+   "rescue": "2026-12-05T00:57:11Z",
+   "src": "https://product-domain-assets.ppim.aws.porsche.cloud/porsche-prod/26/6/13/b2cb5512/wap0400010nlcs_omp2-007.webp",
+   "status": "ready",
    "verify": [
     {
-     "clean_background": false,
-     "k": 8,
-     "no_blur_patch": false,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Listing is 911 RSR Technic; candidate is rear view, smudged background."
-    },
-    {
      "clean_background": true,
-     "k": 9,
+     "k": 15,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
      "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
+     "same_as_find": true,
+     "same_product": true,
      "sharp": true,
-     "whole": false,
-     "why": "Listing sells Technic 911 RSR; candidate is Icons 911 Targa side view."
+     "whole": true,
+     "why": "Same white Lego Porsche 911 model, clean white background."
     }
-   ],
-   "web": {
-    "photo": -1,
-    "why": "The listing's product is the white/red/black Technic Porsche 911 RSR (set 42096 style, gray wheels, rear wing), while the web photos all show the white 1970s-style Porsche 911 Turbo/Targa (set 10295), a different model. No web photo matches the same design."
-   }
+   ]
   },
   "7799698186": {
    "at": "2026-12-05T00:27:38Z",
@@ -15588,66 +15963,36 @@
    }
   },
   "7799728448": {
-   "at": "2026-12-04T23:32:06Z",
+   "at": "2026-12-05T00:57:26Z",
+   "before": {
+    "at": "2026-12-04T23:32:06Z",
+    "note": "no top quality photo: no better photo of the same product: S shows two caps; candidates 10/11 show one cap on white, though style differs from listing."
+   },
+   "found": {
+    "listing": 12,
+    "pieces": 1,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7799728448-t1.webp",
-   "note": "no top quality photo: no better photo of the same product: S shows two caps; candidates 10/11 show one cap on white, though style differs from listing.",
+   "note": "no top quality photo: rescue: No clean catalogue-grade photo of this exact cap exists; all candidates are cluttered, watermarked or different designs.",
    "partner": false,
    "pick": {
-    "backups": [
-     10
+    "backups": [],
+    "box": [],
+    "box_photo": -1,
+    "photo": -1,
+    "ref": [
+     2,
+     9,
+     3
     ],
-    "now_ok": false,
-    "photo": 11,
-    "q": "Chanel black baseball cap CC logo",
-    "same_product_as_s": false,
-    "why": "S shows two caps; candidates 10/11 show one cap on white, though style differs from listing."
+    "why": "No clean catalogue-grade photo of this exact cap exists; all candidates are cluttered, watermarked or different designs."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:57:22Z",
    "status": "low",
-   "verify": [
-    {
-     "clean_background": true,
-     "k": 11,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Different cap: authentic CC logo side view, not listing's design."
-    },
-    {
-     "clean_background": true,
-     "k": 10,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Different cap: nylon, cream CC logo, unlike listing's embroidered logo cap."
-    }
-   ],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Candidate has pink CC logo, listing caps have different monochrome logo."
-   },
-   "web": {
-    "photo": 3,
-    "why": "Web photo 3 (fashionphile) shows a lone black baseball cap with a white CC logo embroidered on the side, matching the listing's black baseball cap design and logo placement. It is a clean single product on a plain white background with no text, watermark, person or hand."
-   }
+   "verify": []
   },
   "7800632382": {
    "at": "2026-12-04T22:56:25Z",
@@ -15759,25 +16104,65 @@
    ]
   },
   "7800687712": {
-   "at": "2026-12-04T23:26:17Z",
+   "at": "2026-12-05T00:54:04Z",
+   "before": {
+    "at": "2026-12-04T23:26:17Z",
+    "note": "no top quality photo: no better photo of the same product: S is the MBDTF variant in packaging; candidates are College Dropout variant, also packaged."
+   },
+   "cut": true,
+   "found": {
+    "listing": 7,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7800687712-0.webp",
-   "note": "no top quality photo: no better photo of the same product: S is the MBDTF variant in packaging; candidates are College Dropout variant, also packaged.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7800687712-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Kanye West minifigure My Beautiful Dark Twisted Fantasy",
-    "same_product_as_s": false,
-    "why": "S is the MBDTF variant in packaging; candidates are College Dropout variant, also packaged."
+    "backups": [
+     14,
+     7
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 9,
+    "ref": [],
+    "why": "Candidate 9 shows the same MBDTF figure whole, sharp, on a light background, no overlaid text."
    },
    "problem": "box_or_packaging",
-   "status": "low",
-   "verify": [],
-   "web": {
-    "photo": -1,
-    "why": "The listing is the College Dropout (2004) minifigure in orange striped shirt on a brown card. Web photos 0-2 show the My Beautiful Dark Twisted Fantasy version (red outfit, red card), a different design. Web photos 3 and 6 are a bear 3D render/model, photo 4 shows a two-figure set, and photo 5 shows a woman figure; none match the College Dropout figure."
-   }
+   "rescue": "2026-12-05T00:53:48Z",
+   "src": "https://img.alicdn.com/imgextra/i3/3308786915/O1CN01XT2p7n20x7qgBrE9X_!!3308786915.jpg_q50s50.jpg",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 9,
+     "no_blur_patch": false,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same figurine display; pixelated artwork patch on product print present."
+    },
+    {
+     "clean_background": true,
+     "k": 14,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same figurine display; pixelated art is the product's own print."
+    }
+   ]
   },
   "7800691644": {
    "at": "2026-12-05T00:29:51Z",
@@ -16157,37 +16542,32 @@
    "status": "kept"
   },
   "7821228332": {
-   "at": "2026-12-04T23:32:15Z",
+   "at": "2026-12-05T00:57:34Z",
+   "before": {
+    "at": "2026-12-04T23:32:15Z",
+    "note": "no top quality photo: no better photo of the same product: S is a 9-card collage of player cards; candidates show sticker boxes, watermarked, not the cards."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 4,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/7821228332-1.webp",
-   "note": "no top quality photo: no better photo of the same product: S is a 9-card collage of player cards; candidates show sticker boxes, watermarked, not the cards.",
+   "note": "no top quality photo: rescue: Product is Adrenalyn XL cards; no clean single-item catalogue photo; candidates are grids, watermarked or wrong product.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Panini Adrenalyn XL World Cup 2026 cards",
-    "same_product_as_s": false,
-    "why": "S is a 9-card collage of player cards; candidates show sticker boxes, watermarked, not the cards."
+    "ref": [],
+    "why": "Product is Adrenalyn XL cards; no clean single-item catalogue photo; candidates are grids, watermarked or wrong product."
    },
    "problem": "collage",
+   "rescue": "2026-12-05T00:57:30Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Candidate is Adrenalyn XL card box, listing is sticker box."
-   },
-   "web": {
-    "photo": 9,
-    "why": "Web photo 9 shows the Panini FIFA World Cup 2026 Adrenalyn XL display box, but it is a different product from the listing (a 50-pack sticker box with the 26 logo on a blue/green/red cube design). Web photo 0 is a black Omni Set, photo 8 is an album cover, and the rest are cards or other boxes. None surely match the listing product, so none qualifies."
-   }
+   "verify": []
   },
   "7823483628": {
    "at": "2026-12-05T00:33:40Z",
@@ -16440,37 +16820,35 @@
    ]
   },
   "7855833838": {
-   "at": "2026-12-04T23:32:26Z",
+   "at": "2026-12-05T00:57:41Z",
+   "before": {
+    "at": "2026-12-04T23:32:26Z",
+    "note": "no top quality photo: no better photo of the same product: Both photo S and candidates show two jackets; candidate 1 has a stamped smudge; none shows one product."
+   },
+   "found": {
+    "listing": 2,
+    "pieces": 4,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7855833838-t1.webp",
-   "note": "no top quality photo: no better photo of the same product: Both photo S and candidates show two jackets; candidate 1 has a stamped smudge; none shows one product.",
+   "note": "no top quality photo: rescue: Find is black Balenciaga piped jacket; no clean catalogue-grade photo; shop candidates show other products.",
    "partner": false,
    "pick": {
     "backups": [],
-    "now_ok": false,
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Balenciaga reflective piping nylon track jacket",
-    "same_product_as_s": true,
-    "why": "Both photo S and candidates show two jackets; candidate 1 has a stamped smudge; none shows one product."
+    "ref": [
+     0,
+     2
+    ],
+    "why": "Find is black Balenciaga piped jacket; no clean catalogue-grade photo; shop candidates show other products."
    },
    "problem": "several_products",
+   "rescue": "2026-12-05T00:57:37Z",
    "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": true,
-    "why": "Grey Balenciaga jacket differs from listed white/black panelled jackets."
-   },
-   "web": {
-    "photo": 7,
-    "why": "Web photo 7 is a single grey Balenciaga track jacket with reflective piping and an embroidered logo, shown alone and whole on a plain light background with no overlays. It matches the listing title's design (full-zip nylon, reflective piping), whereas the listing photos show a different colourway pairing, so this is the closest correct product shot."
-   }
+   "verify": []
   },
   "7857348861": {
    "at": "2026-12-04T23:26:39Z",
@@ -16715,27 +17093,45 @@
    ]
   },
   "7880026389": {
-   "at": "2026-12-04T23:32:48Z",
+   "at": "2026-12-05T00:57:51Z",
+   "before": {
+    "at": "2026-12-04T23:32:48Z",
+    "note": "no top quality photo: no better photo of the same product: S logo is small and slightly soft; candidate 0 is sharp, whole and shows both leg prints."
+   },
+   "cut": true,
+   "found": {
+    "listing": 3,
+    "pieces": 0,
+    "qc": 4,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7880026389-t1.webp",
-   "note": "no top quality photo: no better photo of the same product: S logo is small and slightly soft; candidate 0 is sharp, whole and shows both leg prints.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7880026389-f1-t1.webp",
    "partner": false,
    "pick": {
     "backups": [
+     9,
+     11
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 7,
+    "ref": [
+     0,
      1,
      2
     ],
-    "now_ok": false,
-    "photo": 0,
-    "q": "HMDD Sacred Cross shorts burgundy",
-    "same_product_as_s": true,
-    "why": "S logo is small and slightly soft; candidate 0 is sharp, whole and shows both leg prints."
+    "why": "Clean studio shot, burgundy shorts with sacred cross print; watermark logo is only in the corner, off the item."
    },
    "problem": "logo_blurred",
-   "status": "low",
+   "rescue": "2026-12-05T00:57:40Z",
+   "src": "http://www.showroomatl.com/cdn/shop/files/6_95277605-1464-4b85-9318-fadc86a4934b.png?v=1789422382",
+   "status": "ready",
    "verify": [
     {
-     "clean_background": false,
-     "k": 0,
+     "clean_background": true,
+     "k": 7,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -16744,51 +17140,9 @@
      "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Same shorts, but background is textured grey carpet, not plain."
-    },
-    {
-     "clean_background": true,
-     "k": 1,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Shows single leg only, cross print differs; not whole front view."
-    },
-    {
-     "clean_background": true,
-     "k": 2,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": true,
-     "sharp": true,
-     "whole": false,
-     "why": "Back view shown (rear pocket visible), not front view."
+     "why": "Same burgundy HMDD cross shorts, clean white background, whole front view."
     }
-   ],
-   "verify_web": {
-    "clean_background": true,
-    "no_blur_patch": true,
-    "no_person": true,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Side view of one leg only; generic mockup, not same item view."
-   },
-   "web": {
-    "photo": 1,
-    "why": "Web photo 1 (ablaj.com) shows the same burgundy wide-leg cropped sweat shorts with the white cross HMD graphic on both legs and matching drawstring, as a single whole product on a plain light background, with no text, watermark, or person."
-   }
+   ]
   },
   "7881861014": {
    "at": "2026-12-04T23:32:28Z",
@@ -22885,21 +23239,35 @@
    }
   },
   "7924230274": {
-   "at": "2026-12-04T21:37:13Z",
+   "at": "2026-12-05T00:53:15Z",
+   "before": {
+    "at": "2026-12-04T21:37:13Z",
+    "note": "no top quality photo: S has hanger and rack clutter; no candidate is a clean photo of this exact plain wide-leg pant."
+   },
+   "found": {
+    "listing": 3,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7924230274-t1.webp",
-   "note": "no top quality photo: S has hanger and rack clutter; no candidate is a clean photo of this exact plain wide-leg pant.",
+   "note": "no top quality photo: rescue: No clean catalogue-grade photo of the Balenciaga wide-leg black sweatpants; only styled, watermarked or different items.",
    "partner": true,
    "pick": {
-    "now_ok": false,
+    "backups": [],
+    "box": [],
+    "box_photo": -1,
     "photo": -1,
-    "q": "Balenciaga wide-leg sweatpants black",
-    "same_product_as_s": true,
-    "why": "S has hanger and rack clutter; no candidate is a clean photo of this exact plain wide-leg pant."
+    "ref": [
+     0,
+     2
+    ],
+    "why": "No clean catalogue-grade photo of the Balenciaga wide-leg black sweatpants; only styled, watermarked or different items."
    },
    "problem": "",
+   "rescue": "2026-12-05T00:53:11Z",
    "status": "low",
-   "strict": true,
-   "web_found": 10
+   "verify": []
   },
   "7924242154": {
    "at": "2026-12-04T22:52:10Z",
@@ -23010,54 +23378,127 @@
    }
   },
   "7924301634": {
-   "at": "2026-12-04T21:37:31Z",
+   "at": "2026-12-05T00:53:31Z",
+   "before": {
+    "at": "2026-12-04T21:37:31Z",
+    "note": "no top quality photo: S is a plain back view with no logo, not the listing; candidates are watermarked, worn, or the logo differs."
+   },
+   "found": {
+    "listing": 6,
+    "pieces": 0,
+    "qc": 0,
+    "web": 20
+   },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7924301634-t1.webp",
-   "note": "no top quality photo: S is a plain back view with no logo, not the listing; candidates are watermarked, worn, or the logo differs.",
+   "note": "no top quality photo: rescue: Photo S is back view; 6 is the identical clean studio shot, sharp, no text or watermark. (the picks failed the second look)",
    "partner": true,
    "pick": {
-    "now_ok": false,
-    "photo": -1,
-    "q": "Ami Paris Ami de Coeur grey sweater white background",
-    "same_product_as_s": false,
-    "why": "S is a plain back view with no logo, not the listing; candidates are watermarked, worn, or the logo differs."
+    "backups": [
+     11,
+     7
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 6,
+    "ref": [
+     0,
+     1,
+     3
+    ],
+    "why": "Photo S is back view; 6 is the identical clean studio shot, sharp, no text or watermark."
    },
    "problem": "",
+   "rescue": "2026-12-05T00:53:13Z",
    "status": "low",
-   "strict": true,
-   "web_found": 10
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 6,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": false,
+     "why": "Back view of the sweater, not front view."
+    },
+    {
+     "clean_background": true,
+     "k": 11,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": false,
+     "why": "Candidate shows the sweater's back view, not the front."
+    },
+    {
+     "clean_background": true,
+     "k": 7,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": false,
+     "why": "Same grey alpaca sweater, but shown from the back."
+    }
+   ]
   },
   "800024999573": {
-   "at": "2026-12-04T23:26:51Z",
+   "at": "2026-12-05T00:55:02Z",
+   "before": {
+    "at": "2026-12-04T23:26:51Z",
+    "note": "no top quality photo: no better photo of the same product: S has painted-over white patch; candidate 0 is a different design; QC photos are cluttered."
+   },
+   "cut": true,
+   "found": {
+    "listing": 2,
+    "pieces": 5,
+    "qc": 4,
+    "web": 20
+   },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/800024999573-e1.webp",
-   "note": "no top quality photo: no better photo of the same product: S has painted-over white patch; candidate 0 is a different design; QC photos are cluttered.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/800024999573-f1-t1.webp",
    "partner": false,
    "pick": {
-    "backups": [],
-    "now_ok": false,
-    "photo": -1,
-    "q": "Ice Cream Running Dog jeans light wash",
-    "same_product_as_s": false,
-    "why": "S has painted-over white patch; candidate 0 is a different design; QC photos are cluttered."
+    "backups": [
+     13,
+     16
+    ],
+    "box": [],
+    "box_photo": -1,
+    "photo": 11,
+    "ref": [],
+    "why": "Clean official studio shot, same light-wash jeans with white running dog print, plain white background, no text."
    },
    "problem": "text_or_watermark",
-   "status": "low",
-   "verify": [],
-   "verify_web": {
-    "clean_background": false,
-    "no_blur_patch": true,
-    "no_person": false,
-    "no_text": true,
-    "one_product": true,
-    "same_as_find": false,
-    "same_product": false,
-    "sharp": true,
-    "whole": false,
-    "why": "Worn close-up crop, dark blue dog print differs from white outline."
-   },
-   "web": {
-    "photo": 6,
-    "why": "Web photo 6 (bbcicecream.com) shows the same Running Dog light wash jeans flat-laid alone: white running dog print on front, light blue wash, straight leg, with the same back pocket design. No person, text, or overlay, and the background is plain."
-   }
+   "rescue": "2026-12-05T00:54:54Z",
+   "src": "https://www.bbcicecream.com/cdn/shop/files/IC24150_01.png?v=1712689584&width=1920",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 11,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Same light wash running dog jeans, clean front view."
+    }
+   ]
   },
   "806758427383": {
    "at": "2026-12-04T22:57:30Z",
@@ -23663,6 +24104,6 @@
    ]
   }
  },
- "spent": 28.8423,
- "updated": "2026-12-05T00:50:38Z"
+ "spent": 30.2664,
+ "updated": "2026-12-05T00:57:56Z"
 }
