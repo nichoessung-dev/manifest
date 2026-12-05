@@ -5,6 +5,7 @@ page, each on the board of its category.
   python scripts/pins.py            top the queue up (SLOTS a day, DAYS ahead)
   python scripts/pins.py --local D  only render the first pins into folder D (no Postiz)
   python scripts/pins.py --boards   look up the board ids of BOARD_NAMES on Pinterest and write data/pinterest_boards.json
+  python scripts/pins.py --requeue  delete the pins waiting in Postiz and queue them again (after a change to times or text)
 
 Boards (27 Nov 2026): data/pinterest_boards.json {"Tops": "<board id>", ...}, made by --boards from Pinterest's public
 board widget; PINTEREST_BOARD (one board id for every pin) is the fallback. Nothing is posted without a board.
@@ -19,7 +20,9 @@ from make_finds import font
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://www.puroclassico.com"
-SLOTS = ["08:41", "11:13", "13:37", "16:09", "19:23", "21:47"]   # Norwegian time, 6 pins a day
+# Norwegian time, 6 pins a day. Owner, 5 Dec 2026 (after 8 days with 1 visit, chose "Fix it and keep"): the evenings of the
+# buyers, 2 for Europe and 4 for the US (01:13 is 19:13 in New York, 05:19 is 20:19 in Los Angeles). Was 08:41 to 21:47.
+SLOTS = ["19:41", "21:17", "01:13", "02:37", "03:53", "05:19"]
 DAYS = 4
 PROFILE = "puroclassicocom"                                  # the Pinterest account connected in Postiz
 # board name on Pinterest -> the site's categories that go on it (the owner made the boards with these names)
@@ -51,7 +54,7 @@ def candidates():
     def score(i):
         v = list(stats.get(i) or []) + [0, 0, 0, 0]
         return 10 * v[3] + 2 * v[2] + v[1] + 0.05 * v[0] + (3 if (prod[i].get("qc") or 0) > 0 else 0)
-    ids = [i for i, p in prod.items() if clean_photo(p.get("img")) and p.get("title") and sane(p)]
+    ids = [i for i, p in prod.items() if clean_photo(p.get("img")) and p.get("title") and sane(p) and not risky(p)]
     return prod, sorted(ids, key=lambda i: -score(i))
 
 
@@ -84,6 +87,24 @@ def find_boards():
     if out:
         json.dump({"profile": PROFILE, "boards": out, "names": BOARD_NAMES}, open(BOARDS_FILE, "w"), indent=1)
     print("boards found %d of %d%s" % (len(BOARD_NAMES) + 1 - len(missing), len(BOARD_NAMES) + 1, ("; missing: " + ", ".join(missing)) if missing else ""))
+
+
+# Pinterest bans counterfeit goods, so the pins leave out what a brand's lawyers look for first (owner, 5 Dec 2026):
+# watches of the watch houses, logo and monogram pieces, and the luxury houses' bags, belts and small leather goods.
+WATCH_HOUSES = {"rolex", "audemars piguet", "patek philippe", "richard mille", "cartier", "omega", "hublot", "tag heuer",
+                "breitling", "iwc", "panerai", "vacheron constantin", "jaeger-lecoultre", "tudor", "seiko", "casio"}
+LUX_HOUSES = {"louis vuitton", "gucci", "chanel", "hermes", "hermès", "dior", "goyard", "fendi", "prada", "celine",
+              "saint laurent", "ysl", "bottega veneta", "balenciaga", "loewe", "burberry", "valentino", "givenchy",
+              "moncler", "chrome hearts", "van cleef & arpels", "van cleef", "bvlgari", "tiffany & co.", "tiffany"}
+LOGO_RX = re.compile(r"(?i)\b(logos?|monogram|gg|damier|oblique|box logo|bogo|all ?over print|aop|canvas|signature)\b")
+
+
+def risky(p):
+    """True for a find the pins leave out (see WATCH_HOUSES)."""
+    b, t, c = (p.get("brand") or "").strip().lower(), p.get("title") or "", p.get("cat") or ""
+    if b in WATCH_HOUSES or re.search(r"(?i)\bwatch(es)?\b", t): return True
+    if LOGO_RX.search(t): return True
+    return b in LUX_HOUSES and c in ("Bags", "Accessories")
 
 
 def sane(p):
@@ -141,8 +162,12 @@ def main():
     have = []
     for p in P.call("GET", "/posts" + q).get("posts", []):
         if (p.get("integration") or {}).get("id") != pin["id"]: continue
-        try: have.append(datetime.strptime((p.get("publishDate") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc))
-        except Exception: pass
+        try: when = datetime.strptime((p.get("publishDate") or "")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        except Exception: continue
+        if "--requeue" in sys.argv and when > now + timedelta(minutes=10) and p.get("id"):
+            try: P.call("DELETE", "/posts/%s" % p["id"]); print("deleted the waiting pin of", when.astimezone(TZ).strftime("%a %d %b %H:%M")); continue
+            except (Exception, SystemExit) as e: print("could not delete a waiting pin:", e)
+        have.append(when)
     path = os.path.join(ROOT, "pins_used.json")
     try: used = json.load(open(path))
     except Exception: used = []
@@ -152,6 +177,8 @@ def main():
         day = (now.astimezone(TZ) + timedelta(days=d)).date()
         for s in SLOTS:
             t = datetime(day.year, day.month, day.day, int(s[:2]), int(s[3:]), tzinfo=TZ).astimezone(timezone.utc)
+            # never more than DAYS days of pins waiting (pins queued at the old times keep their place until they are posted)
+            if len(have) >= len(SLOTS) * DAYS: break
             if not (now + timedelta(minutes=20) <= t <= now + timedelta(days=DAYS)) or any(abs((t - h).total_seconds()) < 1800 for h in have) or not fresh: continue
             pid = fresh.pop(0); p = prod[pid]
             media = P.upload(render(p, os.path.join(out, "pin-%s.jpg" % pid)))
@@ -160,7 +187,7 @@ def main():
             title = pin_title(("%s %s" % (p.get("brand") or "", p.get("title") or "")).strip() if (p.get("brand") or "") not in (p.get("title") or "") else p.get("title"))
             shop = {"weidian": "Weidian", "taobao": "Taobao", "1688": "1688"}.get(p.get("platform") or "", "")
             price = ("about $%d" % round(float(p.get("usd") or 0))) if p.get("usd") else ""
-            text = "%s, %s%s. Opens on MyCNBox, KakoBuy, Oopbuy and 14 more shopping agents, with size advice on Puro Classico. %s" % (
+            text = "%s, %s%s. Opens on Oopbuy (up to ¥3,500 in coupons for new users), MyCNBox, KakoBuy and 14 more shopping agents, with size advice on Puro Classico. %s" % (
                 title, price, (" on " + shop) if shop else "",
                 " ".join("#" + t for t in dict.fromkeys([tag(p.get("brand")), tag(shop) + "finds" if shop else "", "fashionfinds", tag(p.get("cat"))]) if t))
             board = board_of(p, bmap)
@@ -168,7 +195,7 @@ def main():
             body = {"type": "schedule", "date": t.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "shortLink": False, "tags": [],
                     "posts": [{"integration": {"id": pin["id"]}, "value": [{"content": text, "image": [media]}],
                                "settings": {"__type": "pinterest", "board": board, "title": title[:100], "link": link, "dominant_color": ""}}]}
-            P.call("POST", "/posts", body); used.append(pid); made += 1
+            P.call("POST", "/posts", body); used.append(pid); made += 1; have.append(t)
             print("queued a pin for", t.astimezone(TZ).strftime("%a %d %b %H:%M"), "-", title)
     json.dump(used[-2000:], open(path, "w"), indent=0); print("new pins queued:", made)
 

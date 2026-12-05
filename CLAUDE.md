@@ -707,6 +707,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   sessions): OldMoneyFinds, QuietLuxuryFinds, OldMoneyOnABudget, GrischFinds. Never a second community after a ban and
   never a second account for votes (both are ban evasion or manipulation in Reddit's rules). `SUBREDDIT` in mailer.py
   stays empty until the community exists and the owner says to add it.
+- Pinterest (28 Nov 2026): `scripts/pins.py` (Pinterest pins workflow) queues 6 product pins a day through Postiz, all on
+  the board "Fashion FInds" (the six category boards in BOARD_NAMES were never made; `--boards` sorts them once they exist).
+  After 8 days (5 Dec 2026): 41 pins live, 1 product view, 0 Buy clicks, 0 saves by others. The owner chose "Fix it and
+  keep": the buyers' evening times (2 for Europe, 4 for the US), Oopbuy and its coupons first in the pin text, and no
+  watches, logo or monogram pieces, or luxury houses' bags and accessories (`risky()`: Pinterest bans counterfeit goods).
+  `--requeue` (the workflow's requeue input) deletes the pins waiting in Postiz and queues them again. Check the numbers
+  again late December.
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find

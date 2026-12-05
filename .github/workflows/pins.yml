@@ -2,7 +2,12 @@ name: Pinterest pins
 on:
   schedule:
     - cron: '37 */6 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      requeue:
+        description: 'Delete the pins waiting in Postiz and queue them again (after a change to times or text)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -15,7 +20,7 @@ jobs:
           python-version: '3.11'
       - run: pip install pillow imageio-ffmpeg
       - name: Top up the pin queue
-        run: python scripts/pins.py
+        run: python scripts/pins.py ${{ inputs.requeue && '--requeue' || '' }}
         env:
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
           PINTEREST_BOARD: ${{ vars.PINTEREST_BOARD }}
