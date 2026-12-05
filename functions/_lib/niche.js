@@ -31,8 +31,8 @@ const adsNew = () => ADS.signup ? `try{if(typeof gtag==="function")gtag("event",
 // Google's own list for the Google tag and Ads conversions (img-src is https: already)
 const ADS_SRC = {
   "script-src": "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com",
-  "connect-src": "https://www.googletagmanager.com https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://www.google.com https://google.com https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com",
-  "frame-src": "https://www.googletagmanager.com https://td.doubleclick.net https://bid.g.doubleclick.net https://www.google.com",
+  "connect-src": "https://www.googletagmanager.com https://*.googletagmanager.com https://www.googleadservices.com https://*.doubleclick.net https://www.google.com https://*.google.com https://google.com https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com",
+  "frame-src": "https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com",
 };
 export const adsCsp = csp => csp.split(";").map(d => { const k = d.trim().split(/\s+/)[0]; return ADS_SRC[k] ? d.replace(/\s*$/, " " + ADS_SRC[k]) : d; }).join(";");
 
