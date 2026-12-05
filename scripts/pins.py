@@ -96,6 +96,9 @@ WATCH_HOUSES = {"rolex", "audemars piguet", "patek philippe", "richard mille", "
 LUX_HOUSES = {"louis vuitton", "gucci", "chanel", "hermes", "hermès", "dior", "goyard", "fendi", "prada", "celine",
               "saint laurent", "ysl", "bottega veneta", "balenciaga", "loewe", "burberry", "valentino", "givenchy",
               "moncler", "chrome hearts", "van cleef & arpels", "van cleef", "bvlgari", "tiffany & co.", "tiffany"}
+# houses whose every item is a monogram or a logo to Pinterest, and electronics (a copied AirPods is the classic ban)
+ANY_CAT = {"louis vuitton", "chanel", "hermes", "hermès", "goyard", "dior", "gucci", "fendi", "apple", "beats", "dyson",
+           "airpods", "sony", "samsung", "bose"}
 LOGO_RX = re.compile(r"(?i)\b(logos?|monogram|gg|damier|oblique|box logo|bogo|all ?over print|aop|canvas|signature)\b")
 
 
@@ -103,7 +106,7 @@ def risky(p):
     """True for a find the pins leave out (see WATCH_HOUSES)."""
     b, t, c = (p.get("brand") or "").strip().lower(), p.get("title") or "", p.get("cat") or ""
     if b in WATCH_HOUSES or re.search(r"(?i)\bwatch(es)?\b", t): return True
-    if LOGO_RX.search(t): return True
+    if LOGO_RX.search(t) or b in ANY_CAT or re.search(r"(?i)\b(airpods?|iphone|ipad|macbook|headphones|earbuds)\b", t): return True
     return b in LUX_HOUSES and c in ("Bags", "Accessories")
 
 
