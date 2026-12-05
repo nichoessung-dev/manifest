@@ -9,14 +9,14 @@
 // A new site is one entry in SITES (name, hosts, keep, look, words). Change NICHE_VER after editing anything here (it
 // keys the kept copies). The anchors this file patches in the app's script are checked by scripts/test_niche.mjs.
 import { OLD_MONEY } from "./content.js";
-import { P, shown, esc, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, grid, score, money, productUrl, swapCounts } from "./site.js";
+import { P, shown, esc, setHidden, hiddenVer, idx, BRAND_ALIAS, SIGNUP, DEFAULT_AGENT, AGENTS, grid, score, money, productUrl, swapCounts } from "./site.js";
 import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL, agentBestHtml, agentBestTitle, hubSpec, hubList } from "./pages.js";   // PRODUCT_TPL in the key of the kept pages: a new page template starts fresh
 import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts and address
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n41";   // n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n42";   // n42: Bob Grisch SEO: Litbuy with code BOB in every description, FAQ and structured data, his own publisher, share image and offer, no claims from Puro Classico's link check (5 Dec 2026); n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -217,6 +217,12 @@ const SITES = [{
     joined: "You're in. Your Litbuy code is on its way to your inbox.",
     nudge: "Saved on this device. Sign up free to keep your saves everywhere and get 40% off shipping on Litbuy.",
     sheet: "Finds spreadsheet",
+    // his code and his public profiles (the publisher in the home page's structured data; 5 Dec 2026, SEO pass), the offer
+    // on /how-to-order as his link in bio and the card name it, and /spreadsheet's own title and description
+    code: "BOB", sameAs: ["https://www.tiktok.com/@bobgrisch", "https://beacons.ai/chinasideoffical"],
+    offer: ["40% off shipping", "plus new-user coupons when you join with Bob's link."],
+    sheetTitle: c => `Finds Spreadsheet: Search ${c.plus} Finds | Bob Grisch`,
+    sheetDesc: c => `Search and filter all ${c.plus} finds from Bob Grisch's sheet in one place. Every find opens on Litbuy with code BOB.`,
     title: c => `Bob Grisch: ${c.plus} Finds on Litbuy With Code BOB`,
     desc: c => `Every find from Bob Grisch's sheet in one place: ${c.plus} items with photos and prices. Each one opens on Litbuy with code BOB.`,
     h1: "Bob's finds, all in one place",
@@ -251,6 +257,20 @@ export const nicheList = (site, list) => list.filter(site.keep);
 // A hub's words on a niche host: its count of finds is the site's own ("880 finds", not Puro Classico's "4,323").
 export function nicheSpec(site, spec, list) {
   const a = list.length, b = nicheList(site, list).length, out = { ...spec };
+  // A site with its own build (Bob Grisch): the weekly link check is Puro Classico's (his finds are not in it), so the
+  // subtitle says nothing about it, and "from Weidian, Taobao and 1688" names the one marketplace his finds are on. The
+  // subtitle is also the app's (window.PC_PAGE.sub), so it is changed here, not in the page's HTML.
+  if (site.own && site.agent) {
+    out.linkCheck = false;
+    const plat = site.all ? onePlat() : "";
+    const A = (AGENTS[site.agent] || {}).name;
+    if (typeof out.sub === "string") {
+      if (plat) out.sub = out.sub.replace(/\bWeidian, Taobao and 1688\b/g, plat);
+      if (A) out.sub = out.sub.replace(/a one-tap buy link for your shopping agent/g, `a one-tap ${A} buy link`);
+      // the offer his code gets, as his link in bio names it ("40% in coupons" was the main site's reading of Litbuy's page)
+      if (site.offer && site.code) out.sub = out.sub.replace(/ New users get [^.]* in coupons with code \w+\./, ` New users get ${site.offer[0]} with code ${site.code}.`);
+    }
+  }
   if (a !== b) {
     const nf = n => n.toLocaleString("en-US"), re = new RegExp(`(?<![\\d,.])${nf(a)}(?![\\d,])`, "g");
     for (const k of ["title", "desc", "sub", "h"]) if (typeof out[k] === "string") out[k] = out[k].replace(re, nf(b));
@@ -1542,7 +1562,9 @@ function homeLd(site, c) {
   const o = site.origin;
   return ld({ "@context": "https://schema.org", "@graph": [
     { "@type": "WebSite", "@id": o + "/#website", name: site.name, url: o + "/", description: site.desc(c), inLanguage: "en",
-      publisher: { "@type": "Organization", "@id": MAIN + "/#org", name: "Puro Classico", url: MAIN + "/" },
+      // a site of its own (`sameAs`: its creator's public profiles) is its own publisher, the "#org" its other pages name
+      publisher: site.sameAs ? { "@type": "Organization", "@id": o + "/#org", name: site.name, url: o + "/", logo: o + site.icons.i512, sameAs: site.sameAs }
+        : { "@type": "Organization", "@id": MAIN + "/#org", name: "Puro Classico", url: MAIN + "/" },
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: o + "/spreadsheet?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
     { "@type": "CollectionPage", "@id": o + "/#page", name: site.title(c), url: o + "/", description: site.desc(c), isPartOf: { "@id": o + "/#website" } },
     { "@type": "FAQPage", "@id": o + "/#faq", mainEntity: site.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
@@ -1562,17 +1584,21 @@ function howToMain(site) {
     ["Do I pay shipping when I buy the item?", `No. At checkout you pay for the item and its delivery to the ${A} warehouse in China. You pay international shipping later, when you send your parcel.`],
     ["How long does delivery take?", "Most parcels arrive in one to three weeks, depending on the shipping line and your country."],
     ["What are QC photos?", "Real photos of your own item, taken at the warehouse before it ships. If something is wrong you can usually ask for a return or an exchange."],
-    ["Can I use another agent?", "Yes. Every find opens on the other agents too: use the arrow next to the Buy button. The steps are the same."]];
+    // (a site with one agent has no arrow to other agents)
+    site.agent ? ["Which agent do the links open?", `${A}. Every Buy button here opens the find on ${A}${site.code ? ` with code ${esc(site.code)} in the link` : ""}, so there is nothing to copy.`]
+      : ["Can I use another agent?", "Yes. Every find opens on the other agents too: use the arrow next to the Buy button. The steps are the same."]];
   return `<main class="wrap nh" id="main"><p class="nh-k">How to order</p><h1>Your first order in five steps</h1>` +
     `<p class="nh-lead">An agent buys the find for you in China, sends you photos to check, then ships it home. The first time takes about ten minutes.</p>` +
     `<div class="nh-grid"><div class="nh-steps" role="list">${steps.map(([t, d]) => `<div class="nh-step" role="listitem"><b>${t}</b><span>${d}</span></div>`).join("")}</div>` +
     `<aside class="nh-offer" aria-label="${A} new-user offer"><p class="nh-k">New-user offer</p><b class="nh-ag">${A}</b>` +
-    (a.offer ? `<p class="nh-amt"><small>Up to</small>${esc(a.offer)}</p><p class="nh-sub">in new-user coupons when you join with our link.</p>` : "") +
+    (site.offer ? `<p class="nh-amt">${esc(site.offer[0])}</p><p class="nh-sub">${esc(site.offer[1])}</p>`
+      : a.offer ? `<p class="nh-amt"><small>Up to</small>${esc(a.offer)}</p><p class="nh-sub">in new-user coupons when you join with our link.</p>` : "") +
     (a.code ? `<div class="nh-code"><span><small>Invite code</small><b>${esc(a.code)}</b></span><button type="button" data-copy="${esc(a.code)}">Copy</button></div>` : "") +
     `<a class="btn primary" href="${esc(a.url)}" target="_blank" rel="sponsored noopener">Create my ${A} account</a>` +
     `<p class="nh-note">Sign-up offers are set by ${A} and can change. Our agent links are affiliate links: we may earn a commission at no extra cost to you.</p></aside></div>` +
     `<section class="nh-faq"><h2>Questions</h2>${faq.map(([q, t]) => `<details><summary>${q}</summary><p>${t}</p></details>`).join("")}</section>` +
-    `<p class="nh-next"><a class="btn primary" href="/spreadsheet">Open the sheet</a><a href="/guides/how-to-qc">How to read QC photos</a><a href="/guides/sizing">Sizing guide</a></p>` +
+    // (a site with one agent has no guides)
+    `<p class="nh-next"><a class="btn primary" href="/spreadsheet">Open the sheet</a>${site.agent ? "" : '<a href="/guides/how-to-qc">How to read QC photos</a><a href="/guides/sizing">Sizing guide</a>'}</p>` +
     `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;var c=b.getAttribute("data-copy"),d=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)};try{navigator.clipboard.writeText(c).then(d,d)}catch(x){d()}})</script></main>`;
 }
 function howTo(s, site) {
@@ -1856,11 +1882,13 @@ function ownLinks(s, site) {
     t = t.replace(/(<\/h[23]>)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g, (m, end, h) => out(h) ? end : m);
     // (a one-agent site: every such link in the header's menu goes whole)
     if (site.agent) t = t.replace(/<nav id="pc-nav"[\s\S]*?<\/nav>/, nav => nav.replace(A, (x, a, h) => out(h) ? "" : x));
+    // (... and in the footer's row of words, where "How we check" stood as a bare word)
+    if (site.agent) t = t.replace(/<nav class="flinks"[\s\S]*?<\/nav>/, nav => nav.replace(A, (x, a, h) => out(h) ? "" : x));
     // one of a row of links with dots between them ("Litbuy spreadsheet · CNFans spreadsheet"): the link, its dot and a note in brackets after it
     t = t.replace(/\s*(?:·|&middot;)\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?/g, (m, h) => out(h) ? "" : m);
     t = t.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>(?:\s*\([^()<]*\))?\s*(?:·|&middot;)\s*/g, (m, h) => out(h) ? "" : m);
     // (a one-agent site has no guides or tools: their menu lines go whole, a bare word would stand in the menu)
-    const whole = site.agent ? /\bclass="[^"]*\b(btn|nl-mob|v9-nl|v9-mob)\b|\bdata-i18n=/ : /\bclass="[^"]*\bbtn\b/;
+    const whole = site.agent ? /\bclass="[^"]*\b(btn|nl-mob|v9-nl|v9-mob|mono)\b|\bdata-i18n=/ : /\bclass="[^"]*\bbtn\b/;
     return t.replace(A, (m, a, h, b, inner) => { const d = to(h); return !d ? m : /^https?:/.test(d) ? `<a${a}href="${d}"${b}>${inner}</a>` : whole.test(a + b) ? "" : inner; });
   };
   return s.split(/(<script\b[\s\S]*?<\/script>)/).map((part, i) => i % 2 ? part : fix(part)).join("");
@@ -1878,8 +1906,124 @@ function ownExamples(s, site) {
   });
 }
 
+// A site with its own finds and one agent (Bob Grisch, `own` and `agent`; SEO pass of 5 Dec 2026). The server pages his
+// build borrows from the engine named Puro Classico's agents in what Google reads: every hub's and find's description
+// ("Buy via MyCNBox, KakoBuy, Oopbuy or your agent"), the brand and Weidian FAQ answers and their structured data ("buy
+// links for Litbuy, Oopbuy, MyCNBox ... and 12 more agents", "opens it in MyCNBox"), a find's "Spreadsheets" row, the
+// "Shop this on" agent pills, the Litbuy page's table of MyCNBox with our MyCNBox code, a video and tools his site has not
+// got, and Puro Classico's weekly link check as if it were his. Here every Buy opens one agent with his code: a list of
+// agents becomes that agent, and the lines about other agents, the video, the tools and the link check go. The page's
+// text and structured data only: its other scripts stay as they are.
+const AGN = Object.values(AGENTS).map(a => a.name).concat("CNFans").join("|");
+const AG_ONE = `(?:<a [^>]*>)?(?:${AGN})(?:<\\/a>)?`;
+const AG_LIST = new RegExp(`${AG_ONE}(?:(?:,\\s*|\\s+(?:and|or)\\s+)${AG_ONE})+(?:,?\\s+(?:and|or)\\s+(?:\\d+ more agents|more|every other agent|any (?:other )?shopping agent|another shopping agent|your agent|other agents))?`, "g");
+// the one marketplace of a build whose finds all come from one ("Weidian"), else ""
+let ONE_PLAT = null;
+const onePlat = () => { if (ONE_PLAT === null) { const k = new Set(P.map(p => p.platform)); ONE_PLAT = k.size === 1 ? ({ weidian: "Weidian", taobao: "Taobao", "1688": "1688" })[[...k][0]] || "" : ""; } return ONE_PLAT; };
+const LD_Q = q => new RegExp(`,?\\{"@type":"Question","name":"${q}","acceptedAnswer":\\{"@type":"Answer","text":"(?:[^"\\\\]|\\\\.)*"\\}\\}`, "g");
+function oneAgent(s, site) {
+  const A = (AGENTS[site.agent] || {}).name; if (!A) return s;
+  const tail = site.code ? ` with code ${site.code}` : "", plat = site.all ? onePlat() : "";
+  const words = t => {
+    t = t
+      // the Weidian FAQ: Puro Classico's weekly check of its own links, with its numbers (his finds are not in it)
+      .replace(LD_Q("Are the [^\"]* links still working\\?"), "")
+      .replace(/Finds are added as we find them: [\d,]+ in the last 7 days\.(?: Every Weidian link is checked each week \([^)]*\): deleted listings are hidden and sold-out ones are marked\.)?/g, `The finds come from ${site.name}'s own sheet and are updated from it regularly.`)
+      // "Pick your agent" in the marketplace page's steps, and the FAQ answers about other agents
+      .replace(/The Buy button on (?:each|every) find opens it in MyCNBox(?:, and each find(?:'|&#39;)s (?:own )?page has (?:a )?buttons? for [^."<]*)?\./g, `Every Buy button here opens the find on ${A}${tail}.`)
+      .replace(/Each find(?:'|&#39;)s page has buy links for [^."<]*?, so this one [^."<]*? spreadsheet works with each of those agents\./g, `Every find opens on ${A}${tail}.`)
+      .split(" (MyCNBox by default)").join("")
+      .replace(AG_LIST, A)
+      .split(`${A} all take `).join(`${A} takes `)
+      .split(`Open it on ${A}.`).join(`Open it on ${A}${tail}.`)
+      .split(`Buy via ${A}.`).join(`Buy on ${A}${tail}.`)
+      .split("Buy via Oopbuy or any agent.").join(`Buy on ${A}${tail}.`)
+      .split("Price, QC &amp; Agent Links").join(`Price, QC &amp; ${A} Link`).split("Price, QC & Agent Links").join(`Price, QC & ${A} Link`)
+      .replace(/\b[Yy]our agent\b/g, A);
+    // every find on the site comes from one marketplace
+    return plat ? t.split("Weidian, Taobao and 1688").join(plat) : t;
+  };
+  const html = t => {
+    // a find's page: the "Spreadsheets" row (other agents' pages), "More finds: ... on the Oopbuy spreadsheet", the tools,
+    // the guides and the video
+    t = t.replace(/<dt>(?:<svg\b(?:(?!<\/svg>)[\s\S])*<\/svg>)?Spreadsheets<\/dt><dd>(?:(?!<\/dd>)[\s\S])*<\/dd>/g, "")
+      // ... and "Link check: Online on <day>", the day of Puro Classico's weekly check of its own finds (his are not in it)
+      .replace(/<dt>(?:<svg\b(?:(?!<\/svg>)[\s\S])*<\/svg>)?Link check<\/dt><dd>Online on [^<]*<\/dd>/g, "")
+      .replace(/<p class="pd-hubs"[^>]*>[\s\S]*?<\/p>/g, "")
+      .replace(/<p class="qc-tool"[^>]*>[\s\S]*?<\/p>/g, "")
+      .replace(/<p>Step by step: <a href="\/guides\/how-to-qc">[\s\S]*?<\/p>/g, `<p>No buyer photos yet? ${A} photographs your own item at its warehouse: check those photos before you ship.</p>`)
+      .split("<strong>Buy via Oopbuy</strong> (or your agent)").join(`<strong>Buy via ${A}</strong>`)
+      .split(', check our <a href="/guides/sizing">sizing guide</a>, and pay').join(" and pay")
+      .split(' (<a href="/guides/how-to-qc">what to look for</a>)').join("")
+      .split(' (<a href="/tools/shipping-calculator">shipping calculator</a>)').join("")
+      .replace(/ <a href="\/how-to-order">Watch the [\w-]+ video<\/a>\./g, "")
+      .split('New to this? <a href="/how-to-order">Watch the how-to-order video</a>.').join('New to this? See <a href="/how-to-order">how to order</a>.')
+      .split(', see <a href="/guides/how-to-qc">how to read QC photos</a>, then').join(", then")
+      // the agent's own page: its table beside MyCNBox (our MyCNBox code in it) and the line about all six agents
+      .replace(/<h3>[^<]* side by side<\/h3>[\s\S]*?<p>All [a-z]+ agents[\s\S]*?<\/p>/g, "")
+      .replace(/ Our <a href="\/tools\/shipping-calculator">shipping calculator<\/a> gives a second estimate\./g, "")
+      // the marketplace page: its steps, its video and its tools
+      .replace(/<li><strong>Pick your agent\.<\/strong>[\s\S]*?<\/li>/g, `<li><strong>Make your ${A} account.</strong> Every Buy button here opens the find on ${A}${site.code ? `, with code ${site.code} in the link` : ""}.</li>`)
+      .replace(/<p>Prefer video\?[\s\S]*?<\/p>/g, "")
+      .replace(/ through any agent<\/h3>/g, ` on ${A}</h3>`)
+      .replace(/ Our guide on <a href="\/guides\/how-to-qc">how to read QC photos<\/a> goes through each check\./g, "")
+      .replace(/, or browse only those finds on the <a href="\/qc-spreadsheet">QC finder spreadsheet<\/a>\./g, ".")
+      .replace(/ ?The <a href="\/tools\/link-converter">link converter<\/a> turns a full [^<]{0,40} link, or an agent link, into a buy link for every agent, and the <a href="\/tools\/qc-checker">QC photo finder<\/a> looks up buyer QC photos for it\./g, "")
+      .split(' See the <a href="/guides/sizing">rep sizing guide</a> or try the <a href="/tools/size-estimator">size estimator</a>.').join("")
+      .split(' For other weights, the <a href="/tools/shipping-calculator">shipping calculator</a> gives a ballpark and <a href="/guides/shipping-lines">shipping lines explained</a> says what tax-free, EMS and express lines mean.').join("")
+      .split(' Get a rough figure with the <a href="/tools/shipping-calculator">shipping calculator</a>, compare lines in <a href="/guides/shipping-lines">shipping lines explained</a>, and follow').join(" Follow")
+      .replace(/<details><summary>Are the [^<]* links still working\?<\/summary>[\s\S]*?<\/details>/g, "")
+      // the share of the site's finds on this marketplace, when it is all of them
+      .replace(/On this spreadsheet ([\d,]+) of the \1 finds \(100%\) are (\w+) listings; the rest are on <a href="\/taobao-spreadsheet">Taobao<\/a> and <a href="\/1688-spreadsheet">1688<\/a>\./g, (m, n, p) => `Every one of the ${n} finds on this spreadsheet is a ${p} listing.`)
+      // the hidden header link and the app's hidden blocks that name other agents: Puro Classico's MyCNBox sign-up with its
+      // code, a Trustpilot score of MyCNBox and the tools strip (nothing reads them but their styles)
+      .replace(/<a class="hcta" id="pc-mycnbox-btn"[^>]*>[^<]*<\/a>/g, "");
+    // (... and the /spreadsheet hero's hidden line "Buy in 17 agents · Links checked weekly · Watch the 56s video")
+    for (const open of ['<div class="hx-shop">', '<div class="v9-trust">', '<section class="v9-sec v9-mini"', '<div class="spx-proof">']) {
+      for (let i = t.indexOf(open), n = 0; i >= 0 && n < 20; i = t.indexOf(open, i), n++) { const e = elEnd(t, i); if (e < 0) break; t = t.slice(0, i) + t.slice(e); }
+    }
+    return words(t);
+  };
+  const ld = t => words(t).replace(/"mainEntity":\[,/g, '"mainEntity":[');   // a question taken out first in its list
+  return s.split(/(<script\b[\s\S]*?<\/script>)/).map((part, i) => i % 2 === 0 ? html(part) : /^<script type="application\/ld\+json">/.test(part) ? ld(part) : part).join("");
+}
+
+// The head of every page of a site with its own finds (5 Dec 2026, SEO pass): the main site's search keywords (its
+// agents) and Search Console token go; a page that shared the main site's picture (og.png says "Puro Classico", the
+// how-to video's poster shows its site) shares this site's, and a page without a picture, a title to share or a site
+// name (the legal pages) gets them. /spreadsheet gets the site's own title and description (`sheetTitle`, `sheetDesc`):
+// it had the main site's "The Easiest Spreadsheet to Use for China" and a list of its agents and brands.
+function ownHead(s, url, site, c) {
+  s = s.replace(/<meta name="keywords" content="[^"]*">\s*/gi, "").replace(/<meta name="google-site-verification" content="[^"]*">\s*/gi, "");
+  const pic = site.origin + site.icons.og, alt = `${esc(site.name)}: ${esc(site.h1)}`;
+  const theirs = () => /(<meta (?:property|name)="(?:og:image|twitter:image)" content=")(?:https?:\/\/[^"\/]*)?\/(?:og\.png|media\/tutorial-poster\.jpg)(?:\?[^"]*)?"/gi;
+  if (theirs().test(s)) s = s.replace(theirs(), (m, a) => `${a}${pic}"`)
+    .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, (m, a) => `${a}${alt}"`)
+    .replace(/(<meta property="og:image:width" content=")\d+"/i, (m, a) => `${a}1200"`).replace(/(<meta property="og:image:height" content=")\d+"/i, (m, a) => `${a}630"`);
+  const add = [];
+  if (!/<meta property="og:title"/i.test(s)) {
+    const t = (s.match(/<title>([^<]*)<\/title>/i) || [])[1], u = (s.match(/<link rel="canonical" href="([^"]*)"/i) || [])[1];
+    if (t) add.push('<meta property="og:type" content="website">', `<meta property="og:title" content="${t}">`, ...(u ? [`<meta property="og:url" content="${u}">`] : []));
+  }
+  if (!/<meta property="og:site_name"/i.test(s)) add.push(`<meta property="og:site_name" content="${esc(site.name)}">`);
+  if (!/<meta property="og:image"/i.test(s)) add.push(`<meta property="og:image" content="${pic}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', `<meta property="og:image:alt" content="${alt}">`);
+  else if (!/<meta property="og:image:alt"/i.test(s) && s.includes(`<meta property="og:image" content="${pic}">`)) add.push(`<meta property="og:image:alt" content="${alt}">`);
+  if (!/<meta name="twitter:card"/i.test(s)) add.push('<meta name="twitter:card" content="summary_large_image">');
+  if (add.length) s = s.replace(/<meta name="description" content="[^"]*">/i, m => m + "\n" + add.join("\n"));
+  // /brands: its title is "Brands | <site>" (page()), its share title was the main site's
+  if (/^\/brands\/?$/.test(url.pathname)) s = s.replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*"/gi, (m, a) => `${a}Brands | ${esc(site.name)}"`);
+  if (site.sheetTitle && /^\/spreadsheet\/?$/.test(url.pathname)) {
+    const T = site.sheetTitle(c), D = site.sheetDesc(c), J = x => JSON.stringify(x).slice(1, -1).replace(/</g, "\\u003c");
+    s = s.replace(/<title>[^<]*<\/title>/i, () => `<title>${esc(T)}</title>`)
+      .replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*"/gi, (m, a) => `${a}${esc(T)}"`)
+      .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/gi, (m, a) => `${a}${esc(D)}"`)
+      .replace(/("@type":"CollectionPage","@id":"[^"]*\/spreadsheet#page","name":")[^"]*(","url":"[^"]*","description":")[^"]*"/, (m, a, b) => `${a}${J(T)}${b}${J(D)}"`);
+  }
+  return s;
+}
+
 // for scripts/test_niche.mjs: the steps that keep a server page to the site's own finds and pages
-export const nicheParts = { elEnd, ownGuideFinds, dropSection, ownProductRows, ownQcList, ownLinks, ownExamples };
+export const nicheParts = { elEnd, ownGuideFinds, dropSection, ownProductRows, ownQcList, ownLinks, ownExamples, oneAgent, ownHead };
 
 function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
@@ -1910,6 +2054,7 @@ function page(s, url, site, c, acct = { on: false }) {
     if (url.pathname === "/guides/what-is-a-rep-spreadsheet") s = dropSection(dropSection(s, "what-is-in-this-rep-spreadsheet"), "new-finds-this-week");
   }
   if (!site.all && url.pathname.startsWith("/product/")) s = ownProductRows(s, url, site, c);
+  if (site.own && site.agent) s = oneAgent(s, site);
   s = ownLinks(s, site);
   // a one-agent site: a find's page has no menu of other agents (their links carry Puro Classico's codes)
   if (site.agent) s = s.replace(/<details class="buy-more">[\s\S]*?<\/details>/g, "");
@@ -1928,6 +2073,9 @@ function page(s, url, site, c, acct = { on: false }) {
       .replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(site.acct[k]));
     const tail = acctJs({ api: "/api/niche-auth", members: site.key + "_members", del: site.key + "_delete_me", name: site.name, joined: site.joined, nudge: site.nudge, onNew: ads ? adsNew() : "" });
     s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
+  } else if (site.own && site.acct) {
+    // the hidden card's words are this site's too, not Puro Classico's offer of another agent (5 Dec 2026, SEO pass)
+    s = s.replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(site.acct[k]));
   }
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${site.icons.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${site.icons.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, `<meta name="theme-color" content="${site.theme.light}">`);
@@ -1940,7 +2088,7 @@ function page(s, url, site, c, acct = { on: false }) {
       .replace(/<meta name="keywords" content="[^"]*">\s*/i, "")
       .replace(/<meta name="google-site-verification" content="[^"]*">\s*/i, "")   // Puro Classico's; this site gets its own when its domain is verified
       .replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${site.origin}${site.icons.og}"`)
-      .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, `$1${esc(site.name)}: ${esc(site.key === "repsheet" ? site.h1 : site.h1.toLowerCase())}"`)   // (Haul Helper's keeps "QC" in capitals)
+      .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, `$1${esc(site.name)}: ${esc(site.own || site.key === "repsheet" ? site.h1 : site.h1.toLowerCase())}"`)   // Haul Helper's keeps "QC" in capitals; Bob's says "Bob's", not "bob's"
       .replace(/(<meta property="og:url" content=")[^"]*"/i, `$1${site.origin}/"`)
       .replace(/(<link rel="canonical" href=")[^"]*"/i, `$1${site.origin}/"`);
     s = s.replace(/(<h1 class="hero-h v9-hero-h"[^>]*>)[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/,
@@ -1953,6 +2101,7 @@ function page(s, url, site, c, acct = { on: false }) {
     // (... and so is the page of the extension that carries this site's name)
     s = s.replace(/(<link rel="canonical" href=")([^"]*)"/i, (m, a, href) => { try { const u = new URL(href, origin); return `${a}${site.own || extHere ? site.origin : MAIN}${u.pathname}${u.search}"`; } catch (e) { return m; } });
   }
+  if (site.own) s = ownHead(s, url, site, c);
   // the app's footer: the bar's line, the "All pages" lists and the small print
   // (a site with one agent: without the links to pages it does not have, and without a list left empty)
   const cols = site.agent ? footLinks(site).map(([h, l]) => [h, l.filter(([, u]) => !nicheRedirect(site, u))]).filter(([, l]) => l.length) : footLinks(site);
