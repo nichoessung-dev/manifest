@@ -169,6 +169,9 @@ def buy_clicks():
     now = datetime.datetime.now(datetime.timezone.utc)
     rows = buy_rows()
     if rows is None: return {}
+    # Puro Classico's own clicks only (5 Dec 2026): a niche site's carry "@<key>/" in front of the page and are on that
+    # site's own /stats (scripts/site_stats.py). buys_per_find() still counts them: a Buy is interest in the find.
+    rows = [r for r in rows if not str(r.get("page") or "").startswith("@")]
     ag, co, dy, it, pg, src = (collections.Counter() for _ in range(6))
     on_page = collections.Counter()                                  # item clicks made on /product/<id> itself, per id
     camp = collections.defaultdict(lambda: [0, 0])                   # (source, campaign) -> [item clicks, sign-up link clicks]
@@ -368,20 +371,28 @@ def engagement_from(summ, daily, first, now):
     out["daily"] = {"days": days, "visits": col(1, int), "avg_s": col(2, _num), "median_s": col(3, _num), "bounce": col(4, int), "buy_visits": col(5, int)}
     return out
 
+VS, VM = "visit_", ""
+
 def engagement():
     """Visit timing from track.js (table site_visits, functions/api/visit.js): the last 7 and 30 days and the period before
     each, and the last 30 days per day, all as aggregates from visit_summary() / visit_daily(). {} until the owner has run
     scripts/site_visits.sql; /stats then says the numbers start once it is set up."""
     now = datetime.datetime.now(datetime.timezone.utc)
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Puro Classico's own visits (5 Dec 2026): visit_summary_main and visit_daily_main (scripts/site_visits_main.sql) leave
+    # out the niche sites' visits ("@<key>/..." first pages, on their own /stats). Until the owner has run that file, the
+    # old functions (every visit) answer.
+    global VM
+    try: rpc("visit_daily_main", {"p_from": iso(now)}); VM = "_main"
+    except Exception: VM = ""; print("visit timing: scripts/site_visits_main.sql not run yet, niche visits included")
     try:
         summ, first = {}, None
         for k in (7, 30):
             a, b, c = now - datetime.timedelta(days=k), now - datetime.timedelta(days=2 * k), now
-            cur, prev = rpc("visit_summary", {"p_from": iso(a), "p_to": iso(c)}), rpc("visit_summary", {"p_from": iso(b), "p_to": iso(a)})
+            cur, prev = rpc(VS + "summary" + VM, {"p_from": iso(a), "p_to": iso(c)}), rpc(VS + "summary" + VM, {"p_from": iso(b), "p_to": iso(a)})
             summ[str(k)] = (cur, prev); first = first or (cur or {}).get("first")
         start = datetime.datetime.combine(now.date() - datetime.timedelta(days=29), datetime.time(), datetime.timezone.utc)
-        daily = rpc("visit_daily", {"p_from": iso(start)})
+        daily = rpc(VS + "daily" + VM, {"p_from": iso(start)})
     except Exception as e: print("visit timing not read:", str(e)[:80]); return {}
     purge_visits()
     out = engagement_from(summ, daily, first, now)
@@ -395,7 +406,8 @@ def devices():
     section 8 ran). Aggregates only."""
     now = datetime.datetime.now(datetime.timezone.utc)
     rows = [{"device": r.get("device"), "created_at": r.get("started_at")} for r in
-            fetch_all("site_visits?select=device,started_at&device=not.is.null&order=started_at.asc")]
+            fetch_all("site_visits?select=device,started_at,entry&device=not.is.null&order=started_at.asc")
+            if not str(r.get("entry") or "").startswith("@")]   # Puro Classico's own (niche sites: their /stats)
     out = {}
     for label, since in (("d7", now - datetime.timedelta(days=7)), ("d30", now - datetime.timedelta(days=30)), ("all", None)):
         dev, app, n = collections.Counter(), collections.Counter(), 0

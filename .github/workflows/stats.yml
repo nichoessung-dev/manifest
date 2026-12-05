@@ -66,6 +66,13 @@ jobs:
         continue-on-error: true
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      # The owner's other sites (5 Dec 2026): www.thehaulhelper.com/stats and www.oldmoneysheet.com/stats
+      # (data/sites/<key>_stats.json, aggregates only). Its own step that may fail.
+      - run: python scripts/site_stats.py
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - name: Commit if changed
         if: steps.due.outputs.run == 'true'
         run: |
@@ -74,6 +81,7 @@ jobs:
           git add data/also.json 2>/dev/null || true
           git add data/email_stats.json 2>/dev/null || true
           git add data/archive_stats.json 2>/dev/null || true
+          git add data/sites/*_stats.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no change"
           else

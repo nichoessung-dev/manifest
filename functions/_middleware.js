@@ -25,7 +25,7 @@ const STATIC_HTML = new Set(["/", "/index.html", "/privacy", "/privacy.html", "/
   "/extension", "/extension.html", "/extension/privacy", "/extension/privacy.html"]);   // Haul Helper, the browser extension (30 Nov 2026)   // /reddit: the daily Reddit post (28 Nov 2026)
 const VERIFY = { "/googleaea131de20fbf72e.html": "google-site-verification: googleaea131de20fbf72e.html" };
 // Paths answered by real Functions (exact shapes only, so /api/nope, /product/ or /product/<id>/x still 404).
-const PASS = /^\/api\/(qc|qc-check|hio-check|img|geo|chat|link|feedback|email-hook|archive-auth|niche-auth|archive-signups|archive-live|creator|swap-ping|swaps|partner-deleted|partner-rpc|signup-backup)$|^\/r\/[^/]+$|^\/c\/[^/]+$|^\/product\/[^/]+$|^\/unsubscribe$|^\/go\/[^/]+$|^\/e\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\/[a-z0-9-]+$|^\/e\/o\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\.gif$/;   // /e/: email click tracker and open pixel; /email-settings and /api/email-hook (Plunk webhooks): Email v2
+const PASS = /^\/api\/(qc|qc-check|hio-check|img|geo|chat|link|feedback|email-hook|archive-auth|niche-auth|archive-signups|archive-live|site-stats|creator|swap-ping|swaps|partner-deleted|partner-rpc|signup-backup)$|^\/r\/[^/]+$|^\/c\/[^/]+$|^\/product\/[^/]+$|^\/unsubscribe$|^\/go\/[^/]+$|^\/e\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\/[a-z0-9-]+$|^\/e\/o\/[A-Za-z0-9_-]{22}\/[a-z0-9-]+\.gif$/;   // /e/: email click tracker and open pixel; /email-settings and /api/email-hook (Plunk webhooks): Email v2
 // Repo-internal files that Pages would otherwise serve from the repo root (scripts, workflows, the bots' state files).
 // Tested on the path as sent and on its percent-decoded form: Pages decodes the path to find the file, so
 // /%73cripts/x.py used to slip past a rule that only saw the encoded spelling.
@@ -111,6 +111,22 @@ function rescue(path) {
 // deployment: siteProxy hands the request over with the domain in x-site-host (the APIs stay here, where the keys are).
 // On the build, siteCtx gives the request its domain back, so links, canonicals and kept pages carry the real address.
 const SITE_API = /^\/(api|e|go|r|c)\/|^\/unsubscribe\/?$/;
+// A niche site's /stats page (site-stats.html): its name, icon and colour, light and dark (5 Dec 2026).
+const STATS_LOOK = {
+  repsheet: { icon: "/img/niche/haulhelper-192.png", acc: "#0071E3", dark: "#4DA3FF" },
+  bob: { icon: "/img/niche/bob-192.png", acc: "#111113", dark: "#F5F5F7" },
+  oldmoney: { icon: "/img/niche/oldmoney-192.png", acc: "#14213D", dark: "#F3EBDB" },
+};
+async function siteStatsPage(ctx, url, site) {
+  const look = STATS_LOOK[site.key] || STATS_LOOK.repsheet;
+  const r = await ctx.env.ASSETS.fetch(new Request(url.origin + "/site-stats", { method: "GET" }));
+  if (!r.ok) return r;
+  const name = String(site.name || "Stats").replace(/[<>&"]/g, "");
+  const html = (await r.text()).split("__SITE_NAME__").join(name).split("__SITE_ICON__").join(look.icon)
+    .split("__ACCENT_DARK__").join(look.dark).split("__ACCENT__").join(look.acc);
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+}
+
 async function siteProxy(ctx, url, site) {
   const h = new Headers();
   for (const k of ["accept", "accept-language", "if-none-match", "if-modified-since", "user-agent", "range"]) { const v = ctx.request.headers.get(k); if (v) h.set(k, v); }
@@ -181,6 +197,11 @@ export async function onRequest(ctx0) {
   const nb = nicheBare(u0);
   if (nb) return Response.redirect(nb.origin + u0.pathname + u0.search, 301);   // one address per site
   const niche = arch ? null : nicheOf(u0);
+  // Their own /stats (owner, 5 Dec 2026: "make a /stats for all of the pages", chose "Own /stats per site" and "Public"):
+  // site-stats.html in the site's name, icon and colour, numbers from /api/site-stats. Served here, before a site with a
+  // build of its own is handed over (the build has no keys and an older copy of the numbers).
+  if (/^\/site-stats(\.html)?\/?$/.test(u0.pathname)) return Response.redirect(u0.origin + "/stats", 302);
+  if (niche && /^\/stats(\.html)?\/?$/.test(u0.pathname)) return siteStatsPage(ctx, u0, niche);
   if (!SITE_BUILD && niche && niche.build && !SITE_API.test(u0.pathname) && (ctx.request.method === "GET" || ctx.request.method === "HEAD")) return siteProxy(ctx, u0, niche);
   // A creator's short link (2 Dec 2026, owner: "Check puroclassico.com/waldo clicks"): puroclassico.com/<code> counts like
   // /r/<code> (functions/r/[code].js: the visit's source, the 30-day referral cookie, the click), for codes in creators.js.

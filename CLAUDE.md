@@ -601,6 +601,15 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Its Plunk project is in another Plunk account (5 Dec 2026), so its three Plunk workflows send its own secret:
   `REPSHEET_HOOK_SECRET` in Cloudflare Pages (email-hook.js takes a niche site's own `<KEY>_HOOK_SECRET` on its host, the
   shared EMAIL_HOOK_SECRET everywhere).
+- Their own /stats (owner, 5 Dec 2026: "make a /stats for all of the pages"; he chose "Own /stats per site" and "Public"):
+  www.thehaulhelper.com/stats and www.oldmoneysheet.com/stats, like www.archive-finds.com/stats. One page for every
+  niche site, site-stats.html, served by the middleware (`siteStatsPage`, `STATS_LOOK`: the site's name, icon and colour)
+  before a site with a build is handed over; numbers from /api/site-stats (functions/api/site-stats.js: the Stats job's
+  data/sites/<key>_stats.json from `scripts/site_stats.py`, plus live viewers from site_visits "@<key>/" rows and the
+  member board from <key>_members, 20 s at the edge). Counted like his site's (3+ seconds of use, a repeat Buy within
+  30 minutes left out). Puro Classico's /stats leaves those sites out: Buy clicks and devices at once (bake_stats.py),
+  visit timing once the owner has run scripts/site_visits_main.sql (visit_summary_main, visit_daily_main). A new niche
+  site: a line in SITES of site_stats.py and in STATS_LOOK.
 - Haul Helper's tutorial video (owner, 5 Dec 2026: "use this tutorial video for thehaulhelper"): media/hh-tutorial.mp4
   (25 s, 1080x1920, made from his 2K file) and media/hh-tutorial-poster.jpg; `video` on its entry in niche.js (Bob's
   entry sets `video: null`, it is made from this one). The tour's first step shows it as a phone shaped card beside the
