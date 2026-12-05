@@ -67,10 +67,10 @@
    "status": "kept"
   },
   "1013275516014": {
-   "at": "2026-12-05T00:09:59Z",
+   "at": "2026-12-05T00:15:36Z",
    "before": {
-    "at": "2026-12-04T22:25:56Z",
-    "note": "no top quality photo: no better photo of the same product: S has pp text overlay; candidate 17 is clean, same white/red product."
+    "at": "2026-12-05T00:09:59Z",
+    "note": "no top quality photo: rescue: Nike official product photo, white with red outline, clean white background, matches find exactly. (the picks failed the second look)"
    },
    "found": {
     "listing": 25,
@@ -79,26 +79,26 @@
     "web": 20
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/1013275516014-t1.webp",
-   "note": "no top quality photo: rescue: Nike official product photo, white with red outline, clean white background, matches find exactly. (the picks failed the second look)",
+   "note": "no top quality photo: rescue: Official Nike photo, white with red outline AIR, clean white background, no text. (the picks failed the second look)",
    "partner": true,
    "pick": {
     "backups": [
-     22,
-     23
+     17,
+     21
     ],
     "box": [],
     "box_photo": -1,
-    "photo": 32,
-    "why": "Nike official product photo, white with red outline, clean white background, matches find exactly."
+    "photo": 20,
+    "ref": [],
+    "why": "Official Nike photo, white with red outline AIR, clean white background, no text."
    },
    "problem": "text_or_watermark",
-   "rescue": "2026-12-05T00:09:30Z",
+   "rescue": "2026-12-05T00:15:13Z",
    "status": "low",
    "verify": [
     {
-     "box": false,
      "clean_background": true,
-     "k": 32,
+     "k": 20,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -107,12 +107,11 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "White/red colourway not among listing options shown (white-blue, panda)."
+     "why": "White/red colourway not among listing's shown options (white, panda)."
     },
     {
-     "box": false,
      "clean_background": true,
-     "k": 22,
+     "k": 17,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -121,21 +120,20 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "White/red colourway not among listing photos shown (white, panda)."
+     "why": "White/red colourway not among listing photos shown; matches photo S."
     },
     {
-     "box": false,
      "clean_background": true,
-     "k": 23,
+     "k": 21,
      "no_blur_patch": true,
      "no_person": true,
-     "no_text": false,
+     "no_text": true,
      "one_product": true,
      "same_as_find": true,
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Red outline colourway not in listing options; heavy text and watermarks."
+     "why": "White/red Uptempo matches find, but listing photos show other colourways."
     }
    ]
   },
@@ -782,10 +780,10 @@
    }
   },
   "1071986485754": {
-   "at": "2026-12-05T00:10:01Z",
+   "at": "2026-12-05T00:15:31Z",
    "before": {
-    "at": "2026-12-04T22:16:36Z",
-    "note": "no top quality photo: no better photo of the same product: S shows a person wearing it with blurred logo; candidates also worn or blurred, none catalogue-grade."
+    "at": "2026-12-05T00:10:01Z",
+    "note": "no top quality photo: rescue: Official Nike product photo of navy sweatpants, clean white background, no text, matches the navy Nike find. (the picks failed the second look)"
    },
    "found": {
     "listing": 17,
@@ -794,52 +792,28 @@
     "web": 20
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/1071986485754-e1.webp",
-   "note": "no top quality photo: rescue: Official Nike product photo of navy sweatpants, clean white background, no text, matches the navy Nike find. (the picks failed the second look)",
+   "note": "no top quality photo: rescue: Navy wide-leg Nike sweatpants on white, clean studio shot, no watermark, matches find. (the picks failed the second look)",
    "partner": true,
    "pick": {
     "backups": [
-     17,
-     20
+     23,
+     17
     ],
     "box": [],
     "box_photo": -1,
-    "photo": 16,
-    "why": "Official Nike product photo of navy sweatpants, clean white background, no text, matches the navy Nike find."
+    "photo": 20,
+    "ref": [
+     4,
+     14,
+     0
+    ],
+    "why": "Navy wide-leg Nike sweatpants on white, clean studio shot, no watermark, matches find."
    },
    "problem": "person_wearing",
-   "rescue": "2026-12-05T00:09:33Z",
+   "rescue": "2026-12-05T00:15:12Z",
    "status": "low",
    "verify": [
     {
-     "box": false,
-     "clean_background": false,
-     "k": 16,
-     "no_blur_patch": true,
-     "no_person": false,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Different Nike Club pants with cuffs, worn by model, cropped."
-    },
-    {
-     "box": false,
-     "clean_background": true,
-     "k": 17,
-     "no_blur_patch": true,
-     "no_person": false,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Different cuffed jogger design, worn by model, cropped legs."
-    },
-    {
-     "box": false,
      "clean_background": true,
      "k": 20,
      "no_blur_patch": true,
@@ -850,7 +824,33 @@
      "same_product": false,
      "sharp": true,
      "whole": false,
-     "why": "Worn by model, cropped; visible drawstrings differ, likely different model."
+     "why": "Different photo with visible drawstrings; worn by model, cropped torso."
+    },
+    {
+     "clean_background": false,
+     "k": 23,
+     "no_blur_patch": true,
+     "no_person": false,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": false,
+     "why": "Different cuffed jogger style, worn by model, cropped, studio background."
+    },
+    {
+     "clean_background": false,
+     "k": 17,
+     "no_blur_patch": true,
+     "no_person": false,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": false,
+     "why": "Different cuffed jogger fit, worn by model, cropped legs."
     }
    ]
   },
@@ -1098,10 +1098,10 @@
    }
   },
   "4099352090": {
-   "at": "2026-12-05T00:10:43Z",
+   "at": "2026-12-05T00:16:02Z",
    "before": {
-    "at": "2026-12-04T23:29:18Z",
-    "note": "no top quality photo: no better photo of the same product: S shows two sweatshirts; candidates have hangers, hands, clutter, text or are close-ups, none catalogue-grade."
+    "at": "2026-12-05T00:10:43Z",
+    "note": "no top quality photo: rescue: Black Nike crewneck with swoosh and kangaroo pocket, clean studio product shot, whole item, no clutter. (the picks failed the second look)"
    },
    "found": {
     "listing": 6,
@@ -1110,63 +1110,47 @@
     "web": 20
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/4099352090-e1.webp",
-   "note": "no top quality photo: rescue: Black Nike crewneck with swoosh and kangaroo pocket, clean studio product shot, whole item, no clutter. (the picks failed the second look)",
+   "note": "no top quality photo: rescue: Photos are cluttered or different models; best is cutting the left sweatshirt from candidate 0. (the picks failed the second look)",
    "partner": false,
    "pick": {
-    "backups": [
-     8,
-     16
+    "backups": [],
+    "box": [
+     0.0,
+     0.08,
+     0.54,
+     1.0
     ],
-    "box": [],
-    "box_photo": -1,
-    "photo": 15,
-    "why": "Black Nike crewneck with swoosh and kangaroo pocket, clean studio product shot, whole item, no clutter."
+    "box_photo": 0,
+    "photo": -1,
+    "ref": [
+     0,
+     1,
+     3
+    ],
+    "why": "Photos are cluttered or different models; best is cutting the left sweatshirt from candidate 0."
    },
    "problem": "several_products",
-   "rescue": "2026-12-05T00:10:26Z",
+   "rescue": "2026-12-05T00:15:55Z",
    "status": "low",
    "verify": [
     {
-     "box": false,
+     "box": [
+      0.0,
+      0.08,
+      0.54,
+      1.0
+     ],
      "clean_background": false,
-     "k": 15,
+     "k": 0,
      "no_blur_patch": true,
-     "no_person": false,
+     "no_person": true,
      "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
+     "one_product": false,
+     "same_as_find": true,
+     "same_product": true,
      "sharp": true,
      "whole": false,
-     "why": "Worn by model, different design: no seam, no zip pocket."
-    },
-    {
-     "box": false,
-     "clean_background": false,
-     "k": 8,
-     "no_blur_patch": true,
-     "no_person": false,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Worn by model; different design, dark swoosh, no zip pocket."
-    },
-    {
-     "box": false,
-     "clean_background": true,
-     "k": 16,
-     "no_blur_patch": true,
-     "no_person": false,
-     "no_text": false,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Different Nike therma top, worn by model, watermark, cropped."
+     "why": "Hanger visible, second sweatshirt edge at right, cropped bottom."
     }
    ]
   },
@@ -1800,10 +1784,10 @@
    "status": "kept"
   },
   "693936029593": {
-   "at": "2026-12-05T00:10:27Z",
+   "at": "2026-12-05T00:15:55Z",
    "before": {
-    "at": "2026-12-04T23:25:33Z",
-    "note": "no top quality photo: no better photo of the same product: S shows two different-sized totes; candidates are a brown-gray bag, not clearly the same gray product."
+    "at": "2026-12-05T00:10:27Z",
+    "note": "no top quality photo: rescue: HBX studio shot, clean white background, same Rick Owens gray tote, straight on, sharp. (the picks failed the second look)"
    },
    "found": {
     "listing": 2,
@@ -1812,24 +1796,37 @@
     "web": 14
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/693936029593-e1.webp",
-   "note": "no top quality photo: rescue: HBX studio shot, clean white background, same Rick Owens gray tote, straight on, sharp. (the picks failed the second look)",
+   "note": "no top quality photo: rescue: Clean HBX studio shot of gray Rick Owens tote, whole, plain background, no clutter or watermark. (the picks failed the second look)",
    "partner": false,
    "pick": {
     "backups": [
-     6,
-     12
+     4,
+     8
     ],
     "box": [],
     "box_photo": -1,
-    "photo": 4,
-    "why": "HBX studio shot, clean white background, same Rick Owens gray tote, straight on, sharp."
+    "photo": 14,
+    "ref": [],
+    "why": "Clean HBX studio shot of gray Rick Owens tote, whole, plain background, no clutter or watermark."
    },
    "problem": "several_products",
-   "rescue": "2026-12-05T00:10:08Z",
+   "rescue": "2026-12-05T00:15:37Z",
    "status": "low",
    "verify": [
     {
-     "box": false,
+     "clean_background": true,
+     "k": 14,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Listing is larger linen brown bag without logo; candidate differs."
+    },
+    {
      "clean_background": true,
      "k": 4,
      "no_blur_patch": true,
@@ -1840,12 +1837,11 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Listing is large square unbranded linen tote; candidate is smaller logo tote."
+     "why": "Listing is larger square linen tote; candidate is smaller logo tote."
     },
     {
-     "box": false,
      "clean_background": true,
-     "k": 6,
+     "k": 8,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -1854,21 +1850,7 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Listing is large brown linen tote; candidate is smaller dark bag."
-    },
-    {
-     "box": false,
-     "clean_background": true,
-     "k": 12,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Listing is large unbranded brown linen tote; candidate is smaller logoed bag."
+     "why": "Listing is large unbranded linen tote; candidate is smaller logo tote."
     }
    ]
   },
@@ -1908,10 +1890,10 @@
    }
   },
   "720627455610": {
-   "at": "2026-12-05T00:10:19Z",
+   "at": "2026-12-05T00:15:52Z",
    "before": {
-    "at": "2026-12-04T23:27:25Z",
-    "note": "no top quality photo: no better photo of the same product: S shows a mannequin wearing it; candidate 0 is only an angled bottom view, not catalogue grade."
+    "at": "2026-12-05T00:10:19Z",
+    "note": "no top quality photo: rescue: Candidates 10-14 are the Loro Piana Extra Pocket bag but fail the cream colour or quality bar."
    },
    "found": {
     "listing": 1,
@@ -1920,19 +1902,34 @@
     "web": 14
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/store/720627455610-0.webp",
-   "note": "no top quality photo: rescue: Candidates 10-14 are the Loro Piana Extra Pocket bag but fail the cream colour or quality bar.",
+   "note": "no top quality photo: rescue: Loro Piana Extra Pocket L19 in white, clean official studio shot; alone, plain background, no text. (the picks failed the second look)",
    "partner": false,
    "pick": {
     "backups": [],
     "box": [],
     "box_photo": -1,
-    "photo": -1,
-    "why": "Candidates 10-14 are the Loro Piana Extra Pocket bag but fail the cream colour or quality bar."
+    "photo": 10,
+    "ref": [],
+    "why": "Loro Piana Extra Pocket L19 in white, clean official studio shot; alone, plain background, no text."
    },
    "problem": "person_wearing",
-   "rescue": "2026-12-05T00:10:16Z",
+   "rescue": "2026-12-05T00:15:43Z",
    "status": "low",
-   "verify": []
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 10,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": false,
+     "same_product": false,
+     "sharp": false,
+     "whole": true,
+     "why": "Candidate is top-handle vanity case, not the crossbody shoulder bag; small."
+    }
+   ]
   },
   "7227991369": {
    "at": "2026-12-04T23:25:55Z",
@@ -2235,10 +2232,10 @@
    ]
   },
   "7452543925": {
-   "at": "2026-12-05T00:10:55Z",
+   "at": "2026-12-05T00:16:33Z",
    "before": {
-    "at": "2026-12-04T22:31:01Z",
-    "note": "no top quality photo: no better photo of the same product: S has a watch beside bag; candidates show hands, people, clutter or a different bag model."
+    "at": "2026-12-05T00:10:55Z",
+    "note": "no top quality photo: rescue: No clean catalogue photo of this tactical black sling; candidates are hand-held, worn, or different products."
    },
    "found": {
     "listing": 15,
@@ -2247,17 +2244,22 @@
     "web": 20
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7452543925-e1.webp",
-   "note": "no top quality photo: rescue: No clean catalogue photo of this tactical black sling; candidates are hand-held, worn, or different products.",
+   "note": "no top quality photo: rescue: Listing shows tactical sling; web photos are different models; no clean photo of same item.",
    "partner": true,
    "pick": {
     "backups": [],
     "box": [],
     "box_photo": -1,
     "photo": -1,
-    "why": "No clean catalogue photo of this tactical black sling; candidates are hand-held, worn, or different products."
+    "ref": [
+     1,
+     2,
+     8
+    ],
+    "why": "Listing shows tactical sling; web photos are different models; no clean photo of same item."
    },
    "problem": "busy_background",
-   "rescue": "2026-12-05T00:10:50Z",
+   "rescue": "2026-12-05T00:16:26Z",
    "status": "low",
    "verify": []
   },
@@ -2566,75 +2568,54 @@
    }
   },
   "7520971256": {
-   "at": "2026-12-05T00:10:05Z",
+   "at": "2026-12-05T00:15:24Z",
    "before": {
-    "at": "2026-12-04T22:16:36Z",
-    "note": "no top quality photo: no better photo of the same product: S shows three pants together; candidate 10 is a single clean grey pair on white."
+    "at": "2026-12-05T00:10:05Z",
+    "note": "no top quality photo: rescue: Official brand photo, grey joggers alone on white, sharp, no text. (the picks failed the second look)"
    },
+   "cut": true,
    "found": {
     "listing": 24,
     "pieces": 3,
     "qc": 0,
     "web": 20
    },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7520971256-e1.webp",
-   "note": "no top quality photo: rescue: Official brand photo, grey joggers alone on white, sharp, no text. (the picks failed the second look)",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7520971256-f1-t1.webp",
    "partner": true,
    "pick": {
     "backups": [
-     21,
-     12
+     26,
+     25
     ],
     "box": [],
     "box_photo": -1,
-    "photo": 34,
-    "why": "Official brand photo, grey joggers alone on white, sharp, no text."
+    "photo": 20,
+    "ref": [
+     13,
+     12,
+     10
+    ],
+    "why": "Candidate 20 is a clean single grey straight-leg Essentials pant, white background, no text."
    },
    "problem": "several_products",
-   "rescue": "2026-12-05T00:09:30Z",
-   "status": "low",
+   "rescue": "2026-12-05T00:15:11Z",
+   "src": "https://plugwearshop.com/cdn/shop/files/IMG_0534.png?v=1779009974&width=1024",
+   "status": "ready",
    "verify": [
     {
-     "box": false,
      "clean_background": true,
-     "k": 34,
+     "k": 20,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
      "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
+     "same_as_find": true,
+     "same_product": true,
      "sharp": true,
      "whole": true,
-     "why": "Candidate lacks ESSENTIALS print; oatmeal colour, different design from listing."
-    },
-    {
-     "box": false,
-     "clean_background": false,
-     "k": 21,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": false,
-     "one_product": false,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": false,
-     "why": "Three overlapping pants, logo text, dark background, straight-leg not jogger."
-    },
-    {
-     "box": false,
-     "clean_background": true,
-     "k": 12,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": false,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Cuffed jogger alone; photo S shows straight-leg pants; listing sells sets."
+     "why": "Light grey straight-leg Essentials pants, matches listing and photo S."
     }
    ]
   },
@@ -3240,10 +3221,10 @@
    }
   },
   "7607681737": {
-   "at": "2026-12-05T00:10:02Z",
+   "at": "2026-12-05T00:15:42Z",
    "before": {
-    "at": "2026-12-04T22:16:36Z",
-    "note": "no top quality photo: no better photo of the same product: S has a pixelated logo; listings show other-colour Arc'teryx beanies, none match olive/brown pattern."
+    "at": "2026-12-05T00:10:02Z",
+    "note": "no top quality photo: rescue: Candidate 21 is a clean official-style GOAT shot of the olive jacquard beanie on white background. (the picks failed the second look)"
    },
    "found": {
     "listing": 23,
@@ -3252,26 +3233,26 @@
     "web": 20
    },
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc/7607681737.webp",
-   "note": "no top quality photo: rescue: Candidate 21 is a clean official-style GOAT shot of the olive jacquard beanie on white background. (the picks failed the second look)",
+   "note": "no top quality photo: rescue: Official brand photo, clean white background, olive beanie with matching print, whole and sharp. (the picks failed the second look)",
    "partner": true,
    "pick": {
     "backups": [
-     22,
-     23
+     24,
+     22
     ],
     "box": [],
     "box_photo": -1,
-    "photo": 21,
-    "why": "Candidate 21 is a clean official-style GOAT shot of the olive jacquard beanie on white background."
+    "photo": 34,
+    "ref": [],
+    "why": "Official brand photo, clean white background, olive beanie with matching print, whole and sharp."
    },
    "problem": "logo_blurred",
-   "rescue": "2026-12-05T00:09:31Z",
+   "rescue": "2026-12-05T00:15:15Z",
    "status": "low",
    "verify": [
     {
-     "box": false,
      "clean_background": true,
-     "k": 21,
+     "k": 34,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -3280,26 +3261,24 @@
      "same_product": false,
      "sharp": true,
      "whole": true,
-     "why": "Olive patterned beanie matches find, but listing sells other logo beanies."
+     "why": "Patterned beanie matches find, but the listing sells Bird Word designs."
     },
     {
-     "box": false,
+     "clean_background": true,
+     "k": 24,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Matches photo S, but listing photos never show this patterned design."
+    },
+    {
      "clean_background": true,
      "k": 22,
-     "no_blur_patch": true,
-     "no_person": true,
-     "no_text": true,
-     "one_product": true,
-     "same_as_find": true,
-     "same_product": false,
-     "sharp": true,
-     "whole": true,
-     "why": "Olive patterned beanie matches find, but not listing's big-logo designs."
-    },
-    {
-     "box": false,
-     "clean_background": true,
-     "k": 23,
      "no_blur_patch": true,
      "no_person": true,
      "no_text": true,
@@ -3552,31 +3531,65 @@
    }
   },
   "7636043059": {
-   "at": "2026-12-05T00:09:34Z",
+   "at": "2026-12-05T00:15:30Z",
    "before": {
-    "at": "2026-12-04T22:26:02Z",
-    "note": "no top quality photo: no better photo of the same product: Photo S has blurred logo; no candidate shows the orange jacket cleanly; 18 is a different jacket."
+    "at": "2026-12-05T00:09:34Z",
+    "note": "no top quality photo: rescue: No clean orange/black Nuptse candidate; photo S has a blur on logo, others differ or are cluttered."
    },
+   "cut": true,
    "found": {
     "listing": 25,
     "pieces": 1,
     "qc": 0,
     "web": 20
    },
+   "how": "rescue lens",
    "img": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7636043059-e1.webp",
-   "note": "no top quality photo: rescue: No clean orange/black Nuptse candidate; photo S has a blur on logo, others differ or are cluttered.",
+   "new": "https://uptpghuduqjqmrxwatbm.supabase.co/storage/v1/object/public/products/pc2/7636043059-f1-t1.webp",
    "partner": true,
    "pick": {
-    "backups": [],
+    "backups": [
+     21,
+     19
+    ],
     "box": [],
     "box_photo": -1,
-    "photo": -1,
-    "why": "No clean orange/black Nuptse candidate; photo S has a blur on logo, others differ or are cluttered."
+    "photo": 17,
+    "ref": [],
+    "why": "Candidate 17 is a clean GOAT studio shot of the orange/black Nuptse on white, no watermark."
    },
    "problem": "logo_blurred",
-   "rescue": "2026-12-05T00:09:26Z",
-   "status": "low",
-   "verify": []
+   "rescue": "2026-12-05T00:15:08Z",
+   "src": "https://s3.us-east-1.amazonaws.com/medusajs.cloud-data-prod-use1-20241127093450366600000001/ef41071f10284718734/the-north-face-1996-retro-nuptse-jacket-18-01KXZDAYWKVV6VKDXBGTTH3VGV.webp",
+   "status": "ready",
+   "verify": [
+    {
+     "clean_background": true,
+     "k": 17,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": false,
+     "sharp": true,
+     "whole": true,
+     "why": "Orange/black colourway not shown among listing colour options."
+    },
+    {
+     "clean_background": true,
+     "k": 21,
+     "no_blur_patch": true,
+     "no_person": true,
+     "no_text": true,
+     "one_product": true,
+     "same_as_find": true,
+     "same_product": true,
+     "sharp": true,
+     "whole": true,
+     "why": "Orange/black Nuptse, front view, clean white background, sharp."
+    }
+   ]
   },
   "7638034899": {
    "at": "2026-12-04T22:17:57Z",
@@ -3914,10 +3927,10 @@
    }
   },
   "7671707349": {
-   "at": "2026-12-05T00:09:37Z",
+   "at": "2026-12-05T00:15:19Z",
    "before": {
-    "at": "2026-12-04T22:18:41Z",
-    "note": "no top quality photo: no better photo of the same product: S shows a box as subject; candidates all have packaging, multiple belts, or clutter."
+    "at": "2026-12-05T00:09:37Z",
+    "note": "no top quality photo: rescue: Candidates have boxes, bags, tags or overlays; none clean catalogue shot of this beige check belt."
    },
    "found": {
     "listing": 17,
@@ -3926,17 +3939,22 @@
     "web": 20
    },
    "img": "/img/fr/7671707349-e1.webp",
-   "note": "no top quality photo: rescue: Candidates have boxes, bags, tags or overlays; none clean catalogue shot of this beige check belt.",
+   "note": "no top quality photo: rescue: Find is beige check belt with gold horse buckle; every candidate has a box, bag, text, or multiple items.",
    "partner": true,
    "pick": {
     "backups": [],
     "box": [],
     "box_photo": -1,
     "photo": -1,
-    "why": "Candidates have boxes, bags, tags or overlays; none clean catalogue shot of this beige check belt."
+    "ref": [
+     2,
+     29,
+     18
+    ],
+    "why": "Find is beige check belt with gold horse buckle; every candidate has a box, bag, text, or multiple items."
    },
    "problem": "box_or_packaging",
-   "rescue": "2026-12-05T00:09:33Z",
+   "rescue": "2026-12-05T00:15:13Z",
    "status": "low",
    "verify": []
   },
@@ -19707,6 +19725,6 @@
    ]
   }
  },
- "spent": 19.9794,
- "updated": "2026-12-05T00:10:55Z"
+ "spent": 20.4458,
+ "updated": "2026-12-05T00:16:33Z"
 }
