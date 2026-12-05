@@ -1893,19 +1893,18 @@ function listFor(u) {
   const spec = hubSpec(base); return spec ? hubList(spec).list : null;
 }
 export function sitemapPages() {
-  const { brandSlug, byBrand, byCat } = idx();
-  // Pages 2+ of the brand and category hubs (21 Oct 2026): real lists that were linked from nowhere. Agent and agent x brand
-  // hubs are left out: their pages 2+ repeat the same finds with other buy buttons.
-  const more = (base, n) => Array.from({ length: Math.max(0, Math.ceil(n / PER_PAGE) - 1) }, (_, i) => `${base}/${i + 2}`);
-  const platN = k => P.filter(p => p.platform === k && findShown(p)).length;   // as renderPlat counts its pages (23 Nov 2026)
-  const urls = ["/", "/spreadsheet", "/new", ...more("/new", NEW_MAX), "/how-to-order", "/brands", "/guides", "/old-money", "/stockholm-spreadsheet", "/grisch-spreadsheet", ...Object.keys(AGENT_INTRO).map(k => `/${k}-spreadsheet`), "/cnfans-spreadsheet", "/qc-spreadsheet",
-    ...PLAT_KEYS.map(k => `/${k}-spreadsheet`), ...PLAT_KEYS.flatMap(k => more(`/${k}-spreadsheet`, platN(k))),
+  const { brandSlug, byCat } = idx();
+  // Pages 2+ of a list (brand, category, marketplace, /new) left this sitemap on 5 Dec 2026 (owner chose "Trim weak pages"):
+  // they were 542 of its 1,016 addresses, and in the 60 days before they brought 10 Buy clicks from Google in all
+  // (data/seo_page_clicks.json; the 29 main pages 18,425, the brand hubs 3,915), with about a quarter of those checked in
+  // Google's index. They stay on the site, linked from page 1 and with their own titles; a sitemap is the list of pages
+  // we ask Google to index first. They had been added on 21 Oct 2026, when nothing linked to them.
+  const urls = ["/", "/spreadsheet", "/new", "/how-to-order", "/brands", "/guides", "/old-money", "/stockholm-spreadsheet", "/grisch-spreadsheet", ...Object.keys(AGENT_INTRO).map(k => `/${k}-spreadsheet`), "/cnfans-spreadsheet", "/qc-spreadsheet",
+    ...PLAT_KEYS.map(k => `/${k}-spreadsheet`),
     ...AGENT_BRAND_AGENTS.flatMap(k => agentBrands().map(b => `/${k}-spreadsheet/${brandSlug.get(b)}`)).filter(u => !AGENT_BRAND_CANON.has(u)), ...AGENT_BRAND_AGENTS.flatMap(k => Object.keys(AGENT_STYLES).map(x => `/${k}-spreadsheet/${x}`)),
     ...Object.values(CATS).map(c => "/category/" + c.slug),
     ...Object.entries(CATS).flatMap(([c, m]) => subsIn(c, (byCat.get(c) || []).filter(findShown)).map(x => `/category/${m.slug}/${x.slug}`)).filter(u => !SUB_CANON[u]),   // subcategory hubs (28 Nov 2026), not the ones with a /best twin (1 Dec 2026)
     ...[...brandSlug.values()].map(s => "/brand/" + s),
-    ...[...brandSlug].flatMap(([b, s]) => more("/brand/" + s, brandFacts(b).n)),   // visible finds (25 Nov 2026), as renderBrand pages them
-    ...Object.entries(CATS).flatMap(([c, m]) => more("/category/" + m.slug, (byCat.get(c) || []).filter(findShown).length)),
     ...Object.keys(GUIDES).map(s => "/guides/" + s), "/best", ...models().map(m => "/best/" + m.slug), "/tools", ...Object.keys(TOOLS).map(s => "/tools/" + s), "/about", "/terms", "/privacy",
     ...(giveawayLive() ? ["/giveaway"] : [])];   // the Christmas giveaway, only while it runs (3 Dec 2026)
   // lastmod (12 Nov 2026, SEO check): 899 of 925 URLs said "today", which teaches Google to ignore the field. A list page now

@@ -1,0 +1,40 @@
+name: Search Console
+# Google Search Console numbers of every site (scripts/gsc.py -> data/seo_gsc.json) for the weekly SEO round
+# (docs/SEO.md). Needs the GSC_KEY secret: a service account's JSON key, the account added as a user on each property.
+# Without it the job prints one line and stops. Mondays, and by hand.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: 'Addresses per site to check in the index (URL Inspection)'
+        required: false
+        default: '60'
+permissions:
+  contents: write
+concurrency:
+  group: gsc
+  cancel-in-progress: false
+jobs:
+  gsc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q google-auth requests
+      - run: python scripts/gsc.py --sample "${{ github.event.inputs.sample || '60' }}"
+        env:
+          GSC_KEY: ${{ secrets.GSC_KEY }}
+      - name: Commit
+        run: |
+          git add data/seo_gsc.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: Search Console numbers (seo_gsc.json) [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep $((i * 7)); done
+          exit 1

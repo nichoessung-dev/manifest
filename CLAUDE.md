@@ -622,6 +622,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   label of the "HH Signup" conversion (since 5 Dec 2026; bump NICHE_VER when it changes). Puro Classico has no Google tag. No consent banner (owner, 5 Dec 2026, told that ad cookies
   need consent under Norwegian and EU rules and that Google counts fewer EU conversions without a consent signal: "Leave
   it as is").
+- SEO round (5 Dec 2026, owner chose a weekly round, Search Console data, trimming weak pages and a playbook):
+  docs/SEO.md is the playbook (the sites and their canonicals, the data, the weekly round, the rules). scripts/gsc.py
+  (Search Console workflow, gsc.yml, Mondays) writes data/seo_gsc.json once the owner has added the GSC_KEY secret
+  (docs/SEO.md section 5). /sitemap-pages.xml lists page 1 of every list only (pages 2+ left it: 542 of 1,016
+  addresses, 10 Google Buy clicks in 60 days).
 - SEO pass of the three sites (5 Dec 2026, owner: "make the SEO perfect on oldmoneysheet, archivefinds and haulhelper"):
   Haul Helper: its own share image on every page (pages that shared /og.png showed Puro Classico's), photo alt texts
   without " rep" (server cards in `page()`, the app's `altOf` through `ALT_PATCHES`), robots.txt with the main site's

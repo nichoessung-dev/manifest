@@ -6,6 +6,17 @@ data/seo_ranks_markets.json (the spreadsheet searches in ten countries, 23 Nov 2
 searches of the model pages added on 23 Nov 2026, checked before they existed) and data/seo_page_clicks.json (buy clicks
 per page by visit source and country, buy clicks per find, site searches; scripts/seo_page_clicks.py).
 
+## 5 Dec 2026: sitemap without pages 2+, Search Console data, weekly SEO round
+
+- What: /sitemap-pages.xml lists page 1 of every list only: the pages 2+ of brand, category, marketplace and /new lists
+  left it (542 of 1,016 addresses; 474 remain). The pages stay on the site with their own titles and are linked from
+  page 1. New: scripts/gsc.py and the Search Console workflow (data/seo_gsc.json, waits for the owner's GSC_KEY secret),
+  docs/SEO.md (the playbook) and a weekly SEO round.
+- Why: in the 60 days before, all pages 2+ together brought 10 Buy clicks from Google (data/seo_page_clicks.json; the
+  29 main pages 18,425, the brand hubs 3,915), and about a quarter of those checked were in Google's index. A sitemap is
+  the list of pages we ask Google to index first; half of it was pages Google did not want.
+- Undo: put back the `more()` lines in sitemapPages() (functions/_lib/pages.js, git history of 5 Dec 2026).
+
 ## 30 Nov 2026: Oopbuy coupon code guide (Oopbuy is the default agent)
 
 - What: a new guide /guides/oopbuy-coupon-code ("Oopbuy coupon code (¥3,500 in coupons)": invite code LHQC0OS8O, how to
