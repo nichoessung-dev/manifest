@@ -145,6 +145,10 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   call may give a rectangle instead), Google Lens of its photo and of the listing's main photo (serper.dev /lens), up to
   24 listing photos, QC photos and Google Images; each try is cut out first and the second look judges the photo as it
   will be stored. "rescue" in the record marks a find it has looked at.
+  Edge pass (5 Dec 2026, Find photos with edge = yes, no AI call: `find_photos.py edge`): the round's cut-outs already live
+  get their edges cleaned (`clean_edge`: photo_edge's edge_fix, then a light glow outside the item is cut away; a cut-out
+  with see-through haze is stored on white), under a new -f<n>-t1 name, the old one in the record's `edge.from`. Of 144
+  cut-outs, 68 changed and 76 stayed ("no clear gain"); all 68 were checked by eye on #262626 before and after: none worse.
   Done 4 Dec 2026 for the 76: 26 already top quality, 7 new photos (5 from the web), 43 ranked last.
 - Photo marks (owner, 4 Dec 2026, shown the numbers and three picture sheets, chose "Update all", "Only move his up" and
   "Bring them back"): `scripts/photo_quality.py` makes "bad" in data/photo_quality.json (the app's `p.pq`) and
