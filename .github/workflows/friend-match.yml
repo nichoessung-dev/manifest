@@ -46,7 +46,7 @@ jobs:
           key: friend-clip-${{ github.run_id }}
           restore-keys: friend-clip-
       - name: Photo search (scripts/friend_clip.py)
-        run: python -u scripts/friend_clip.py --cache ~/.clip-cache
+        run: python -u scripts/friend_clip.py --cache ~/.clip-cache --max-minutes 12
       - name: Match
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

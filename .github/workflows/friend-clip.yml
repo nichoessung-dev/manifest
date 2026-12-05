@@ -35,7 +35,7 @@ jobs:
           key: friend-clip-${{ github.run_id }}
           restore-keys: friend-clip-
       - name: Photo search, shard ${{ matrix.k }} of 12
-        run: python -u scripts/friend_clip.py --cache ~/.clip-cache --shard ${{ matrix.k }}/12
+        run: python -u scripts/friend_clip.py --cache ~/.clip-cache --shard ${{ matrix.k }}/12 --max-minutes 40
       - uses: actions/upload-artifact@v4
         with:
           name: cands-${{ matrix.k }}

@@ -118,6 +118,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default=""); ap.add_argument("--all", action="store_true")
     ap.add_argument("--k", type=int, default=10); ap.add_argument("--cache", default="")
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop asking Weidian after this long (the rest is searched next run)")
     ap.add_argument("--shard", default="", help="k/N: only every N-th listing to search, from the k-th (friend-clip.yml runs N at once)")
     a = ap.parse_args()
     ff = jload(os.path.join(ROOT, "data", "friend_finds.json"), {})
@@ -162,7 +163,9 @@ def main():
     if not todo:
         json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); return
     # his listings' main photos (Weidian)
+    t0 = time.time()
     def pic(x):
+        if a.max_minutes and time.time() - t0 > a.max_minutes * 60: return x, None
         r = wd(x)
         return x, None if r is None else (r.get("itemMainPic") or "")   # None: Weidian did not answer, searched again next run
     with cf.ThreadPoolExecutor(6) as ex: pics = dict(ex.map(pic, todo))
