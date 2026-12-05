@@ -276,22 +276,22 @@ export const CATS = {
 export const CAT_BY_SLUG = Object.fromEntries(Object.entries(CATS).map(([k, v]) => [v.slug, k]));
 
 const REFS = { mycnbox: "LHYDVW", kakobuy: "w5war", lovegobuy: "9WJ54Y", oopbuy: "LHQC0OS8O", sugargoo: "3751749728009774836",
-  litbuy: "N3GYNRNL7", usfans: "VKZFJG", joyagoo: "301083138", superbuy: "Expx5X", cssbuy: "R0dfOUY5QkM1RkU=", hipobuy: "6DJ8GVKLE", boonbuy: "NA6R4R4EC",
+  litbuy: "BOB", usfans: "VKZFJG", joyagoo: "301083138", superbuy: "Expx5X", cssbuy: "R0dfOUY5QkM1RkU=", hipobuy: "6DJ8GVKLE", boonbuy: "NA6R4R4EC",
   fishgoo: "3920775520241738078", hubbuy: "082A1BdE", itaobuy: "6SMA234Z", gtbuy: "KI06I91RM", bbdbuy: "uDi7jz" };
 // The order agents are listed in everywhere (owner, 11 Nov 2026: the ones that earn the most first). Same list as
 // AGENT_ORDER in index.html and the A list in pages.js AGENT_JS. 30 Nov 2026 (owner, Oopbuy's offer: more per active user
 // when Oopbuy is the site's default agent): Oopbuy is first and the default (DEFAULT_AGENT), MyCNBox second.
 // 12 Nov 2026 (owner): Sugargoo, Superbuy and Fishgoo last until their item links open the product for signed-out visitors
-export const AGENT_ORDER = ["oopbuy", "mycnbox", "kakobuy", "litbuy", "boonbuy", "hipobuy", "joyagoo", "usfans", "gtbuy", "lovegobuy", "itaobuy", "cssbuy", "hubbuy", "bbdbuy", "sugargoo", "superbuy", "fishgoo"];
+export const AGENT_ORDER = ["litbuy", "oopbuy", "mycnbox", "kakobuy", "boonbuy", "hipobuy", "joyagoo", "usfans", "gtbuy", "lovegobuy", "itaobuy", "cssbuy", "hubbuy", "bbdbuy", "sugargoo", "superbuy", "fishgoo"];
 export const DEFAULT_AGENT = AGENT_ORDER[0];
 // What the default agent gives new members (its buy button's badge), as on its sign-up page
-export const DEFAULT_OFFER = "Up to ¥3,500 coupons";
+export const DEFAULT_OFFER = "40% off shipping";
 // Sign-up links with our codes and each agent's new-user offer (the coupon line under the buy button; the same as buy1.js)
 export const SIGNUP = {
   oopbuy: { name: "Oopbuy", url: "https://oopbuy.com/register?inviteCode=LHQC0OS8O", offer: "¥3,500", code: "LHQC0OS8O" },
   mycnbox: { name: "MyCNBox", url: "https://mycnbox.com/login/main-login?inviteCode=AACPYA", offer: "$500", code: "AACPYA" },
   kakobuy: { name: "KakoBuy", url: "https://ikako.vip/r/w5war", offer: "$410", code: "w5war" },
-  litbuy: { name: "Litbuy", url: "https://litbuy.com/register?inviteCode=N3GYNRNL7", offer: "40%", code: "N3GYNRNL7" },   // the Claim button on /litbuy-spreadsheet (1 Dec 2026), the offer as buy1.js
+  litbuy: { name: "Litbuy", url: "https://m.litbuy.com/pages/register/index?inviteCode=BOB", offer: "40%", code: "BOB" },   // the Claim button on /litbuy-spreadsheet (1 Dec 2026), the offer as buy1.js
 };
 // The app saved its old default (MyCNBox until 30 Nov 2026) for visitors who never picked an agent ("pc.agent.picked" marks a
 // real pick): the scripts below treat that saved value as no pick, so those visitors get the new default.
@@ -960,7 +960,7 @@ ${body}
 </div></main>
 ${footer()}
 ${PAGE_JS}${SEARCH_BOOT_JS}${body.indexOf('class="cbuy"') >= 0 ? AGENT_SWAP_JS : ""}${CUR_JS}
-<script src="/buy1.js?v=5" defer></script>
+<script src="/buy1.js?v=5&s=bob-bob" defer></script>
 <script src="/track.js?v=9" defer></script>
 <script src="/feedback.js?v=3" defer></script>
 <script id="pc-chat-boot">try{if(!matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches){var _cs=document.createElement("script");_cs.src="/chat.js?v=12";_cs.defer=true;document.body.appendChild(_cs);}}catch(e){}</script>

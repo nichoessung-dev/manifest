@@ -14,7 +14,7 @@
     mycnbox: ["MyCNBox", "https://mycnbox.com/login/main-login?inviteCode=AACPYA", "Up to $500 in new-user coupons", "$500", "AACPYA"],
     kakobuy: ["KakoBuy", "https://ikako.vip/r/w5war", "Up to $410 in new-user coupons", "$410", "w5war"],
     // re-read on 1 Dec 2026: a percent offer is "40%" so the ticket reads "Up to 40%" over "off shipping ..."
-    litbuy: ["Litbuy", "https://litbuy.com/register?inviteCode=N3GYNRNL7", "Up to 40% off shipping, plus 17 coupons", "40%", "N3GYNRNL7"],
+    litbuy: ["Litbuy", "https://m.litbuy.com/pages/register/index?inviteCode=BOB", "Up to 40% off shipping, plus 17 coupons", "40%", "BOB"],
     hipobuy: ["Hipobuy", "https://hipobuy.com/register?inviteCode=6DJ8GVKLE", "Up to 25% off, plus a ¥100 coupon", "25%", "6DJ8GVKLE"],
     joyagoo: ["Joyagoo", "https://joyagoo.com/register?ref=301083138", "Up to ¥1,200 in new-user coupons", "¥1,200", "301083138"],
     gtbuy: ["GTBuy", "https://gtbuy.com/register?inviteCode=KI06I91RM", "Up to 40% off shipping for new users", "40%", "KI06I91RM"]

@@ -240,7 +240,7 @@ export const AGENT_INTRO = {
     desc: (N, Q) => `The Litbuy spreadsheet: ${N} rep finds with direct Litbuy links, ${Q} marked as having QC photos. What Litbuy charges, its QC photos, 90-day storage and shipping prices.`,
     about: [
       ["How to order on Litbuy", STEPS([
-        ["gift", "Sign up and check your coupons.", "Litbuy's sign-up pop-up advertises 40% off shipping and 17 new-user coupons. Our invite link fills in our code N3GYNRNL7 on its sign-up page."],
+        ["gift", "Sign up and check your coupons.", "Litbuy's sign-up pop-up advertises 40% off shipping and 17 new-user coupons. Our invite link fills in our code BOB on its sign-up page."],
         ["cart", "Tap Buy via Litbuy on a find.", "Pick colour, size and quantity and pay for the item and its delivery to the warehouse. Check the total on the payment page before you confirm (see the costs below)."],
         ["camera", "Look at your QC photos.", "When the item reaches the warehouse, Litbuy photographs it, generally 3 to 6 photos. Extra photos from the angles you choose cost ¥1 each."],
         ["warehouse", "Keep collecting for up to 90 days.", "Storage is free for 90 days. After that Litbuy charges a daily storage fee, and it keeps items for 120 days at most."],
