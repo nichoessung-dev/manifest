@@ -720,6 +720,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   in any category, or electronics (`risky()`: Pinterest bans counterfeit goods).
   `--requeue` (the workflow's requeue input) deletes the pins waiting in Postiz and queues them again. Check the numbers
   again late December.
+- Prices (since 23 Nov 2026): the Prices workflow (`scripts/prices.py`, twice a day, chains itself) looks every visible
+  Weidian find up again (a swapped find: his item) and sets the shown price to the cheapest real variant
+  (`price_rule.py`): the 300 most viewed daily, the next 1,700 every 3 days, the rest every 10 days, a find never checked
+  at once. A new swap gets its Weidian price within 15 minutes (bake_swaps.py). 1688 and Taobao finds keep their price:
+  repsapi.pl gave a price for 1 in 4 1688 listings and no Taobao one (swap-diff log, 4 Dec 2026), too few to trust.
+  Until 5 Dec 2026 the writer found only catalogue objects that start with "id", so the checked prices of 431 finds of
+  the later imports (his store's among them) were never written; `object_span` now finds any key order (test_price_rule.py).
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find

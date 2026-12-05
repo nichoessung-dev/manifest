@@ -109,7 +109,16 @@ def test_edit():
     want = dict(p, price=178, usd=24.92, variants=[["Standard", 178]])
     ok = after[0] == want and after[1] == dict(p, id="1", title="Other")
     print("%s  catalogue edit: price, usd and variants only" % ("ok  " if ok else "FAIL"))
-    return 0 if ok else 1
+    # a later import's object: keys in another order, the id after a title with "{" in it (5 Dec 2026: 431 such finds
+    # were never written, "not in the catalogue")
+    q = dict(sorted(dict(p, id="7505004349", title="Hoodie {black} \"id\":1").items()))
+    raw = prices.esc([dict(p, id="1", title="Other"), q])
+    sp = prices.object_span(raw, "7505004349")
+    obj = prices.edit_object(raw[sp[0]:sp[1]], q, 219, prices.usd_of(219)) if sp else None
+    after = json.loads(raw[:sp[0]] + obj + raw[sp[1]:]) if obj else None
+    ok2 = bool(after) and after[1] == dict(q, price=219, usd=30.66, variants=[["Standard", 219]]) and after[0] == dict(p, id="1", title="Other")
+    print("%s  catalogue edit: an object whose id is not its first key" % ("ok  " if ok2 else "FAIL"))
+    return (0 if ok else 1) + (0 if ok2 else 1)
 
 
 if __name__ == "__main__":

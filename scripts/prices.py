@@ -282,11 +282,29 @@ _DEC = json.JSONDecoder()
 
 
 def object_span(raw, pid):
-    """(start, end) of the find's object inside the catalogue's JSON text (decoded, so a "}" in a title is no problem)."""
-    k = raw.find('{"id":%s,' % esc(str(pid)))
-    if k < 0:
-        return None
-    return k, _DEC.raw_decode(raw, k)[1]
+    """(start, end) of the find's object inside the catalogue's JSON text (decoded, so a "}" in a title is no problem).
+    Most objects start with their id. The later imports (his store's finds, the sheets) write their keys in another
+    order ({"brand":...,"cat":...,"id":...}): until 5 Dec 2026 this found only the first kind, so every run left the
+    checked prices of 431 such finds unwritten ("not in the catalogue"). Now the object around its "id" is found too."""
+    key = esc(str(pid))
+    k = raw.find('{"id":%s,' % key)
+    if k >= 0:
+        return k, _DEC.raw_decode(raw, k)[1]
+    j = raw.find('"id":%s,' % key)
+    while j >= 0:
+        k = raw.rfind("{", 0, j)
+        for _ in range(6):   # a "{" inside a title before the id: step back to the one that opens the find
+            if k < 0:
+                break
+            try:
+                obj, end = _DEC.raw_decode(raw, k)
+            except ValueError:
+                obj, end = None, 0
+            if isinstance(obj, dict) and str(obj.get("id")) == str(pid) and end > j:
+                return k, end
+            k = raw.rfind("{", 0, k)
+        j = raw.find('"id":%s,' % key, j + 1)
+    return None
 
 
 def write_catalog(changes, why):
