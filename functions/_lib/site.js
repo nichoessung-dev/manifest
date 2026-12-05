@@ -929,7 +929,7 @@ export function page({ title, desc, path, body, jsonld = [], robots = "index,fol
   if (status === 200 && body.indexOf('class="sx"') < 0 && body.indexOf('class="ga-end"') < 0) body += sheetCta();
   if (body.indexOf('class="sx"') >= 0 && extraHead.indexOf('id="sx-css"') < 0) extraHead += SX_CSS;
   if (title.length > 60) title = title.replace(/ [·|] Puro Classico$/, "");   // Google shows about 60 characters, and prints the site name above every result anyway
-  const img = image || SITE + "/og.png";
+  const img = image || SITE + "/og-2.png";   // og-2: without "replica" (copy rule, 5 Dec 2026)
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>

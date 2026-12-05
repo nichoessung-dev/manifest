@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n42";   // n42: Bob Grisch SEO: Litbuy with code BOB in every description, FAQ and structured data, his own publisher, share image and offer, no claims from Puro Classico's link check (5 Dec 2026); n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n43";   // n43: the main site's share image is /og-2.png now; Haul Helper and Bob swap it for their own as before (5 Dec 2026); n42: Bob Grisch SEO: Litbuy with code BOB in every description, FAQ and structured data, his own publisher, share image and offer, no claims from Puro Classico's link check (5 Dec 2026); n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -1996,7 +1996,7 @@ function oneAgent(s, site) {
 function ownHead(s, url, site, c) {
   s = s.replace(/<meta name="keywords" content="[^"]*">\s*/gi, "").replace(/<meta name="google-site-verification" content="[^"]*">\s*/gi, "");
   const pic = site.origin + site.icons.og, alt = `${esc(site.name)}: ${esc(site.h1)}`;
-  const theirs = () => /(<meta (?:property|name)="(?:og:image|twitter:image)" content=")(?:https?:\/\/[^"\/]*)?\/(?:og\.png|media\/tutorial-poster\.jpg)(?:\?[^"]*)?"/gi;
+  const theirs = () => /(<meta (?:property|name)="(?:og:image|twitter:image)" content=")(?:https?:\/\/[^"\/]*)?\/(?:og(?:-2)?\.png|media\/tutorial-poster\.jpg)(?:\?[^"]*)?"/gi;
   if (theirs().test(s)) s = s.replace(theirs(), (m, a) => `${a}${pic}"`)
     .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, (m, a) => `${a}${alt}"`)
     .replace(/(<meta property="og:image:width" content=")\d+"/i, (m, a) => `${a}1200"`).replace(/(<meta property="og:image:height" content=")\d+"/i, (m, a) => `${a}630"`);
@@ -2120,7 +2120,7 @@ function page(s, url, site, c, acct = { on: false }) {
   // Classico's name and words: /spreadsheet, the guides, the tools, /brands), its own mark as a guide's publisher logo,
   // and the photos' alt texts without "rep" (its own words say "finds"; the app's are patched the same way, ALT_PATCHES).
   // The other sites stay as they are.
-  if (site.key === "repsheet") s = s.split(origin + "/og.png").join(site.origin + site.icons.og).split(origin + "/logo-mark.png").join(site.origin + site.icons.i512)
+  if (site.key === "repsheet") s = s.split(origin + "/og.png").join(site.origin + site.icons.og).split(origin + "/og-2.png").join(site.origin + site.icons.og).split(origin + "/logo-mark.png").join(site.origin + site.icons.i512)
     .replace(/(\salt="[^"]*?) rep"/g, '$1"');
   return s;
 }
