@@ -15,7 +15,7 @@ colour at once, which matches no single find. A listing still without a match al
 attrList, one photo per colour): "v": [{"name": colour, "img": photo, "c": [[find id, similarity] x 5]}], which
 match_friend.py's colour pass checks one colour at a time.
 
-  python scripts/friend_clip.py [--ids a,b,c] [--all] [--k 10] [--cache DIR]
+  python scripts/friend_clip.py [--ids a,b,c] [--all] [--k 10] [--cache DIR] [--shard k/N]
   --all     every listing of data/friend_finds.json, not only the "match_only" ones without a final answer
   --cache   keeps the finds' embeddings between runs (keyed by photo address), outside the repository
 """
@@ -118,6 +118,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default=""); ap.add_argument("--all", action="store_true")
     ap.add_argument("--k", type=int, default=10); ap.add_argument("--cache", default="")
+    ap.add_argument("--shard", default="", help="k/N: only every N-th listing to search, from the k-th (friend-clip.yml runs N at once)")
     a = ap.parse_args()
     ff = jload(os.path.join(ROOT, "data", "friend_finds.json"), {})
     ids = [str(x) for x in ff.get("ids") or []]; own = set(ids)
@@ -130,13 +131,15 @@ def main():
     if not (a.ids or a.all):   # the "match_only" listings without an answer that were not searched yet
         todo = [x for x in map(str, ff.get("match_only") or []) if x not in taken and x not in items
                 and (st.get(x) or {}).get("status") not in ("matched", "already", "gone")]
+    if a.shard:   # 5 Dec 2026: Weidian refused one address after a few thousand lookups, so the search is split over runners
+        k, n = map(int, a.shard.split("/")); todo = sorted(todo)[k::n]
     # the finds the site shows: not his own, not hidden, not a dead link
     hide = set(map(str, sw.get("hide") or []))
     dead = set(map(str, (jload(os.path.join(ROOT, "data", "link_health.json"), {}) or {}).get("dead") or []))
     _, cat, _, _ = load_catalog()
     finds = [p for p in cat if p.get("img") and str(p["id"]) not in own and str(p["id"]) not in hide and str(p["id"]) not in dead]
     # colour photos of the listings still without a match (match_friend.py's colour pass)
-    vtodo = [] if a.ids or a.all else [x for x in map(str, ff.get("match_only") or []) if x not in taken
+    vtodo = [] if a.ids or a.all or a.shard else [x for x in map(str, ff.get("match_only") or []) if x not in taken
                                         and (st.get(x) or {}).get("status") == "nomatch" and "v" not in (items.get(x) or {})]
     print(f"listings to search {len(todo)}, colour photos for {len(vtodo)}, finds {len(finds)}", flush=True)
     if not todo and not vtodo: return
@@ -161,13 +164,14 @@ def main():
     # his listings' main photos (Weidian)
     def pic(x):
         r = wd(x)
-        return x, (r or {}).get("itemMainPic") or ""
+        return x, None if r is None else (r.get("itemMainPic") or "")   # None: Weidian did not answer, searched again next run
     with cf.ThreadPoolExecutor(6) as ex: pics = dict(ex.map(pic, todo))
     lurls = sorted({u for u in pics.values() if u})
     L = embed_urls(clip, lurls, threads=8, label="listings")
     n = 0
     for x in todo:
         u = pics.get(x)
+        if u is None: continue
         if not u or u not in L: items[x] = {"pic": u, "c": [], "date": time.strftime("%Y-%m-%d"), "err": "no photo"}; continue
         s = F @ L[u]; top = np.argsort(-s)[:a.k]
         items[x] = {"pic": u, "c": [[fids[i], round(float(s[i]), 4)] for i in top], "date": time.strftime("%Y-%m-%d")}; n += 1

@@ -1,0 +1,85 @@
+name: Friend photo search
+# The photo search of scripts/friend_clip.py for a big new export of the friend's listings, split over runners (5 Dec 2026:
+# Weidian refused one address after a few thousand lookups, and one runner could not finish 4,774 listings in time).
+# Each shard searches every N-th listing; the last job merges the results into data/friend_cands.json and starts
+# Friend matches. Listings Weidian did not answer stay unsearched and are picked up by the next run.
+on:
+  workflow_dispatch:
+    inputs:
+      start_match:
+        description: 'Start Friend matches when done'
+        default: 'yes'
+permissions:
+  contents: write
+  actions: write
+concurrency: friend-match
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy onnxruntime huggingface_hub
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.clip-cache
+          key: friend-clip-${{ github.run_id }}
+          restore-keys: friend-clip-
+      - name: Photo search, shard ${{ matrix.k }} of 12
+        run: python -u scripts/friend_clip.py --cache ~/.clip-cache --shard ${{ matrix.k }}/12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cands-${{ matrix.k }}
+          path: data/friend_cands.json
+          retention-days: 3
+  merge:
+    needs: search
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+      - name: Merge
+        run: |
+          python - <<'EOF'
+          import glob, json
+          p = "data/friend_cands.json"
+          out = json.load(open(p, encoding="utf-8")); items = out.setdefault("items", {}); n = 0
+          for f in sorted(glob.glob("shards/*/friend_cands.json")):
+              d = json.load(open(f, encoding="utf-8"))
+              for k, v in (d.get("items") or {}).items():
+                  if k not in items: items[k] = v; n += 1
+              out["model"] = d.get("model") or out.get("model")
+          json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("new listings searched", n)
+          EOF
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/friend_cands.json
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "chore: friend photo search [skip ci]"
+          for n in 1 2 3 4 5; do
+            if git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" && git push -q; then exit 0; fi
+            sleep $((n * 7))
+          done
+          echo "::error::the state could not be saved"; exit 1
+      - name: Start Friend matches
+        if: inputs.start_match == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run friend-match.yml --ref "$GITHUB_REF_NAME" -f max_usd=15

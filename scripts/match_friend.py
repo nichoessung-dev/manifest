@@ -66,13 +66,44 @@ spent = 0.0
 LOCK = threading.Lock()   # several listings are checked at once (--workers): the spend counter is shared
 
 
+def wd_page(item_id):
+    """The listing's own shop page, read into the getItemSkuInfo shape (5 Dec 2026: thor.weidian.com closed every
+    connection from our address while the shop pages still answered). {} for a deleted or off-shelf listing, None when the
+    page gives nothing."""
+    import html as _h
+    u = "https://weidian.com/item.html?itemID=" + str(item_id)
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=25) as r:
+        t = r.read().decode("utf-8", "replace")
+    m = re.search(r'id="__rocker-render-inject__" data-obj="([^"]*)"', t)
+    if not m: return None
+    d = json.loads(_h.unescape(m.group(1)))
+    if (d.get("status") or {}).get("code") != 0: return None
+    dm = (d.get("result") or {}).get("default_model") or {}
+    it = dm.get("item_info") or {}
+    fl = it.get("flag") or {}
+    if fl.get("is_status_deleted") or fl.get("is_status_off_shelve") or fl.get("is_valid_item") is False: return {}
+    sp = dm.get("sku_properties") or {}
+    fen = lambda y: int(round(float(y) * 100)) if y not in (None, "") else 0
+    skus = [{"skuInfo": {"discountPrice": fen(s.get("price")), "originalPrice": fen(s.get("origin_price")), "stock": s.get("stock"),
+                         "title": s.get("title") or ""}} for s in (sp.get("sku") or {}).values()]
+    return {"itemTitle": it.get("item_name") or "", "itemMainPic": it.get("item_head") or ((it.get("imgs") or [""])[0]),
+            "itemStock": it.get("stock"), "itemDiscountLowPrice": it.get("itemLowPrice"), "itemOriginalLowPrice": fen(it.get("origin_price")),
+            "attrList": [{"attrTitle": a.get("attr_title") or "", "attrValues": [{"attrValue": v.get("attr_value") or "", "img": v.get("img") or ""}
+                                                                               for v in a.get("attr_values") or []]} for a in sp.get("attr_list") or []],
+            "skuInfos": skus, "imgs": it.get("imgs") or [], "_from": "page"}
+
+
 def wd(item_id):
     url = "https://thor.weidian.com/detail/getItemSkuInfo/1.0?param=" + urllib.parse.quote(json.dumps({"itemId": str(item_id)}))
-    for wait in (0, 5, 15, 40):
+    for k, wait in enumerate((0, 5, 15, 40)):
         if wait: time.sleep(wait)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=25) as r: d = json.load(r)
             if (d.get("status") or {}).get("code") == 0: return d.get("result") or {}
+        except Exception: pass
+        try:   # the shop page when the API does not answer
+            p = wd_page(item_id)
+            if p is not None: return p
         except Exception: pass
     return None
 
