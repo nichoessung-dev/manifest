@@ -23,6 +23,12 @@ itself); an object is never replaced, so each new photo has a new name. State in
 apply: "img" of every find with a ready photo (status "ready" -> "fixed"), surgical row by row, on the latest catalogue;
 only when the find still shows the photo the round looked at. scripts/apply_store_photos.py keeps a fixed find's photo as
 its main (the store photos then lead the angles). Revert: the "old" of each record.
+--rescue (owner, 5 Dec 2026, about the finds ranked last: "keep them last, but first lets do everything to fix it"): each
+find with status "low" once more, with more to choose from: each item of photo S or of the listing's main photo cut out on
+its own (pieces()), Google Lens matches of both photos (serper.dev /lens), up to 24 listing photos, QC photos and a Google
+Images search; the vision call may give a rectangle for one item of several that touch. Each try is cut out first and the
+second look judges the photo as it will be stored (a grey studio background or shop text beside the item is gone then).
+"rescue" in the record: looked at once for the photo it shows.
 Env: ANTHROPIC_API_KEY, SUPABASE_SERVICE_KEY, REPSAPI_KEY, SERPER_API_KEY (stage 3; SEARCH_PROVIDER=serper).
 """
 import argparse, base64, collections, concurrent.futures as cf, io, json, os, re, sys, threading, time, urllib.parse, urllib.request
@@ -264,9 +270,8 @@ def store_urls(i, audit):
     return out
 
 
-def cut_and_store(i, im, cat):
-    """(public link, cut out?) of the chosen photo in Supabase storage under a name never used before."""
-    import hashlib
+def make_final(im, cat):
+    """(photo to store, cut out?): the program's cut-out when a cheap look passes it, else the photo on white."""
     import argparse as _a
     import archive_photos as AP
     from PIL import Image
@@ -281,16 +286,30 @@ def cut_and_store(i, im, cat):
                                      {"type": "text", "text": CUT}], CUT_SCHEMA, 200).get("ok"):
                 out = None
         except Exception: out = None   # noqa: BLE001
-    if out is not None: src = out
-    else:   # a photo with see-through parts goes on white (convert("RGB") made them black: 4 Dec 2026, a sneaker and a bear)
-        src = Image.new("RGB", im.size, "white"); rgba = im.convert("RGBA"); src.paste(rgba, mask=rgba.split()[-1])
+    if out is not None: return out, True
+    # a photo with see-through parts goes on white (convert("RGB") made them black: 4 Dec 2026, a sneaker and a bear)
+    src = Image.new("RGB", im.size, "white"); rgba = im.convert("RGBA"); src.paste(rgba, mask=rgba.split()[-1])
+    return src, False
+
+
+def store(i, src, cut):
+    """Public link of the photo in Supabase storage under a name never used before."""
+    import hashlib
+    import archive_photos as AP
+    from PIL import Image
     if max(src.size) > 1600: src = src.copy(); src.thumbnail((1600, 1600), Image.LANCZOS)
     b = io.BytesIO(); src.save(b, "WEBP", quality=84, method=5); data = b.getvalue()
     sha = hashlib.sha1(data).hexdigest()
     for n in range(1, 9):
-        name = "products/pc2/%s-f%d-%s1.webp" % (i, n, "t" if out is not None else "p")
-        if AP.upload(name, data) == "uploaded" or AP.same_remote(name, sha): return AP.PUB + name, out is not None
+        name = "products/pc2/%s-f%d-%s1.webp" % (i, n, "t" if cut else "p")
+        if AP.upload(name, data) == "uploaded" or AP.same_remote(name, sha): return AP.PUB + name
     raise RuntimeError("no free name for " + i)
+
+
+def cut_and_store(i, im, cat):
+    """(public link, cut out?) of the chosen photo in Supabase storage under a name never used before."""
+    src, cut = make_final(im, cat)
+    return store(i, src, cut), cut
 
 
 def web_query(p):
@@ -375,6 +394,145 @@ def fix_one(p, r, sw, audit, web, strict=False):
     return dict(rec, status="ready", new=new, cut=cut, how=how, src=src[:300])
 
 
+# The rescue pass (owner, 5 Dec 2026, asked about the finds ranked last: "keep them last, but first lets do everything to
+# fix it"): for a find ranked last, more places to look and a photo judged as it will be stored.
+RESCUE = """You fix the main photo of one find on a fashion finds website. The owner: "only the top quality is accepted".
+The find: {title} (brand: {brand}; category: {cat}). No clean photo of it was found before, so it is ranked last.
+Photo S is the photo the site shows now. The candidates are labelled with where they come from: a piece of photo S or of
+the listing's main photo (one item a program cut out of a photo that showed several), the photos of the listing the Buy
+button opens (what the shopper gets) and of the find's own listing, checked store photos, buyer QC photos, and web
+photos (Google Lens matches of photo S and of the listing's main photo, and a Google Images search: shops, brand sites).
+The chosen photo is then cut out of its background by a program and put on white: a grey or coloured studio background,
+a floor, a table or a hanger's hook go away; a person, a hand, a mannequin, a box or tag in front of the item, text or a
+watermark ON the item, a blurred patch and a second item touching it stay.
+
+Return JSON:
+- photo: the number of the candidate that shows the SAME product as the find (same item, design, colour, print, logo and
+  its placement; the colour the title names, else the colour photo S shows; a listing often sells several colours or
+  models: pick the find's own) and that, once cut out, is """ + TOP + """ -1 when none.
+- backups: up to 2 more candidate numbers that also qualify, best first ([] when none).
+- box_photo and box: when a candidate shows several items and ONE whole item of the find's own colour can be cut out
+  with a rectangle that holds no part of another item, that candidate's number and the rectangle as [left, top, right,
+  bottom] in fractions of the photo's width and height (0 to 1); else -1 and [].
+- why: at most 15 words.
+"""
+RESCUE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
+    "photo": {"type": "integer"}, "backups": {"type": "array", "items": {"type": "integer"}},
+    "box_photo": {"type": "integer"}, "box": {"type": "array", "items": {"type": "number"}}, "why": {"type": "string"}},
+    "required": ["photo", "backups", "box_photo", "box", "why"]}
+
+
+def pieces(im, min_share=0.3, max_parts=4):
+    """The items of a photo, each cut out on its own: (kind, [RGBA]). "split": two or more items apart from each other
+    (front and back, two colours side by side: the parts of the background mask, each at least min_share of the
+    biggest); "main": one item without the small bits around it (a shop's text, crumbs); ("", []) for one clean item.
+    Items that touch stay one part (tried 5 Dec 2026: a thinnest-column cut did not find two tees with touching sleeves);
+    for those the vision call can give a rectangle (RESCUE's box)."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    import clean_photos as cp
+    rgba = im.convert("RGBA")
+    al = rgba.getchannel("A")
+    if al.getextrema()[0] < 250: A = np.array(al)
+    else:
+        w = Image.new("RGBA", rgba.size, (255, 255, 255, 255)); w.alpha_composite(rgba)
+        A = np.array(cp.rembg_mask(w, "isnet-general-use"))
+    a = ndimage.binary_closing(A >= 128, structure=np.ones((5, 5)), iterations=2)
+    lab, n = ndimage.label(a)
+    if n < 2: return "", []
+    areas = ndimage.sum(a, lab, range(1, n + 1))
+    order = sorted(range(1, n + 1), key=lambda k: -areas[k - 1]); big = areas[order[0] - 1]
+    keep = [k for k in order if areas[k - 1] >= min_share * big][:max_parts]
+    if len(keep) == 1 and sum(areas) - big < 0.001 * a.size: return "", []
+    out = []
+    for k in keep:
+        sel = lab == k
+        ys, xs = np.where(sel); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        pc = rgba.copy(); pc.putalpha(Image.fromarray(np.where(sel, A, 0).astype("uint8")))
+        pad = int(0.04 * max(x1 - x0, y1 - y0))
+        out.append(pc.crop((max(0, x0 - pad), max(0, y0 - pad), min(rgba.width, x1 + pad), min(rgba.height, y1 + pad))))
+    return ("split" if len(keep) > 1 else "main"), out
+
+
+def lens_photos(u, label, cap, seen):
+    """Google Lens (serper.dev) matches of a photo: [(label, PIL image, link)] of the ones 300 px and up."""
+    if not u or not os.environ.get("SERPER_API_KEY"): return []
+    import orig_lens as OL
+    ans = OL.lens(u)
+    if ans.get("error"): print("  lens:", str(ans["error"])[:120], flush=True); return []
+    urls = []
+    for e in (ans.get("organic") or []) + (ans.get("visual_matches") or []):
+        iu = e.get("imageUrl") or ""
+        src = e.get("source") or urllib.parse.urlsplit(e.get("link") or "").netloc or "?"
+        if iu.startswith("http"): urls.append(("web photo (Google Lens match of %s) from %s" % (label, src[:40]), iu))
+    return load(urls[:20], cap, seen)
+
+
+def rescue_one(p, r, sw, audit, prev):
+    i = str(p["id"])
+    try: cur = fetch(img_url(p))
+    except Exception: cur = None   # noqa: BLE001
+    from PIL import Image
+    if not cur: return {"status": "error", "note": "site photo did not load"}
+    S = Image.open(io.BytesIO(cur)); S.load()
+    seen = {key(img_url(p))}
+    L = []
+    for sf, item, lab in listings(p, sw):
+        L += load(listing_urls(sf, item, lab), 24 - len(L), seen)
+    L += load(store_urls(i, audit), 4, seen)
+    import repsapi_qc as R
+    Q = []
+    if R.ready():
+        for sf, item, lab in listings(p, sw)[:1]:
+            st, _, qurls = R.photos(sf, item, limit=16)
+            Q = load([("buyer QC photo %d" % (n + 1), u) for n, u in enumerate(qurls if st == 200 else [])], 4, seen)
+    PC = []
+    try:
+        kind, parts = pieces(S)
+        PC += [("piece %d of photo S" % (n + 1), x, img_url(p)) for n, x in enumerate(parts)]
+        main = next((x for x in L if x[0] == "Buy listing main photo"), None)
+        if main:
+            kind, parts = pieces(main[1])
+            PC += [("piece %d of the Buy listing's main photo" % (n + 1), x, main[2]) for n, x in enumerate(parts)]
+    except Exception as e:  # noqa: BLE001
+        print("  pieces", i, str(e)[:100], flush=True)
+    W = lens_photos(img_url(p), "photo S", 8, seen)
+    main = next((x for x in L if x[0] == "Buy listing main photo"), None)
+    if main: W += lens_photos(main[2], "the listing's main photo", 6, seen)
+    import friend_rescue as FR
+    q = " ".join(str(((prev or {}).get("pick") or {}).get("q") or "").split()[:6]) or web_query(p)
+    W += [("web photo (Google Images) " + lab, x, u) for lab, x, u in FR.web_photos(q) if key(u) not in seen][:6]
+    cands = PC[:6] + L[:16] + Q + W[:16]
+    rec = {"rescue": now(), "found": {"pieces": len(PC), "listing": len(L), "qc": len(Q), "web": len(W)}}
+    if not cands: return dict(rec, status="low", note="no top quality photo: rescue found no other photo")
+    text = RESCUE.format(title=p.get("title") or "", brand=p.get("brand") or "(none)", cat=p.get("cat") or "")
+    c = ask(MODEL, [{"type": "text", "text": "Photo S: the site's photo now"},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpg(S)}}] +
+            blocks([(lab, x) for lab, x, _ in cands], "Candidate") + [{"type": "text", "text": text}], RESCUE_SCHEMA, 1200)
+    rec["pick"] = c
+    tries, box, bk = [], c.get("box") or [], c.get("box_photo")
+    if isinstance(bk, int) and 0 <= bk < len(cands) and len(box) == 4 and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1:
+        tries.append((bk, box))
+    for k in [c.get("photo")] + list(c.get("backups") or []):
+        if isinstance(k, int) and 0 <= k < len(cands) and (k, None) not in tries: tries.append((k, None))
+    ref = [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3] or [("site photo", S)]
+    looks = []
+    for k, bx in tries[:3]:
+        lab, im, src = cands[k]
+        if bx:
+            w, h = im.size; pad = 0.02
+            im = im.crop((int(max(0, bx[0] - pad) * w), int(max(0, bx[1] - pad) * h), int(min(1, bx[2] + pad) * w), int(min(1, bx[3] + pad) * h)))
+        final, cut = make_final(im, p.get("cat") or "")
+        ok, v = verify(ref, final, (p.get("title"), S)); looks.append(dict(v, k=k, box=bool(bx)))
+        if ok:
+            how = ("piece" if lab.startswith("piece") else "lens" if "Google Lens" in lab else "web" if lab.startswith("web photo")
+                   else "qc" if lab.startswith("buyer QC") else "store" if "store photo" in lab else "listing")
+            return dict(rec, verify=looks, status="ready", new=store(i, final, cut), cut=cut, how="rescue " + how + (" box" if bx else ""), src=str(src)[:300])
+    return dict(rec, verify=looks, status="low", note="no top quality photo: rescue: " + (c.get("why") or "") +
+                (" (the picks failed the second look)" if looks else ""))
+
+
 def todo_list(a):
     import find_round as FRD
     rnd = (load_json(ROUND, {}) or {}).get("items") or {}
@@ -388,8 +546,11 @@ def todo_list(a):
     for p, part in FRD.shown():
         i = str(p["id"]); r = rnd.get(i) or {}; x = r.get("a") or {}
         if want and i not in want: continue
-        if not want and (not x or x.get("photo_ok") is not False or r.get("sig") != FRD.sig(p)): continue
         d = items.get(i) or {}
+        if a.rescue:   # the rescue pass: finds ranked last that it has not looked at yet with the photo they show
+            if d.get("status") != "low" or d.get("img") != p.get("img") or (d.get("rescue") and not want): continue
+            out.append((p, dict(r, partner=part, prev=d))); continue
+        if not want and (not x or x.get("photo_ok") is not False or r.get("sig") != FRD.sig(p)): continue
         # "low" too: a find ranked last is not looked at again while it shows the same photo (else every chained run
         # paid for the same finds again and the chain never ended)
         if not want and d.get("img") == p.get("img") and d.get("status") in ("kept", "ready", "fixed", "gone", "low"): continue
@@ -415,7 +576,8 @@ def pick(a):
                     stop = "budget or time limit reached"; return
                 try: p, r = next(it)
                 except StopIteration: return
-                futs[ex.submit(fix_one, p, r, sw, audit, not a.no_web, a.strict)] = (p, r)
+                futs[ex.submit(rescue_one, p, r, sw, audit, r.get("prev")) if a.rescue else
+                     ex.submit(fix_one, p, r, sw, audit, not a.no_web, a.strict)] = (p, r)
         feed()
         while futs:
             f = next(cf.as_completed(list(futs)))
@@ -425,7 +587,8 @@ def pick(a):
                 rec = {"status": "error", "note": str(e)[:200]}
                 if "credit balance" in str(e).lower(): stop = "out of credit"
             rec.update(img=p.get("img"), at=now(), partner=bool(r.get("partner")),
-                       problem=(r.get("a") or {}).get("photo_problem") or "")
+                       problem=(r.get("a") or {}).get("photo_problem") or (r.get("prev") or {}).get("problem") or "")
+            if a.rescue and r.get("prev"): rec["before"] = {k: r["prev"].get(k) for k in ("note", "at") if r["prev"].get(k)}
             with lock: items[i] = rec
             n += 1
             print(f"  {i}: {rec['status']} {rec.get('how', '')} {rec.get('note', '')[:90]} (${spent[0]:.2f})", flush=True)
@@ -501,6 +664,8 @@ def main():
     ap.add_argument("--strict", action="store_true", help="only top quality: listing and Google Images in one look; else "
                     "the find is ranked last (status low)")
     ap.add_argument("--rescued", action="store_true", help="the friend's finds friend_rescue.py put on the site")
+    ap.add_argument("--rescue", action="store_true", help="finds ranked last (status low): pieces of a photo of several "
+                    "items, Google Lens, more listing photos, judged as stored (see RESCUE)")
     a = ap.parse_args()
     {"pick": pick, "apply": apply, "report": report}[a.step](a)
 
