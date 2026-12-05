@@ -894,13 +894,13 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   because his Beacons and his TikTok bio name different ones). archive_mailer.py follows ONLY_AGENT and ARCHIVE_CODES
   (`AGENT_INFO`); its email copy is a draft the owner reads. No USFans spreadsheet page exists, so other agents' pages go
   home. Where the lines below differ, this one wins.
-- Archive Finds is NEUTRAL since 3 Dec 2026 (owner: "rebrand archivefinds to a neutral archive finds website that has nothing
+- History, before Lu1s_10 the same evening (the line above is the current state): Archive Finds was NEUTRAL from 11:11 UTC on 3 Dec 2026 (owner: "rebrand archivefinds to a neutral archive finds website that has nothing
   to do with wishifinds or any tiktoks"; he chose "Ours, Oopbuy default", "Remove Discord and /links", "Keep the green look"):
   `CREATOR = null` (name Archive Finds, its monogram icons), `ARCHIVE_CODES = {}` and `ONLY_AGENT = null` (every agent, Oopbuy
   first, our codes), `COUPONS = []`, no Discord (`noDiscord()` runs on it, unsubscribe pages say "reply to any email"),
   /links goes to the homepage, the "From the videos" group is "Seasonal edits", the SEO copy says Oopbuy and ¥3,500, the
   emails (archive_mailer.py) open finds on Oopbuy with LHQC0OS8O, the TikTok job runs by hand only. Members keep their
-  accounts. The notes below on Wishifinds are its history; where they differ, this line wins.
+  accounts. The notes below on Wishifinds are its history; where they differ, this line won until Lu1s_10. Its SEO words follow the site's agent and offer since 5 Dec 2026 (`ARCH_AGENT` in archive.js, `{agent}`, `{a}` and `{offer}` in archive_seo_copy.js): on Lu1s_10 they had said a USFans sign-up gets Oopbuy's ¥3,500.
 - Archive Finds (28 Nov 2026): a second site on the same deployment, for the owner's friend (his main TikTok @wishifinds;
   until 29 Nov 2026 it was built around his second account, @archivefinds10).
   Name Wishifinds (owner, 29 Nov 2026: "make the site go more with his main account ... use its profile picture"; chose the
