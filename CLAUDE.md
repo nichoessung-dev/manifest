@@ -729,6 +729,7 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   the later imports (his store's among them) were never written; `object_span` now finds any key order (test_price_rule.py).
   A product page is kept per price (site.js `CNY_KEY` in the key of functions/product/[id].js), so a fixed price shows at
   once; before, the page kept the old price until the next catalogue day.
+  1688 and Taobao finds stay as they are (owner, 5 Dec 2026: "leave them, all of the finds are going to be wedian only").
 - Dark-mode photo tiles: cut-outs sit on #262626. Rules in `functions/_lib/photo_tiles.js` (`CUT_RX`, `TILE_CUT_IDS`,
   `TILE_LIGHT`), mirrored in `index.html` (`pcCut()`).
 - QC photos: banked once per find in Supabase storage `products/qc/` by `scripts/qc_bank.py` (nightly). Up to 20 per find
