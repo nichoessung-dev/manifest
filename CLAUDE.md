@@ -608,6 +608,19 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   label of the "HH Signup" conversion (since 5 Dec 2026; bump NICHE_VER when it changes). Puro Classico has no Google tag. No consent banner (owner, 5 Dec 2026, told that ad cookies
   need consent under Norwegian and EU rules and that Google counts fewer EU conversions without a consent signal: "Leave
   it as is").
+- SEO pass of the three sites (5 Dec 2026, owner: "make the SEO perfect on oldmoneysheet, archivefinds and haulhelper"):
+  Haul Helper: its own share image on every page (pages that shared /og.png showed Puro Classico's), photo alt texts
+  without " rep" (server cards in `page()`, the app's `altOf` through `ALT_PATCHES`), robots.txt with the main site's
+  Disallow lines (`nicheRobots`), /favicon.ico to its own mark, the Google check file passed as it is (`VERIFY`, so the
+  owner can add the domain in Search Console), fuller /extension tags; its privacy page names the Google Ads tag
+  (`adsPrivacy`: it said "no advertising cookies" while the tag ran). Bob Grisch: `oneAgent()` and `ownHead()` in
+  niche.js (a site with `own` and `agent`): Litbuy with code BOB in every description, FAQ and structured data (they
+  listed MyCNBox, KakoBuy and Oopbuy), his own publisher (homeLd), share image and /spreadsheet title, no claims from
+  Puro Classico's weekly link check. Archive Finds: `ARCH_AGENT` (above). Puro Classico's share image is /og-2.png
+  (the old /og.png said "Luxury replica finds"; /*.png is kept 30 days, so a changed image needs a new name). Bob's
+  photos get small copies too (resize_photos.py `site_imgs()`, after ours). `python scripts/indexnow.py site HOST` pings
+  a site's own sitemap. Left for the owner: Search Console for thehaulhelper.com and oldmoneysheet.com, the Google tag
+  after page load (0.45 s faster on phones), Bob's find titles ("Rep: Price & Where to Buy") and footer (Discord, About).
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap
