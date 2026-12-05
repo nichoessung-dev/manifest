@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a89";   // a89: the app's new buttons beside a find's photo are hidden here (4 Dec 2026); a88: the main site's header logo is no longer preloaded on his pages, in the page or the Link header (4 Dec 2026); a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a90";   // a90: sign-ups send his own code again, not Puro Classico's email (5 Dec 2026); a89: the app's new buttons beside a find's photo are hidden here (4 Dec 2026); a88: the main site's header logo is no longer preloaded on his pages, in the page or the Link header (4 Dec 2026); a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -592,12 +592,18 @@ export function tourPatch(body) {
   for (const [a, b] of TOUR_R) body = body.replace(a, () => b);
   return body.replace(/<\/ol><\/section>(\s*<section class="tw-step" data-s="1")/, (m, rest) => "</ol>" + TOUR_HOW + "</section>" + rest);
 }
+// The sign-in sheet and the sign-up card send the site's own code (afxSendCode), never Supabase's email. Both calls of the
+// app's otpSend() (4 Dec 2026: the sign-ups-while-Supabase-is-down backup) are patched; until 5 Dec 2026 these patches named
+// the older signInWithOtp lines, matched nothing, and every sign-up on these sites got Puro Classico's confirm email.
+// scripts/test_niche.mjs fails when one no longer matches index.html.
+export const ACCT_SEND = [
+  ['try{ st.textContent=t(await otpSend(email)); }', 'try{ await window.afxSendCode(email,"signin",null,st); }'],
+  ['try{ const oc=document.getElementById("gate-optin"); const w=await otpSend(email,!!(oc&&oc.checked)); if(st)st.textContent=t(w); }',
+    'try{ const oc=document.getElementById("gate-optin"); await window.afxSendCode(email,"gate",!!(oc&&oc.checked),st); }'],
+];
 export function appAccounts(body, google) {
   body = body.split('.from("favorites")').join('.from("archive_saves")').split('.from("profiles")').join('.from("archive_members")');
-  body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}}); if(error)throw error; st.textContent=t("check_email");',
-    'await window.afxSendCode(email,"signin",null,st); return;');
-  body = body.replace('const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,data:{marketing_opt_in:!!(oc&&oc.checked)}}}); if(error)throw error; if(st)st.textContent=t("check_email");',
-    'await window.afxSendCode(email,"gate",!!(oc&&oc.checked),st); return;');
+  for (const [from, to] of ACCT_SEND) body = body.replace(from, to);
   body = body.replace("const HOSTS=/^(?:(?:www\\.)?puroclassico\\.com|v9-preview\\.manifest-bq9\\.pages\\.dev)$/;", google ? "const HOSTS=/^(?:www\\.)?archive-finds\\.com$/;" : "const HOSTS=/^$/;");
   // Google signs in on the page (Google Identity Services); when that fails, the email code, never the redirect flow
   // (Supabase would send the visitor back to puroclassico.com without his address in its redirect list)

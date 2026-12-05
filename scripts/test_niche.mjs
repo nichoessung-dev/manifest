@@ -9,6 +9,7 @@ import { STYLES, styleMatch, nicheOf, nicheBare, nicheRows, nicheRedirect, niche
 import { P, shown, FINDS_PLUS, QC_PLUS, swapCounts } from "../functions/_lib/site.js";
 import { OLD_MONEY } from "../functions/_lib/content.js";
 import { hubSpec, hubList } from "../functions/_lib/pages.js";
+import { ACCT_SEND, appAccounts } from "../functions/_lib/archive.js";
 
 const read = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const html = read("index.html"), pcs = read("pcs.js");
@@ -260,4 +261,10 @@ assert.equal(nicheRedirect(om, "/kakobuy-spreadsheet/ralph-lauren"), null);
   assert.ok(srcN.includes('${site.photoNav ? "" : `') && srcN.includes("${FD} .gmain .g-nav{display:none!important}"), "a site without photoNav hides the buttons in its look");
   assert.ok(srcN.includes("${R} #drawer .gmain .g-nav{position:absolute;") && srcN.includes("${R} #drawer .gmain .g-nav[hidden]{display:none!important}"), "the general site's skin has the buttons' look");
   assert.ok(srcA.includes("html[data-site] #drawer .gmain .g-nav{display:none!important}"), "Archive Finds hides the buttons"); }
+{ // the sign-in sheet and the sign-up card send the site's own code, never Supabase's email (5 Dec 2026: these patches had
+  // named older lines since 4 Dec, matched nothing, and every sign-up on these sites got Puro Classico's confirm email)
+  for (const [from] of ACCT_SEND) assert.equal(html.split(from).length, 2, "index.html: the sign-in call, once: " + from.slice(0, 60));
+  const app = appAccounts(html, false);
+  assert.ok(!/await otpSend\(/.test(app), "no call of otpSend is left in the app with accounts");
+  assert.equal(app.split("window.afxSendCode(").length, 3, "both forms send the site's own code"); }
 console.log(`niche sites ok: ${n} style checks, ${P.filter(p => om.keep(p) && shown(p)).length} old money finds, ${P.filter(shown).length} on the general site`);
