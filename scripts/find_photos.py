@@ -543,6 +543,11 @@ def rescue_one(p, r, sw, audit, prev):
     # failed "same product" against the listing's first photos, other beanies of the same listing)
     ref = [(cands[k][0], cands[k][1]) for k in (c.get("ref") or []) if isinstance(k, int) and 0 <= k < len(cands)
            and "listing" in cands[k][0] and not cands[k][0].startswith(("piece", "web"))][:3]
+    # none of the listing's photos shows the find's own colour or design (5 Dec 2026: a white and red Uptempo whose listing
+    # photos show white and blue and panda, an olive beanie among other beanies): the photo the site shows is the
+    # reference, as a new photo only has to show the same item (never for a photo the round saw as another product)
+    if not ref and (prev or {}).get("problem") != "wrong_product" and (r.get("a") or {}).get("photo_problem") != "wrong_product":
+        ref = [("the site's photo of the find (photo S)", S)]
     ref = ref or [(lab, x) for lab, x, _ in L if "Buy listing" in lab][:3] or [(lab, x) for lab, x, _ in L][:3] or [("site photo", S)]
     looks = []
     for k, bx in tries[:3]:
