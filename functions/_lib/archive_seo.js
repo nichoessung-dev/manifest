@@ -16,7 +16,7 @@ import { idx } from "./site.js";
 import { OLD_MONEY } from "./content.js";
 import { ARCH_COPY } from "./archive_seo_copy.js";
 // His name, handle and icons (archive.js imports this file too: read them only inside functions, never while loading)
-import { CREATOR, SITE_NAME, ICONS } from "./archive.js";
+import { CREATOR, SITE_NAME, ICONS, ARCH_AGENT } from "./archive.js";
 
 export const MIN_FINDS = 12;
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -166,7 +166,8 @@ function medUsd(list) {
   const a = list.map(p => p.usd).filter(x => x > 0.7).sort((x, y) => x - y);
   return a.length ? "$" + Math.round(a[Math.floor(a.length / 2)]) : "";
 }
-const fill = (s, list) => String(s || "").replace(/\{n\}/g, plusN(list.length)).replace(/\{med\}/g, medUsd(list));
+const fill = (s, list) => String(s || "").replace(/\{n\}/g, plusN(list.length)).replace(/\{med\}/g, medUsd(list))
+  .replace(/\{a\} \{agent\}/g, ARCH_AGENT.a + " {agent}").replace(/\{agent\}/g, ARCH_AGENT.name).replace(/\{offer\}/g, ARCH_AGENT.offer);   // the site's agent, "a" or "an" before it, and its offer (archive_seo_copy.js)
 const fullTitle = t => (t + suffix()).length <= 60 ? t + suffix() : t;
 const linksOf = (group, except) => archPages().filter(p => p.group === group && p.slug !== except).map(p => [p.name, "/" + p.slug]);
 
@@ -210,10 +211,13 @@ export function archSitemapUrls() { return ["/"].concat(archPages().map(p => "/"
 // (the same groups as /edits), and his FAQ. The FAQPage data below is the same questions, so it matches what is shown.
 // His TikTok: "the @wishifinds TikTok" (CREATOR), or none without a creator
 const ttName = () => (CREATOR ? `the @${CREATOR.handle} TikTok` : "");
+// The agent and its offer follow the site's switches (ARCH_AGENT in archive.js): on Lu1s_10 this FAQ said a USFans
+// sign-up gets "up to ¥3,500 in coupons", Oopbuy's offer (5 Dec 2026).
+const pick = () => ARCH_AGENT.only ? "" : " (or the agent you pick)";
 const homeFaq = () => [
-  [`What is ${SITE_NAME}?`, (CREATOR ? `The spreadsheet behind ${ttName()}: ` : "A spreadsheet of ") + "old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap Oopbuy links."],
-  ["How do I buy a find?", "Open a find and tap Buy. It opens the listing on Oopbuy (or the agent you pick), which buys the item for you, photographs it in its warehouse and ships your haul to your door."],
-  ["Is there an Oopbuy coupon?", "New Oopbuy users who sign up through the link at the top of this page get up to ¥3,500 in coupons, mostly for shipping."],
+  [`What is ${SITE_NAME}?`, (CREATOR ? `The spreadsheet behind ${ttName()}: ` : "A spreadsheet of ") + `old money, quiet luxury, preppy, 2000s and archive pieces from Weidian, Taobao and 1688, with buyer QC photos and one-tap ${ARCH_AGENT.name} links.`],
+  ["How do I buy a find?", `Open a find and tap Buy. It opens the listing on ${ARCH_AGENT.name}${pick()}, which buys the item for you, photographs it in its warehouse and ships your haul to your door.`],
+  [`Is there ${ARCH_AGENT.a} ${ARCH_AGENT.name} coupon?`, `New ${ARCH_AGENT.name} users who sign up through the link at the top of this page get ${ARCH_AGENT.offer}.`],
   ["What are QC photos?", "Quality check photos: real photos of your exact item, taken in the agent's warehouse before it ships. Check the stitching, logos, colour and size before you pay for shipping."],
   ["Where do the outfit ideas come from?", (CREATOR ? `From the videos on TikTok @${CREATOR.handle} and from` : "From") + " the edits on this site: old money outfits, quiet luxury, preppy style, 2000s fashion, Y2K and archive fashion, with every piece linked."],
 ];
@@ -226,7 +230,7 @@ export function archHomeSection(count) {
   return `<section id="seo" aria-label="About ${esc(SITE_NAME)}"><div class="wrap seo-in"><h2>Archive styled finds, in one sheet</h2>` +
     `<p class="seo-p1">${esc(SITE_NAME)} is ` + (CREATOR ? `the spreadsheet behind the <a href="${CREATOR.url}" rel="noopener" target="_blank">@${esc(CREATOR.handle)}</a> TikTok` : "a spreadsheet of archive styled finds") + `: ` +
     `${esc(count || "")} finds in the <a href="/old-money-outfits">old money</a>, <a href="/quiet-luxury">quiet luxury</a>, <a href="/preppy-style">preppy</a>, ` +
-    `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on Oopbuy or your agent in one tap. ` +
+    `<a href="/2000s-fashion">2000s</a> and <a href="/archive-fashion">archive</a> styles, from Weidian, Taobao and 1688. Many have real buyer QC photos, and every find opens on ${esc(ARCH_AGENT.name)}${ARCH_AGENT.only ? "" : " or your agent"} in one tap. ` +
     (archPages().length ? `Start with the <a href="/fashion-wishlist">fashion wishlist</a>.` : "") + `</p><div class="seo-qs">${edits}${faq}</div></div></section>`;
 }
 export function archHomeLd(desc) {
@@ -237,7 +241,7 @@ export function archHomeLd(desc) {
       description: desc, publisher: { "@id": ORIGIN + "/#org" }, inLanguage: "en",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: ORIGIN + "/spreadsheet?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
     { "@type": "CollectionPage", "@id": ORIGIN + "/#home", url: ORIGIN + "/", name: SITE_NAME + ": old money and 2000s finds spreadsheet", isPartOf: { "@id": ORIGIN + "/#website" },
-      about: ["old money outfits", "quiet luxury", "2000s fashion", "archive fashion", "Oopbuy spreadsheet", "QC photos"],
+      about: ["old money outfits", "quiet luxury", "2000s fashion", "archive fashion", ARCH_AGENT.name + " spreadsheet", "QC photos"],
       hasPart: archPages().filter(p => p.group === "style" || p.group === "series").map(p => ({ "@type": "CollectionPage", name: p.name, url: ORIGIN + "/" + p.slug })) },
     { "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: homeFaq().map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
@@ -251,8 +255,8 @@ export function archFooterEdits() {
 
 // /llms.txt on his host: what the site is and where his pages are, for AI search tools (Puro Classico's file is about Puro)
 export function archLlms() {
-  const lines = ["# " + SITE_NAME, "", "> " + (CREATOR ? "The spreadsheet behind " + ttName() + ` (${CREATOR.url}): ` : "A spreadsheet of ") + "old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap Oopbuy links.", "",
-    "Every find opens on the shopping agent Oopbuy (or the agent the visitor picks), which buys the item, photographs it in its warehouse (QC photos) and ships it. New Oopbuy users can sign up through the link on the homepage for up to ¥3,500 in coupons.", ""];
+  const lines = ["# " + SITE_NAME, "", "> " + (CREATOR ? "The spreadsheet behind " + ttName() + ` (${CREATOR.url}): ` : "A spreadsheet of ") + `old money, quiet luxury, preppy, 2000s and archive fashion finds from Weidian, Taobao and 1688, with buyer QC photos and one-tap ${ARCH_AGENT.name} links.`, "",
+    `Every find opens on the shopping agent ${ARCH_AGENT.name}${ARCH_AGENT.only ? "" : " (or the agent the visitor picks)"}, which buys the item, photographs it in its warehouse (QC photos) and ships it. New ${ARCH_AGENT.name} users who sign up through the link on the homepage get ${ARCH_AGENT.offer}.`, ""];
   for (const [g, name] of GROUPS) {
     const L = archPages().filter(p => p.group === g); if (!L.length) continue;
     lines.push("## " + name, "");

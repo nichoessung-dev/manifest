@@ -19,7 +19,7 @@ import { reportedIds } from "./reported.js";
 import { PRODUCT_TPL } from "./pages.js";   // in the key of his kept pages: a new page template or catalogue starts fresh
 import { archSeoPath, archHomeSection, archHomeLd, archFooterEdits, archPages } from "./archive_seo.js";
 
-export const ARCH_VER = "a90";   // a90: sign-ups send his own code again, not Puro Classico's email (5 Dec 2026); a89: the app's new buttons beside a find's photo are hidden here (4 Dec 2026); a88: the main site's header logo is no longer preloaded on his pages, in the page or the Link header (4 Dec 2026); a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
+export const ARCH_VER = "a91";   // a91: his SEO words name USFans and its own offer, not Oopbuy and ¥3,500; homepage cards link USFans with his code in the HTML; no hidden Trustpilot line (5 Dec 2026); a90: sign-ups send his own code again, not Puro Classico's email (5 Dec 2026); a89: the app's new buttons beside a find's photo are hidden here (4 Dec 2026); a88: the main site's header logo is no longer preloaded on his pages, in the page or the Link header (4 Dec 2026); a87: an answer that says no-store (the app files asked for by a wrong hash) is not kept by his own cache; a86: his copies of /app.css and /app.js carry this mark in their address, now that the address no longer changes with every catalogue update (4 Dec 2026); a84: /links for Lu1s_10 (owner, 3 Dec 2026); a83: one homepage button in the middle (owner, 3 Dec 2026: "make this be in the middle"); a82: lining numbers in the header name (3 Dec 2026); a81: Lu1s_10 (TikTok @luis9_k): his name, photo, USFans only with his code RUTSSN (owner, 3 Dec 2026); a80: the coupon button links to the Oopbuy sign-up (3 Dec 2026); a79: a neutral Archive Finds site: no creator, no TikTok or Discord, every agent with Oopbuy first and our codes (owner, 3 Dec 2026); a78: his stats count strictly (3 Dec 2026); a77: his Discord card on /links stands out (2 Dec 2026)
 export const ARCHIVE_HOST = /^(www\.)?archive-finds\.com$|^archive\.manifest-bq9\.pages\.dev$/i;
 export const isArchive = url => ARCHIVE_HOST.test(url.hostname);
 export const MAIN = "https://www.puroclassico.com";
@@ -67,6 +67,11 @@ const ONE_REG = {
 const AGENT_SIGNUP = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].url : SIGNUP[DEFAULT_AGENT].url;   // the default agent's sign-up with our code without one agent (Oopbuy, 3 Dec 2026)
 const ONE_OFFER = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].offer : "up to ¥3,500 in coupons";
 const ONE_SHORT = ONLY_AGENT && ONE_REG[ONLY_AGENT] ? ONE_REG[ONLY_AGENT].short : "Up to ¥3,500 in coupons";
+// The agent and its offer for the words of his SEO pages, his homepage's about block and FAQ, and /llms.txt
+// (archive_seo.js, the {agent} and {offer} of archive_seo_copy.js). They were written for Oopbuy and its ¥3,500 on the
+// neutral site, so on Lu1s_10 they said a USFans sign-up gets ¥3,500 in coupons (SEO check, 5 Dec 2026). "a" or "an"
+// goes by the name's sound: a USFans, a KakoBuy, an Oopbuy.
+export const ARCH_AGENT = { name: ONE_NAME, only: !!ONLY_AGENT, offer: ONE_OFFER, a: /^[AEIO]/i.test(ONE_NAME) ? "an" : "a" };
 
 // ---------------------------------------------------------------- his finds
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -772,7 +777,9 @@ export function deAgent(s) {
     .split(">Buy through your agent<").join(">Buy on " + ONE_NAME + "<")
     .split("Price, QC &amp; Agent Links").join("Price, QC &amp; " + ONE_NAME + " Link").split("Price, QC & Agent Links").join("Price, QC & " + ONE_NAME + " Link")
     .split("Google or Discord sign-in").join("Google sign-in")
-    .replace(/\b(?:MyCNBox|Oopbuy|KakoBuy)\b/g, ONE_NAME);
+    .replace(/\b(?:MyCNBox|Oopbuy|KakoBuy)\b/g, ONE_NAME)
+    // "an Oopbuy link" became "an USFans link" (5 Dec 2026)
+    .replace(new RegExp(`\\b([Aa])n (${ONE_NAME})\\b`, "g"), (m, a, n) => ARCH_AGENT.a === "an" ? m : a + " " + n);
 }
 function page(s, url, tt, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/";
@@ -810,12 +817,22 @@ function page(s, url, tt, acct = { on: false }) {
   // without scripts see them (29 Nov 2026)
   if (ONLY_AGENT) s = s.replace(/<a class="cbuy" href="[^"]*" data-agent="(?:mycnbox|oopbuy)" data-pl="(weidian|taobao|1688)" data-iid="(\d{5,20})"([^>]*?)aria-label="([^"]*?) via (?:MyCNBox|Oopbuy)"/g,
     (m, pl, iid, mid, lab) => `<a class="cbuy" href="${esc(oneUrl(pl, iid))}" data-agent="${ONE}" data-pl="${pl}" data-iid="${iid}"${mid}aria-label="${lab} via ${ONE_NAME}"`);
+  // ... and so do the homepage's cards (pages.js appCards: "buy-pill", Puro's default agent's link with Puro's code, the
+  // listing in its address only), which said "Buy via USFans" over an Oopbuy link until the app ran (5 Dec 2026)
+  if (ONLY_AGENT) s = s.replace(/<a class="buy-pill" href="https:\/\/oopbuy\.com\/product\/(weidian|taobao|1688)\/(\d{5,20})\?inviteCode=[^"]*" data-agent="oopbuy"/g,
+    (m, pl, iid) => `<a class="buy-pill" href="${esc(oneUrl(pl, iid))}" data-agent="${ONE}"`);
+  // The homepage's trust row (index.html .v9-trust) is hidden on his site (ARCH_CSS), but its words stayed in the HTML for
+  // crawlers: "4.8 out of 5, USFans on Trustpilot" over MyCNBox's Trustpilot page (deAgent renames the agent), and with one
+  // agent the logos of the others, each with the alt text "USFans". Out of the HTML; the empty row keeps the layout.
+  s = s.replace(/<a class="v9-tp" [\s\S]*?<\/a>\s*<span class="v9-trust-sep" aria-hidden="true"><\/span>\s*/, "");
+  if (ONLY_AGENT) s = s.replace(/<div class="v9-ag" [\s\S]*?<span class="v9-ag-more"[^>]*>[^<]*<\/span><\/div>/, "");
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${ICONS.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${ICONS.apple}"`);
   s = s.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#052419">');
   s = s.replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${origin}${ICONS.og}"`);
   if (home) {
     const c = archiveCounts();
-    const T = `${SITE_NAME}: Old Money and 2000s ${ONLY_AGENT ? ONE_NAME + " " : ""}Spreadsheet`, D = `The ${SITE_NAME} spreadsheet: ${c.plus} finds, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? ONE_NAME + " links" : "links for Oopbuy, KakoBuy and every agent"}.`;
+    // (5 Dec 2026: the description says where the finds are from, so it fills the 150 or so characters Google shows)
+    const T = `${SITE_NAME}: Old Money and 2000s ${ONLY_AGENT ? ONE_NAME + " " : ""}Spreadsheet`, D = `The ${SITE_NAME} spreadsheet: ${c.plus} finds from Weidian, Taobao and 1688, ${ARCH_ALL ? "old money and 2000s pieces first" : "old money and 2000s finds from the TikTok"}, with buyer QC photos and one-tap ${ONLY_AGENT ? ONE_NAME + " links" : "links for every agent"}.`;
     s = s.replace(/<title>[^<]*<\/title>/i, `<title>${T}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta property="og:title" content=")[^"]*"/i, `$1${T}"`)
       .replace(/(<meta property="og:description" content=")[^"]*"/i, `$1${D}"`).replace(/(<meta name="twitter:title" content=")[^"]*"/i, `$1${T}"`)
