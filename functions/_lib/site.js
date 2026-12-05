@@ -92,6 +92,10 @@ for (const p of P_ALL) {
   if (Array.isArray(pr) && String(pr[0]) === String(s[1]) && +pr[1] > 0) { p.cny = +pr[1]; if (+pr[2] > 0) p.usd = +pr[2]; p.swapPrice = true; }
   SWAP_KEY[p.id] = p.itemId + "-" + p.cny;
 }
+// The price each find shows (a swapped find: his item's), in its product page's cache key (functions/product/[id].js):
+// that page is kept a day per catalogue day, so a price fixed by the Prices workflow at noon showed the old price until
+// the next day (5 Dec 2026). With the price in the key a new price makes a new page at once.
+export const CNY_KEY = new Map(P_ALL.map(p => [p.id, p.cny]));
 export const P = P_ALL.filter(p => !SWAP_HIDE[p.id]);
 // Real view stats (data/stats.json, refreshed every 6h by the Stats workflow): { id: [all, 30d, 7d, favourites] }
 // VIEWS_VER counts the different stats files this server instance has loaded (0 = none yet); every cache derived from

@@ -2,7 +2,7 @@
 // so every find is a real, fast, indexable page. Finds without QC photos are noindex,follow.
 // Unknown/removed ids get a real 404.
 import { renderProduct, PRODUCT_TPL } from "../_lib/pages.js";
-import { notFound, ensureStats, statsLoaded, BUILT, SWAP_KEY, SWAP_HIDE, setHidden } from "../_lib/site.js";
+import { notFound, ensureStats, statsLoaded, BUILT, SWAP_KEY, SWAP_HIDE, CNY_KEY, setHidden } from "../_lib/site.js";
 import { countView } from "../_lib/views.js";
 import { removedIds, reportedIds } from "../_lib/reported.js";
 
@@ -24,8 +24,10 @@ export async function onRequestGet(context) {
   const rep = (await removedIds(context.env, url.origin)).has(id);   // member reports only (19 Nov 2026)
   const swapKey = SWAP_KEY[id] ? "-s" + SWAP_KEY[id] : "";
   const hideKey = SWAP_HIDE[id] ? "-h" + SWAP_HIDE[id] : "";
+  // and its price (site.js CNY_KEY): a price the Prices workflow changed makes a new page at once, not the next day
+  const priceKey = CNY_KEY.has(id) ? "-c" + CNY_KEY.get(id) : "";
   const cache = caches.default;
-  const key = new Request(`https://ssr-cache.internal/product/${BUILT}-${PRODUCT_TPL}${rep ? "-r" : ""}${swapKey}${hideKey}/${encodeURIComponent(id)}`, { method: "GET" });
+  const key = new Request(`https://ssr-cache.internal/product/${BUILT}-${PRODUCT_TPL}${rep ? "-r" : ""}${swapKey}${hideKey}${priceKey}/${encodeURIComponent(id)}`, { method: "GET" });
   const hit = await cache.match(key);
   // Page view counter (functions/_lib/views.js): people only, GET only, written after the response in waitUntil, never
   // blocks or breaks the page. Counted here, before the cached copy is returned, so cached pages count too.
