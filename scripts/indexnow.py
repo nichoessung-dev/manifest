@@ -13,6 +13,8 @@ ever pinged it, so new finds reached those engines only when their crawler happe
   python scripts/indexnow.py archive [--dry]
       every URL in www.archive-finds.com's own sitemap (his SEO pages, functions/_lib/archive_seo.js; 29 Nov 2026), sent
       for his host with the same key (the key file is a static file, so it is on his host too).
+  python scripts/indexnow.py site HOST [--dry]
+      every URL in that host's own sitemap (a niche site or a site with its own build, 5 Dec 2026), sent for that host.
   python scripts/indexnow.py list FILE [--dry]
       the paths (or full URLs) in FILE, one per line, # for comments: the pages a hand-made change touched, including
       pages that now redirect (23 Nov 2026).
@@ -115,6 +117,10 @@ def main():
     if mode == "archive":
         urls = re.findall(r"<loc>([^<]+)</loc>", get(ARCH_SITE + "/sitemap.xml"))
         sys.exit(0 if submit([u for u in urls if u.startswith(ARCH_SITE + "/")], "--dry" in args, host="www.archive-finds.com") else 1)
+    if mode == "site":   # (5 Dec 2026) any of our sites by its host, its own sitemap: www.thehaulhelper.com, www.oldmoneysheet.com
+        host = args[1]; base = "https://" + host
+        urls = re.findall(r"<loc>([^<]+)</loc>", get(base + "/sitemap.xml"))
+        sys.exit(0 if submit([u for u in urls if u.startswith(base + "/")], "--dry" in args, host=host) else 1)
     if mode == "list":
         rows = [l.strip() for l in open(args[1], encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")]
         urls = [u if u.startswith("http") else SITE + u for u in rows]
