@@ -600,8 +600,8 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
 - Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain"): `ADS` in
   niche.js puts the Google tag (AW-18453883052) in the head of every page of thehaulhelper.com only (not its preview, Bob's
   or any other site) and the middleware widens that host's CSP for Google's hosts (`adsCsp`). A sign-up conversion fires
-  when a new member row is made (acctJs `onNew`: the upsert returns a row only when it added one) once `ADS.signup` holds
-  the conversion label from Google Ads; bump NICHE_VER with it. No consent banner (owner, 5 Dec 2026, told that ad cookies
+  when a new member row is made (acctJs `onNew`: the upsert returns a row only when it added one): `ADS.signup` is the
+  label of the "HH Signup" conversion (since 5 Dec 2026; bump NICHE_VER when it changes). Puro Classico has no Google tag. No consent banner (owner, 5 Dec 2026, told that ad cookies
   need consent under Norwegian and EU rules and that Google counts fewer EU conversions without a consent signal: "Leave
   it as is").
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and

@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n36";   // n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n37";   // n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -24,7 +24,7 @@ export const MAIN = "https://www.puroclassico.com";
 // or any other site), and a conversion when a new member row is made (acctJs `onNew`: the upsert returns a row only when
 // it added one, so a member signing in again does not count). `signup` is the conversion's label from Google Ads; nothing
 // fires while it is empty. The middleware widens this host's CSP for Google's hosts (`adsCsp`).
-export const ADS = { host: /^(www\.)?thehaulhelper\.com$/i, id: "AW-18453883052", signup: "" };
+export const ADS = { host: /^(www\.)?thehaulhelper\.com$/i, id: "AW-18453883052", signup: "zsQmCJiBwMUdEKzRv99E" };   // signup: the "HH Signup" conversion (owner, 5 Dec 2026)
 export const adsOn = host => ADS.host.test(host || "");
 const adsHead = () => `<script async src="https://www.googletagmanager.com/gtag/js?id=${ADS.id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ADS.id}');</script>`;
 const adsNew = () => ADS.signup ? `try{if(typeof gtag==="function")gtag("event","conversion",{send_to:"${ADS.id}/${ADS.signup}"})}catch(e){}` : "";
