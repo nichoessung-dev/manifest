@@ -133,6 +133,18 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   the server's `score()`; out of the homepage rows, top picks, test places and the "New finds" rows), his finds too.
   Every pick also passes a second look (`verify`, claude-opus-5-5, a checklist: same product, one product, whole, no
   person, no text, clean background, no blur patch, sharp) before it goes live: of the first 12 picks 5 failed by eye.
+  Since then (4 Dec 2026, after picks undone by eye): `same_as_find` (the find's own item and colour, from its title and
+  the site's photo S: a listing often sells several), `whole` means seen from the front (shoes from the side), the
+  cut-out check compares with the photo it came from (a print alone left of a white tee fails), a photo with see-through
+  parts is stored on white (they turned black), and a find judged bad with no better photo is "low" and is not looked at
+  again while it shows the same photo (else the chain paid for the same finds every run). Every new photo is still
+  checked by eye on before/after sheets: Opus passed a light blue Nike for a white one; 8 undone so far ("undone").
+  Rescue pass (owner, 5 Dec 2026, about the finds ranked last: "keep them last, but first lets do everything to fix
+  it"): Find photos with rescue = yes (`--rescue`, `rescue_one`): each "low" find once more, with each item of a photo
+  of several cut out on its own (`pieces()`: parts of the background mask; items that touch stay one part, the vision
+  call may give a rectangle instead), Google Lens of its photo and of the listing's main photo (serper.dev /lens), up to
+  24 listing photos, QC photos and Google Images; each try is cut out first and the second look judges the photo as it
+  will be stored. "rescue" in the record marks a find it has looked at.
   Done 4 Dec 2026 for the 76: 26 already top quality, 7 new photos (5 from the web), 43 ranked last.
 - Photo marks (owner, 4 Dec 2026, shown the numbers and three picture sheets, chose "Update all", "Only move his up" and
   "Bring them back"): `scripts/photo_quality.py` makes "bad" in data/photo_quality.json (the app's `p.pq`) and
