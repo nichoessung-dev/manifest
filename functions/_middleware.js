@@ -193,14 +193,18 @@ export async function onRequest(ctx0) {
     if (u0.pathname === "/sitemap.xml") return niche.own ? ownSitemap(ctx, u0, niche) : nicheSitemap(niche);   // its homepage: every other page points at www.puroclassico.com; a site with its own canonicals lists its pages
     if (u0.pathname === "/manifest.webmanifest") return new Response(nicheManifest(niche), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
     if (/^\/sitemap[\w-]*\.xml$/.test(u0.pathname) || u0.pathname === "/llms.txt") return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=3600" } });
+    if (niche.key === "repsheet" && u0.pathname === "/favicon.ico") return Response.redirect(u0.origin + niche.icons.fav, 301);   // Haul Helper's own mark, not Puro Classico's (SEO pass, 5 Dec 2026)
   }
-  let res = (arch && await archCachedPage(ctx, u0)) || (niche && await nicheCachedPage(ctx, u0, niche)) || await route(ctx);   // kept pages answer before they are made again (29 Nov 2026)
+  // (Haul Helper, SEO pass 5 Dec 2026: a search engine's ownership file passes as it is. The page rewrite added the
+  // account script to it, and a verification file must hold its one line.)
+  const asIs = !!niche && niche.key === "repsheet" && !!VERIFY[u0.pathname];
+  let res = (arch && await archCachedPage(ctx, u0)) || (niche && !asIs && await nicheCachedPage(ctx, u0, niche)) || await route(ctx);   // kept pages answer before they are made again (29 Nov 2026)
   // (4 Dec 2026: the address is built from this site's origin and a path with single slashes. "//example.com/1" used to
   // come back from rescue() as "//example.com", which a browser reads as another site: an open redirect on every host.)
   if (res.status === 404) { const u = new URL(ctx.request.url), to = rescue(u.pathname.replace(/[\/\\]{2,}/g, "/")); if (to) return Response.redirect(u.origin + to, 301); }
   if (res.status === 404 && (res.headers.get("content-type") || "").includes("text/html")) { const m = await missApp(ctx); if (m) res = m; }
   if (arch) res = await archiveRewrite(ctx, res, u0);
-  if (niche) res = await nicheRewrite(ctx, res, u0, niche);
+  if (niche && !asIs) res = await nicheRewrite(ctx, res, u0, niche);
   if ((!arch || !CREATOR) && !DISCORD_INVITE) res = noDiscord(res);   // no Discord links while the new server is made (2 Dec 2026); Archive Finds without a creator has none either (3 Dec 2026)
   if (!arch && !niche && giveawayShow(u0)) res = giveawayRewrite(res, u0);   // the Christmas giveaway bar and homepage card, Puro Classico only (3 Dec 2026)
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);

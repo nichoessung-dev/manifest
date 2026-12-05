@@ -42,14 +42,15 @@ for (const s of ['id="gate-email-form"', 'id="gate-email-input"', 'id="gate-emai
   assert.ok(html.includes(s), `index.html still has ${s}`);
 assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's words go in front of, once");
 // ... and a site's own patches, each on one line of the app. The general site: the count without a filter ("11,424
-// finds", 2), the tour that opens on the default agent with the site's confetti (2). Bob Grisch's site, made from it: the
-// count. (The buttons beside a find's photo were three patches of both until 4 Dec 2026: the app has them itself now.)
+// finds", 2), the tour that opens on the default agent with the site's confetti (2), the photos' alt texts without "rep"
+// (1, 5 Dec 2026). Bob Grisch's site, made from it: the count. (The buttons beside a find's photo were three patches
+// of both until 4 Dec 2026: the app has them itself now.)
 { const own = {};
   for (const host of ["oldmoney.localhost", "repsheet.localhost", "www.oldmoneysheet.com"]) { const st = nicheOf(new URL(`http://${host}/`)); own[st.key] = 0;
     for (const [from, to] of (st.patches ? st.patches() : [])) { own[st.key]++;
       assert.equal(html.split(from).length, 2, `index.html: the line ${host}'s patch changes, once: ${from}`);
       assert.ok(to && to !== from, "a patch changes its line"); } }
-  assert.deepEqual(own, { oldmoney: 0, repsheet: 4, bob: 2 }, "each site's own patches"); }
+  assert.deepEqual(own, { oldmoney: 0, repsheet: 5, bob: 2 }, "each site's own patches"); }
 // ... and the page of the browser extension on a site with `ext`: the zip it offers is in the repo, and the main site's
 // page still has the parts the site's own page takes the place of
 { const rep = nicheOf(new URL("http://repsheet.localhost/")), bob = nicheOf(new URL("http://www.oldmoneysheet.com/")), om = nicheOf(new URL("http://oldmoney.localhost/"));
@@ -57,7 +58,7 @@ assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's wo
   assert.ok(fs.existsSync(new URL(".." + EXT.zip, import.meta.url)), `${EXT.zip} is in the repo`);
   const x = fs.readFileSync(new URL("../extension.html", import.meta.url), "utf8");
   assert.ok(x.includes(EXT.zip) && x.includes(`Version ${EXT.ver}.`), "extension.html offers the same zip and version");
-  for (const part of ["<main", "</main>", "<style>\n/* /extension", '<meta property="og:url" content="', '<script type="application/ld+json">', '<a href="/how-to-order">How to Order</a><span class="nl-pill"', '<a class="nl-mob" href="/how-to-order">How to Order</a>'])
+  for (const part of ["<main", "</main>", "<style>\n/* /extension", '<meta property="og:url" content="', '<meta property="og:image:height" content="', '<link rel="icon" ', '<script type="application/ld+json">', '<a href="/how-to-order">How to Order</a><span class="nl-pill"', '<a class="nl-mob" href="/how-to-order">How to Order</a>'])
     assert.ok(x.includes(part), `extension.html still has ${part}`);
   for (const part of ['<a class="v9-mob" href="/how-to-order" data-i18n="how_to_order">How to Order</a>', '<a class="v9-nl" href="/how-to-order" data-i18n="how_to_order">How to Order</a>'])
     assert.ok(html.includes(part), `index.html still has ${part}`);
@@ -65,7 +66,11 @@ assert.equal(html.split(T_ANCHOR).length, 2, "index.html: the line the site's wo
   assert.equal(nicheRedirect(rep, EXT.zip), null, "... and so is its zip");
   assert.equal(nicheRedirect(rep, "/extension/privacy"), MAIN + "/extension/privacy", "its privacy policy is one page, on the main site");
   for (const st of [bob, om]) assert.equal(nicheRedirect(st, "/extension"), "/", `${st.key} has no extension page`);
-  assert.ok((await nicheSitemap(rep).text()).includes("/extension</loc>") && !(await nicheSitemap(om).text()).includes("/extension"), "the sitemap lists the extension's page only where it is"); }
+  assert.ok((await nicheSitemap(rep).text()).includes("/extension</loc>") && !(await nicheSitemap(om).text()).includes("/extension"), "the sitemap lists the extension's page only where it is");
+  // robots.txt (SEO pass, 5 Dec 2026): Haul Helper keeps crawlers out of the same paths as the main site; the others as before
+  const mainRobots = read("robots.txt");
+  for (const line of mainRobots.split("\n").filter(l => /^(Allow|Disallow): \/./.test(l))) assert.ok(nicheRobots(rep).split("\n").includes(line), `Haul Helper's robots.txt: ${line}`);
+  for (const st of [bob, om]) assert.equal(nicheRobots(st), `User-agent: *\nAllow: /\n\nSitemap: ${st.origin}/sitemap.xml\n`, `${st.key}: robots.txt as before`); }
 { // the count's words in every language of the app, with the total taken out
   const words = [...html.matchAll(/\bcount:"([^"]*\{n\}[^"]*\{t\}[^"]*)"/g)].map(m => m[1]);
   assert.equal(words.length, 10, "the count in ten languages");

@@ -16,7 +16,7 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n40";   // n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n41";   // n41: Haul Helper SEO: its own share image on every page, no " rep" in photo alt texts, robots.txt like the main site, its own favicon.ico, the Google check file as it is, fuller /extension tags (5 Dec 2026); n40: the privacy page on thehaulhelper.com names the Google Ads tag and how to turn it off (5 Dec 2026); n39: sign-ups send the site's own code again, not Puro Classico's email (5 Dec 2026); n38: the conversion fires once per member (5 Dec 2026); n37: Haul Helper's sign-up conversion is on (5 Dec 2026); n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
 
 // Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
@@ -1705,10 +1705,19 @@ const EXT_TITLE = site => `${site.name} extension for Chrome: QC photos on item 
 const EXT_DESC = site => `${site.name} is a free Chrome and Edge extension: buyer QC photos and one-click agent links on Taobao, Weidian, 1688 and Tmall item pages, with prices in your currency.`;
 function extPage(s, site) {
   const title = EXT_TITLE(site), desc = EXT_DESC(site), o = site.origin;
+  // (SEO pass, 5 Dec 2026: where to get it, that it is free and its size, all as the page says)
   const app = ld({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, applicationCategory: "BrowserApplication", operatingSystem: "Chrome, Edge", softwareVersion: EXT.ver + ".0",
     url: o + "/extension", image: o + "/img/extension/og-3.jpg", description: "See buyer QC photos and open Taobao, Weidian, 1688 and Tmall items on your shopping agent in one click. Prices in your currency.",
+    downloadUrl: o + EXT.zip, installUrl: EXT.store || undefined, fileSize: EXT.kb + " KB", isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", "@id": MAIN + "/#org", name: "Puro Classico", url: MAIN + "/" } });
+  // the share card for X and the others, the picture's words, and the site's home-screen icon and app file (the main
+  // site's static page has none of these)
+  const alt = `${site.name}: buyer QC photos on a Weidian item page, with an Open in Oopbuy button`;
+  const share = `<meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}">` +
+    `<meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${o}/img/extension/og-3.jpg"><meta name="twitter:image:alt" content="${esc(alt)}">`;
   return s.replace(/<main[\s\S]*?<\/main>/, () => extMain(site))
+    .replace(/<meta property="og:image:height" content="\d+">/, m => m + share)
+    .replace(/<link rel="icon"[^>]*>/, m => m + `<link rel="apple-touch-icon" href="${site.icons.apple}"><link rel="manifest" href="/manifest.webmanifest">`)
     .replace(/<style>\s*\/\* \/extension[\s\S]*?<\/style>/, () => EXT_CSS)   // the main site's layout of the page, for ours
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (m, x, y) => x + esc(desc) + y)
@@ -1931,7 +1940,7 @@ function page(s, url, site, c, acct = { on: false }) {
       .replace(/<meta name="keywords" content="[^"]*">\s*/i, "")
       .replace(/<meta name="google-site-verification" content="[^"]*">\s*/i, "")   // Puro Classico's; this site gets its own when its domain is verified
       .replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*"/gi, `$1${site.origin}${site.icons.og}"`)
-      .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, `$1${esc(site.name)}: ${esc(site.h1.toLowerCase())}"`)
+      .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*"/gi, `$1${esc(site.name)}: ${esc(site.key === "repsheet" ? site.h1 : site.h1.toLowerCase())}"`)   // (Haul Helper's keeps "QC" in capitals)
       .replace(/(<meta property="og:url" content=")[^"]*"/i, `$1${site.origin}/"`)
       .replace(/(<link rel="canonical" href=")[^"]*"/i, `$1${site.origin}/"`);
     s = s.replace(/(<h1 class="hero-h v9-hero-h"[^>]*>)[\s\S]*?<\/h1>\s*<p class="hero-sub v9-hero-sub"[^>]*>[\s\S]*?<\/p>/,
@@ -1958,6 +1967,12 @@ function page(s, url, site, c, acct = { on: false }) {
   // the /spreadsheet hero's trending searches: this site's, not Puro Classico's
   if (site.trend) s = s.replace(/(<div class="spx-trend"[^>]*>[\s\S]*?<span class="spx-tl">[\s\S]*?<\/span>)[\s\S]*?(<\/div>)/, (m, head, end) => head +
     site.trend.map(([label, q]) => `<a class="spx-chip" href="/spreadsheet?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(label)}</a>`).join("") + end);
+  // Haul Helper (SEO pass, 5 Dec 2026): its own share picture where a page had the main site's (/og.png shows Puro
+  // Classico's name and words: /spreadsheet, the guides, the tools, /brands), its own mark as a guide's publisher logo,
+  // and the photos' alt texts without "rep" (its own words say "finds"; the app's are patched the same way, ALT_PATCHES).
+  // The other sites stay as they are.
+  if (site.key === "repsheet") s = s.split(origin + "/og.png").join(site.origin + site.icons.og).split(origin + "/logo-mark.png").join(site.origin + site.icons.i512)
+    .replace(/(\salt="[^"]*?) rep"/g, '$1"');
   return s;
 }
 function brandsPage(s, site) {
@@ -2010,7 +2025,13 @@ export const TOUR_PATCHES = [
 // (The buttons beside a find's photo were three patches here, GAL_PATCHES, until 4 Dec 2026: the app has them itself
 // since the owner asked for them on Puro Classico too. Their look on this site is still in REP_SKIN, .g-nav, and a
 // site without `photoNav` hides them: findCss.)
-export const REP_PATCHES = [...COUNT_PATCHES, ...TOUR_PATCHES];
+// The photos' alt texts on the general site (SEO pass, 5 Dec 2026): the find's name without "rep" at the end, as page()
+// does for the server's cards (its own words say "finds").
+export const ALT_PATCHES = [
+  ['const altOf=p=>{ const t=p.title||"", b=p.brand||""; return (b&&!t.toLowerCase().startsWith(b.toLowerCase())?b+" ":"")+t+" rep"; };',
+   'const altOf=p=>{ const t=p.title||"", b=p.brand||""; return (b&&!t.toLowerCase().startsWith(b.toLowerCase())?b+" ":"")+t; };'],
+];
+export const REP_PATCHES = [...COUNT_PATCHES, ...TOUR_PATCHES, ...ALT_PATCHES];
 // Bob Grisch's site is made from the general site's entry: the count, not the tour's two lines (his site has one agent
 // and no agent step, and its finish keeps the app's own confetti colours).
 export const BOB_PATCHES = [...COUNT_PATCHES];
@@ -2074,7 +2095,10 @@ function dashboard(raw, site) {
 }
 
 // ---------------------------------------------------------------- small files
-export const nicheRobots = site => `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}/sitemap.xml\n`;
+// Haul Helper (SEO pass, 5 Dec 2026): the main site's own rules (robots.txt), so crawlers leave the APIs, the counted
+// agent and creator links and the unsubscribe page alone here too. The other sites keep theirs as they are.
+const HH_ROBOTS = "Allow: /api/img\nDisallow: /api/\nDisallow: /r/\nDisallow: /go/\nDisallow: /unsubscribe\nDisallow: /admin\nDisallow: /lab/\n";
+export const nicheRobots = site => `User-agent: *\nAllow: /\n${site.key === "repsheet" ? HH_ROBOTS : ""}\nSitemap: ${site.origin}/sitemap.xml\n`;
 export const nicheSitemap = site => new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.origin}/</loc></url>\n${site.ext ? `<url><loc>${site.origin}/extension</loc></url>\n` : ""}</urlset>\n`,
   { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 export const nicheManifest = site => JSON.stringify({ name: site.name, short_name: site.name, start_url: "/", display: "standalone", background_color: site.theme.light, theme_color: site.theme.light,
