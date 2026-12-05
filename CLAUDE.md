@@ -597,6 +597,11 @@ and the guide to launching more sites from this engine are in `docs/PLAYBOOK.md`
   Its Plunk project is in another Plunk account (5 Dec 2026), so its three Plunk workflows send its own secret:
   `REPSHEET_HOOK_SECRET` in Cloudflare Pages (email-hook.js takes a niche site's own `<KEY>_HOOK_SECRET` on its host, the
   shared EMAIL_HOOK_SECRET everywhere).
+- Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain"): `ADS` in
+  niche.js puts the Google tag (AW-18453883052) in the head of every page of thehaulhelper.com only (not its preview, Bob's
+  or any other site) and the middleware widens that host's CSP for Google's hosts (`adsCsp`). A sign-up conversion fires
+  when a new member row is made (acctJs `onNew`: the upsert returns a row only when it added one) once `ADS.signup` holds
+  the conversion label from Google Ads; bump NICHE_VER with it.
 - Tests (2 Dec 2026): `for t in scripts/test_*.mjs scripts/test_*.js scripts/qc_live_test.mjs; do node "$t"; done` and
   `for t in scripts/test_*.py; do python3 "$t"; done`: all 16 pass, without network or keys. Six had gone stale that day
   and none was a fault of the site: a test that fails is usually behind an owner decision or a refactor (the sitemap

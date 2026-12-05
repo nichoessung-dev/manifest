@@ -16,8 +16,25 @@ import { NICHE_HOSTS, nicheVar } from "./niche_hosts.js";   // each site's hosts
 import { SITE_BUILD } from "./site_build.js";
 import { appAccounts, acctJs, noWordmark, noWordmarkLink } from "./archive.js";   // the account script and app patches Wishifinds runs, on this site's own tables
 
-export const NICHE_VER = "n35";   // n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
+export const NICHE_VER = "n36";   // n36: Haul Helper's Google tag on thehaulhelper.com (5 Dec 2026); n35: Bob Grisch's build asks for its own buy1.js and uses his Litbuy sign-up link (4 Dec 2026); n34: the buttons beside a find's photo are the app's own now (no patches); a site without photoNav hides them (4 Dec 2026); n33: Haul Helper's "Sign in" keeps its place between Menu and the globe from 561 to 719px (4 Dec 2026); n32: the main site's header logo is no longer preloaded on these sites, in the page or the Link header (4 Dec 2026); n31: an answer that says no-store (the app files asked for by a wrong hash) is not kept by the site's own cache (4 Dec 2026)
 export const MAIN = "https://www.puroclassico.com";
+
+// Haul Helper's Google Ads tag (owner, 5 Dec 2026: "Haul Helper only ... Gate it on the Haul Helper domain so Puro Classico
+// and the other sites don't load it"): the tag in the head of every page of thehaulhelper.com (not its preview, not Bob's
+// or any other site), and a conversion when a new member row is made (acctJs `onNew`: the upsert returns a row only when
+// it added one, so a member signing in again does not count). `signup` is the conversion's label from Google Ads; nothing
+// fires while it is empty. The middleware widens this host's CSP for Google's hosts (`adsCsp`).
+export const ADS = { host: /^(www\.)?thehaulhelper\.com$/i, id: "AW-18453883052", signup: "" };
+export const adsOn = host => ADS.host.test(host || "");
+const adsHead = () => `<script async src="https://www.googletagmanager.com/gtag/js?id=${ADS.id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ADS.id}');</script>`;
+const adsNew = () => ADS.signup ? `try{if(typeof gtag==="function")gtag("event","conversion",{send_to:"${ADS.id}/${ADS.signup}"})}catch(e){}` : "";
+// Google's own list for the Google tag and Ads conversions (img-src is https: already)
+const ADS_SRC = {
+  "script-src": "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com",
+  "connect-src": "https://www.googletagmanager.com https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://www.google.com https://google.com https://pagead2.googlesyndication.com https://*.google-analytics.com https://*.analytics.google.com",
+  "frame-src": "https://www.googletagmanager.com https://td.doubleclick.net https://bid.g.doubleclick.net https://www.google.com",
+};
+export const adsCsp = csp => csp.split(";").map(d => { const k = d.trim().split(/\s+/)[0]; return ADS_SRC[k] ? d.replace(/\s*$/, " " + ADS_SRC[k]) : d; }).join(";");
 
 // ---------------------------------------------------------------- styles
 // The app's "Your style" rules (PC_STY_DEF and pcStyleMatch in index.html, STYLES in scripts/mailer.py): 2 a core match
@@ -1850,7 +1867,8 @@ export const nicheParts = { elEnd, ownGuideFinds, dropSection, ownProductRows, o
 
 function page(s, url, site, c, acct = { on: false }) {
   const origin = url.origin, home = url.pathname === "/" || url.pathname === "/index.html";
-  s = s.replace(/<meta charset="utf-8">/i, m => m + nicheHead(site) + acctHead(acct.on));
+  const ads = adsOn(url.hostname);
+  s = s.replace(/<meta charset="utf-8">/i, m => m + (ads ? adsHead() : "") + nicheHead(site) + acctHead(acct.on));
   const css = nicheCss(site) + (acct.on ? faced(site, acctCss(site)) : ACCT_OFF_CSS);
   s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + "</head>") : s.replace(/<div class="masthead"/, css + '<div class="masthead"');   // index.html has no </head>
   // the phone header's fit check, right after the header (the app's masthead ends with the account menu)
@@ -1890,7 +1908,7 @@ function page(s, url, site, c, acct = { on: false }) {
     // HTML itself so Puro Classico's never flash, and the code form at the end of the page
     s = s.replace(/(\b(?:src|href)="\/app\.js\?v=[^"]+)"/g, `$1&a=1"`)
       .replace(/(data-i18n="(gate_h|gate_sub|send_link|gate_optin|cont_guest|magic_title|magic_sub)"[^>]*>)[^<]*/g, (m, a, k) => a + esc(site.acct[k]));
-    const tail = acctJs({ api: "/api/niche-auth", members: site.key + "_members", del: site.key + "_delete_me", name: site.name, joined: site.joined, nudge: site.nudge });
+    const tail = acctJs({ api: "/api/niche-auth", members: site.key + "_members", del: site.key + "_delete_me", name: site.name, joined: site.joined, nudge: site.nudge, onNew: ads ? adsNew() : "" });
     s = /<\/body>/i.test(s) ? s.replace(/<\/body>/i, tail + "</body>") : s + tail;
   }
   s = s.replace(/(<link rel="(?:icon|shortcut icon)"[^>]*href=")[^"]*"/gi, `$1${site.icons.fav}"`).replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*"/gi, `$1${site.icons.apple}"`);

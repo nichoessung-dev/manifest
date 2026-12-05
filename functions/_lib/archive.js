@@ -665,7 +665,7 @@ var tt=0;function toast(html,btn,fn,ms){var o=$(".afx-toast");if(o)o.remove();va
 function ready(fn,n){n=n||0;if(cl())return fn(cl());if(n<60)setTimeout(function(){ready(fn,n+1)},250)}
 async function join(u,p){var c=cl();if(!c||!u)return;var row={id:u.id,email:u.email||null,auth_provider:(u.app_metadata&&u.app_metadata.provider)||"email",updated_at:new Date().toISOString(),source:(p&&p.where)||"signin"};
  if(p&&p.optin===true)row.marketing_opt_in=true;
- try{await c.from("${o.members}").upsert(row,{onConflict:"id",ignoreDuplicates:true})}catch(e){}
+ try{${o.onNew ? `var r0=await c.from("${o.members}").upsert(row,{onConflict:"id",ignoreDuplicates:true}).select("id");if(r0&&!r0.error&&r0.data&&r0.data.length){${o.onNew}}` : `await c.from("${o.members}").upsert(row,{onConflict:"id",ignoreDuplicates:true})`}}catch(e){}
  if(p&&p.optin===true){try{await c.from("${o.members}").update({marketing_opt_in:true,updated_at:row.updated_at}).eq("id",u.id)}catch(e){}}}
 function closeAll(){try{var g=$("#gate");if(g&&!g.hidden&&typeof gateSignedIn==="function")gateSignedIn()}catch(e){}try{var m=$("#auth-modal");if(m)m.hidden=true}catch(e){}}
 async function verify(code,st,p){var c=cl();if(!c){if(st){st.textContent="Still loading. Try again in a second.";st.classList.add("err")}return false}

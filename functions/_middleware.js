@@ -10,7 +10,7 @@ import { reportedIds, reportedOk } from "./_lib/reported.js";
 import { TILE_LIGHT_JS } from "./_lib/photo_tiles.js";
 import { OLD_MONEY } from "./_lib/content.js";
 import { isArchive, archiveRewrite, archiveShow, archiveRows, archiveOrder, archiveRedirect, ARCH_ROBOTS, ARCH_BLOCK, ARCH_MANIFEST, archLinksPage, archCachedPage, CREATOR, LINKS_PAGE, noWordmark, noWordmarkLink } from "./_lib/archive.js";
-import { nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest, nicheAccounts } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
+import { adsOn, adsCsp, nicheOf, nicheBare, nicheRows, nicheList, nicheSpec, nicheRedirect, nicheRewrite, nicheCachedPage, nicheRobots, nicheSitemap, nicheManifest, nicheAccounts } from "./_lib/niche.js";   // the owner's niche sites (1 Dec 2026)
 import { SITE_BUILD } from "./_lib/site_build.js";   // a site with its own build (3 Dec 2026)
 import { NICHE_HOSTS } from "./_lib/niche_hosts.js";
 import { giveawayShow, giveawayRewrite, renderGiveaway } from "./_lib/giveaway.js";   // the Christmas giveaway (3 Dec 2026)
@@ -206,9 +206,11 @@ export async function onRequest(ctx0) {
   if (/^fb\./i.test(new URL(ctx.request.url).hostname)) res = await fbRewrite(res);
   const preview = new URL(ctx.request.url).hostname.endsWith("." + PAGES_DEV);
   const bare = !res.headers.has("x-content-type-options");   // built by a Function, so _headers never reached it
-  if (!preview && !bare) return res;
+  const ads = adsOn(new URL(ctx.request.url).hostname) && /text\/html/i.test(res.headers.get("content-type") || "");   // Haul Helper's Google tag (5 Dec 2026)
+  if (!preview && !bare && !ads) return res;
   const out = new Response(res.body, res);   // a copy, because the headers of a redirect or a static asset cannot be changed
   if (bare) for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  if (ads) out.headers.set("content-security-policy", adsCsp(out.headers.get("content-security-policy") || SECURITY_HEADERS["content-security-policy"]));
   if (preview) out.headers.set("x-robots-tag", "noindex");
   return out;
 }
